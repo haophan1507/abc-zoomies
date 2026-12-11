@@ -1,0 +1,93 @@
+﻿# Video "Chữ cái nhảy múa" (Remotion)
+
+## Cấu trúc video (tính theo phách nhạc)
+| Đoạn | Độ dài | Nội dung |
+|---|---|---|
+| Hook | `introBeats` (mặc định 8 phách) | A, B, C nhảy vào đúng phách 1-2-3, nhảy rồi bay đi |
+| Diễu hành | 26 × `beatsPerLetter` (mặc định 2 phách/chữ) | Từng cặp Aa, Bb… lên sân khấu, nhảy, rồi bay vào dải tiến độ ở trên |
+| Party | phần còn lại của bài | Cả 26 chữ bay xuống sàn nhảy, nhảy đồng loạt (đổi điệu mỗi 8 phách); đèn spotlight nhảy từ A→Z theo từng phách |
+| Kết | `outroBeats` (4 phách) | Cả nhóm nhảy lên rồi giữ dáng "ta-da", không có outro dài |
+
+5 điệu nhảy: `hop` (bật nhảy), `sway` (lắc lư), `jacks` (dang tay chân), `twist` (uốn éo), `spin` (xoay vòng mỗi 4 phách).
+
+## Video "ABC Song – Sprout Friends" (composition `SproutABC`, ~2:07)
+Dùng 26 nhân vật Sprout Jelly (ảnh Gemini), mỗi chữ có 6 tư thế: đứng, nháy mắt, nháy một mắt, nhảy, xoay, vẫy tay.
+| Đoạn | Phách (110 BPM) | Nội dung |
+|---|---|---|
+| Intro | 0–8 (0–4s) | Tiêu đề "ABC Song", A, B, C nhảy vào chào rồi bay đi |
+| A→Z | 8 phách/chữ (~4.4s) | Nhảy vào sân khấu → hiện "Aa" + "A is for Apple" → nháy mắt, nháy một mắt → nhảy cao + nổ màu → xoay → vẫy tay → bay lên thanh chữ cái phía trên |
+| Kết | 16 phách (~9s) | Cả 26 chữ xuống sân khấu nhảy cùng nhau, "Yay! A to Z!", rồi "Bye bye! See you!" |
+
+- Đổi từ ví dụ (Apple, Ball…) và màu chữ: `src/sprout/data.ts` (`LETTERS`). Muốn dùng J kiểu mới: đặt `SHEET = { J: "J2" }`.
+- Ảnh tư thế: `public/letters/actions/` (cắt từ `public/letters/raw/actions/` bằng `node scripts/cut-actions.mjs`).
+- Có nhạc: điền `musicFile`, `bpm`, `firstBeatSec` ở panel props (hoặc `defaultSproutProps`), dò bằng `node scripts/detect-bpm.mjs`.
+- Lệnh: `npm run render:sprout:draft` (nháp) / `npm run render:sprout` (1080p → `out/sprout-abc.mp4`)
+
+## Video "Vòng tròn chữ cái" (composition `LetterCircle`, ~1:58)
+Mốc thời gian tính ở 110 BPM:
+| Đoạn | Thời gian | Nội dung |
+|---|---|---|
+| Conga | 0–17s | Chữ nhảy vào từ bên phải, nối đuôi, uốn thành vòng lớn. Mỗi chữ vào thì chữ to ở giữa bật ra kèm hiệu ứng nổ màu |
+| Solo | 18–75s | Vòng xoay chậm. Lần lượt A→Z nhảy vọt vào giữa, to lên 2.5 lần, chữ thường hiện bên cạnh (Aa), nổ màu, nền chớp màu chữ, cả vòng giơ tay cổ vũ; 4 phách/chữ rồi nhảy về chỗ |
+| Party | 75–116s | Vòng xoay nhanh rồi đổi chiều, đổi điệu nhảy mỗi 8 phách, 2 làn sóng A→Z (từng chữ bật cao + nổ màu), spotlight chữ phía trước |
+| Kết | 116–118s | Vòng dừng, cả nhóm nhảy "ta-da" |
+
+- Hàng chữ phía trước luôn đọc A→Z từ trái sang phải.
+- Độ dài: `totalBeats` (mặc định 216 phách ≈ 1:58 ở 110 BPM, tối thiểu 180). Nhạc dài hơn sẽ bị cắt và tự giảm âm lượng 2 giây cuối.
+- Chỉnh tốc độ xoay hoặc thời điểm đổi chiều trong `speedKeys` (file `src/circle/LetterCircle.tsx`).
+- Lệnh: `npm run render:circle:draft` (nháp) / `npm run render:circle` (1080p → `out/letter-circle.mp4`)
+
+## Khi có nhạc
+1. Chép file nhạc vào `public/`, ví dụ `public/music.mp3`
+2. Dò BPM và phách đầu:
+   ```
+   node scripts/detect-bpm.mjs public/music.mp3
+   ```
+3. Điền kết quả vào `defaultSongProps` trong `src/song.ts`:
+   ```ts
+   musicFile: "music.mp3",
+   bpm: 112,            // từ bước 2
+   firstBeatSec: 0.52,  // từ bước 2
+   ```
+   Độ dài video tự khớp với độ dài bài hát.
+4. Xem thử: `npm run dev` (mở Remotion Studio, chỉnh props ngay ở panel bên phải)
+
+Nếu chữ nhảy nhanh/chậm gấp đôi so với nhạc → dùng `bpm/2` hoặc `bpm*2`.
+Nếu bài hát có lời đọc A, B, C… thì chỉnh `introBeats` và `beatsPerLetter` để chữ cái xuất hiện đúng lúc hát.
+
+## Render tối ưu cho máy này
+Máy: i5-10210U (4 nhân/8 luồng), RAM 8 GB, GPU Intel UHD. Cấu hình đã đặt sẵn trong `remotion.config.ts`:
+
+| Thiết lập | Giá trị | Lý do |
+|---|---|---|
+| FPS | 30 | Đủ cho YouTube; 60 fps tốn gấp đôi thời gian |
+| OpenGL | `angle` (dùng GPU onboard) | Nhanh hơn ~13% so với mặc định (benchmark) |
+| Số luồng | 3 | Tăng luồng không nhanh hơn (CPU laptop bị giới hạn nhiệt) mà tốn RAM |
+| JPEG quality | 92 | Tránh vệt màu trên nền gradient |
+| CRF | 18 | Bản master đẹp để YouTube nén lại |
+
+Lệnh:
+```
+npm run render:draft   # bản nháp 960x540, nhanh ~3 lần → out/draft.mp4
+npm run render         # bản 1080p để đăng → out/dancing-abc.mp4
+```
+
+Mẹo khi render:
+- Đóng Chrome/Zalo/app nặng trước khi render (máy chỉ còn ~2 GB RAM trống).
+- Cắm sạc, chọn chế độ nguồn "Best performance" của Windows: CPU laptop chạy chậm hẳn khi dùng pin.
+- Chỉnh sửa thì xem trong `npm run dev` (Studio), không cần render lại mỗi lần.
+
+## Video "Zoom Zoom ABC" (composition `ZoomiesABC`, 2:00, bản xem thử chưa gắn nhạc)
+Thứ tự: intro → nhóm A–G nhảy chung → từng chữ A…G → nhóm H–P → H…P → nhóm Q–V → Q…V → nhóm W–Z → W…Z → cả 26 chữ + "See you soon!". Nhóm chữ sửa ở `GROUPS` trong `src/zoomies/data.ts` (bảng mốc giây bên dưới là của bản cũ theo bài hát).
+Dùng bộ chữ Zoomies (2D phẳng, thân chữ là con vật/đồ vật trong bài) và bài `public/zoomies-song.mp3` (100 BPM, phách đầu 0,603s).
+| Đoạn | Thời gian | Nội dung |
+|---|---|---|
+| Intro | 0–5s | Tiêu đề "Zoom Zoom ABC" rơi từng chữ, A-O-X rơi xuống, vẫy rồi tan thành sao |
+| Điệp khúc 1/2/3 | 5–15s, 34–44s, 63–73s | Hàng 8 chữ sắp tới rơi xuống nhảy, điểm danh từng chữ |
+| A–H, I–P, Q–X | 15–34s, 44–63s, 73–92s | Mỗi chữ 1 ô nhịp: rơi xuống nảy → "Aa" → từ → vẫy → động tác → bật lên tan thành sao |
+| Y, Z | 92–97s | Bridge |
+| Điệp khúc cuối + "Zoom!" | 97–110s | Cả 26 chữ nhảy, pháo giấy, "See you soon!" |
+- Mốc đoạn bài hát: `SEC` trong `src/zoomies/data.ts`; từ, động tác, màu: `LETTERS` cùng file.
+- Ảnh tư thế: `public/zoomies/` (cắt bằng `node scripts/cut-zoomies.mjs [chữ]` từ `../zoomies/raw/zm_<chữ>.png`). Chữ chưa có ảnh (U, Z) tự hiện bản chữ tròn thay thế.
+- Muốn gắn nhạc: đổi `musicFile` thành `"zoomies-song.mp3"` (trong Studio hoặc `defaultZoomiesProps`).
+- Lệnh: `npm run render:zoomies:draft` (nháp) / `npm run render:zoomies` (1080p → `out/zoomies-abc.mp4`)

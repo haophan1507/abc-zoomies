@@ -1,0 +1,1190 @@
+{
+ "A": {
+  "stand": {
+   "file": "letters/actions/A_stand.png",
+   "w": 282,
+   "h": 341,
+   "comX": 138,
+   "cellBottom": 47
+  },
+  "blink": {
+   "file": "letters/actions/A_blink.png",
+   "w": 282,
+   "h": 341,
+   "comX": 137,
+   "cellBottom": 47
+  },
+  "wink": {
+   "file": "letters/actions/A_wink.png",
+   "w": 282,
+   "h": 341,
+   "comX": 137,
+   "cellBottom": 47
+  },
+  "jump": {
+   "file": "letters/actions/A_jump.png",
+   "w": 276,
+   "h": 367,
+   "comX": 135,
+   "cellBottom": 53
+  },
+  "spin": {
+   "file": "letters/actions/A_spin.png",
+   "w": 294,
+   "h": 352,
+   "comX": 160,
+   "cellBottom": 49
+  },
+  "wave": {
+   "file": "letters/actions/A_wave.png",
+   "w": 280,
+   "h": 338,
+   "comX": 132,
+   "cellBottom": 50
+  }
+ },
+ "B": {
+  "stand": {
+   "file": "letters/actions/B_stand.png",
+   "w": 339,
+   "h": 318,
+   "comX": 158,
+   "cellBottom": 55
+  },
+  "blink": {
+   "file": "letters/actions/B_blink.png",
+   "w": 339,
+   "h": 318,
+   "comX": 157,
+   "cellBottom": 55
+  },
+  "wink": {
+   "file": "letters/actions/B_wink.png",
+   "w": 339,
+   "h": 317,
+   "comX": 157,
+   "cellBottom": 55
+  },
+  "jump": {
+   "file": "letters/actions/B_jump.png",
+   "w": 342,
+   "h": 337,
+   "comX": 167,
+   "cellBottom": 67
+  },
+  "spin": {
+   "file": "letters/actions/B_spin.png",
+   "w": 353,
+   "h": 325,
+   "comX": 180,
+   "cellBottom": 62
+  },
+  "wave": {
+   "file": "letters/actions/B_wave.png",
+   "w": 308,
+   "h": 316,
+   "comX": 149,
+   "cellBottom": 61
+  }
+ },
+ "C": {
+  "stand": {
+   "file": "letters/actions/C_stand.png",
+   "w": 282,
+   "h": 321,
+   "comX": 119,
+   "cellBottom": 48
+  },
+  "blink": {
+   "file": "letters/actions/C_blink.png",
+   "w": 287,
+   "h": 321,
+   "comX": 119,
+   "cellBottom": 48
+  },
+  "wink": {
+   "file": "letters/actions/C_wink.png",
+   "w": 282,
+   "h": 321,
+   "comX": 119,
+   "cellBottom": 48
+  },
+  "jump": {
+   "file": "letters/actions/C_jump.png",
+   "w": 305,
+   "h": 364,
+   "comX": 147,
+   "cellBottom": 25
+  },
+  "spin": {
+   "file": "letters/actions/C_spin.png",
+   "w": 306,
+   "h": 334,
+   "comX": 152,
+   "cellBottom": 54
+  },
+  "wave": {
+   "file": "letters/actions/C_wave.png",
+   "w": 311,
+   "h": 317,
+   "comX": 146,
+   "cellBottom": 56
+  }
+ },
+ "D": {
+  "stand": {
+   "file": "letters/actions/D_stand.png",
+   "w": 305,
+   "h": 333,
+   "comX": 155,
+   "cellBottom": 54
+  },
+  "blink": {
+   "file": "letters/actions/D_blink.png",
+   "w": 305,
+   "h": 333,
+   "comX": 154,
+   "cellBottom": 54
+  },
+  "wink": {
+   "file": "letters/actions/D_wink.png",
+   "w": 305,
+   "h": 333,
+   "comX": 154,
+   "cellBottom": 54
+  },
+  "jump": {
+   "file": "letters/actions/D_jump.png",
+   "w": 334,
+   "h": 340,
+   "comX": 168,
+   "cellBottom": 70
+  },
+  "spin": {
+   "file": "letters/actions/D_spin.png",
+   "w": 318,
+   "h": 337,
+   "comX": 158,
+   "cellBottom": 62
+  },
+  "wave": {
+   "file": "letters/actions/D_wave.png",
+   "w": 302,
+   "h": 331,
+   "comX": 152,
+   "cellBottom": 63
+  }
+ },
+ "E": {
+  "stand": {
+   "file": "letters/actions/E_stand.png",
+   "w": 210,
+   "h": 364,
+   "comX": 97,
+   "cellBottom": 32
+  },
+  "blink": {
+   "file": "letters/actions/E_blink.png",
+   "w": 228,
+   "h": 365,
+   "comX": 104,
+   "cellBottom": 31
+  },
+  "wink": {
+   "file": "letters/actions/E_wink.png",
+   "w": 211,
+   "h": 364,
+   "comX": 97,
+   "cellBottom": 32
+  },
+  "jump": {
+   "file": "letters/actions/E_jump.png",
+   "w": 263,
+   "h": 359,
+   "comX": 137,
+   "cellBottom": 51
+  },
+  "spin": {
+   "file": "letters/actions/E_spin.png",
+   "w": 305,
+   "h": 362,
+   "comX": 158,
+   "cellBottom": 31
+  },
+  "wave": {
+   "file": "letters/actions/E_wave.png",
+   "w": 252,
+   "h": 357,
+   "comX": 137,
+   "cellBottom": 31
+  }
+ },
+ "F": {
+  "stand": {
+   "file": "letters/actions/F_stand.png",
+   "w": 293,
+   "h": 345,
+   "comX": 135,
+   "cellBottom": 47
+  },
+  "blink": {
+   "file": "letters/actions/F_blink.png",
+   "w": 293,
+   "h": 345,
+   "comX": 135,
+   "cellBottom": 47
+  },
+  "wink": {
+   "file": "letters/actions/F_wink.png",
+   "w": 293,
+   "h": 345,
+   "comX": 135,
+   "cellBottom": 47
+  },
+  "jump": {
+   "file": "letters/actions/F_jump.png",
+   "w": 304,
+   "h": 357,
+   "comX": 140,
+   "cellBottom": 50
+  },
+  "spin": {
+   "file": "letters/actions/F_spin.png",
+   "w": 316,
+   "h": 343,
+   "comX": 145,
+   "cellBottom": 50
+  },
+  "wave": {
+   "file": "letters/actions/F_wave.png",
+   "w": 290,
+   "h": 340,
+   "comX": 138,
+   "cellBottom": 50
+  }
+ },
+ "G": {
+  "stand": {
+   "file": "letters/actions/G_stand.png",
+   "w": 272,
+   "h": 325,
+   "comX": 131,
+   "cellBottom": 65
+  },
+  "blink": {
+   "file": "letters/actions/G_blink.png",
+   "w": 272,
+   "h": 325,
+   "comX": 132,
+   "cellBottom": 65
+  },
+  "wink": {
+   "file": "letters/actions/G_wink.png",
+   "w": 273,
+   "h": 325,
+   "comX": 131,
+   "cellBottom": 65
+  },
+  "jump": {
+   "file": "letters/actions/G_jump.png",
+   "w": 352,
+   "h": 342,
+   "comX": 175,
+   "cellBottom": 64
+  },
+  "spin": {
+   "file": "letters/actions/G_spin.png",
+   "w": 339,
+   "h": 332,
+   "comX": 175,
+   "cellBottom": 56
+  },
+  "wave": {
+   "file": "letters/actions/G_wave.png",
+   "w": 305,
+   "h": 320,
+   "comX": 163,
+   "cellBottom": 60
+  }
+ },
+ "H": {
+  "stand": {
+   "file": "letters/actions/H_stand.png",
+   "w": 257,
+   "h": 324,
+   "comX": 136,
+   "cellBottom": 60
+  },
+  "blink": {
+   "file": "letters/actions/H_blink.png",
+   "w": 257,
+   "h": 324,
+   "comX": 135,
+   "cellBottom": 60
+  },
+  "wink": {
+   "file": "letters/actions/H_wink.png",
+   "w": 258,
+   "h": 324,
+   "comX": 136,
+   "cellBottom": 60
+  },
+  "jump": {
+   "file": "letters/actions/H_jump.png",
+   "w": 305,
+   "h": 328,
+   "comX": 147,
+   "cellBottom": 74
+  },
+  "spin": {
+   "file": "letters/actions/H_spin.png",
+   "w": 314,
+   "h": 331,
+   "comX": 149,
+   "cellBottom": 54
+  },
+  "wave": {
+   "file": "letters/actions/H_wave.png",
+   "w": 307,
+   "h": 319,
+   "comX": 156,
+   "cellBottom": 58
+  }
+ },
+ "I": {
+  "stand": {
+   "file": "letters/actions/I_stand.png",
+   "w": 127,
+   "h": 347,
+   "comX": 63,
+   "cellBottom": 37
+  },
+  "blink": {
+   "file": "letters/actions/I_blink.png",
+   "w": 127,
+   "h": 347,
+   "comX": 63,
+   "cellBottom": 37
+  },
+  "wink": {
+   "file": "letters/actions/I_wink.png",
+   "w": 126,
+   "h": 347,
+   "comX": 62,
+   "cellBottom": 37
+  },
+  "jump": {
+   "file": "letters/actions/I_jump.png",
+   "w": 193,
+   "h": 326,
+   "comX": 97,
+   "cellBottom": 82
+  },
+  "spin": {
+   "file": "letters/actions/I_spin.png",
+   "w": 140,
+   "h": 338,
+   "comX": 70,
+   "cellBottom": 50
+  },
+  "wave": {
+   "file": "letters/actions/I_wave.png",
+   "w": 183,
+   "h": 350,
+   "comX": 95,
+   "cellBottom": 47
+  }
+ },
+ "J": {
+  "stand": {
+   "file": "letters/actions/J_stand.png",
+   "w": 192,
+   "h": 318,
+   "comX": 110,
+   "cellBottom": 56
+  },
+  "blink": {
+   "file": "letters/actions/J_blink.png",
+   "w": 191,
+   "h": 318,
+   "comX": 110,
+   "cellBottom": 56
+  },
+  "wink": {
+   "file": "letters/actions/J_wink.png",
+   "w": 192,
+   "h": 318,
+   "comX": 111,
+   "cellBottom": 56
+  },
+  "jump": {
+   "file": "letters/actions/J_jump.png",
+   "w": 235,
+   "h": 301,
+   "comX": 103,
+   "cellBottom": 88
+  },
+  "spin": {
+   "file": "letters/actions/J_spin.png",
+   "w": 201,
+   "h": 315,
+   "comX": 107,
+   "cellBottom": 67
+  },
+  "wave": {
+   "file": "letters/actions/J_wave.png",
+   "w": 209,
+   "h": 315,
+   "comX": 112,
+   "cellBottom": 67
+  }
+ },
+ "J2": {
+  "stand": {
+   "file": "letters/actions/J2_stand.png",
+   "w": 213,
+   "h": 365,
+   "comX": 128,
+   "cellBottom": 24
+  },
+  "blink": {
+   "file": "letters/actions/J2_blink.png",
+   "w": 244,
+   "h": 365,
+   "comX": 129,
+   "cellBottom": 24
+  },
+  "wink": {
+   "file": "letters/actions/J2_wink.png",
+   "w": 258,
+   "h": 380,
+   "comX": 122,
+   "cellBottom": 19
+  },
+  "jump": {
+   "file": "letters/actions/J2_jump.png",
+   "w": 214,
+   "h": 373,
+   "comX": 125,
+   "cellBottom": 40
+  },
+  "spin": {
+   "file": "letters/actions/J2_spin.png",
+   "w": 279,
+   "h": 384,
+   "comX": 133,
+   "cellBottom": 40
+  },
+  "wave": {
+   "file": "letters/actions/J2_wave.png",
+   "w": 228,
+   "h": 349,
+   "comX": 137,
+   "cellBottom": 42
+  }
+ },
+ "K": {
+  "stand": {
+   "file": "letters/actions/K_stand.png",
+   "w": 231,
+   "h": 296,
+   "comX": 100,
+   "cellBottom": 70
+  },
+  "blink": {
+   "file": "letters/actions/K_blink.png",
+   "w": 232,
+   "h": 296,
+   "comX": 101,
+   "cellBottom": 70
+  },
+  "wink": {
+   "file": "letters/actions/K_wink.png",
+   "w": 232,
+   "h": 296,
+   "comX": 101,
+   "cellBottom": 70
+  },
+  "jump": {
+   "file": "letters/actions/K_jump.png",
+   "w": 272,
+   "h": 335,
+   "comX": 129,
+   "cellBottom": 98
+  },
+  "spin": {
+   "file": "letters/actions/K_spin.png",
+   "w": 229,
+   "h": 295,
+   "comX": 102,
+   "cellBottom": 82
+  },
+  "wave": {
+   "file": "letters/actions/K_wave.png",
+   "w": 283,
+   "h": 285,
+   "comX": 139,
+   "cellBottom": 80
+  }
+ },
+ "L": {
+  "stand": {
+   "file": "letters/actions/L_stand.png",
+   "w": 202,
+   "h": 308,
+   "comX": 87,
+   "cellBottom": 54
+  },
+  "blink": {
+   "file": "letters/actions/L_blink.png",
+   "w": 202,
+   "h": 308,
+   "comX": 87,
+   "cellBottom": 54
+  },
+  "wink": {
+   "file": "letters/actions/L_wink.png",
+   "w": 202,
+   "h": 308,
+   "comX": 87,
+   "cellBottom": 54
+  },
+  "jump": {
+   "file": "letters/actions/L_jump.png",
+   "w": 258,
+   "h": 312,
+   "comX": 134,
+   "cellBottom": 98
+  },
+  "spin": {
+   "file": "letters/actions/L_spin.png",
+   "w": 204,
+   "h": 307,
+   "comX": 92,
+   "cellBottom": 79
+  },
+  "wave": {
+   "file": "letters/actions/L_wave.png",
+   "w": 257,
+   "h": 313,
+   "comX": 139,
+   "cellBottom": 74
+  }
+ },
+ "M": {
+  "stand": {
+   "file": "letters/actions/M_stand.png",
+   "w": 271,
+   "h": 296,
+   "comX": 133,
+   "cellBottom": 75
+  },
+  "blink": {
+   "file": "letters/actions/M_blink.png",
+   "w": 271,
+   "h": 296,
+   "comX": 133,
+   "cellBottom": 75
+  },
+  "wink": {
+   "file": "letters/actions/M_wink.png",
+   "w": 271,
+   "h": 296,
+   "comX": 133,
+   "cellBottom": 75
+  },
+  "jump": {
+   "file": "letters/actions/M_jump.png",
+   "w": 313,
+   "h": 308,
+   "comX": 152,
+   "cellBottom": 79
+  },
+  "spin": {
+   "file": "letters/actions/M_spin.png",
+   "w": 307,
+   "h": 318,
+   "comX": 164,
+   "cellBottom": 59
+  },
+  "wave": {
+   "file": "letters/actions/M_wave.png",
+   "w": 310,
+   "h": 295,
+   "comX": 156,
+   "cellBottom": 76
+  }
+ },
+ "N": {
+  "stand": {
+   "file": "letters/actions/N_stand.png",
+   "w": 233,
+   "h": 292,
+   "comX": 110,
+   "cellBottom": 75
+  },
+  "blink": {
+   "file": "letters/actions/N_blink.png",
+   "w": 233,
+   "h": 292,
+   "comX": 109,
+   "cellBottom": 75
+  },
+  "wink": {
+   "file": "letters/actions/N_wink.png",
+   "w": 233,
+   "h": 292,
+   "comX": 110,
+   "cellBottom": 75
+  },
+  "jump": {
+   "file": "letters/actions/N_jump.png",
+   "w": 289,
+   "h": 338,
+   "comX": 138,
+   "cellBottom": 67
+  },
+  "spin": {
+   "file": "letters/actions/N_spin.png",
+   "w": 272,
+   "h": 295,
+   "comX": 118,
+   "cellBottom": 70
+  },
+  "wave": {
+   "file": "letters/actions/N_wave.png",
+   "w": 298,
+   "h": 297,
+   "comX": 155,
+   "cellBottom": 70
+  }
+ },
+ "O": {
+  "stand": {
+   "file": "letters/actions/O_stand.png",
+   "w": 265,
+   "h": 294,
+   "comX": 132,
+   "cellBottom": 58
+  },
+  "blink": {
+   "file": "letters/actions/O_blink.png",
+   "w": 265,
+   "h": 294,
+   "comX": 132,
+   "cellBottom": 58
+  },
+  "wink": {
+   "file": "letters/actions/O_wink.png",
+   "w": 264,
+   "h": 294,
+   "comX": 132,
+   "cellBottom": 58
+  },
+  "jump": {
+   "file": "letters/actions/O_jump.png",
+   "w": 314,
+   "h": 286,
+   "comX": 156,
+   "cellBottom": 112
+  },
+  "spin": {
+   "file": "letters/actions/O_spin.png",
+   "w": 313,
+   "h": 296,
+   "comX": 160,
+   "cellBottom": 88
+  },
+  "wave": {
+   "file": "letters/actions/O_wave.png",
+   "w": 308,
+   "h": 297,
+   "comX": 164,
+   "cellBottom": 89
+  }
+ },
+ "P": {
+  "stand": {
+   "file": "letters/actions/P_stand.png",
+   "w": 211,
+   "h": 299,
+   "comX": 106,
+   "cellBottom": 48
+  },
+  "blink": {
+   "file": "letters/actions/P_blink.png",
+   "w": 212,
+   "h": 299,
+   "comX": 107,
+   "cellBottom": 48
+  },
+  "wink": {
+   "file": "letters/actions/P_wink.png",
+   "w": 212,
+   "h": 299,
+   "comX": 107,
+   "cellBottom": 48
+  },
+  "jump": {
+   "file": "letters/actions/P_jump.png",
+   "w": 256,
+   "h": 298,
+   "comX": 127,
+   "cellBottom": 101
+  },
+  "spin": {
+   "file": "letters/actions/P_spin.png",
+   "w": 202,
+   "h": 302,
+   "comX": 102,
+   "cellBottom": 79
+  },
+  "wave": {
+   "file": "letters/actions/P_wave.png",
+   "w": 233,
+   "h": 300,
+   "comX": 123,
+   "cellBottom": 79
+  }
+ },
+ "Q": {
+  "stand": {
+   "file": "letters/actions/Q_stand.png",
+   "w": 246,
+   "h": 290,
+   "comX": 128,
+   "cellBottom": 56
+  },
+  "blink": {
+   "file": "letters/actions/Q_blink.png",
+   "w": 246,
+   "h": 290,
+   "comX": 128,
+   "cellBottom": 56
+  },
+  "wink": {
+   "file": "letters/actions/Q_wink.png",
+   "w": 246,
+   "h": 290,
+   "comX": 128,
+   "cellBottom": 56
+  },
+  "jump": {
+   "file": "letters/actions/Q_jump.png",
+   "w": 283,
+   "h": 282,
+   "comX": 144,
+   "cellBottom": 105
+  },
+  "spin": {
+   "file": "letters/actions/Q_spin.png",
+   "w": 222,
+   "h": 289,
+   "comX": 116,
+   "cellBottom": 87
+  },
+  "wave": {
+   "file": "letters/actions/Q_wave.png",
+   "w": 286,
+   "h": 289,
+   "comX": 159,
+   "cellBottom": 90
+  }
+ },
+ "R": {
+  "stand": {
+   "file": "letters/actions/R_stand.png",
+   "w": 196,
+   "h": 310,
+   "comX": 90,
+   "cellBottom": 50
+  },
+  "blink": {
+   "file": "letters/actions/R_blink.png",
+   "w": 197,
+   "h": 310,
+   "comX": 90,
+   "cellBottom": 50
+  },
+  "wink": {
+   "file": "letters/actions/R_wink.png",
+   "w": 196,
+   "h": 310,
+   "comX": 90,
+   "cellBottom": 50
+  },
+  "jump": {
+   "file": "letters/actions/R_jump.png",
+   "w": 279,
+   "h": 299,
+   "comX": 143,
+   "cellBottom": 88
+  },
+  "spin": {
+   "file": "letters/actions/R_spin.png",
+   "w": 194,
+   "h": 313,
+   "comX": 87,
+   "cellBottom": 72
+  },
+  "wave": {
+   "file": "letters/actions/R_wave.png",
+   "w": 256,
+   "h": 317,
+   "comX": 138,
+   "cellBottom": 70
+  }
+ },
+ "S": {
+  "stand": {
+   "file": "letters/actions/S_stand.png",
+   "w": 221,
+   "h": 300,
+   "comX": 102,
+   "cellBottom": 52
+  },
+  "blink": {
+   "file": "letters/actions/S_blink.png",
+   "w": 220,
+   "h": 300,
+   "comX": 101,
+   "cellBottom": 52
+  },
+  "wink": {
+   "file": "letters/actions/S_wink.png",
+   "w": 197,
+   "h": 300,
+   "comX": 99,
+   "cellBottom": 52
+  },
+  "jump": {
+   "file": "letters/actions/S_jump.png",
+   "w": 245,
+   "h": 301,
+   "comX": 125,
+   "cellBottom": 98
+  },
+  "spin": {
+   "file": "letters/actions/S_spin.png",
+   "w": 193,
+   "h": 294,
+   "comX": 97,
+   "cellBottom": 78
+  },
+  "wave": {
+   "file": "letters/actions/S_wave.png",
+   "w": 250,
+   "h": 300,
+   "comX": 128,
+   "cellBottom": 77
+  }
+ },
+ "T": {
+  "stand": {
+   "file": "letters/actions/T_stand.png",
+   "w": 277,
+   "h": 275,
+   "comX": 138,
+   "cellBottom": 59
+  },
+  "blink": {
+   "file": "letters/actions/T_blink.png",
+   "w": 277,
+   "h": 275,
+   "comX": 138,
+   "cellBottom": 59
+  },
+  "wink": {
+   "file": "letters/actions/T_wink.png",
+   "w": 277,
+   "h": 275,
+   "comX": 138,
+   "cellBottom": 59
+  },
+  "jump": {
+   "file": "letters/actions/T_jump.png",
+   "w": 280,
+   "h": 292,
+   "comX": 149,
+   "cellBottom": 116
+  },
+  "spin": {
+   "file": "letters/actions/T_spin.png",
+   "w": 267,
+   "h": 293,
+   "comX": 134,
+   "cellBottom": 92
+  },
+  "wave": {
+   "file": "letters/actions/T_wave.png",
+   "w": 277,
+   "h": 279,
+   "comX": 137,
+   "cellBottom": 92
+  }
+ },
+ "U": {
+  "stand": {
+   "file": "letters/actions/U_stand.png",
+   "w": 278,
+   "h": 277,
+   "comX": 132,
+   "cellBottom": 63
+  },
+  "blink": {
+   "file": "letters/actions/U_blink.png",
+   "w": 208,
+   "h": 286,
+   "comX": 102,
+   "cellBottom": 54
+  },
+  "wink": {
+   "file": "letters/actions/U_wink.png",
+   "w": 311,
+   "h": 277,
+   "comX": 139,
+   "cellBottom": 63
+  },
+  "jump": {
+   "file": "letters/actions/U_jump.png",
+   "w": 289,
+   "h": 306,
+   "comX": 148,
+   "cellBottom": 112
+  },
+  "spin": {
+   "file": "letters/actions/U_spin.png",
+   "w": 343,
+   "h": 278,
+   "comX": 163,
+   "cellBottom": 96
+  },
+  "wave": {
+   "file": "letters/actions/U_wave.png",
+   "w": 301,
+   "h": 279,
+   "comX": 144,
+   "cellBottom": 86
+  }
+ },
+ "V": {
+  "stand": {
+   "file": "letters/actions/V_stand.png",
+   "w": 218,
+   "h": 288,
+   "comX": 111,
+   "cellBottom": 61
+  },
+  "blink": {
+   "file": "letters/actions/V_blink.png",
+   "w": 218,
+   "h": 288,
+   "comX": 111,
+   "cellBottom": 61
+  },
+  "wink": {
+   "file": "letters/actions/V_wink.png",
+   "w": 218,
+   "h": 288,
+   "comX": 111,
+   "cellBottom": 61
+  },
+  "jump": {
+   "file": "letters/actions/V_jump.png",
+   "w": 283,
+   "h": 288,
+   "comX": 143,
+   "cellBottom": 125
+  },
+  "spin": {
+   "file": "letters/actions/V_spin.png",
+   "w": 281,
+   "h": 282,
+   "comX": 137,
+   "cellBottom": 90
+  },
+  "wave": {
+   "file": "letters/actions/V_wave.png",
+   "w": 255,
+   "h": 294,
+   "comX": 139,
+   "cellBottom": 89
+  }
+ },
+ "W": {
+  "stand": {
+   "file": "letters/actions/W_stand.png",
+   "w": 243,
+   "h": 282,
+   "comX": 121,
+   "cellBottom": 49
+  },
+  "blink": {
+   "file": "letters/actions/W_blink.png",
+   "w": 244,
+   "h": 282,
+   "comX": 121,
+   "cellBottom": 49
+  },
+  "wink": {
+   "file": "letters/actions/W_wink.png",
+   "w": 243,
+   "h": 282,
+   "comX": 121,
+   "cellBottom": 49
+  },
+  "jump": {
+   "file": "letters/actions/W_jump.png",
+   "w": 302,
+   "h": 322,
+   "comX": 151,
+   "cellBottom": 92
+  },
+  "spin": {
+   "file": "letters/actions/W_spin.png",
+   "w": 288,
+   "h": 286,
+   "comX": 148,
+   "cellBottom": 92
+  },
+  "wave": {
+   "file": "letters/actions/W_wave.png",
+   "w": 281,
+   "h": 287,
+   "comX": 150,
+   "cellBottom": 92
+  }
+ },
+ "X": {
+  "stand": {
+   "file": "letters/actions/X_stand.png",
+   "w": 259,
+   "h": 302,
+   "comX": 116,
+   "cellBottom": 39
+  },
+  "blink": {
+   "file": "letters/actions/X_blink.png",
+   "w": 202,
+   "h": 302,
+   "comX": 98,
+   "cellBottom": 39
+  },
+  "wink": {
+   "file": "letters/actions/X_wink.png",
+   "w": 260,
+   "h": 302,
+   "comX": 116,
+   "cellBottom": 39
+  },
+  "jump": {
+   "file": "letters/actions/X_jump.png",
+   "w": 275,
+   "h": 289,
+   "comX": 132,
+   "cellBottom": 117
+  },
+  "spin": {
+   "file": "letters/actions/X_spin.png",
+   "w": 313,
+   "h": 296,
+   "comX": 153,
+   "cellBottom": 86
+  },
+  "wave": {
+   "file": "letters/actions/X_wave.png",
+   "w": 272,
+   "h": 302,
+   "comX": 125,
+   "cellBottom": 85
+  }
+ },
+ "Y": {
+  "stand": {
+   "file": "letters/actions/Y_stand.png",
+   "w": 243,
+   "h": 313,
+   "comX": 120,
+   "cellBottom": 39
+  },
+  "blink": {
+   "file": "letters/actions/Y_blink.png",
+   "w": 243,
+   "h": 313,
+   "comX": 120,
+   "cellBottom": 39
+  },
+  "wink": {
+   "file": "letters/actions/Y_wink.png",
+   "w": 262,
+   "h": 313,
+   "comX": 133,
+   "cellBottom": 39
+  },
+  "jump": {
+   "file": "letters/actions/Y_jump.png",
+   "w": 278,
+   "h": 317,
+   "comX": 150,
+   "cellBottom": 100
+  },
+  "spin": {
+   "file": "letters/actions/Y_spin.png",
+   "w": 277,
+   "h": 307,
+   "comX": 137,
+   "cellBottom": 73
+  },
+  "wave": {
+   "file": "letters/actions/Y_wave.png",
+   "w": 269,
+   "h": 318,
+   "comX": 140,
+   "cellBottom": 73
+  }
+ },
+ "Z": {
+  "stand": {
+   "file": "letters/actions/Z_stand.png",
+   "w": 218,
+   "h": 336,
+   "comX": 107,
+   "cellBottom": 26
+  },
+  "blink": {
+   "file": "letters/actions/Z_blink.png",
+   "w": 218,
+   "h": 336,
+   "comX": 107,
+   "cellBottom": 26
+  },
+  "wink": {
+   "file": "letters/actions/Z_wink.png",
+   "w": 218,
+   "h": 336,
+   "comX": 107,
+   "cellBottom": 26
+  },
+  "jump": {
+   "file": "letters/actions/Z_jump.png",
+   "w": 261,
+   "h": 313,
+   "comX": 131,
+   "cellBottom": 87
+  },
+  "spin": {
+   "file": "letters/actions/Z_stand.png",
+   "w": 218,
+   "h": 336,
+   "comX": 107,
+   "cellBottom": 26
+  },
+  "wave": {
+   "file": "letters/actions/Z_wave.png",
+   "w": 261,
+   "h": 345,
+   "comX": 136,
+   "cellBottom": 57
+  }
+ }
+}

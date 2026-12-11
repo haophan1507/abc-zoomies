@@ -1,0 +1,19 @@
+﻿# Dependencies
+node_modules/
+
+# Outputs (rendered video, logs)
+out/
+dist/
+*.log
+*.mp4
+*.mov
+*.webm
+
+# Secrets / env
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
