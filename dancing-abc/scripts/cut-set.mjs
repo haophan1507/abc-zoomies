@@ -94,7 +94,45 @@ function removeBackground(img, letter) {
     }
     for (const r of holes) for (const i of r) bg[i] = 1;
   }
+  restoreEyeWhites(img, bg);
   return bg;
+}
+
+// An eye drawn on the letter's edge has its white rim touching the paper, so the flood fill eats
+// the rim. Find pupils (small, round, near-black blobs) and give back white pixels around them.
+function restoreEyeWhites({ w, h, data }, bg) {
+  const N = w * h;
+  const isPupil = (p) => Math.max(data[p], data[p + 1], data[p + 2]) < 70;
+  const seen = new Uint8Array(N);
+  for (let s = 0; s < N; s++) {
+    if (seen[s] || bg[s] || !isPupil(s * 4)) continue;
+    const q = [s]; seen[s] = 1;
+    let x0 = w, y0 = h, x1 = 0, y1 = 0, sx = 0, sy = 0;
+    for (let k = 0; k < q.length && q.length < 4000; k++) {
+      const i = q[k], x = i % w, y = (i / w) | 0;
+      sx += x; sy += y; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) {
+        if (j < 0 || j >= N || seen[j] || bg[j] || !isPupil(j * 4)) continue;
+        seen[j] = 1; q.push(j);
+      }
+    }
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    if (q.length < 80 || q.length > 2500 || bw / bh > 1.6 || bh / bw > 1.6 || q.length / (bw * bh) < 0.55) continue;
+    // Real pupils carry a white sparkle inside their box; wheels and buttons do not.
+    let sparkle = false;
+    for (let y = y0; y <= y1 && !sparkle; y++)
+      for (let x = x0; x <= x1; x++) {
+        const i = y * w + x, p = i * 4;
+        if (!bg[i] && !seen[i] && isPureWhite(data[p], data[p + 1], data[p + 2])) { sparkle = true; break; }
+      }
+    if (!sparkle) continue;
+    const cx = sx / q.length, cy = sy / q.length, r = Math.max(bw, bh) / 2 + 10;
+    for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(h - 1, Math.ceil(cy + r)); y++)
+      for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(w - 1, Math.ceil(cx + r)); x++) {
+        const i = y * w + x, p = i * 4;
+        if (bg[i] && (x - cx) ** 2 + (y - cy) ** 2 <= r * r && isBgLike(data[p], data[p + 1], data[p + 2])) bg[i] = 0;
+      }
+  }
 }
 
 function components(bg, w, h) {

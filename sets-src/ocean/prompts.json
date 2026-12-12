@@ -167,6 +167,9 @@
   "unwatermark": true,
   "keepWatermark": [
    "A"
-  ]
+  ],
+  "minHole": {
+   "H": 900
+  }
  }
 }

@@ -55,14 +55,14 @@
    "file": "sets/ocean/B_wave.png",
    "w": 287,
    "h": 338,
-   "comX": 144,
+   "comX": 145,
    "cellBottom": 31
   },
   "jump": {
    "file": "sets/ocean/B_jump.png",
    "w": 281,
    "h": 341,
-   "comX": 140,
+   "comX": 141,
    "cellBottom": 26
   },
   "lean": {
@@ -76,14 +76,14 @@
    "file": "sets/ocean/B_spin.png",
    "w": 289,
    "h": 338,
-   "comX": 139,
+   "comX": 140,
    "cellBottom": 48
   },
   "action": {
    "file": "sets/ocean/B_action.png",
    "w": 325,
    "h": 340,
-   "comX": 164,
+   "comX": 165,
    "cellBottom": 47
   }
  },
@@ -171,7 +171,7 @@
    "file": "sets/ocean/D_action.png",
    "w": 280,
    "h": 297,
-   "comX": 131,
+   "comX": 132,
    "cellBottom": 47
   }
  },
@@ -224,14 +224,14 @@
    "file": "sets/ocean/F_stand.png",
    "w": 287,
    "h": 317,
-   "comX": 128,
+   "comX": 129,
    "cellBottom": 32
   },
   "wave": {
    "file": "sets/ocean/F_wave.png",
    "w": 289,
    "h": 317,
-   "comX": 131,
+   "comX": 132,
    "cellBottom": 32
   },
   "jump": {
@@ -245,14 +245,14 @@
    "file": "sets/ocean/F_lean.png",
    "w": 305,
    "h": 316,
-   "comX": 128,
+   "comX": 129,
    "cellBottom": 48
   },
   "spin": {
    "file": "sets/ocean/F_spin.png",
    "w": 288,
    "h": 319,
-   "comX": 127,
+   "comX": 128,
    "cellBottom": 48
   },
   "action": {
@@ -333,7 +333,7 @@
    "file": "sets/ocean/H_lean.png",
    "w": 307,
    "h": 340,
-   "comX": 141,
+   "comX": 140,
    "cellBottom": 48
   },
   "spin": {
@@ -546,7 +546,7 @@
    "file": "sets/ocean/M_jump.png",
    "w": 282,
    "h": 337,
-   "comX": 145,
+   "comX": 144,
    "cellBottom": 15
   },
   "lean": {
@@ -560,7 +560,7 @@
    "file": "sets/ocean/M_spin.png",
    "w": 289,
    "h": 333,
-   "comX": 138,
+   "comX": 139,
    "cellBottom": 36
   },
   "action": {
@@ -1007,7 +1007,7 @@
    "file": "sets/ocean/W_action.png",
    "w": 298,
    "h": 358,
-   "comX": 144,
+   "comX": 143,
    "cellBottom": 47
   }
  },
