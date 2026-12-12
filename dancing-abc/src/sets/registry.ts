@@ -5,12 +5,14 @@ import { bubble } from "./bubble/set";
 import { crayon } from "./crayon/set";
 import { jelly } from "./jelly/set";
 import { neon } from "./neon/set";
+import { ocean } from "./ocean/set";
 import { pixel } from "./pixel/set";
 import { rainbow } from "./rainbow/set";
 import { zoomies } from "./zoomies/set";
 
 export const SETS: SetDef[] = [
   zoomies,
+  ocean,
   neon,
   pixel,
   jelly,
