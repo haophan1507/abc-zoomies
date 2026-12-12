@@ -21,8 +21,8 @@ export const metrics: FontMetrics = {
           48
         ],
         "hips": [
-          -12.5,
-          12
+          -21,
+          21
         ]
       }
     },
@@ -61,8 +61,8 @@ export const metrics: FontMetrics = {
           53.5
         ],
         "hips": [
-          -1.5,
-          12
+          -13,
+          13
         ]
       }
     },
@@ -81,8 +81,8 @@ export const metrics: FontMetrics = {
           48
         ],
         "hips": [
-          -28,
-          -6.5
+          -15.5,
+          10.5
         ]
       }
     },
@@ -141,8 +141,8 @@ export const metrics: FontMetrics = {
           48
         ],
         "hips": [
-          -12,
-          14
+          -13.5,
+          12.5
         ]
       }
     },
@@ -161,7 +161,7 @@ export const metrics: FontMetrics = {
           48
         ],
         "hips": [
-          -20.5,
+          -20,
           19
         ]
       }
@@ -182,7 +182,7 @@ export const metrics: FontMetrics = {
         ],
         "hips": [
           -11,
-          -4.5
+          8
         ]
       }
     },
@@ -201,8 +201,8 @@ export const metrics: FontMetrics = {
           48
         ],
         "hips": [
-          -19.5,
-          6
+          -14.5,
+          11.5
         ]
       }
     },
@@ -222,7 +222,7 @@ export const metrics: FontMetrics = {
         ],
         "hips": [
           -18,
-          16
+          17.5
         ]
       }
     },
@@ -237,12 +237,12 @@ export const metrics: FontMetrics = {
         "arms": [
           -20.5,
           48,
-          2,
-          48
+          24,
+          53
         ],
         "hips": [
-          -4.5,
-          7.5
+          -11.5,
+          14.5
         ]
       }
     },
@@ -282,7 +282,7 @@ export const metrics: FontMetrics = {
         ],
         "hips": [
           -20.5,
-          6.5
+          18.5
         ]
       }
     },
@@ -301,8 +301,8 @@ export const metrics: FontMetrics = {
           48
         ],
         "hips": [
-          -6,
-          6
+          -13,
+          13
         ]
       }
     },
@@ -341,8 +341,8 @@ export const metrics: FontMetrics = {
           48
         ],
         "hips": [
-          0,
-          20
+          -13,
+          13
         ]
       }
     },
@@ -362,7 +362,7 @@ export const metrics: FontMetrics = {
         ],
         "hips": [
           -19.5,
-          11
+          19
         ]
       }
     },
@@ -381,8 +381,8 @@ export const metrics: FontMetrics = {
           48
         ],
         "hips": [
-          -15,
-          9
+          -12.5,
+          13.5
         ]
       }
     },
@@ -402,7 +402,7 @@ export const metrics: FontMetrics = {
         ],
         "hips": [
           -11.5,
-          -5
+          7.5
         ]
       }
     },
@@ -421,8 +421,8 @@ export const metrics: FontMetrics = {
           48
         ],
         "hips": [
-          -16,
-          9.5
+          -13,
+          13
         ]
       }
     },
@@ -441,7 +441,7 @@ export const metrics: FontMetrics = {
           48
         ],
         "hips": [
-          -10.5,
+          -12.5,
           13.5
         ]
       }
@@ -461,7 +461,7 @@ export const metrics: FontMetrics = {
           48
         ],
         "hips": [
-          -21,
+          -18,
           18
         ]
       }
@@ -481,8 +481,8 @@ export const metrics: FontMetrics = {
           48
         ],
         "hips": [
-          -13.5,
-          12
+          -20.5,
+          19.5
         ]
       }
     },
@@ -497,8 +497,8 @@ export const metrics: FontMetrics = {
         "arms": [
           -17.5,
           48,
-          10.5,
-          48
+          12,
+          46
         ],
         "hips": [
           -16,
@@ -521,8 +521,8 @@ export const metrics: FontMetrics = {
           48
         ],
         "hips": [
-          -22,
-          -6.5
+          -13.5,
+          12.5
         ]
       }
     }

@@ -109,4 +109,22 @@ describe("measureAnchors", () => {
     expect(isInk(m, anchors.arms[2] - 0.3, anchors.arms[3])).toBe(true);
     expect(anchors.arms[2]).toBeGreaterThan(anchors.arms[0]);
   });
+
+  test("bouncy M: a stem that stops just above the floor still gets a leg", () => {
+    // left stem ends at y=78, right stem reaches the baseline
+    const m = paint(blank(), (x, y) => inRect(-34, 6, -20, 78)(x, y) || inRect(20, 6, 34, 84)(x, y) || inRect(-34, 6, 34, 22)(x, y));
+    const { anchors } = measureAnchors(m);
+    expect(anchors.hips[0]).toBeGreaterThanOrEqual(-34);
+    expect(anchors.hips[0]).toBeLessThanOrEqual(-20);
+    expect(anchors.hips[1]).toBeGreaterThanOrEqual(20);
+    expect(anchors.hips[1]).toBeLessThanOrEqual(34);
+  });
+
+  test("C whose lower bowl only just crosses the center: the right arm goes on the outer terminal", () => {
+    // stem, top bar, a lower bowl ending at x=1, and a terminal on the right from y=62
+    const m = paint(blank(), (x, y) => inRect(-30, 6, -14, 84)(x, y) || inRect(-30, 6, 28, 20)(x, y) || inRect(-30, 56, 1, 84)(x, y) || inRect(10, 62, 28, 84)(x, y));
+    const { anchors } = measureAnchors(m);
+    expect(anchors.arms[2]).toBeGreaterThan(10);
+    expect(isInk(m, anchors.arms[2], anchors.arms[3])).toBe(true);
+  });
 });

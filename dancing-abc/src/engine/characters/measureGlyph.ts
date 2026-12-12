@@ -19,18 +19,24 @@ export const FACE_COVER = 0.75;
 const ARM_Y = 48;
 const ARM_INSET = 1.5;
 const HIP_Y = BASELINE - 2;
+const FLOOR_BAND = BASELINE - 8;
 
 const r2 = (v: number) => Math.round(v * 2) / 2;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
-/** Ink runs [x0, x1] (character units) on the row nearest y. */
-const runs = (m: Mask, y: number): [number, number][] => {
-  const j = Math.floor((y - m.oy) * m.px);
-  if (j < 0 || j >= m.h) return [];
+/** Ink runs [x0, x1] (character units) on the row nearest y, or across every row from y to yEnd (a column counts if any of them has ink). */
+const runs = (m: Mask, y: number, yEnd = y): [number, number][] => {
+  const j0 = Math.max(0, Math.floor((y - m.oy) * m.px));
+  const j1 = Math.min(m.h - 1, Math.floor((yEnd - m.oy) * m.px));
+  if (j0 > j1) return [];
+  const colOn = (i: number) => {
+    for (let j = j0; j <= j1; j++) if (m.ink[j * m.w + i] === 1) return true;
+    return false;
+  };
   const out: [number, number][] = [];
   let start = -1;
   for (let i = 0; i <= m.w; i++) {
-    const on = i < m.w && m.ink[j * m.w + i] === 1;
+    const on = i < m.w && colOn(i);
     if (on && start < 0) start = i;
     if (!on && start >= 0) {
       out.push([m.ox + start / m.px, m.ox + i / m.px]);
@@ -51,6 +57,7 @@ export const measureAnchors = (m: Mask): { anchors: Anchors; faceFits: boolean }
         x1 = Math.max(x1, i + 1);
       }
   const cx = m.ox + (x0 + x1) / 2 / m.px;
+  const halfInk = (x1 - x0) / 2 / m.px;
 
   // face: the biggest scale (1 down to FACE_MIN) at which the face's footprint lies mostly on ink;
   // among the spots that qualify, the best covered, then nearest the ink center, then the highest
@@ -107,12 +114,16 @@ export const measureAnchors = (m: Mask): { anchors: Anchors; faceFits: boolean }
 
   // arms: outermost ink on each side at shoulder height, else on the nearest row in 38..60 that has some
   const arm = (side: -1 | 1): [number, number] => {
-    for (let dy = 0; dy <= 12; dy += 0.5)
+    // the shoulder must sit well out on its side: a stroke edge only just past the center (the inside of
+    // a C's lower bowl) would hide the arm behind the body
+    const reach = 0.25 * halfInk;
+    for (let dy = 0; dy <= 20; dy += 0.5)
       for (const y of dy === 0 ? [ARM_Y] : [ARM_Y + dy, ARM_Y - dy]) {
-        if (y < 38 || y > 60) continue;
-        const rs = runs(m, y).filter(([a, b]) => (side < 0 ? a < cx : b > cx));
+        if (y < 38 || y > 68 || (dy > 12 && y < ARM_Y)) continue;
+        const rs = runs(m, y);
         if (rs.length === 0) continue;
         const x = side < 0 ? rs[0][0] + ARM_INSET : rs[rs.length - 1][1] - ARM_INSET;
+        if (side * (x - cx) < reach) continue;
         return [r2(x), y];
       }
     // nothing on that side of the center (L, J): the outer edge of the stroke at shoulder height
@@ -124,7 +135,8 @@ export const measureAnchors = (m: Mask): { anchors: Anchors; faceFits: boolean }
   const [rx, ry] = arm(1);
 
   // hips: on the strokes that reach the floor
-  const floor = runs(m, HIP_Y);
+  // strokes that reach the floor, or stop just above it (bouncy fonts lift a stem a little)
+  const floor = runs(m, FLOOR_BAND, HIP_Y);
   let hips: [number, number];
   if (floor.length >= 2) {
     const c = (r: [number, number]) => (r[0] + r[1]) / 2;
