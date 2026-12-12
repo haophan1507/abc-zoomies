@@ -14,6 +14,7 @@ npm run song -- <file.mp3> --id <songId> --lyrics <lyrics.txt>
 
 **2. Kiểm tra và sửa tay:** `npm run dev`, mở `Song-<songId>-<setId>`, bật `showCues`. Câu máy đoán hiện nền đỏ. Sửa thẳng trong `src/songs/<songId>.json`:
 - `start` (giây) của từng câu, `letter`, `word`; sửa xong thì xoá `"status": "guess"`.
+- Máy nhận ra các kiểu câu của chữ: "A is for apple", "A goes…", và "A, A, apple…" (đọc tên chữ hai ba lần rồi tới từ). Chữ nào máy nghe sai tên thì lời sẽ kéo lại đúng chỗ; bảng báo cáo ghi rõ từng chỗ đã sửa hoặc chèn.
 - 3 loại câu: `recite` (đọc liền A→Z), `letter` (câu của một chữ), `group` (câu chung, ví dụ "Let's all shout…").
 - Ép kiểu cảnh cho một câu: thêm `"scene": "slide"`.
 

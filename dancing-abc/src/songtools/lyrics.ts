@@ -20,7 +20,11 @@ export const parseLyrics = (text: string): Lyric[] =>
       const tokens = norm(line).split(" ").filter(Boolean);
       const out: Lyric = { text: line, tokens };
       const m = /^([A-Za-z])[\s,.:–—-]+(?:is\s+for|goes|go)\s+["“‘']?([A-Za-z][A-Za-z’'-]*)/.exec(line);
-      if (m) {
+      const rep = /^([A-Za-z])(?:[\s,.!–—-]+\1){1,2}[\s,.!–—-]+["“‘']?([A-Za-z][A-Za-z’'-]*)/i.exec(line);
+      if (rep && !m) {
+        out.letter = rep[1].toUpperCase();
+        out.word = rep[2].toLowerCase().replace(/[’']/g, "'");
+      } else if (m) {
         out.letter = m[1].toUpperCase();
         out.word = m[2].toLowerCase().replace(/[’']/g, "'");
       } else if (tokens.length >= 5 && tokens.every((t) => /^[a-z]$/.test(t))) out.recite = true;

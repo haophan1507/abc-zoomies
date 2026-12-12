@@ -108,12 +108,13 @@ describe("lyrics alignment (small cases)", () => {
     expect(similarity(["a", "b"], ["a", "b"])).toBe(1);
     expect(similarity(["a", "b", "c"], ["x", "y", "z"])).toBe(0);
   });
-  test("a letter the transcript lost inside a double-length line is inserted as a guess", () => {
+  test("a letter the transcript lost inside a double-length line is inserted where its words are heard", () => {
     const text = "P goes pop like a bright bubble gum mmm nnn wick and now beat the drum R goes run as fast as you can";
     const w: Word[] = text.split(" ").map((t, k) => ({ text: t, start: k * 0.4, end: k * 0.4 + 0.3 }));
     const r = buildSongMap({ words: w, bpm: 150, firstBeatSec: 0, endSec: 10, audio: "x", lyricsText: "P goes pop, like a bright bubble gum\nQ goes quick, and now beat the drum\nR goes run, as fast as you can" });
     const q = letters(r.map).find((l) => l.letter === "Q")!;
-    expect(q).toMatchObject({ word: "quick", status: "guess" });
+    expect(q).toMatchObject({ word: "quick" });
+    expect(q.status).toBeUndefined(); // the words around the lost name match the sheet
     expect(q.start).toBeCloseTo(3.2, 1);
     expect(r.notes.some((n) => n.kind === "inserted")).toBe(true);
   });

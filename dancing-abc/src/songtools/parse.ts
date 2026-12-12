@@ -6,8 +6,16 @@ export type Word = { text: string; start: number; end: number };
 /** a song line plus where it came from: [from, to) word indexes and the words as heard */
 export type Draft = SongLine & { end: number; from: number; to: number; heard: string };
 
-export const wordsOf = (raw: { words: { text: string; startInSeconds: number; endInSeconds: number }[] }): Word[] =>
-  raw.words.map((w) => ({ text: w.text.trim(), start: w.startInSeconds, end: w.endInSeconds }));
+export const wordsOf = (raw: { words: { text: string; startInSeconds: number; endInSeconds: number }[] }): Word[] => {
+  const out: Word[] = [];
+  for (const w of raw.words) {
+    const word = { text: w.text.trim(), start: w.startInSeconds, end: w.endInSeconds };
+    // the transcriber works in overlapping chunks and may say a stretch twice: when time jumps back, the later take wins
+    while (out.length && out[out.length - 1].start >= word.start) out.pop();
+    out.push(word);
+  }
+  return out;
+};
 
 /** lower case, no punctuation, no curly quotes */
 export const norm = (s: string): string =>
@@ -29,8 +37,14 @@ const SUBJECTS = new Set("it he she that this who what where there here everybod
 
 type Anchor = { at: number; letter: string; word: string; wordAt: number };
 
-/** "<letter> is for <word>" or "<letter> goes <word>" starting at token k */
+/** "<letter> is for <word>", "<letter> goes <word>" or "<letter>, <letter>, <word>" starting at token k */
 const anchorAt = (t: string[], k: number): Anchor | null => {
+  // "QQ Queen", "A-A apple": the doubled name glued into one token; the word must then start with that letter ("mm good" is no line)
+  const glued = /^([a-z])(?: ?\1){1,2}$/.exec(t[k] ?? "");
+  if (glued) {
+    const word = t[k + 1] ?? "";
+    return word.length > 1 && word[0] === glued[1] ? { at: k, letter: glued[1].toUpperCase(), word: word.split(" ")[0], wordAt: k + 1 } : null;
+  }
   // the transcriber may glue the start into one token: "D-goes", "E-is", "A-is-for"
   const m = /^([a-z])(?: (is for|is|goes|go))?$/.exec(t[k] ?? "");
   if (!m) return null;
@@ -39,6 +53,12 @@ const anchorAt = (t: string[], k: number): Anchor | null => {
   else if (m[2] === "is") w = t[k + 1] === "for" ? k + 2 : -1;
   else if (t[k + 1] === "is" && t[k + 2] === "for") w = k + 3;
   else if (t[k + 1] === "goes" || t[k + 1] === "go") w = k + 2;
+  else if (!m[2]) {
+    // "A, A, apple": the letter name two or three times, then its word
+    let e = k + 1;
+    while (t[e] === t[k]) e++;
+    if (e - k >= 2 && e - k <= 3 && (t[e] ?? "").length > 1) w = e;
+  }
   if (w < 0 || w >= t.length || !t[w]) return null;
   return { at: k, letter: m[1].toUpperCase(), word: t[w].split(" ")[0], wordAt: w };
 };
@@ -53,6 +73,7 @@ export const splitLines = (words: Word[], beatSec: number): Draft[] => {
     if (!a) continue;
     anchors.set(k, a);
     for (let j = k; j <= a.wordAt; j++) inAnchor[j] = true;
+    k = a.wordAt;
   }
 
   // recitals: runs of single letters
