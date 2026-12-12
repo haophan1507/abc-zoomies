@@ -231,13 +231,15 @@ export const GlyphBody: React.FC<BodyProps> = (p) => {
       return (
         <>
           <radialGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" cx={0} cy={GLYPH_TOP + GLYPH_H / 2} r={Math.max(box.hw, GLYPH_H / 2) * 1.15}>
-            <stop offset="0%" stopColor={mix(color, "#FFFFFF", 0.5)} stopOpacity={0.45} />
-            <stop offset="55%" stopColor={color} stopOpacity={0.45} />
-            <stop offset="75%" stopColor="#7FE7FF" stopOpacity={0.55} />
-            <stop offset="88%" stopColor="#FF9BE0" stopOpacity={0.6} />
-            <stop offset="100%" stopColor="#FFF27A" stopOpacity={0.7} />
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity={0.35} />
+            <stop offset="55%" stopColor="#FFFFFF" stopOpacity={0} />
+            <stop offset="75%" stopColor="#7FE7FF" stopOpacity={0.4} />
+            <stop offset="88%" stopColor="#FF9BE0" stopOpacity={0.45} />
+            <stop offset="100%" stopColor="#FFF27A" stopOpacity={0.55} />
           </radialGradient>
-          <Shape {...s} fill={`url(#${id}-g)`} stroke={mix(color, "#000000", 0.15)} strokeWidth={Math.max(ow, 1) * 1.8} />
+          {/* an almost opaque soap-film body with a thin rim, so counters read as holes; iridescence on top */}
+          <Shape {...s} fill={mix(color, "#FFFFFF", 0.4)} fillOpacity={0.9} stroke={mix(color, "#000000", 0.2)} strokeWidth={Math.max(ow, 1) * 1.5} />
+          <Shape {...s} fill={`url(#${id}-g)`} />
           <Shine {...p} op={0.85} />
         </>
       );
