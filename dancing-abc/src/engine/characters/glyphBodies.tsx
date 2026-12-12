@@ -257,12 +257,16 @@ export const GlyphBody: React.FC<BodyProps> = (p) => {
       );
     case "pixel": {
       // bevel: a light edge on the top-left of every stroke, darker shade on the bottom-right
-      const b = GLYPH_H / PIXEL_H / 4;
+      const u = GLYPH_H / PIXEL_H;
+      const b = u / 4;
       return (
         <>
           <Outlined {...s} fill={mix(color, "#000000", 0.25)} />
+          {/* clipPath children must be bare shapes: a <g> (what Shape returns) makes the clip empty */}
           <clipPath id={`${id}-clip`}>
-            <Shape {...s} />
+            {(PIXEL_FONT[s.upper] ?? PIXEL_FONT.A).flatMap((r, j) =>
+              [...r].map((ch, i) => (ch === "#" ? <rect key={`${i}-${j}`} x={-box.hw + i * u} y={GLYPH_TOP + j * u} width={u + 0.3} height={u + 0.3} /> : null)),
+            )}
           </clipPath>
           <g clipPath={`url(#${id}-clip)`}>
             <Shape {...s} fill={mix(color, "#FFFFFF", 0.45)} dx={-b} dy={-b} />
