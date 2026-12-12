@@ -161,7 +161,8 @@
    "B": 2
   },
   "keepHoles": [
-   "F"
+   "F",
+   "Z"
   ],
   "unwatermark": true,
   "keepWatermark": [
