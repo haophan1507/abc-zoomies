@@ -1,0 +1,15 @@
+// Pose names and cross-fade scheduling for the Zoomies letter characters (moved verbatim).
+import { clamp01 } from "./motion";
+
+export const POSES = ["stand", "wave", "jump", "lean", "spin", "action"] as const;
+export type PoseName = (typeof POSES)[number];
+
+export type Sched = [number, PoseName][];
+export type Look = { pose: PoseName; prev: PoseName; fade: number };
+export const XF = 0.2; // beats of cross-fade between poses
+export const poseAt = (s: Sched, b: number): Look => {
+  let i = 0;
+  for (let k = 0; k < s.length; k++) if (b >= s[k][0]) i = k;
+  return { pose: s[i][1], prev: i > 0 ? s[i - 1][1] : s[i][1], fade: i > 0 ? clamp01((b - s[i][0]) / XF) : 1 };
+};
+export const still = (pose: PoseName): Look => ({ pose, prev: pose, fade: 1 });
