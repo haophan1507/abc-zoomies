@@ -1,0 +1,76 @@
+// The original Sprout ABC backdrop: sky gradient, slow sunburst, beat pulse, floating music notes and a
+// warm stage floor. Same look as components/Background, but driven by the engine's beat prop.
+import React from "react";
+import { AbsoluteFill, random } from "remotion";
+import { theme } from "../../theme";
+
+const W = 1920;
+const H = 1080;
+const NOTE_COUNT = 9;
+
+const Note: React.FC<{ i: number; beat: number }> = ({ i, beat }) => {
+  const x0 = random(`nx${i}`) * W;
+  const speed = 0.012 + random(`ns${i}`) * 0.01; // screen heights per beat
+  const phase = random(`np${i}`);
+  const p = (phase + beat * speed) % 1;
+  const y = H + 80 - p * (H + 200);
+  const x = x0 + Math.sin(beat * 0.9 + i) * 40;
+  const rot = Math.sin(beat * 0.7 + i * 2) * 18;
+  const color = theme.letterColors[i % theme.letterColors.length];
+  return (
+    <svg
+      width={70}
+      height={90}
+      viewBox="0 0 70 90"
+      style={{ position: "absolute", left: x, top: y, rotate: `${rot}deg`, opacity: 0.55 }}
+    >
+      <path d="M24 10 L62 2 L62 58" stroke={color} strokeWidth={7} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M24 10 L24 68" stroke={color} strokeWidth={7} strokeLinecap="round" />
+      <ellipse cx={14} cy={70} rx={13} ry={10} fill={color} />
+      <ellipse cx={52} cy={60} rx={13} ry={10} fill={color} />
+    </svg>
+  );
+};
+
+export const Background: React.FC<{ beat: number; color: string }> = ({ beat }) => {
+  const f = beat - Math.floor(beat);
+  const pulse = beat >= 0 ? Math.exp(-f * 5) : 0;
+  return (
+    <AbsoluteFill
+      style={{ background: `linear-gradient(180deg, ${theme.colors.skyTop} 0%, ${theme.colors.skyBottom} 100%)` }}
+    >
+      <AbsoluteFill
+        style={{
+          background:
+            "repeating-conic-gradient(from 0deg at 50% 62%, rgba(255,255,255,0.13) 0deg 10deg, rgba(255,255,255,0) 10deg 20deg)",
+          rotate: `${beat * 1.5}deg`,
+          scale: 1.9,
+        }}
+      />
+      <AbsoluteFill
+        style={{
+          background: "radial-gradient(circle at 50% 60%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 55%)",
+          opacity: 0.18 + 0.22 * pulse,
+        }}
+      />
+      {Array.from({ length: NOTE_COUNT }, (_, i) => (
+        <Note key={i} i={i} beat={beat} />
+      ))}
+      <div
+        style={{
+          position: "absolute",
+          left: -200,
+          width: W + 400,
+          top: 900,
+          height: 600,
+          borderRadius: "50%",
+          background: `radial-gradient(ellipse at 50% 20%, ${theme.colors.stage} 0%, ${theme.colors.stageEdge} 70%)`,
+          boxShadow: `0 -6px 0 ${theme.colors.white}`,
+        }}
+      />
+      <AbsoluteFill
+        style={{ background: "radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 60%, rgba(43,35,80,0.28) 100%)" }}
+      />
+    </AbsoluteFill>
+  );
+};
