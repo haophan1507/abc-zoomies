@@ -70,11 +70,24 @@ export const splitLines = (words: Word[], beatSec: number): Draft[] => {
     return g !== null && (seen.get(g) ?? 0) > 1;
   };
 
+  // usual length of a line = median distance between neighbouring "X is for" starts
+  const at = [...anchors.keys()].map((k) => words[k].start);
+  const gaps = at.slice(1).map((v, k) => v - at[k]).sort((a, b) => a - b);
+  const typical = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 8 * beatSec;
+  /** "<something> is for <word>" where the letter name was not understood */
+  const lostAnchor = (k: number) => !anchors.has(k) && !inAnchor[k] && t[k + 1] === "is" && t[k + 2] === "for" && k + 3 < n;
+
   // line starts
-  type Start = { at: number; kind: "recite" | "letter" | "group" };
+  type Start = { at: number; kind: "recite" | "letter" | "group"; lost?: boolean };
   const starts: Start[] = [];
   let open: Start["kind"] | null = null;
+  let openAt = 0;
   for (let k = 0; k < n; k++) {
+    if (lostAnchor(k)) {
+      starts.push({ at: k, kind: (open = "group"), lost: true });
+      openAt = words[k].start;
+      continue;
+    }
     if (reciteStart.has(k)) {
       starts.push({ at: k, kind: (open = "recite") });
       k = reciteStart.get(k)! - 1;
@@ -82,11 +95,14 @@ export const splitLines = (words: Word[], beatSec: number): Draft[] => {
     }
     if (anchors.has(k)) {
       starts.push({ at: k, kind: (open = "letter") });
+      openAt = words[k].start;
       k = anchors.get(k)!.wordAt;
       continue;
     }
     const afterRecite = open === "recite";
-    if (open !== "group" && (afterRecite || open === null || repeated(k))) starts.push({ at: k, kind: (open = "group") });
+    // a tag line may only cut a letter line once most of a usual line has gone by ("C is for cat, meow meow meow | Let's all shout…")
+    const roomy = open !== "letter" || words[k].start >= openAt + 0.85 * typical;
+    if (open !== "group" && (afterRecite || open === null || (repeated(k) && roomy))) starts.push({ at: k, kind: (open = "group") });
   }
 
   let lines: Draft[] = starts.map((s, j) => {
@@ -111,7 +127,7 @@ export const splitLines = (words: Word[], beatSec: number): Draft[] => {
       const a = anchors.get(s.at)!;
       return { kind: "letter", letter: a.letter, word: a.word, text: heard, ...common };
     }
-    return { kind: "group", text: heard, ...common };
+    return { kind: "group", text: heard, ...common, ...(s.lost ? { status: "guess" as const } : {}) };
   });
 
   // a very short group is not a line of its own

@@ -5,7 +5,7 @@ import fixture from "./fixtures/zoomies-theme.transcript.json";
 
 const words = wordsOf(fixture);
 const lines = splitLines(words, 0.4);
-const letterLines = lines.filter((l) => l.kind === "letter") as (LetterLine & { start: number })[];
+const letterLines = lines.filter((l) => l.kind === "letter") as (LetterLine & { end: number })[];
 
 describe("song parse (real transcript of the sample song)", () => {
   test("finds the A–Z recital at the top and spreads all 26 names over it", () => {
@@ -34,6 +34,14 @@ describe("song parse (real transcript of the sample song)", () => {
     expect(letterLines.filter((l) => "ABC".includes(l.letter) && l.status === "guess").map((l) => l.start)).toEqual([122.06, 157.36]));
   test("the shout line is a group, five times", () =>
     expect(lines.filter((l) => l.kind === "group" && /shout/.test((l as GroupLine).text))).toHaveLength(5));
+  test("a chorus letter line keeps its sound effects; the tag line starts at 'Let's'", () => {
+    const c = lines.find((l) => l.kind === "letter" && l.start > 19 && l.start < 20)!;
+    expect(c.heard).toBe("C is for cat meow meow meow");
+    expect(lines[lines.indexOf(c) + 1]).toMatchObject({ kind: "group", start: 22.76 });
+    expect(letterLines.filter((l) => l.letter === "A").every((l) => l.end - l.start > 2.8)).toBe(true);
+  });
+  test("'<unclear> is for …' still starts a line, flagged as a guess", () =>
+    expect(lines.find((l) => l.start > 128 && l.start < 129)).toMatchObject({ kind: "group", status: "guess" }));
   test("the word is the one after 'is for' / 'goes'", () => {
     expect(letterLines.find((l) => l.letter === "D")!.word).toBe("dine");
     expect(letterLines.find((l) => l.letter === "M")!.word).toBe("monkey");
