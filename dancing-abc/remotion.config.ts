@@ -12,11 +12,11 @@ Config.setVideoImageFormat("jpeg");
 Config.setOverwriteOutput(true);
 Config.setDefaultPremountInSeconds(2);
 
-// Tuned for this laptop (i5-10210U 4C/8T, 8 GB RAM, Intel UHD) — benchmark 2026-12-07:
-// 240 frames @1080p: default GL 38–43s at any concurrency; ANGLE (iGPU) 35s @ 3.
-// More threads don't help (thermal-limited CPU) and cost RAM, so 3 + ANGLE.
+// Tuned for this machine (Apple M2, 4 performance + 4 efficiency cores, 16 GB) — benchmark 2026-12-13,
+// 240 frames @1080p with ANGLE: 7.3s @3, 6.1s @4, 5.7s @6, 5.9s @8. Six tabs is the sweet spot.
+// On another machine pass --concurrency=<n> to the render command, or change this line.
 Config.setChromiumOpenGlRenderer("angle");
-Config.setConcurrency(3);
+Config.setConcurrency(6);
 // Flat cartoon colors + gradients: higher JPEG quality avoids banding
 Config.setJpegQuality(92);
 // Upload master for YouTube (it re-compresses anyway)

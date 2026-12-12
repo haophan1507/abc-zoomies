@@ -193,7 +193,11 @@ const RingScene: React.FC<{ props: CircleProps }> = ({ props }) => {
   let nearest = N - 1;
   if (ringPhase) {
     let best = -1;
-    for (const p of placed) if (p.depth > best) ((best = p.depth), (nearest = p.i));
+    for (const p of placed)
+      if (p.depth > best) {
+        best = p.depth;
+        nearest = p.i;
+      }
   }
 
   // ----- section state -----

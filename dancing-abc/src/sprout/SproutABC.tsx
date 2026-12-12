@@ -435,8 +435,8 @@ const Intro: React.FC<{ beat: number }> = ({ beat }) => {
         const xIn = theme.ease.out(clamp01(t));
         let pose: PoseName = t < 1 ? "jump" : "stand";
         let lift = t < 1 ? Math.sin(Math.PI * xIn) * 260 : Math.sin(Math.PI * ((beat % 1) + 0)) * 14;
-        let x = lerp(k === 1 ? 960 : k === 0 ? -200 : 2120, xs[k], xIn);
-        let footY = lerp(1250, 1000, xIn);
+        const x = lerp(k === 1 ? 960 : k === 0 ? -200 : 2120, xs[k], xIn);
+        const footY = lerp(1250, 1000, xIn);
         let rot = 0;
         if (beat >= 4.5 && beat < 5.5) pose = k === 1 ? "wink" : "blink";
         if (beat >= 5.5 && beat < 6.5) pose = "wave";
@@ -499,9 +499,9 @@ const Finale: React.FC<{ o: number }> = ({ o }) => {
         const t0 = i * 0.06;
         const fly = clamp01((o - t0) / 1.6);
         const e = theme.ease.inOut(fly);
-        let x = lerp(slotX(i), home.x, e);
-        let footY = lerp(STRIP_FOOT, home.y, e);
-        let h = lerp(ICON_H, FIN_H, e);
+        const x = lerp(slotX(i), home.x, e);
+        const footY = lerp(STRIP_FOOT, home.y, e);
+        const h = lerp(ICON_H, FIN_H, e);
         let lift = Math.sin(Math.PI * e) * 160;
         let pose: PoseName = fly < 1 ? "jump" : "stand";
         let rot = 0;
