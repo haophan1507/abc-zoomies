@@ -112,7 +112,8 @@ const Legs: React.FC<LimbsProps> = ({ limbs, outline, anchors, rig }) => {
 };
 
 export const GlyphCharacter: React.FC<CharacterProps & { style: GlyphStyle; color: string }> = ({ style, color, upper, look, x, footY, height, rot = 0, sx = 1, sy = 1, opacity = 1 }) => {
-  const { ink } = useSet().set.palette;
+  const { ink: textInk, faceInk } = useSet().set.palette;
+  const ink = faceInk ?? textInk;
   const id = `g${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const rig = look.prev === look.pose ? rigFor(look.pose) : lerpRig(rigFor(look.prev), rigFor(look.pose), look.fade);
   const box = glyphBox(upper, style);
