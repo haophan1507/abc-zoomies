@@ -29,10 +29,10 @@ Q, Q, queen, bow down low
 R, R, robot, beep, beep, go
 S, S, sun, spin around
 T, T, tiger, tiptoe, no sound
-U, U, umbrella, twirl it away
+U, U, umbrella, twirl it, hey
 V, V, van, drive away
-W, W, worm, wiggle, go, wow
-X, X, box, here X takes a bow
+W, W, worm, wiggle, wow
+X, X, fox, here X takes a bow
 Y, Y, yo-yo, up and down
 Z, Z, zebra, zoom around
 

@@ -33,3 +33,13 @@ export const expandSets = (arg, ids) => {
   if (!want.length || bad.length) throw new Error(`không có bộ chữ "${bad.join('", "')}". Các bộ đang có: ${ids.join(", ")}`);
   return want;
 };
+
+/** every letter set with the words its pictures were drawn for (null = code-drawn, shows any word) */
+export const setInfos = async () => {
+  const out = [];
+  for (const id of setIds()) {
+    const file = path.join(root, "src/sets", id, "words.ts");
+    out.push({ id, words: fs.existsSync(file) ? (await import(file)).WORDS : null });
+  }
+  return out;
+};

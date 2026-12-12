@@ -11,7 +11,7 @@ const fail = (msg) => {
   console.error(msg);
   process.exit(1);
 };
-const USAGE = "usage: npm run make -- <file.mp3> --set <setId> [--lyrics <lyrics.txt>] [--id <songId>] [--choreo <id>] [--final] [--force] [--allow-missing] [--new-only]\n  --set nhận một bộ, nhiều bộ cách nhau dấu phẩy (neon,chalk), hoặc all";
+const USAGE = "usage: npm run make -- <file.mp3> [--set <setId>] [--lyrics <lyrics.txt>] [--id <songId>] [--choreo <id>] [--final] [--force] [--allow-missing] [--new-only]\n  --set nhận một bộ, nhiều bộ cách nhau dấu phẩy (neon,chalk), all, hoặc bỏ trống để dự án tự chọn";
 let a;
 try {
   a = parseArgs(process.argv.slice(2), ["--set", "--lyrics", "--id", "--choreo"]);
@@ -19,11 +19,12 @@ try {
   fail(`${e.message}\n${USAGE}`);
 }
 const [src] = a.rest;
-const set = a.opt("--set");
-if (!src || !set) fail(`${USAGE}\nCác bộ chữ: ${setIds().join(", ")}`);
+// no --set: the project picks the set that suits the song
+const set = a.opt("--set") ?? "auto";
+if (!src) fail(`${USAGE}\nCác bộ chữ: ${setIds().join(", ")}`);
 // everything that can be wrong is checked before the slow steps
 try {
-  expandSets(set, setIds());
+  if (set !== "auto") expandSets(set, setIds());
 } catch (e) {
   fail(e.message);
 }
@@ -38,5 +39,5 @@ const on = (name) => (a.flag(name) ? [name] : []);
 
 console.log(`\n── 1/2 nhập bài "${id}" ──`);
 if (node("song.mjs", [src, "--id", id, ...pass("--lyrics"), ...on("--force")]) !== 0) process.exit(1);
-console.log(`\n── 2/2 render ${a.flag("--final") ? "bản 1080p" : "bản nháp"} với bộ chữ: ${set} ──`);
+console.log(`\n── 2/2 render ${a.flag("--final") ? "bản 1080p" : "bản nháp"} với bộ chữ: ${set === "auto" ? "tự chọn" : set} ──`);
 process.exit(node("render-song.mjs", [id, set, ...pass("--choreo"), ...(a.flag("--final") ? [] : ["--draft"]), ...on("--allow-missing"), ...on("--new-only")]));

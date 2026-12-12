@@ -5,13 +5,13 @@ Video chạy theo bài hát: mỗi câu hát là một cảnh. Thiết kế: `..
 
 **Một lệnh từ file nhạc ra bản nháp** (không phải sửa code; bài nào cũng ghép được với bộ chữ nào):
 ```
-npm run make -- <file.mp3> --set <setId> --lyrics <lyrics.txt>
+npm run make -- <file.mp3> --lyrics <lyrics.txt>
 ```
 - Chạy lần lượt: nhập bài (bước 1 bên dưới, in bảng báo cáo) rồi render bản nháp `out/<songId>-<setId>-draft.mp4`.
 - Thêm `--final` để ra bản 1080p, `--choreo classic` để chỉ dùng kiểu cảnh cũ, `--id <songId>` để đặt tên bài.
 - Chạy lại với bộ chữ khác thì bước nhập dùng lại kết quả cũ (vài giây); bản đồ đã sửa tay được giữ nguyên, trừ khi thêm `--force`.
 - `--set` nhận nhiều bộ cách nhau dấu phẩy (`--set neon,chalk,sticker`) hoặc `--set all`: bài chỉ nhập một lần, rồi render lần lượt từng bộ để chọn. Một bộ lỗi không làm dừng các bộ còn lại. Thêm `--new-only` để bỏ qua những bộ đã có video.
-- Gõ thiếu `--set` thì lệnh in danh sách các bộ chữ đang có.
+- Không ghi `--set` thì dự án tự chọn bộ chữ: ưu tiên bộ ảnh có hình vẽ đúng các từ của bài; không có thì lấy một bộ vẽ bằng code (mỗi bài một bộ khác nhau, chạy lại vẫn ra cùng bộ). Bảng báo cáo lúc nhập bài in mục "Bộ chữ hợp với bài" để bạn thấy lựa chọn và tự đổi bằng `--set <tên>`.
 
 Các bước bên dưới là từng phần của lệnh trên, dùng khi cần làm riêng.
 

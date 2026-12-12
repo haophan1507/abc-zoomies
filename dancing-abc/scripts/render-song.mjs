@@ -1,4 +1,4 @@
-// Render a song video: node scripts/render-song.mjs <songId> <setId|a,b,c|all> [--choreo <id>] [--draft] [--allow-missing] [--new-only]
+// Render a song video: node scripts/render-song.mjs <songId> <setId|a,b,c|all|auto> [--choreo <id>] [--draft] [--allow-missing] [--new-only]
 //   several letter sets render one after another; --new-only skips the ones whose video already exists
 //   full:  out/<songId>-<setId>.mp4        (refused while the song map misses a letter A–Z)
 //   draft: out/<songId>-<setId>-draft.mp4  at half scale, crf 28
@@ -6,8 +6,9 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { expandSets, parseArgs, root, setIds } from "./lib/song-args.mjs";
+import { expandSets, parseArgs, root, setIds, setInfos } from "./lib/song-args.mjs";
 import { renderGate } from "../src/songtools/check.ts";
+import { pickSet } from "../src/songtools/fit.ts";
 
 const fail = (msg) => {
   console.error(msg);
@@ -21,16 +22,20 @@ try {
 }
 const draft = a.flag("--draft");
 const [song, setArg] = a.rest;
-if (!song || !setArg) fail("usage: node scripts/render-song.mjs <songId> <setId|a,b,c|all> [--choreo <id>] [--draft] [--allow-missing] [--new-only]");
+if (!song || !setArg) fail("usage: node scripts/render-song.mjs <songId> <setId|a,b,c|all|auto> [--choreo <id>] [--draft] [--allow-missing] [--new-only]");
 let sets;
 try {
-  sets = expandSets(setArg, setIds());
+  if (setArg !== "auto") sets = expandSets(setArg, setIds());
 } catch (e) {
   fail(e.message);
 }
 const mapFile = path.join(root, "src/songs", `${song}.json`);
 if (!fs.existsSync(mapFile)) fail(`chưa có bản đồ ${path.relative(root, mapFile)} — chạy: npm run song -- <file.mp3> --id ${song}`);
 const map = JSON.parse(fs.readFileSync(mapFile, "utf8"));
+if (!sets) {
+  sets = [pickSet(map, await setInfos(), song)];
+  console.log(`bộ chữ tự chọn: ${sets[0]}`);
+}
 const gate = renderGate(map, draft, a.flag("--allow-missing"));
 for (const m of gate.messages) console.log(m);
 if (!gate.ok) process.exit(1);

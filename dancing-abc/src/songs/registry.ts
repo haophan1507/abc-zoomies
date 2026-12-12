@@ -20,5 +20,5 @@ export const loadMap = (id: string, json: unknown): { map: SongMap; problem?: st
 
 export const PAIRINGS: Pairing[] = [
   { song: "zoomies-theme", ...loadMap("zoomies-theme", zoomiesTheme), set: "sticker", choreo: "mix" },
-  { song: "zoomies-song", ...loadMap("zoomies-song", zoomiesSong), set: "chalk", choreo: "mix" },
+  { song: "zoomies-song", ...loadMap("zoomies-song", zoomiesSong), set: "zoomies", choreo: "mix" },
 ];

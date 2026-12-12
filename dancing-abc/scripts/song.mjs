@@ -7,8 +7,9 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { detectBpm } from "./lib/bpm.mjs";
-import { songIdOf } from "./lib/song-args.mjs";
+import { setInfos, songIdOf } from "./lib/song-args.mjs";
 import { buildSongMap, formatReport } from "../src/songtools/build.ts";
+import { formatFits, rankSets } from "../src/songtools/fit.ts";
 import { wordsOf } from "../src/songtools/parse.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -114,3 +115,7 @@ if (fs.existsSync(mapFile) && !force && fs.readFileSync(mapFile, "utf8") === jso
   fs.rmSync(newFile, { force: true });
   console.log(`\n=== ${path.relative(root, mapFile)} ===\n${formatReport(map, notes)}`);
 }
+
+// which letter set to stage it with (the map that is in use decides)
+const inUse = JSON.parse(fs.readFileSync(mapFile, "utf8"));
+console.log(`\n${formatFits(rankSets(inUse, await setInfos(), id))}`);

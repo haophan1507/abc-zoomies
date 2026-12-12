@@ -164,7 +164,7 @@
       "kind": "letter",
       "letter": "U",
       "word": "umbrella",
-      "text": "U, U, umbrella, twirl it away"
+      "text": "U, U, umbrella, twirl it, hey"
     },
     {
       "start": 84.003,
@@ -178,14 +178,14 @@
       "kind": "letter",
       "letter": "W",
       "word": "worm",
-      "text": "W, W, worm, wiggle, go, wow"
+      "text": "W, W, worm, wiggle, wow"
     },
     {
       "start": 88.803,
       "kind": "letter",
       "letter": "X",
-      "word": "box",
-      "text": "X, X, box, here X takes a bow"
+      "word": "fox",
+      "text": "X, X, fox, here X takes a bow"
     },
     {
       "start": 91.203,
