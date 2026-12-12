@@ -7,9 +7,9 @@ const { fontFamily } = loadFont("normal", { weights: ["700", "800"], subsets: ["
 
 /** saturated neon, one per letter (a rainbow cycle that stays bright on #0B0820) */
 const COLORS = [
-  "#FF3B5C", "#2E9BFF", "#FF9A1F", "#FFB347", "#FFE600", "#19E3D3", "#39FF6A", "#B26BFF", "#5CE1FF",
-  "#FF4FB8", "#FF7A2E", "#FFD21F", "#FF8A5C", "#7DFF4F", "#FF5FD2", "#FF6FA3", "#A855FF", "#4FA8FF",
-  "#FFC21F", "#FF6A1F", "#35F2B8", "#27D3FF", "#FF7AE0", "#FF5A3C", "#2BE3FF", "#8C7BFF",
+  "#FF3B5C", "#2E9BFF", "#FF9A1F", "#39FF6A", "#FFE600", "#19E3D3", "#FF4FB8", "#B26BFF", "#5CE1FF",
+  "#FF7A2E", "#C6FF2E", "#FF6F9C", "#27D3FF", "#FFC21F", "#FF4FD8", "#7DFF4F", "#8C6BFF", "#FF5A3C",
+  "#00E5A0", "#FFB347", "#4FA8FF", "#FF8AE0", "#F5FF5C", "#FF2E6E", "#A0FFD6", "#6A8CFF",
 ];
 
 export const neon: SetDef = {
@@ -25,7 +25,7 @@ export const neon: SetDef = {
       body: "neon",
       outline: "#FFFFFF",
       outlineW: 0.03,
-      face: { eye: "sparkle", blush: "#FF7AC8", mouth: "smile" },
+      face: { eye: "bright", blush: "#FF7AC8", mouth: "smile" },
       limbs: { color: "#EDE9FF", shoe: "#FF4FB8", width: 0.028 },
     },
   },

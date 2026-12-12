@@ -11,7 +11,7 @@ export type GlyphStyle = {
   body: "flat" | "neon" | "jelly" | "balloon" | "crayon" | "block" | "rainbow" | "bubble" | "pixel";
   outline: string;
   outlineW: number;
-  face: { eye: "dot" | "sparkle" | "pixel"; blush: string | null; mouth: "smile" | "open" };
+  face: { eye: "dot" | "sparkle" | "pixel" | "bright"; blush: string | null; mouth: "smile" | "open" };
   limbs: { color: string; shoe: string; width: number } | null;
 };
 export type SetDef = {

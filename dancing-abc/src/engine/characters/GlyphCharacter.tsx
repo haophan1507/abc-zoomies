@@ -23,11 +23,20 @@ const dir = (deg: number, side: number): [number, number] => {
 /** Face drawn around its eye line at (0, 0); the caller places and scales it. Sized for toddlers (big eyes). */
 const Face: React.FC<{ style: GlyphStyle; rig: Rig; ink: string }> = ({ style, rig, ink }) => {
   const { eye, blush, mouth } = style.face;
-  const ex = 9.5;
+  const ex = eye === "bright" ? 10.5 : 9.5;
   const big = eye === "sparkle" ? 1.2 : 1;
   const eyeAt = (x: number) => {
     if (rig.eyesClosed) return <path key={x} d={`M${x - 4.8} 0.8 q 4.8 -5.6 9.6 0`} fill="none" stroke={ink} strokeWidth={2.2} strokeLinecap="round" />;
     if (eye === "pixel") return <rect key={x} x={x - 3.6} y={-4.8} width={7.2} height={9.6} fill={ink} />;
+    if (eye === "bright")
+      // white eye with a dark pupil: reads on dark bodies
+      return (
+        <g key={x}>
+          <ellipse cx={x} cy={0} rx={6} ry={7} fill="#FFFFFF" />
+          <ellipse cx={x} cy={0.6} rx={3.9} ry={4.8} fill="#1A1038" />
+          <circle cx={x + 1.4} cy={-1.6} r={1.5} fill="#FFFFFF" />
+        </g>
+      );
     return (
       <g key={x}>
         <ellipse cx={x} cy={0} rx={4.6 * big} ry={5.5 * big} fill={ink} />

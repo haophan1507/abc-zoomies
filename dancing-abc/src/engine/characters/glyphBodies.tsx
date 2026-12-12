@@ -77,7 +77,18 @@ const Shape: React.FC<{ upper: string; style: GlyphStyle; box: GlyphBox; dx?: nu
     </text>
   );
   const patches = /fredoka/i.test(style.font) ? (PATCH[upper] ?? []) : [];
-  if (patches.length === 0) return text("t", paint);
+  if (patches.length === 0) {
+    // Variable fonts (Baloo 2) draw overlapping contours: one stroked+filled text would show the inner
+    // contour strokes as lines inside the letter. Stroke the whole text first, then fill it on top.
+    const { fill: f0, fillOpacity: fo0, stroke: st0, strokeWidth: sw0, strokeOpacity: so0, ...r0 } = paint;
+    if (st0 === undefined || st0 === "none" || f0 === "none") return text("t", paint);
+    return (
+      <>
+        {text("ts", { ...r0, fill: "none", stroke: st0, strokeWidth: sw0, strokeOpacity: so0 })}
+        {text("tf", { ...r0, fill: f0, fillOpacity: fo0, stroke: "none" })}
+      </>
+    );
+  }
   // letter + patches as one outlined shape: every stroke first, then every fill on top
   const { fill, fillOpacity, stroke, strokeWidth, strokeOpacity, ...rest } = paint;
   const stroked = stroke !== undefined && stroke !== "none";
@@ -161,8 +172,9 @@ export const GlyphBody: React.FC<BodyProps> = (p) => {
             </feMerge>
           </filter>
           <g filter={`url(#${id}-glow)`}>
-            <Shape {...s} fill={mix(color, "#000000", 0.55)} fillOpacity={0.55} stroke={color} strokeWidth={Math.max(ow, 1.5) * 2.4} />
-            <Shape {...s} fill="none" stroke={mix(color, "#FFFFFF", 0.75)} strokeWidth={Math.max(ow, 1.5) * 0.8} />
+            <Shape {...s} fill="none" stroke={color} strokeWidth={Math.max(ow, 1.5) * 2.4} />
+            <Shape {...s} fill="none" stroke={mix(color, "#FFFFFF", 0.75)} strokeWidth={Math.max(ow, 1.5) * 1.3} />
+            <Shape {...s} fill={mix(color, "#0B0820", 0.76)} />
           </g>
         </>
       );
