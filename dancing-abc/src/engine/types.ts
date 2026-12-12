@@ -1,6 +1,7 @@
 import type React from "react";
 import type { PoseName } from "./poses";
 import type { Cues } from "./timeline";
+import type { FontMetrics } from "./characters/fontMetrics";
 
 export type LetterDef = { word: string; action: string; color: string; stageColor?: string; hi?: number };
 export type SpriteMeta = Record<string, Record<PoseName, { file: string; w: number; h: number; comX: number }>>;
@@ -13,6 +14,8 @@ export type GlyphStyle = {
   outlineW: number;
   face: { eye: "dot" | "sparkle" | "pixel" | "bright"; blush: string | null; mouth: "smile" | "open" };
   limbs: { color: string; shoe: string; width: number } | null;
+  /** measured layout of `font`; without it the Fredoka-tuned defaults apply */
+  metrics?: FontMetrics;
 };
 export type SetDef = {
   id: string;

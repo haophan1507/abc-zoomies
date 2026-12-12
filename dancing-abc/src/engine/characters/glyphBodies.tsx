@@ -21,6 +21,13 @@ export type GlyphBox = { hw: number; fs: number; kx: number; pixel: boolean };
 /** Font size, horizontal squeeze and half-width of the glyph for a letter. */
 export const glyphBox = (upper: string, style: GlyphStyle): GlyphBox => {
   if (style.body === "pixel") return { hw: (GLYPH_H / PIXEL_H) * PIXEL_W * 0.5, fs: 0, kx: 1, pixel: true };
+  const m = style.metrics?.letters[upper];
+  if (style.metrics && m) {
+    const fs = GLYPH_H / style.metrics.cap;
+    const w = m.w * fs;
+    const kx = Math.min(1, MAX_W / w);
+    return { hw: (w * kx) / 2, fs, kx, pixel: false };
+  }
   const fs = GLYPH_H / CAP;
   const w = (EM_W[upper] ?? 0.65) * fs;
   const kx = Math.min(1, MAX_W / w);

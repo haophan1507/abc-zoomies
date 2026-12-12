@@ -102,6 +102,8 @@ export const anchorsFor = (
   style: GlyphStyle,
   hw: number,
 ): Anchors => {
+  const measured = style.metrics?.letters[upper];
+  if (measured) return measured.anchors;
   const a = (style.body === "pixel" ? PIXEL : TEXT)[upper];
   if (a) return a;
   const hip = Math.max(4.5, Math.min(13, hw * 0.45));
