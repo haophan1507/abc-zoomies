@@ -5,6 +5,7 @@ import type { Motion } from "../motion";
 import type { Look } from "../poses";
 import { useSet } from "../SetContext";
 import { GlyphCharacter } from "./GlyphCharacter";
+import { SolidCharacter } from "./SolidCharacter";
 import { SpriteCharacter } from "./SpriteCharacter";
 
 export type CharacterProps = { upper: string; look: Look; x: number; footY: number; height: number; rot?: number; sx?: number; sy?: number; opacity?: number };
@@ -13,8 +14,10 @@ export const Character: React.FC<CharacterProps> = (p) => {
   const { set, letters } = useSet();
   const { character } = set;
   if (character.kind === "sprite" && character.meta[p.upper]) return <SpriteCharacter {...p} meta={character.meta} />;
+  const color = letters[p.upper.charCodeAt(0) - 65].color;
+  if (character.kind === "solid") return <SolidCharacter {...p} style={character.style} color={color} />;
   const style = character.kind === "sprite" ? character.fallback : character.style;
-  return <GlyphCharacter {...p} style={style} color={letters[p.upper.charCodeAt(0) - 65].color} />;
+  return <GlyphCharacter {...p} style={style} color={color} />;
 };
 
 /** A character driven by a Motion (height off the floor, squash and overall scale), with its shadow. */

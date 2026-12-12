@@ -17,12 +17,24 @@ export type GlyphStyle = {
   /** measured layout of `font`; without it the Fredoka-tuned defaults apply */
   metrics?: FontMetrics;
 };
+/** Look of a solid 3D letter character (a puffy letter drawn with WebGL). */
+export type SolidStyle = {
+  /** font file under public/ (woff or ttf) the letter outlines come from */
+  fontFile: string;
+  /** measured layout of that font: where face, arms and legs go */
+  metrics: FontMetrics;
+  limb: string;
+  shoe: string;
+  blush: string;
+  /** eyes and mouth */
+  ink: string;
+};
 export type SetDef = {
   id: string;
   title: string;
   font: { family: string };
   letters: LetterDef[];
-  character: { kind: "sprite"; meta: SpriteMeta; fallback: GlyphStyle } | { kind: "glyph"; style: GlyphStyle };
+  character: { kind: "sprite"; meta: SpriteMeta; fallback: GlyphStyle } | { kind: "glyph"; style: GlyphStyle } | { kind: "solid"; style: SolidStyle };
   Background: React.FC<{ beat: number; color: string }>;
   palette: { ink: string; /** face color of glyph characters; defaults to ink (set it on dark-bodied sets) */ faceInk?: string; neutralStage: string; confetti: string[]; goodbye: string; outline: string };
   texts: { goodbye: string; introCast: [string, string, string] };
