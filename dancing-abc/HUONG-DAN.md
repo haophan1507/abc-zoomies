@@ -10,6 +10,7 @@ npm run make -- <file.mp3> --set <setId> --lyrics <lyrics.txt>
 - Chạy lần lượt: nhập bài (bước 1 bên dưới, in bảng báo cáo) rồi render bản nháp `out/<songId>-<setId>-draft.mp4`.
 - Thêm `--final` để ra bản 1080p, `--choreo classic` để chỉ dùng kiểu cảnh cũ, `--id <songId>` để đặt tên bài.
 - Chạy lại với bộ chữ khác thì bước nhập dùng lại kết quả cũ (vài giây); bản đồ đã sửa tay được giữ nguyên, trừ khi thêm `--force`.
+- `--set` nhận nhiều bộ cách nhau dấu phẩy (`--set neon,chalk,sticker`) hoặc `--set all`: bài chỉ nhập một lần, rồi render lần lượt từng bộ để chọn. Một bộ lỗi không làm dừng các bộ còn lại. Thêm `--new-only` để bỏ qua những bộ đã có video.
 - Gõ thiếu `--set` thì lệnh in danh sách các bộ chữ đang có.
 
 Các bước bên dưới là từng phần của lệnh trên, dùng khi cần làm riêng.

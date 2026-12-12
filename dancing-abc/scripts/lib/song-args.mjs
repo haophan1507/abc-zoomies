@@ -24,3 +24,12 @@ export const parseArgs = (argv, valued) => {
   for (const v of valued) if (argv.includes(v) && (!opt(v) || opt(v).startsWith("--"))) throw new Error(`${v} cần một giá trị`);
   return { opt, flag: (name) => argv.includes(name), rest: argv.filter((a, k) => !a.startsWith("--") && !valued.includes(argv[k - 1])) };
 };
+
+/** "neon", "neon,chalk" or "all" -> set ids, each once, in the order asked; an unknown one is an error */
+export const expandSets = (arg, ids) => {
+  if (arg.trim() === "all") return [...ids];
+  const want = [...new Set(arg.split(",").map((s) => s.trim()).filter(Boolean))];
+  const bad = want.filter((s) => !ids.includes(s));
+  if (!want.length || bad.length) throw new Error(`không có bộ chữ "${bad.join('", "')}". Các bộ đang có: ${ids.join(", ")}`);
+  return want;
+};
