@@ -1,0 +1,142 @@
+// Transcript -> draft song lines. Runs in Node (scripts/song.mjs) and in tests:
+// erasable TypeScript only, relative imports carry their .ts extension.
+import type { SongLine } from "../engine/song/types.ts";
+
+export type Word = { text: string; start: number; end: number };
+/** a song line plus where it came from: [from, to) word indexes and the words as heard */
+export type Draft = SongLine & { end: number; from: number; to: number; heard: string };
+
+export const wordsOf = (raw: { words: { text: string; startInSeconds: number; endInSeconds: number }[] }): Word[] =>
+  raw.words.map((w) => ({ text: w.text.trim(), start: w.startInSeconds, end: w.endInSeconds }));
+
+/** lower case, no punctuation, no curly quotes */
+export const norm = (s: string): string =>
+  s
+    .toLowerCase()
+    .replace(/[‘’']/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const MIN_RECITE = 5;
+/** shortest repeated phrase that counts as a chorus tag line */
+const PHRASE = 4;
+
+type Anchor = { at: number; letter: string; word: string; wordAt: number };
+
+/** "<letter> is for <word>" or "<letter> goes <word>" starting at token k */
+const anchorAt = (t: string[], k: number): Anchor | null => {
+  if (!/^[a-z]$/.test(t[k] ?? "")) return null;
+  let w = -1;
+  if (t[k + 1] === "is" && t[k + 2] === "for") w = k + 3;
+  else if (t[k + 1] === "goes" || t[k + 1] === "go") w = k + 2;
+  if (w < 0 || w >= t.length || !t[w]) return null;
+  return { at: k, letter: t[k].toUpperCase(), word: t[w].split(" ")[0], wordAt: w };
+};
+
+export const splitLines = (words: Word[], beatSec: number): Draft[] => {
+  const t = words.map((w) => norm(w.text));
+  const n = t.length;
+  const anchors = new Map<number, Anchor>();
+  const inAnchor = new Array<boolean>(n).fill(false);
+  for (let k = 0; k < n; k++) {
+    const a = anchorAt(t, k);
+    if (!a) continue;
+    anchors.set(k, a);
+    for (let j = k; j <= a.wordAt; j++) inAnchor[j] = true;
+  }
+
+  // recitals: runs of single letters
+  const reciteStart = new Map<number, number>(); // from -> to (exclusive)
+  for (let k = 0; k < n; ) {
+    let e = k;
+    while (e < n && /^[a-z]$/.test(t[e]) && !(e > k && anchors.has(e))) e++;
+    if (e - k >= MIN_RECITE && !anchors.has(k)) {
+      reciteStart.set(k, e);
+      for (let j = k; j < e; j++) inAnchor[j] = true;
+      k = e;
+    } else k = Math.max(e, k + 1);
+  }
+
+  // chorus tag lines: phrases of PHRASE+ free words that occur more than once
+  const gram = (k: number) => (k + PHRASE <= n && !inAnchor.slice(k, k + PHRASE).some(Boolean) ? t.slice(k, k + PHRASE).join(" ") : null);
+  const seen = new Map<string, number>();
+  for (let k = 0; k < n; k++) {
+    const g = gram(k);
+    if (g) seen.set(g, (seen.get(g) ?? 0) + 1);
+  }
+  const repeated = (k: number) => {
+    const g = gram(k);
+    return g !== null && (seen.get(g) ?? 0) > 1;
+  };
+
+  // line starts
+  type Start = { at: number; kind: "recite" | "letter" | "group" };
+  const starts: Start[] = [];
+  let open: Start["kind"] | null = null;
+  for (let k = 0; k < n; k++) {
+    if (reciteStart.has(k)) {
+      starts.push({ at: k, kind: (open = "recite") });
+      k = reciteStart.get(k)! - 1;
+      continue;
+    }
+    if (anchors.has(k)) {
+      starts.push({ at: k, kind: (open = "letter") });
+      k = anchors.get(k)!.wordAt;
+      continue;
+    }
+    const afterRecite = open === "recite";
+    if (open !== "group" && (afterRecite || open === null || repeated(k))) starts.push({ at: k, kind: (open = "group") });
+  }
+
+  let lines: Draft[] = starts.map((s, j) => {
+    const to = j + 1 < starts.length ? starts[j + 1].at : n;
+    const end = j + 1 < starts.length ? words[starts[j + 1].at].start : words[n - 1].end;
+    const heard = words
+      .slice(s.at, to)
+      .map((w) => w.text)
+      .join(" ");
+    const common = { start: words[s.at].start, end, from: s.at, to, heard };
+    if (s.kind === "recite") {
+      const e = reciteStart.get(s.at)!;
+      const m = e - s.at;
+      if (m >= 20 && m <= 30) {
+        // the whole alphabet: place the 26 names evenly over what was heard
+        const letters = ALPHA.split("").map((letter, i) => ({ letter, at: words[s.at + Math.round((i * (m - 1)) / 25)].start }));
+        return { kind: "recite", letters, ...common, ...(m === 26 ? {} : { status: "guess" as const }) };
+      }
+      return { kind: "recite", letters: words.slice(s.at, e).map((w, i) => ({ letter: t[s.at + i].toUpperCase(), at: w.start })), ...common };
+    }
+    if (s.kind === "letter") {
+      const a = anchors.get(s.at)!;
+      return { kind: "letter", letter: a.letter, word: a.word, text: heard, ...common };
+    }
+    return { kind: "group", text: heard, ...common };
+  });
+
+  // a very short group is not a line of its own
+  lines = lines.filter((l, k) => {
+    if (l.kind !== "group" || k === 0 || l.end - l.start >= 2 * beatSec) return true;
+    const prev = lines[k - 1];
+    prev.end = l.end;
+    prev.to = l.to;
+    prev.heard += " " + l.heard;
+    return false;
+  });
+
+  // a letter that goes backwards without repeating an earlier chorus is probably misheard
+  const ls = lines.filter((l) => l.kind === "letter");
+  const letterOf = (k: number) => (ls[k] && ls[k].kind === "letter" ? ls[k].letter : "");
+  let verseMax = -1;
+  ls.forEach((l, k) => {
+    if (l.kind !== "letter") return;
+    const i = ALPHA.indexOf(l.letter);
+    if (i > verseMax) {
+      verseMax = i;
+      return;
+    }
+    const repeat = ls.some((_, j) => j < k && letterOf(j) === l.letter && ((j > 0 && letterOf(j - 1) === letterOf(k - 1)) || letterOf(j + 1) === letterOf(k + 1)));
+    if (!repeat) l.status = "guess";
+  });
+  return lines;
+};
