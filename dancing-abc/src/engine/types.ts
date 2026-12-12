@@ -4,8 +4,16 @@ import type { Cues } from "./timeline";
 
 export type LetterDef = { word: string; action: string; color: string; stageColor?: string; hi?: number };
 export type SpriteMeta = Record<string, Record<PoseName, { file: string; w: number; h: number; comX: number }>>;
-// Stub: replaced in Task 6.
-export type GlyphStyle = { font: string };
+/** Look of a code-drawn letter character. Lengths (outlineW, limbs.width) are fractions of the character height. */
+export type GlyphStyle = {
+  font: string;
+  weight: number;
+  body: "flat" | "neon" | "jelly" | "balloon" | "crayon" | "block" | "rainbow" | "bubble" | "pixel";
+  outline: string;
+  outlineW: number;
+  face: { eye: "dot" | "sparkle" | "pixel"; blush: string | null; mouth: "smile" | "open" };
+  limbs: { color: string; shoe: string; width: number } | null;
+};
 export type SetDef = {
   id: string;
   title: string;

@@ -47,7 +47,19 @@ export const zoomies: SetDef = {
   title: "Zoom Zoom ABC",
   font: { family: fontFamily },
   letters,
-  character: { kind: "sprite", meta: meta as unknown as SpriteMeta, fallback: { font: fontFamily } },
+  character: {
+    kind: "sprite",
+    meta: meta as unknown as SpriteMeta,
+    fallback: {
+      font: fontFamily,
+      weight: 700,
+      body: "flat",
+      outline: "#5A3A28",
+      outlineW: 0.022,
+      face: { eye: "dot", blush: "#FF9DB5", mouth: "smile" },
+      limbs: { color: "#5A3A28", shoe: "#E8453C", width: 0.022 },
+    },
+  },
   Background,
   palette: {
     ink: "#3B2A20",

@@ -1,0 +1,232 @@
+// The letter body of a GlyphCharacter, in each GlyphStyle body variant.
+// Units: the character is 100 tall, feet at y=100, glyph centered on x=0.
+import React from "react";
+import type { GlyphStyle } from "../types";
+import { PIXEL_FONT, PIXEL_H, PIXEL_W } from "./pixelFont";
+
+export const GLYPH_TOP = 6;
+export const BASELINE = 84;
+const GLYPH_H = BASELINE - GLYPH_TOP;
+const MAX_W = 82;
+const CAP = 0.7; // cap height / font size (approximation, good for rounded display fonts)
+
+// Approximate advance widths (em) of bold rounded capitals, to size the glyph and attach limbs.
+const EM_W: Record<string, number> = {
+  A: 0.68, B: 0.62, C: 0.64, D: 0.68, E: 0.55, F: 0.53, G: 0.68, H: 0.7, I: 0.28, J: 0.5, K: 0.63, L: 0.5, M: 0.82,
+  N: 0.7, O: 0.74, P: 0.6, Q: 0.74, R: 0.62, S: 0.57, T: 0.58, U: 0.68, V: 0.66, W: 0.92, X: 0.64, Y: 0.62, Z: 0.58,
+};
+
+/** Face nudge per letter [dx, dy, scale] so eyes sit on a solid part instead of across a counter. */
+const FACE: Record<string, [number, number, number]> = {
+  A: [0, -5, 0.85], B: [-3, -22, 0.72], E: [-5, 9, 0.85], F: [-5, 9, 0.85], K: [-6, 2, 0.9], P: [-4, -22, 0.72], R: [-4, -22, 0.72],
+};
+export const faceAt = (upper: string, style: GlyphStyle): [number, number, number] => (style.body === "pixel" ? [0, 0, 1] : (FACE[upper] ?? [0, 0, 1]));
+
+export type GlyphBox = { hw: number; fs: number; kx: number; pixel: boolean };
+
+/** Font size, horizontal squeeze and half-width of the glyph for a letter. */
+export const glyphBox = (upper: string, style: GlyphStyle): GlyphBox => {
+  if (style.body === "pixel") return { hw: (GLYPH_H / PIXEL_H) * PIXEL_W * 0.5, fs: 0, kx: 1, pixel: true };
+  const fs = GLYPH_H / CAP;
+  const w = (EM_W[upper] ?? 0.65) * fs;
+  const kx = Math.min(1, MAX_W / w);
+  return { hw: ((w * kx) / 2) * 0.92, fs, kx, pixel: false };
+};
+
+const hex = (c: string): [number, number, number] => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(c);
+  const n = m ? parseInt(m[1], 16) : 0x888888;
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+/** Mix color a toward b by t (0..1), both #rrggbb. */
+export const mix = (a: string, b: string, t: number): string => {
+  const [x, y] = [hex(a), hex(b)];
+  return `#${x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("")}`;
+};
+
+const RAINBOW = ["#FF5A5A", "#FF9F3D", "#FFD43D", "#5CD65C", "#46A8F0", "#9B6CF0"];
+
+type BodyProps = { upper: string; style: GlyphStyle; color: string; box: GlyphBox; id: string };
+
+/** The letter shape itself as SVG children, with the given paint. */
+const Shape: React.FC<{ upper: string; style: GlyphStyle; box: GlyphBox; dx?: number; dy?: number } & React.SVGProps<SVGTextElement>> = ({ upper, style, box, dx = 0, dy = 0, ...paint }) => {
+  if (box.pixel) {
+    const u = GLYPH_H / PIXEL_H;
+    const rows = PIXEL_FONT[upper] ?? PIXEL_FONT.A;
+    const { fill, stroke, strokeWidth, opacity, filter } = paint;
+    const o = stroke && stroke !== "none" ? Number(strokeWidth ?? 0) / 2 : 0;
+    return (
+      <g opacity={opacity} filter={filter}>
+        {rows.flatMap((r, j) =>
+          [...r].map((ch, i) =>
+            ch === "#" ? (
+              <rect key={`${i}-${j}`} x={dx - box.hw + i * u - o} y={dy + GLYPH_TOP + j * u - o} width={u + 2 * o + 0.3} height={u + 2 * o + 0.3} fill={o ? (stroke as string) : (fill as string)} />
+            ) : null,
+          ),
+        )}
+      </g>
+    );
+  }
+  return (
+    <text
+      x={0}
+      y={BASELINE}
+      transform={`translate(${dx} ${dy}) scale(${box.kx} 1)`}
+      textAnchor="middle"
+      fontFamily={style.font}
+      fontWeight={style.weight}
+      fontSize={box.fs}
+      strokeLinejoin="round"
+      style={{ paintOrder: "stroke" }}
+      {...paint}
+    >
+      {upper}
+    </text>
+  );
+};
+
+/** Outline first (wider) then the fill, so pixel bodies get an outline too. */
+const Outlined: React.FC<{ upper: string; style: GlyphStyle; box: GlyphBox; fill: string; dx?: number; dy?: number }> = ({ fill, ...p }) => {
+  const ow = p.style.outlineW * 100;
+  if (p.box.pixel)
+    return (
+      <>
+        {ow > 0 ? <Shape {...p} fill="none" stroke={p.style.outline} strokeWidth={ow * 2} /> : null}
+        <Shape {...p} fill={fill} />
+      </>
+    );
+  return <Shape {...p} fill={fill} stroke={p.style.outline} strokeWidth={ow * 2} />;
+};
+
+/** White highlight blob(s) clipped to the letter. */
+const Shine: React.FC<BodyProps & { op: number }> = ({ upper, style, box, id, op }) => (
+  <>
+    <clipPath id={`${id}-clip`}>
+      <Shape upper={upper} style={style} box={box} />
+    </clipPath>
+    <g clipPath={`url(#${id}-clip)`}>
+      <ellipse cx={-box.hw * 0.45} cy={GLYPH_TOP + 16} rx={box.hw * 0.32 + 3} ry={9} fill="#FFFFFF" opacity={op} transform={`rotate(-25 ${-box.hw * 0.45} ${GLYPH_TOP + 16})`} />
+      <circle cx={-box.hw * 0.1} cy={GLYPH_TOP + 9} r={2.4} fill="#FFFFFF" opacity={op} />
+    </g>
+  </>
+);
+
+export const GlyphBody: React.FC<BodyProps> = (p) => {
+  const { upper, style, color, box, id } = p;
+  const s = { upper, style, box };
+  const ow = style.outlineW * 100;
+  switch (style.body) {
+    case "neon":
+      return (
+        <>
+          <filter id={`${id}-glow`} x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation={3.5} result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <g filter={`url(#${id}-glow)`}>
+            <Shape {...s} fill={mix(color, "#000000", 0.55)} fillOpacity={0.55} stroke={color} strokeWidth={Math.max(ow, 1.5) * 2.4} />
+            <Shape {...s} fill="none" stroke={mix(color, "#FFFFFF", 0.75)} strokeWidth={Math.max(ow, 1.5) * 0.8} />
+          </g>
+        </>
+      );
+    case "jelly":
+      return (
+        <>
+          <Shape {...s} fill={color} fillOpacity={0.72} stroke={mix(color, "#000000", 0.3)} strokeWidth={ow * 2} />
+          <Shine {...p} op={0.6} />
+          <circle cx={box.hw * 0.35} cy={BASELINE - 12} r={2.2} fill="#FFFFFF" opacity={0.5} />
+          <circle cx={box.hw * 0.2} cy={BASELINE - 7} r={1.4} fill="#FFFFFF" opacity={0.5} />
+        </>
+      );
+    case "balloon":
+      return (
+        <>
+          <radialGradient id={`${id}-g`} cx="35%" cy="25%" r="85%">
+            <stop offset="0%" stopColor={mix(color, "#FFFFFF", 0.6)} />
+            <stop offset="45%" stopColor={color} />
+            <stop offset="100%" stopColor={mix(color, "#000000", 0.35)} />
+          </radialGradient>
+          <path d={`M0 ${BASELINE} q -4 5 0 9 q 4 4 0 8`} fill="none" stroke="#9A9A9A" strokeWidth={0.8} />
+          <path d={`M-2.2 ${BASELINE + 2.5} L2.2 ${BASELINE + 2.5} L0 ${BASELINE - 1} Z`} fill={mix(color, "#000000", 0.25)} />
+          <Outlined {...s} fill={`url(#${id}-g)`} />
+          <Shine {...p} op={0.75} />
+        </>
+      );
+    case "crayon":
+      return (
+        <>
+          <filter id={`${id}-rough`} x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency={0.9} numOctaves={2} seed={upper.charCodeAt(0)} />
+            <feDisplacementMap in="SourceGraphic" scale={2.6} xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+          <pattern id={`${id}-hatch`} width={3} height={3} patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+            <rect width={3} height={3} fill={color} />
+            <rect width={3} height={0.9} fill={mix(color, "#FFFFFF", 0.35)} />
+          </pattern>
+          <g filter={`url(#${id}-rough)`}>
+            <Outlined {...s} fill={`url(#${id}-hatch)`} />
+          </g>
+        </>
+      );
+    case "block": {
+      const side = mix(color, "#000000", 0.35);
+      const depth = [6, 5, 4, 3, 2, 1];
+      return (
+        <>
+          <Outlined {...s} fill={side} dx={6 * 0.8} dy={6 * 0.8} />
+          {depth.map((k) => (
+            <Shape key={k} {...s} fill={side} dx={k * 0.8} dy={k * 0.8} />
+          ))}
+          <Outlined {...s} fill={color} />
+        </>
+      );
+    }
+    case "rainbow": {
+      const step = 100 / RAINBOW.length;
+      return (
+        <>
+          <linearGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" x1={0} y1={GLYPH_TOP} x2={0} y2={BASELINE}>
+            {RAINBOW.flatMap((c, i) => [<stop key={`${i}a`} offset={`${i * step}%`} stopColor={c} />, <stop key={`${i}b`} offset={`${(i + 1) * step}%`} stopColor={c} />])}
+          </linearGradient>
+          <Outlined {...s} fill={`url(#${id}-g)`} />
+        </>
+      );
+    }
+    case "bubble":
+      return (
+        <>
+          <radialGradient id={`${id}-g`} cx="50%" cy="50%" r="70%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity={0.1} />
+            <stop offset="55%" stopColor={color} stopOpacity={0.25} />
+            <stop offset="75%" stopColor="#7FE7FF" stopOpacity={0.55} />
+            <stop offset="88%" stopColor="#FF9BE0" stopOpacity={0.6} />
+            <stop offset="100%" stopColor="#FFF27A" stopOpacity={0.7} />
+          </radialGradient>
+          <Shape {...s} fill={`url(#${id}-g)`} stroke={mix(color, "#FFFFFF", 0.3)} strokeOpacity={0.9} strokeWidth={Math.max(ow, 1) * 1.6} />
+          <Shine {...p} op={0.85} />
+        </>
+      );
+    case "pixel": {
+      // bevel: a light edge on the top-left of every stroke, darker shade on the bottom-right
+      const b = GLYPH_H / PIXEL_H / 4;
+      return (
+        <>
+          <Outlined {...s} fill={mix(color, "#000000", 0.25)} />
+          <clipPath id={`${id}-clip`}>
+            <Shape {...s} />
+          </clipPath>
+          <g clipPath={`url(#${id}-clip)`}>
+            <Shape {...s} fill={mix(color, "#FFFFFF", 0.45)} dx={-b} dy={-b} />
+            <Shape {...s} fill={color} dx={b * 0.3} dy={b * 0.3} />
+          </g>
+        </>
+      );
+    }
+    default:
+      return <Outlined {...s} fill={color} />;
+  }
+};
