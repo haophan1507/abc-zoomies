@@ -1,0 +1,43 @@
+// The set being rendered, shared with every scene and character through React context.
+import { createContext, useContext } from "react";
+import type { SetDef } from "./types";
+import { highlightIndex } from "./word";
+
+/** One letter of the set with the derived fields the scenes need. */
+export type Letter = {
+  upper: string;
+  lower: string;
+  word: string;
+  action: string;
+  color: string;
+  /** Stage wash color while this letter is on stage */
+  stage: string;
+  /** Index of the highlighted letter inside the word (-1 = none) */
+  hi: number;
+};
+
+export type SetCtx = { set: SetDef; letters: Letter[] };
+
+export const makeSetCtx = (set: SetDef): SetCtx => ({
+  set,
+  letters: set.letters.map((d, i) => {
+    const upper = String.fromCharCode(65 + i);
+    return {
+      upper,
+      lower: upper.toLowerCase(),
+      word: d.word,
+      action: d.action,
+      color: d.color,
+      stage: d.stageColor ?? d.color,
+      hi: highlightIndex(d.word, upper, d.hi),
+    };
+  }),
+});
+
+export const SetContext = createContext<SetCtx | null>(null);
+
+export const useSet = (): SetCtx => {
+  const ctx = useContext(SetContext);
+  if (!ctx) throw new Error("useSet() must be used inside <AlphabetVideo>");
+  return ctx;
+};

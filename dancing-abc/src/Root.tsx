@@ -5,7 +5,10 @@ import { Measure } from "./googly/Measure";
 import { circleDurationFrames, circleSchema, defaultCircleProps, LetterCircle } from "./circle/LetterCircle";
 import { defaultSproutProps, SproutABC, sproutDurationFrames, sproutSchema } from "./sprout/SproutABC";
 import { buildTimeline, defaultSongProps, FPS, songSchema, type SongProps } from "./song";
-import { defaultZoomiesProps, ZoomiesABC, zoomiesDurationFrames, zoomiesSchema } from "./zoomies/ZoomiesABC";
+import { AlphabetVideo, alphabetSchemaFor, cuesOf, defaultAlphabetProps, groupsOf, type AlphabetProps } from "./engine/AlphabetVideo";
+import { musicCutWarning, timedDurationFrames } from "./engine/timeline";
+import type { SetDef } from "./engine/types";
+import { SETS } from "./sets/registry";
 
 const getAudioDuration = async (src: string) => {
   const input = new Input({ formats: ALL_FORMATS, source: new UrlSource(src) });
@@ -20,23 +23,39 @@ const calculateMetadata: CalculateMetadataFunction<SongProps> = async ({ props }
   return { durationInFrames: buildTimeline(props, FPS, musicSec).totalFrames };
 };
 
+// Alphabet sets: duration follows the music file when there is one, otherwise the cue timeline.
+const alphabetMetadata =
+  (set: SetDef): CalculateMetadataFunction<AlphabetProps> =>
+  async ({ props }) => {
+    const cues = cuesOf(set, props.cues);
+    if (!props.musicFile) return { durationInFrames: timedDurationFrames(cues, props.bpm, props.firstBeatSec, FPS) };
+    const musicSec = await getAudioDuration(staticFile(props.musicFile));
+    const warning = musicCutWarning(cues, props.bpm, props.firstBeatSec, musicSec, groupsOf(set));
+    if (warning) console.warn(warning);
+    return { durationInFrames: Math.floor(musicSec * FPS) };
+  };
+
 export const RemotionRoot: React.FC = () => {
   return (
     <>
     <Composition id="GooglyMeasure" component={Measure} durationInFrames={1} fps={30} width={1920} height={1080} defaultProps={{ from: 0 }} />
-    <Composition
-      id="ZoomiesABC"
-      component={ZoomiesABC}
-      durationInFrames={zoomiesDurationFrames(defaultZoomiesProps, FPS)}
-      fps={FPS}
-      width={1920}
-      height={1080}
-      schema={zoomiesSchema}
-      defaultProps={defaultZoomiesProps}
-      calculateMetadata={async ({ props }) => ({
-        durationInFrames: props.musicFile ? Math.floor((await getAudioDuration(staticFile(props.musicFile))) * FPS) : zoomiesDurationFrames(props, FPS),
-      })}
-    />
+    {SETS.map((set) => {
+      const defaults = defaultAlphabetProps(set);
+      return (
+        <Composition
+          key={set.id}
+          id={`Set-${set.id}`}
+          component={(p: AlphabetProps) => <AlphabetVideo set={set} {...p} />}
+          durationInFrames={timedDurationFrames(cuesOf(set, null), defaults.bpm, defaults.firstBeatSec, FPS)}
+          fps={FPS}
+          width={1920}
+          height={1080}
+          schema={alphabetSchemaFor(set)}
+          defaultProps={defaults}
+          calculateMetadata={alphabetMetadata(set)}
+        />
+      );
+    })}
     <Composition
       id="SproutABC"
       component={SproutABC}

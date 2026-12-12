@@ -58,7 +58,7 @@ const wavePath = (baseY: number, amp: number, phase: number) => {
 };
 
 /** beat: timeline position; color: current stage color (already blended between letters) */
-export const ZoomiesBackground: React.FC<{ beat: number; color: string }> = ({ beat, color }) => {
+export const Background: React.FC<{ beat: number; color: string }> = ({ beat, color }) => {
   const t = Math.max(0, beat);
   const top = mix(color, "#FFFFFF", 0.9);
   const low = mix(color, "#FFFFFF", 0.78);
