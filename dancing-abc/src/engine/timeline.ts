@@ -32,19 +32,24 @@ export const defaultCues = (
   return { intro: { start: 0, beats: intro }, groups: gs, letters, finale: { start: cursor, beats: finale } };
 };
 
+type Named = { label: string; letter?: string; seg: Seg; min: number };
+const orderedSegs = (c: Cues, groups: number[][]): Named[] => {
+  const seq: Named[] = [{ label: "intro", seg: c.intro, min: MIN.intro }];
+  groups.forEach((g, gi) => {
+    seq.push({ label: `group ${gi + 1}`, seg: c.groups[gi], min: MIN.group });
+    for (const i of g) seq.push({ label: `letter ${name(i)}`, letter: name(i), seg: c.letters[i], min: MIN.letter });
+  });
+  seq.push({ label: "finale", seg: c.finale, min: MIN.finale });
+  return seq;
+};
+
 export const validateCues = (c: Cues, groups: number[][]): string[] => {
   const errs: string[] = [];
   if (c.letters.length !== 26 || c.letters.some((l) => !l)) errs.push("need cues for all 26 letters");
   if (c.groups.length !== groups.length) errs.push(`need ${groups.length} group cues`);
   if (errs.length) return errs;
 
-  const seq: { label: string; seg: Seg; min: number }[] = [{ label: "intro", seg: c.intro, min: MIN.intro }];
-  groups.forEach((g, gi) => {
-    seq.push({ label: `group ${gi + 1}`, seg: c.groups[gi], min: MIN.group });
-    for (const i of g) seq.push({ label: `letter ${name(i)}`, seg: c.letters[i], min: MIN.letter });
-  });
-  seq.push({ label: "finale", seg: c.finale, min: MIN.finale });
-
+  const seq = orderedSegs(c, groups);
   for (const s of seq) if (s.seg.beats < s.min) errs.push(`${s.label} is too short (min ${s.min} beats)`);
   for (let k = 1; k < seq.length; k++) {
     const prev = seq[k - 1];
@@ -65,11 +70,28 @@ export const cueEnd = (c: Cues) => c.finale.start + c.finale.beats;
 export const timedDurationFrames = (c: Cues, bpm: number, firstBeatSec: number, fps: number) =>
   Math.ceil(firstBeatSec + (cueEnd(c) * 60) / bpm + 0.5) * fps;
 
-export const musicCutWarning = (c: Cues, bpm: number, firstBeatSec: number, musicSec: number): string | null => {
-  const endSec = firstBeatSec + (cueEnd(c) * 60) / bpm;
-  return musicSec < endSec
-    ? `Music ends at ${musicSec.toFixed(1)}s but the finale runs until ${endSec.toFixed(1)}s; it will be cut off.`
-    : null;
+export const musicCutWarning = (
+  c: Cues,
+  bpm: number,
+  firstBeatSec: number,
+  musicSec: number,
+  groups: number[][] = DEFAULT_GROUPS,
+): string | null => {
+  const musicBeat = ((musicSec - firstBeatSec) * bpm) / 60;
+  const cut = orderedSegs(c, groups).filter((s) => s.seg.start + s.seg.beats > musicBeat);
+  if (!cut.length) return null;
+  const names: string[] = [];
+  for (let k = 0; k < cut.length; k++) {
+    if (cut[k].letter === undefined) {
+      names.push(cut[k].label);
+      continue;
+    }
+    let e = k;
+    while (e + 1 < cut.length && cut[e + 1].letter !== undefined) e++;
+    names.push(e === k ? cut[k].label : `letters ${cut[k].letter}\u2013${cut[e].letter}`);
+    k = e;
+  }
+  return `Music ends at ${musicSec.toFixed(1)}s: ${names.join(", ")} cut off.`;
 };
 
 export type Active = { kind: "intro" | "group" | "letter" | "finale"; index: number; t: number; len: number };

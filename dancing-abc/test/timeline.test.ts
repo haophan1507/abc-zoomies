@@ -34,6 +34,13 @@ describe("timeline", () => {
     expect(musicCutWarning(defaultCues(), 100, 0.603, 100)).toMatch(/finale|kết/i);
     expect(musicCutWarning(defaultCues(), 100, 0.603, 125)).toBeNull();
   });
+  test("music ending mid-alphabet names the cut letters and finale", () => {
+    const m = musicCutWarning(defaultCues(), 100, 0.603, 82);
+    expect(m).toMatch(/T\u2013V/); // T ends at beat 136 > musicBeat 135.7
+    expect(m).toMatch(/W\u2013Z/);
+    expect(m).toMatch(/finale/);
+    expect(m).not.toMatch(/\bS\b/);
+  });
   test("activeAt windows match old ZoomiesABC", () => {
     expect(activeAt(defaultCues(), 23.4, DEFAULT_GROUPS).some((a) => a.kind === "letter")).toBe(false);
     expect(activeAt(defaultCues(), 27.9, DEFAULT_GROUPS).some((a) => a.kind === "letter" && a.index === 0)).toBe(false);
