@@ -1054,5 +1054,93 @@
    "comX": 151,
    "cellBottom": 51
   }
+ },
+ "U": {
+  "stand": {
+   "file": "zoomies/U_stand.png",
+   "w": 254,
+   "h": 335,
+   "comX": 127,
+   "cellBottom": 28
+  },
+  "wave": {
+   "file": "zoomies/U_wave.png",
+   "w": 307,
+   "h": 333,
+   "comX": 154,
+   "cellBottom": 28
+  },
+  "jump": {
+   "file": "zoomies/U_jump.png",
+   "w": 263,
+   "h": 327,
+   "comX": 131,
+   "cellBottom": 36
+  },
+  "lean": {
+   "file": "zoomies/U_lean.png",
+   "w": 293,
+   "h": 328,
+   "comX": 138,
+   "cellBottom": 55
+  },
+  "spin": {
+   "file": "zoomies/U_spin.png",
+   "w": 288,
+   "h": 335,
+   "comX": 147,
+   "cellBottom": 55
+  },
+  "action": {
+   "file": "zoomies/U_action.png",
+   "w": 272,
+   "h": 338,
+   "comX": 134,
+   "cellBottom": 55
+  }
+ },
+ "Z": {
+  "stand": {
+   "file": "zoomies/Z_stand.png",
+   "w": 260,
+   "h": 311,
+   "comX": 129,
+   "cellBottom": 39
+  },
+  "wave": {
+   "file": "zoomies/Z_wave.png",
+   "w": 272,
+   "h": 311,
+   "comX": 139,
+   "cellBottom": 39
+  },
+  "jump": {
+   "file": "zoomies/Z_jump.png",
+   "w": 280,
+   "h": 322,
+   "comX": 139,
+   "cellBottom": 31
+  },
+  "lean": {
+   "file": "zoomies/Z_lean.png",
+   "w": 273,
+   "h": 332,
+   "comX": 139,
+   "cellBottom": 63
+  },
+  "spin": {
+   "file": "zoomies/Z_spin.png",
+   "w": 261,
+   "h": 317,
+   "comX": 135,
+   "cellBottom": 64
+  },
+  "action": {
+   "file": "zoomies/Z_action.png",
+   "w": 317,
+   "h": 311,
+   "comX": 186,
+   "cellBottom": 67
+  }
  }
 }

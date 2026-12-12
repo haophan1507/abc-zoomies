@@ -88,6 +88,13 @@ Dùng bộ chữ Zoomies (2D phẳng, thân chữ là con vật/đồ vật tron
 | Y, Z | 92–97s | Bridge |
 | Điệp khúc cuối + "Zoom!" | 97–110s | Cả 26 chữ nhảy, pháo giấy, "See you soon!" |
 - Mốc đoạn bài hát: `SEC` trong `src/zoomies/data.ts`; từ, động tác, màu: `LETTERS` cùng file.
-- Ảnh tư thế: `public/zoomies/` (cắt bằng `node scripts/cut-zoomies.mjs [chữ]` từ `../zoomies/raw/zm_<chữ>.png`). Chữ chưa có ảnh (U, Z) tự hiện bản chữ tròn thay thế.
+- Ảnh tư thế: `public/zoomies/` (cắt bằng `node scripts/cut-zoomies.mjs [chữ]` từ `../zoomies/raw/zm_<chữ>.png`). Đủ 26 chữ; chữ nào chưa có ảnh sẽ tự hiện bản chữ tròn thay thế.
 - Muốn gắn nhạc: đổi `musicFile` thành `"zoomies-song.mp3"` (trong Studio hoặc `defaultZoomiesProps`).
 - Lệnh: `npm run render:zoomies:draft` (nháp) / `npm run render:zoomies` (1080p → `out/zoomies-abc.mp4`)
+
+## Ảnh gốc đã xoá cho nhẹ
+Ảnh lưới gốc (`zoomies/raw/`, `public/letters/raw/`) và ảnh xem thử đã được xoá sau khi cắt xong; video chỉ cần ảnh tư thế đã cắt. Muốn cắt lại thì lấy ảnh gốc từ git:
+```
+git checkout 82b2c54 -- zoomies/raw dancing-abc/public/letters/raw
+```
+(Ảnh gốc U và Z của Zoomies không có trong git, đã được bỏ vào Thùng rác.)

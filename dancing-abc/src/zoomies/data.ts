@@ -55,7 +55,7 @@ export const LETTERS: LetterInfo[] = ROWS.map(([word, action, color], i) => {
   return { upper, lower, word, hi: Math.max(0, word.indexOf(lower)), action, color };
 });
 
-/** True when the cut pose images exist for this letter (U and Z are still missing). */
+/** True when the cut pose images exist for this letter. */
 export const hasArt = (upper: string) => Boolean(META[upper]);
 
 export const poseOf = (upper: string, pose: PoseName): PoseInfo => META[upper][pose];
