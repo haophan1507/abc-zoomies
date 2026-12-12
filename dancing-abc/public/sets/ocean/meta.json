@@ -658,5 +658,49 @@
    "comX": 140,
    "cellBottom": 50
   }
+ },
+ "P": {
+  "stand": {
+   "file": "sets/ocean/P_stand.png",
+   "w": 257,
+   "h": 276,
+   "comX": 123,
+   "cellBottom": 28
+  },
+  "wave": {
+   "file": "sets/ocean/P_wave.png",
+   "w": 279,
+   "h": 276,
+   "comX": 139,
+   "cellBottom": 28
+  },
+  "jump": {
+   "file": "sets/ocean/P_jump.png",
+   "w": 281,
+   "h": 291,
+   "comX": 135,
+   "cellBottom": 22
+  },
+  "lean": {
+   "file": "sets/ocean/P_lean.png",
+   "w": 304,
+   "h": 287,
+   "comX": 143,
+   "cellBottom": 45
+  },
+  "spin": {
+   "file": "sets/ocean/P_spin.png",
+   "w": 284,
+   "h": 293,
+   "comX": 135,
+   "cellBottom": 47
+  },
+  "action": {
+   "file": "sets/ocean/P_action.png",
+   "w": 277,
+   "h": 293,
+   "comX": 140,
+   "cellBottom": 45
+  }
  }
 }
