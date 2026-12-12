@@ -80,4 +80,33 @@ describe("measureAnchors", () => {
     expect(Math.abs(b.hips[0] - a.hips[0] - 10)).toBeLessThanOrEqual(2);
     expect(Math.abs(b.hips[1] - a.hips[1] - 10)).toBeLessThanOrEqual(2);
   });
+
+  test("a wide floor stroke that is off-center keeps the hips around the ink center", () => {
+    // stem from -30, bottom bar ends early on the right (rounded corner): floor run -30..18, ink -30..30
+    const m = paint(blank(), (x, y) => inRect(-30, 6, -18, 84)(x, y) || inRect(-30, 6, 30, 20)(x, y) || inRect(-30, 72, 18, 84)(x, y) || inRect(18, 20, 30, 70)(x, y));
+    const { anchors } = measureAnchors(m);
+    expect(anchors.hips).toEqual([-13, 13]);
+  });
+
+  test("A: the whole of both eyes sits on the letter, clear of a flat apex", () => {
+    // Fredoka-like A: flat top 20 wide, a counter, legs split below the crossbar
+    const half = (y: number) => 10 + ((y - 6) / 78) * 28;
+    const m = paint(
+      blank(),
+      (x, y) => y >= 6 && y <= 84 && Math.abs(x) <= half(y) && !(y >= 30 && y <= 46 && Math.abs(x) <= ((y - 30) / 16) * 7) && !(y > 60 && Math.abs(x) <= ((y - 60) / 24) * 14),
+    );
+    const [fx, fy, k] = measureAnchors(m).anchors.face;
+    for (const s of [-1, 1]) {
+      expect(isInk(m, fx + s * 9.5 * k, fy - 5.5 * k - 1.5)).toBe(true); // top of the eye, with room for the outline
+      expect(isInk(m, fx + s * (14.1 * k + 1.5), fy)).toBe(true); // outer edge of the eye
+    }
+    expect(isInk(m, fx, fy + 9 * k)).toBe(true);
+  });
+
+  test("L: with no stroke right of center near the shoulders, the right arm holds the stem", () => {
+    const m = paint(blank(), (x, y) => inRect(-26, 6, -10, 84)(x, y) || inRect(-26, 70, 26, 84)(x, y));
+    const { anchors } = measureAnchors(m);
+    expect(isInk(m, anchors.arms[2] - 0.3, anchors.arms[3])).toBe(true);
+    expect(anchors.arms[2]).toBeGreaterThan(anchors.arms[0]);
+  });
 });

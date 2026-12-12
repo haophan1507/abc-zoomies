@@ -44,7 +44,9 @@
     "render:set": "node scripts/render-set.mjs",
     "render:set:draft": "node scripts/render-set.mjs --draft",
     "test": "vitest run --passWithNoTests",
-    "stills": "node scripts/stills.mjs"
+    "stills": "node scripts/stills.mjs",
+    "measure": "node scripts/measure-font.mjs",
+    "sheets": "node scripts/sheets.mjs"
   },
   "allowScripts": {
     "esbuild": false

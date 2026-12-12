@@ -10,8 +10,11 @@ export type Mask = { w: number; h: number; px: number; ox: number; oy: number; i
 
 /** Smallest face scale allowed: toddlers need big eyes. */
 export const FACE_MIN = 0.7;
-/** Inscribed radius (character units) that holds a face at scale 1. */
-export const FACE_R = 9;
+/** Half width / half height of the face (eyes + mouth) at scale 1, around a center 5 below the eye line. */
+const FACE_RX = 15;
+const FACE_RY = 11;
+/** Share of the face footprint that must lie on the letter. */
+export const FACE_COVER = 0.75;
 
 const ARM_Y = 48;
 const ARM_INSET = 1.5;
@@ -19,25 +22,6 @@ const HIP_Y = BASELINE - 2;
 
 const r2 = (v: number) => Math.round(v * 2) / 2;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-
-/** Chamfer distance from every ink cell to the nearest background cell, in cells. */
-const distanceMap = (m: Mask): Float32Array => {
-  const { w, h, ink } = m;
-  const d = new Float32Array(w * h);
-  for (let k = 0; k < w * h; k++) d[k] = ink[k] ? 1e9 : 0;
-  const at = (i: number, j: number) => (i < 0 || j < 0 || i >= w || j >= h ? 0 : d[j * w + i]);
-  for (let j = 0; j < h; j++)
-    for (let i = 0; i < w; i++) {
-      const k = j * w + i;
-      if (ink[k]) d[k] = Math.min(d[k], at(i - 1, j) + 1, at(i, j - 1) + 1, at(i - 1, j - 1) + 1.414, at(i + 1, j - 1) + 1.414);
-    }
-  for (let j = h - 1; j >= 0; j--)
-    for (let i = w - 1; i >= 0; i--) {
-      const k = j * w + i;
-      if (ink[k]) d[k] = Math.min(d[k], at(i + 1, j) + 1, at(i, j + 1) + 1, at(i + 1, j + 1) + 1.414, at(i - 1, j + 1) + 1.414);
-    }
-  return d;
-};
 
 /** Ink runs [x0, x1] (character units) on the row nearest y. */
 const runs = (m: Mask, y: number): [number, number][] => {
@@ -68,35 +52,58 @@ export const measureAnchors = (m: Mask): { anchors: Anchors; faceFits: boolean }
       }
   const cx = m.ox + (x0 + x1) / 2 / m.px;
 
-  // face: largest inscribed circle in the body band; among near-largest, the highest
-  const d = distanceMap(m);
-  const jTop = Math.ceil((GLYPH_TOP + 8 - m.oy) * m.px);
-  const jBot = Math.floor((BASELINE - 10 - m.oy) * m.px);
-  let rMax = 0;
-  for (let j = Math.max(0, jTop); j <= Math.min(m.h - 1, jBot); j++) for (let i = 0; i < m.w; i++) rMax = Math.max(rMax, d[j * m.w + i]);
-  let best: [number, number] = [cx, (GLYPH_TOP + BASELINE) / 2];
-  let bestR = 0;
-  search: for (let j = Math.max(0, jTop); j <= Math.min(m.h - 1, jBot); j++)
-    for (let i = 0; i < m.w; i++) {
-      const r = d[j * m.w + i];
-      if (r > 0 && r >= 0.9 * rMax) {
-        // highest row wins; on that row take the widest spot (ties -> nearest the ink center)
-        let bi = i;
-        for (let k = i; k < m.w; k++) {
-          const rk = d[j * m.w + k];
-          const x = (k + 0.5) / m.px + m.ox;
-          const bx = (bi + 0.5) / m.px + m.ox;
-          if (rk > d[j * m.w + bi] || (rk === d[j * m.w + bi] && Math.abs(x - cx) < Math.abs(bx - cx))) bi = k;
+  // face: the biggest scale (1 down to FACE_MIN) at which the face's footprint lies mostly on ink;
+  // among the spots that qualify, the best covered, then nearest the ink center, then the highest
+  const inkAt = (x: number, y: number) => {
+    const i = Math.floor((x - m.ox) * m.px);
+    const j = Math.floor((y - m.oy) * m.px);
+    return i >= 0 && j >= 0 && i < m.w && j < m.h && m.ink[j * m.w + i] === 1;
+  };
+  const cover = (x: number, y: number, k: number) => {
+    const rx = FACE_RX * k;
+    const ry = FACE_RY * k;
+    let n = 0;
+    let on = 0;
+    for (let dy = -ry; dy <= ry; dy += 1)
+      for (let dx = -rx; dx <= rx; dx += 1)
+        if ((dx / rx) ** 2 + (dy / ry) ** 2 <= 1) {
+          n++;
+          if (inkAt(x + dx, y + dy)) on++;
         }
-        best = [m.ox + (bi + 0.5) / m.px, m.oy + (j + 0.5) / m.px];
-        bestR = d[j * m.w + bi] / m.px;
-        break search;
-      }
+    return on / n;
+  };
+  /** Both eyes whole on the letter (with room for its outline), and the mouth on it too. Center (x, y) is 5k below the eye line. */
+  const eyesOn = (x: number, y: number, k: number) => {
+    const ey = y - 5 * k;
+    for (const s of [-1, 1]) {
+      const ex = x + s * 9.5 * k;
+      if (!inkAt(ex, ey - 5.5 * k - 1.5) || !inkAt(ex, ey + 5.5 * k + 1.5) || !inkAt(x + s * (14.1 * k + 1.5), ey) || !inkAt(x + s * (4.9 * k - 1.5), ey)) return false;
     }
-  const raw = Math.min(1, bestR / FACE_R);
-  const faceFits = raw >= FACE_MIN;
-  const k = Math.max(raw, FACE_MIN);
-  const face: [number, number, number] = [r2(best[0]), r2(best[1] - 5 * k), r2(k * 100) / 100];
+    return inkAt(x, ey + 9 * k);
+  };
+  const place = (k: number, strict: boolean) => {
+    let best = { x: cx, y: (GLYPH_TOP + BASELINE) / 2, c: -1, score: -Infinity, ok: false };
+    const ry = FACE_RY * k;
+    for (let y = GLYPH_TOP + ry; y <= BASELINE - ry; y += 1)
+      for (let x = cx - 40; x <= cx + 40; x += 1) {
+        const c = cover(x, y, k);
+        const ok = c >= FACE_COVER && eyesOn(x, y, k);
+        if (strict && !ok) continue;
+        const score = Math.min(c, FACE_COVER + 0.1) - 0.004 * Math.abs(x - cx) - 0.0005 * y;
+        if (score > best.score) best = { x, y, c, score, ok };
+      }
+    return best;
+  };
+  let k = 1;
+  let spot = place(k, true);
+  while (!spot.ok && k > FACE_MIN + 1e-9) {
+    k = Math.max(FACE_MIN, k - 0.05);
+    spot = place(k, true);
+  }
+  // nowhere fits: the best covered spot at the smallest scale (hand-place these letters)
+  if (!spot.ok) spot = place(k, false);
+  const faceFits = spot.ok;
+  const face: [number, number, number] = [r2(spot.x), r2(spot.y - 5 * k), Math.round(k * 100) / 100];
 
   // arms: outermost ink on each side at shoulder height, else on the nearest row in 38..60 that has some
   const arm = (side: -1 | 1): [number, number] => {
@@ -108,6 +115,9 @@ export const measureAnchors = (m: Mask): { anchors: Anchors; faceFits: boolean }
         const x = side < 0 ? rs[0][0] + ARM_INSET : rs[rs.length - 1][1] - ARM_INSET;
         return [r2(x), y];
       }
+    // nothing on that side of the center (L, J): the outer edge of the stroke at shoulder height
+    const row = runs(m, ARM_Y);
+    if (row.length > 0) return [r2(side < 0 ? row[0][0] + ARM_INSET : row[row.length - 1][1] - ARM_INSET), ARM_Y];
     return [r2(cx + side * 4), ARM_Y];
   };
   const [lx, ly] = arm(-1);
@@ -122,7 +132,9 @@ export const measureAnchors = (m: Mask): { anchors: Anchors; faceFits: boolean }
   } else if (floor.length === 1) {
     const [a, b] = floor[0];
     const q = clamp((b - a) / 2 - 2, 3, 13);
-    hips = [(a + b) / 2 - q, (a + b) / 2 + q];
+    // a wide stroke centers the hips under the whole letter, as far as the stroke allows
+    const c = a + q + 2 <= b - q - 2 ? clamp(cx, a + q + 2, b - q - 2) : (a + b) / 2;
+    hips = [c - q, c + q];
   } else hips = [cx - 6, cx + 6];
 
   return { anchors: { face, arms: [lx, ly, rx, ry], hips: [r2(hips[0]), r2(hips[1])] }, faceFits };
