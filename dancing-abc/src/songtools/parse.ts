@@ -15,7 +15,9 @@ export const norm = (s: string): string =>
     .toLowerCase()
     .replace(/[‘’']/g, "")
     .replace(/[^a-z0-9]+/g, " ")
-    .trim();
+    .trim()
+    .replace(/\b(10|[0-9])\b/g, (d) => NUMS[Number(d)]);
+const NUMS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
 const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const MIN_RECITE = 5;
