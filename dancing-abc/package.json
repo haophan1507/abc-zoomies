@@ -24,7 +24,8 @@
     "@types/web": "0.0.166",
     "eslint": "10.15.0",
     "prettier": "3.8.1",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
   },
   "scripts": {
     "dev": "remotion studio",
@@ -39,7 +40,9 @@
     "render:sprout": "remotion render SproutABC out/sprout-abc.mp4",
     "render:sprout:draft": "remotion render SproutABC out/sprout-abc-draft.mp4 --scale=0.5 --crf=28",
     "render:zoomies": "remotion render ZoomiesABC out/zoomies-abc.mp4",
-    "render:zoomies:draft": "remotion render ZoomiesABC out/zoomies-abc-draft.mp4 --scale=0.5 --crf=28"
+    "render:zoomies:draft": "remotion render ZoomiesABC out/zoomies-abc-draft.mp4 --scale=0.5 --crf=28",
+    "test": "vitest run --passWithNoTests",
+    "stills": "node scripts/stills.mjs"
   },
   "allowScripts": {
     "esbuild": false
