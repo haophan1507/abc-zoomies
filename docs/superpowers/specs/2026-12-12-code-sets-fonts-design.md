@@ -70,3 +70,13 @@ Người dùng chọn phương án tổng thể Claude đề xuất (so sánh fo
 - Tên/vị trí file số đo, cách `GlyphStyle` tham chiếu.
 - Có cần vá chữ (như `PATCH` cho B của Fredoka) cho font mới nào không.
 - Danh sách font ứng viên cuối cùng.
+
+## 8. Ba bộ đã duyệt (2026-12-12)
+
+Font người dùng chọn: Titan One, DynaPuff, Luckiest Guy. Mỗi bộ thêm một kiểu thân mới.
+
+| id | Tiêu đề | Font | Thân (mới) | Nền | Tạm biệt | Intro |
+|---|---|---|---|---|---|---|
+| `sticker` | Sticker ABC | Titan One | `sticker`: viền trắng dày, bóng đổ nhẹ, màu phẳng tươi, một vệt bóng nhỏ | trang sổ kẻ ô màu kem, sticker sao/tim/mặt cười nảy theo nhịp | Stick with me… bye bye! | S-T-K |
+| `cloud` | Cloud Puff ABC | DynaPuff | `soft`: pastel đậm dần xuống dưới, đỉnh sáng mềm, viền mảnh cùng tông | trời xanh nhạt, mây trôi chậm, mặt trời có tia nắng xoay theo nhịp | Float away… bye bye! | P-U-F |
+| `comic` | Comic Pow ABC | Luckiest Guy | `comic`: viền đen dày, màu phẳng đậm, chấm bi halftone nửa dưới | nền vàng/cam chấm bi, tia toả từ giữa, mảng nổ hình sao chớp theo nhịp | POW! See you! | P-O-W |
