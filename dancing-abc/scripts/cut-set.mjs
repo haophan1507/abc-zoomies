@@ -110,6 +110,24 @@ function components(bg, w, h) {
   return { comp, list };
 }
 
+// Gemini stamps a translucent white sparkle 144px in from the bottom-right corner. Its alpha map
+// (../sets-src/_watermark/alpha.png, measured on a plain black render) lets us undo the blend:
+// orig = (obs - 255·a) / (1 - a). Opt in per set with cut.unwatermark; cut.keepWatermark lists keys
+// whose raw was already cleaned by hand.
+function unwatermark(img) {
+  const file = "../sets-src/_watermark/alpha.png";
+  if (!fs.existsSync(file)) return;
+  const al = readPng(file); // rgba; gray stored in r
+  const x0 = img.w - 144, y0 = img.h - 144;
+  for (let y = 0; y < al.h; y++)
+    for (let x = 0; x < al.w; x++) {
+      const a = al.data[(y * al.w + x) * 4] / 255;
+      if (a <= 0.01) continue;
+      const p = ((y0 + y) * img.w + (x0 + x)) * 4;
+      for (let c = 0; c < 3; c++) img.data[p + c] = Math.max(0, Math.min(255, Math.round((img.data[p + c] - 255 * a) / (1 - a))));
+    }
+}
+
 fs.mkdirSync(OUT, { recursive: true });
 const metaFile = path.join(OUT, "meta.json");
 const meta = only.length && fs.existsSync(metaFile) ? JSON.parse(fs.readFileSync(metaFile, "utf8")) : {};
@@ -118,6 +136,7 @@ const files = fs.readdirSync(RAW).map((f) => [f, f.match(rawRe)?.[1]]).filter(([
 for (const [f, key] of files) {
   const letter = key[0];
   const img = readPng(path.join(RAW, f));
+  if (cut.unwatermark && !(cut.keepWatermark ?? []).includes(key)) unwatermark(img);
   const { w, h, data } = img;
   const bg = removeBackground(img, letter);
   const { comp, list } = components(bg, w, h);

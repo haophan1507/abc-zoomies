@@ -1,0 +1,354 @@
+{
+ "A": {
+  "stand": {
+   "file": "sets/ocean/A_stand.png",
+   "w": 285,
+   "h": 339,
+   "comX": 143,
+   "cellBottom": 31
+  },
+  "wave": {
+   "file": "sets/ocean/A_wave.png",
+   "w": 287,
+   "h": 339,
+   "comX": 146,
+   "cellBottom": 31
+  },
+  "jump": {
+   "file": "sets/ocean/A_jump.png",
+   "w": 281,
+   "h": 343,
+   "comX": 139,
+   "cellBottom": 26
+  },
+  "lean": {
+   "file": "sets/ocean/A_lean.png",
+   "w": 307,
+   "h": 336,
+   "comX": 149,
+   "cellBottom": 48
+  },
+  "spin": {
+   "file": "sets/ocean/A_spin.png",
+   "w": 288,
+   "h": 339,
+   "comX": 142,
+   "cellBottom": 48
+  },
+  "action": {
+   "file": "sets/ocean/A_action.png",
+   "w": 280,
+   "h": 341,
+   "comX": 134,
+   "cellBottom": 47
+  }
+ },
+ "B": {
+  "stand": {
+   "file": "sets/ocean/B_stand.png",
+   "w": 285,
+   "h": 339,
+   "comX": 140,
+   "cellBottom": 31
+  },
+  "wave": {
+   "file": "sets/ocean/B_wave.png",
+   "w": 287,
+   "h": 338,
+   "comX": 144,
+   "cellBottom": 31
+  },
+  "jump": {
+   "file": "sets/ocean/B_jump.png",
+   "w": 281,
+   "h": 341,
+   "comX": 140,
+   "cellBottom": 26
+  },
+  "lean": {
+   "file": "sets/ocean/B_lean.png",
+   "w": 307,
+   "h": 337,
+   "comX": 146,
+   "cellBottom": 48
+  },
+  "spin": {
+   "file": "sets/ocean/B_spin.png",
+   "w": 289,
+   "h": 338,
+   "comX": 139,
+   "cellBottom": 48
+  },
+  "action": {
+   "file": "sets/ocean/B_action.png",
+   "w": 325,
+   "h": 340,
+   "comX": 164,
+   "cellBottom": 47
+  }
+ },
+ "C": {
+  "stand": {
+   "file": "sets/ocean/C_stand.png",
+   "w": 321,
+   "h": 313,
+   "comX": 158,
+   "cellBottom": 31
+  },
+  "wave": {
+   "file": "sets/ocean/C_wave.png",
+   "w": 327,
+   "h": 313,
+   "comX": 163,
+   "cellBottom": 31
+  },
+  "jump": {
+   "file": "sets/ocean/C_jump.png",
+   "w": 329,
+   "h": 319,
+   "comX": 161,
+   "cellBottom": 26
+  },
+  "lean": {
+   "file": "sets/ocean/C_lean.png",
+   "w": 339,
+   "h": 322,
+   "comX": 153,
+   "cellBottom": 48
+  },
+  "spin": {
+   "file": "sets/ocean/C_spin.png",
+   "w": 327,
+   "h": 319,
+   "comX": 157,
+   "cellBottom": 48
+  },
+  "action": {
+   "file": "sets/ocean/C_action.png",
+   "w": 249,
+   "h": 317,
+   "comX": 115,
+   "cellBottom": 48
+  }
+ },
+ "D": {
+  "stand": {
+   "file": "sets/ocean/D_stand.png",
+   "w": 285,
+   "h": 301,
+   "comX": 140,
+   "cellBottom": 31
+  },
+  "wave": {
+   "file": "sets/ocean/D_wave.png",
+   "w": 287,
+   "h": 300,
+   "comX": 143,
+   "cellBottom": 32
+  },
+  "jump": {
+   "file": "sets/ocean/D_jump.png",
+   "w": 281,
+   "h": 302,
+   "comX": 137,
+   "cellBottom": 26
+  },
+  "lean": {
+   "file": "sets/ocean/D_lean.png",
+   "w": 307,
+   "h": 306,
+   "comX": 145,
+   "cellBottom": 48
+  },
+  "spin": {
+   "file": "sets/ocean/D_spin.png",
+   "w": 291,
+   "h": 305,
+   "comX": 139,
+   "cellBottom": 48
+  },
+  "action": {
+   "file": "sets/ocean/D_action.png",
+   "w": 280,
+   "h": 297,
+   "comX": 131,
+   "cellBottom": 47
+  }
+ },
+ "E": {
+  "stand": {
+   "file": "sets/ocean/E_stand.png",
+   "w": 261,
+   "h": 326,
+   "comX": 125,
+   "cellBottom": 27
+  },
+  "wave": {
+   "file": "sets/ocean/E_wave.png",
+   "w": 279,
+   "h": 326,
+   "comX": 137,
+   "cellBottom": 27
+  },
+  "jump": {
+   "file": "sets/ocean/E_jump.png",
+   "w": 283,
+   "h": 334,
+   "comX": 138,
+   "cellBottom": 29
+  },
+  "lean": {
+   "file": "sets/ocean/E_lean.png",
+   "w": 294,
+   "h": 325,
+   "comX": 138,
+   "cellBottom": 55
+  },
+  "spin": {
+   "file": "sets/ocean/E_spin.png",
+   "w": 271,
+   "h": 326,
+   "comX": 133,
+   "cellBottom": 54
+  },
+  "action": {
+   "file": "sets/ocean/E_action.png",
+   "w": 272,
+   "h": 328,
+   "comX": 133,
+   "cellBottom": 55
+  }
+ },
+ "F": {
+  "stand": {
+   "file": "sets/ocean/F_stand.png",
+   "w": 287,
+   "h": 317,
+   "comX": 128,
+   "cellBottom": 32
+  },
+  "wave": {
+   "file": "sets/ocean/F_wave.png",
+   "w": 289,
+   "h": 317,
+   "comX": 131,
+   "cellBottom": 32
+  },
+  "jump": {
+   "file": "sets/ocean/F_jump.png",
+   "w": 294,
+   "h": 323,
+   "comX": 131,
+   "cellBottom": 26
+  },
+  "lean": {
+   "file": "sets/ocean/F_lean.png",
+   "w": 305,
+   "h": 316,
+   "comX": 128,
+   "cellBottom": 48
+  },
+  "spin": {
+   "file": "sets/ocean/F_spin.png",
+   "w": 288,
+   "h": 319,
+   "comX": 127,
+   "cellBottom": 48
+  },
+  "action": {
+   "file": "sets/ocean/F_action.png",
+   "w": 302,
+   "h": 323,
+   "comX": 134,
+   "cellBottom": 47
+  }
+ },
+ "G": {
+  "stand": {
+   "file": "sets/ocean/G_stand.png",
+   "w": 305,
+   "h": 303,
+   "comX": 158,
+   "cellBottom": 32
+  },
+  "wave": {
+   "file": "sets/ocean/G_wave.png",
+   "w": 308,
+   "h": 303,
+   "comX": 162,
+   "cellBottom": 32
+  },
+  "jump": {
+   "file": "sets/ocean/G_jump.png",
+   "w": 307,
+   "h": 306,
+   "comX": 158,
+   "cellBottom": 26
+  },
+  "lean": {
+   "file": "sets/ocean/G_lean.png",
+   "w": 326,
+   "h": 309,
+   "comX": 167,
+   "cellBottom": 48
+  },
+  "spin": {
+   "file": "sets/ocean/G_spin.png",
+   "w": 321,
+   "h": 304,
+   "comX": 156,
+   "cellBottom": 48
+  },
+  "action": {
+   "file": "sets/ocean/G_action.png",
+   "w": 302,
+   "h": 306,
+   "comX": 152,
+   "cellBottom": 47
+  }
+ },
+ "H": {
+  "stand": {
+   "file": "sets/ocean/H_stand.png",
+   "w": 271,
+   "h": 336,
+   "comX": 134,
+   "cellBottom": 32
+  },
+  "wave": {
+   "file": "sets/ocean/H_wave.png",
+   "w": 276,
+   "h": 337,
+   "comX": 132,
+   "cellBottom": 31
+  },
+  "jump": {
+   "file": "sets/ocean/H_jump.png",
+   "w": 281,
+   "h": 343,
+   "comX": 141,
+   "cellBottom": 26
+  },
+  "lean": {
+   "file": "sets/ocean/H_lean.png",
+   "w": 307,
+   "h": 340,
+   "comX": 141,
+   "cellBottom": 48
+  },
+  "spin": {
+   "file": "sets/ocean/H_spin.png",
+   "w": 289,
+   "h": 342,
+   "comX": 139,
+   "cellBottom": 48
+  },
+  "action": {
+   "file": "sets/ocean/H_action.png",
+   "w": 260,
+   "h": 339,
+   "comX": 125,
+   "cellBottom": 49
+  }
+ }
+}
