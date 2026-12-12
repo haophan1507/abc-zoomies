@@ -1,6 +1,6 @@
 # Thiết kế: video chạy theo bài hát ("bản đồ bài hát")
 
-*Ngày 12/12/2026. Trạng thái: chờ duyệt. Đã qua một vòng đọc thử của reviewer.*
+*Ngày 12/12/2026. Trạng thái: chờ duyệt. Đã duyệt (kèm yêu cầu bổ sung ở mục 5.7).*
 
 ## 1. Mục đích
 Người dùng cung cấp nhạc (file mp3 do phần mềm tạo nhạc sinh ra) và lời bài hát. Dự án phải tự biết lúc nào hát đến chữ nào, từ nào, để hình khớp với tiếng, rồi xuất video có tiếng sẵn sàng đăng YouTube. Hiện tại cả 14 bộ chữ đều chạy câm và mốc từng đoạn phải điền tay, nên chưa ra được video nào đăng được.
@@ -139,14 +139,38 @@ Lệnh từ chối render bản chính (không `--draft`) khi bản đồ còn t
 ### 5.6 Kiểm tra trong Studio
 Bật `showCues` thì góc màn hình hiện câu đang chạy: loại, chữ, từ, `text`; câu `guess` hiện màu đỏ. Người dùng nghe, thấy lệch thì sửa `start`/`word` trong file json và đổi `status` thành `"edited"`.
 
+### 5.7 Kiểu hoạt cảnh thay được *(người dùng yêu cầu khi duyệt)*
+Không phải lúc nào chữ cũng rơi xuống rồi nhảy; sau này còn thêm kiểu mới. Vì vậy cảnh không gắn cứng với loại câu:
+
+- **Sổ đăng ký cảnh** `src/engine/scenes/registry.ts`: mỗi loại câu (`recite`, `letter`, `group`, `finale`) có một danh sách kiểu cảnh có tên. Mọi kiểu cùng loại nhận chung một bộ tham số (câu đang chạy, `t`, `len`, các chữ liên quan) nên thay nhau được.
+- **Thêm kiểu mới = thêm một file cảnh + một dòng trong sổ đăng ký.** Không sửa `SongVideo`, bản đồ bài hát hay bộ chữ.
+- **Bộ biên đạo** (`choreo`): một cấu hình nhỏ có tên, liệt kê những kiểu được dùng cho từng loại câu, ví dụ `{ letter: ["drop", "slide", "pop"], group: ["row", "wave"] }`. Mỗi cặp (bài, bộ chữ) trong `songs/registry.ts` chọn một bộ biên đạo; mặc định là `classic` (chỉ các cảnh hiện có).
+- **Cách chọn kiểu cho từng câu:** xoay vòng theo thứ tự xuất hiện, cố định giữa các lần render (không ngẫu nhiên). Chữ lặp lại (A, B, C trong điệp khúc) mỗi lần lặp dùng kiểu kế tiếp, nên 5 lần điệp khúc không giống hệt nhau.
+- **Ghi đè từng câu:** thêm `"scene": "slide"` vào một câu trong bản đồ bài hát để ép kiểu cho câu đó.
+- **Loại câu mới sau này** (ví dụ câu đếm số, câu phonics) thêm bằng cách khai báo loại trong bản đồ và đăng ký cảnh cho nó; loại lạ chưa có cảnh thì dựng như `group` và báo cảnh báo.
+
+Đợt này làm sẵn *(Claude quyết định; thêm bớt tuỳ người dùng)*:
+| Loại câu | Kiểu | Mô tả |
+|---|---|---|
+| `letter` | `drop` | cảnh hiện có: rơi xuống, vẫy, động tác, bật đi |
+| `letter` | `slide` | chạy vào từ một bên, dừng giữa sân khấu làm động tác, chạy ra bên kia |
+| `letter` | `pop` | chữ "Aa" to hiện trước, nhân vật phóng to bật ra từ chữ đó, thu nhỏ biến mất |
+| `group` | `row` | cảnh hiện có: rơi xuống thành hàng và nhảy |
+| `group` | `wave` | cả hàng chạy vào từ bên cạnh, làm sóng lần lượt từ trái sang phải |
+| `recite`, `finale` | một kiểu mỗi loại | như mục 5.3 |
+
+Bộ biên đạo `mix` dùng tất cả các kiểu trên; bài mẫu render với `mix`.
+
 ## 6. Kiểm tra hoàn thành
 - Test tự động cho phần tách câu và đối chiếu lời, dùng bản nghe thật của bài mẫu làm dữ liệu cố định, cộng các ca "xào nấu": lời thiếu một câu, điệp khúc lặp nhiều hơn lời, từ bị nghe sai, câu thừa không có trong lời.
 - Test cho việc đổi bản đồ thành các cảnh đang chạy tại một phách (tương tự `activeAt` hiện có).
 - Với bài mẫu **không có lời**: tìm đúng 5 điệp khúc, đoạn đọc A→Z, và câu `letter` cho ít nhất 24/26 chữ; V và Y được báo là thiếu.
 - Với bài mẫu **có lời**: đủ 26 chữ, từ trên thẻ đúng theo lời. *(Cần người dùng đưa file lời của bài mẫu; bản nghe thật của bài mẫu được lưu vào `test/fixtures/` làm dữ liệu test.)*
 - `npm test` qua; các test và composition cũ không đổi.
+- Test: mọi kiểu trong sổ đăng ký đều được ít nhất một bộ biên đạo dùng; việc chọn kiểu cho cùng một bản đồ luôn cho cùng kết quả; chữ lặp lại nhận kiểu khác lần trước khi bộ biên đạo có ≥ 2 kiểu.
+- Ảnh tĩnh của từng kiểu cảnh mới (`slide`, `pop`, `wave`) ở giữa cảnh trông đúng, không đè lên thẻ từ hay dải chữ.
 - Render bản nháp `Song-zoomies-theme-sticker` không lỗi, có tiếng; ảnh tĩnh ở 6 mốc (đọc A→Z, điệp khúc, một chữ ở giữa, câu nhóm, chữ lặp lần 2, đoạn kết) trông đúng.
 - File tiếng sau chuẩn hoá đo được −14 ± 0,5 LUFS.
 
 ## 7. Để người làm tự quyết
-Thuật toán so khớp mờ cụ thể; bố cục chi tiết của cảnh `recite` và của tiêu đề khi không có khoảng trống đầu bài; hình thức bảng báo cáo; tên hàm và cách chia file.
+Thuật toán so khớp mờ cụ thể; chuyển động chi tiết của các kiểu cảnh mới; bố cục chi tiết của cảnh `recite` và của tiêu đề khi không có khoảng trống đầu bài; hình thức bảng báo cáo; tên hàm và cách chia file.
