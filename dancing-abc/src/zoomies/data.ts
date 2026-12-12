@@ -1,5 +1,5 @@
 // Per-letter content for the Zoomies ABC video (song "Zoom, zoom, A-B-C").
-import meta from "../../public/zoomies/meta.json";
+import meta from "../../public/sets/zoomies/meta.json";
 
 export const POSES = ["stand", "wave", "jump", "lean", "spin", "action"] as const;
 export type PoseName = (typeof POSES)[number];
@@ -20,7 +20,7 @@ export type LetterInfo = {
   color: string;
 };
 
-const ROWS: [string, string, string][] = [
+export const ROWS: [string, string, string][] = [
   ["apple", "reach up high!", "#E8453C"],
   ["ball", "bounce to the sky!", "#3D8FD6"],
   ["cat", "curl up small!", "#F2932E"],

@@ -8,7 +8,7 @@ import { Audio } from "@remotion/media";
 import { loadFont } from "@remotion/google-fonts/Fredoka";
 import { z } from "zod";
 import { lighten, mix, theme } from "../theme";
-import { ZoomiesBackground } from "./ZoomiesBackground";
+import { ZoomiesBackground } from "../sets/zoomies/Background";
 import { BEATS_PER_LETTER, GROUP_LEN, GROUPS, hasArt, LETTERS, letterStart, poseOf, scaleFor, SEC, TOTAL_BEATS, type PoseName } from "./data";
 
 const { fontFamily } = loadFont("normal", { weights: ["600", "700"], subsets: ["latin"] });

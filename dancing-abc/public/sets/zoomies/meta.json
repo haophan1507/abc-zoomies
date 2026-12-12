@@ -1,42 +1,42 @@
 {
  "A": {
   "stand": {
-   "file": "zoomies/A_stand.png",
+   "file": "sets/zoomies/A_stand.png",
    "w": 293,
    "h": 319,
    "comX": 148,
    "cellBottom": 39
   },
   "wave": {
-   "file": "zoomies/A_wave.png",
+   "file": "sets/zoomies/A_wave.png",
    "w": 300,
    "h": 319,
    "comX": 154,
    "cellBottom": 39
   },
   "jump": {
-   "file": "zoomies/A_jump.png",
+   "file": "sets/zoomies/A_jump.png",
    "w": 303,
    "h": 314,
    "comX": 152,
    "cellBottom": 45
   },
   "lean": {
-   "file": "zoomies/A_lean.png",
+   "file": "sets/zoomies/A_lean.png",
    "w": 298,
    "h": 329,
    "comX": 135,
    "cellBottom": 65
   },
   "spin": {
-   "file": "zoomies/A_spin.png",
+   "file": "sets/zoomies/A_spin.png",
    "w": 316,
    "h": 323,
    "comX": 167,
    "cellBottom": 65
   },
   "action": {
-   "file": "zoomies/A_action.png",
+   "file": "sets/zoomies/A_action.png",
    "w": 270,
    "h": 324,
    "comX": 136,
@@ -45,42 +45,42 @@
  },
  "B": {
   "stand": {
-   "file": "zoomies/B_stand.png",
+   "file": "sets/zoomies/B_stand.png",
    "w": 294,
    "h": 298,
    "comX": 142,
    "cellBottom": 39
   },
   "wave": {
-   "file": "zoomies/B_wave.png",
+   "file": "sets/zoomies/B_wave.png",
    "w": 300,
    "h": 298,
    "comX": 149,
    "cellBottom": 39
   },
   "jump": {
-   "file": "zoomies/B_jump.png",
+   "file": "sets/zoomies/B_jump.png",
    "w": 303,
    "h": 297,
    "comX": 149,
    "cellBottom": 40
   },
   "lean": {
-   "file": "zoomies/B_lean.png",
+   "file": "sets/zoomies/B_lean.png",
    "w": 298,
    "h": 297,
    "comX": 132,
    "cellBottom": 65
   },
   "spin": {
-   "file": "zoomies/B_spin.png",
+   "file": "sets/zoomies/B_spin.png",
    "w": 316,
    "h": 296,
    "comX": 163,
    "cellBottom": 65
   },
   "action": {
-   "file": "zoomies/B_action.png",
+   "file": "sets/zoomies/B_action.png",
    "w": 311,
    "h": 297,
    "comX": 152,
@@ -89,42 +89,42 @@
  },
  "C": {
   "stand": {
-   "file": "zoomies/C_stand.png",
+   "file": "sets/zoomies/C_stand.png",
    "w": 292,
    "h": 303,
    "comX": 138,
    "cellBottom": 39
   },
   "wave": {
-   "file": "zoomies/C_wave.png",
+   "file": "sets/zoomies/C_wave.png",
    "w": 300,
    "h": 303,
    "comX": 152,
    "cellBottom": 39
   },
   "jump": {
-   "file": "zoomies/C_jump.png",
+   "file": "sets/zoomies/C_jump.png",
    "w": 333,
    "h": 310,
    "comX": 161,
    "cellBottom": 32
   },
   "lean": {
-   "file": "zoomies/C_lean.png",
+   "file": "sets/zoomies/C_lean.png",
    "w": 297,
    "h": 325,
    "comX": 129,
    "cellBottom": 64
   },
   "spin": {
-   "file": "zoomies/C_spin.png",
+   "file": "sets/zoomies/C_spin.png",
    "w": 302,
    "h": 317,
    "comX": 144,
    "cellBottom": 64
   },
   "action": {
-   "file": "zoomies/C_action.png",
+   "file": "sets/zoomies/C_action.png",
    "w": 257,
    "h": 291,
    "comX": 128,
@@ -133,42 +133,42 @@
  },
  "D": {
   "stand": {
-   "file": "zoomies/D_stand.png",
+   "file": "sets/zoomies/D_stand.png",
    "w": 292,
    "h": 312,
    "comX": 141,
    "cellBottom": 39
   },
   "wave": {
-   "file": "zoomies/D_wave.png",
+   "file": "sets/zoomies/D_wave.png",
    "w": 300,
    "h": 312,
    "comX": 150,
    "cellBottom": 39
   },
   "jump": {
-   "file": "zoomies/D_jump.png",
+   "file": "sets/zoomies/D_jump.png",
    "w": 304,
    "h": 334,
    "comX": 152,
    "cellBottom": 26
   },
   "lean": {
-   "file": "zoomies/D_lean.png",
+   "file": "sets/zoomies/D_lean.png",
    "w": 323,
    "h": 319,
    "comX": 155,
    "cellBottom": 65
   },
   "spin": {
-   "file": "zoomies/D_spin.png",
+   "file": "sets/zoomies/D_spin.png",
    "w": 313,
    "h": 309,
    "comX": 145,
    "cellBottom": 65
   },
   "action": {
-   "file": "zoomies/D_action.png",
+   "file": "sets/zoomies/D_action.png",
    "w": 330,
    "h": 333,
    "comX": 166,
@@ -177,42 +177,42 @@
  },
  "E": {
   "stand": {
-   "file": "zoomies/E_stand.png",
+   "file": "sets/zoomies/E_stand.png",
    "w": 293,
    "h": 331,
    "comX": 142,
    "cellBottom": 39
   },
   "wave": {
-   "file": "zoomies/E_wave.png",
+   "file": "sets/zoomies/E_wave.png",
    "w": 300,
    "h": 331,
    "comX": 149,
    "cellBottom": 39
   },
   "jump": {
-   "file": "zoomies/E_jump.png",
+   "file": "sets/zoomies/E_jump.png",
    "w": 303,
    "h": 334,
    "comX": 148,
    "cellBottom": 40
   },
   "lean": {
-   "file": "zoomies/E_lean.png",
+   "file": "sets/zoomies/E_lean.png",
    "w": 298,
    "h": 330,
    "comX": 129,
    "cellBottom": 65
   },
   "spin": {
-   "file": "zoomies/E_spin.png",
+   "file": "sets/zoomies/E_spin.png",
    "w": 314,
    "h": 336,
    "comX": 162,
    "cellBottom": 65
   },
   "action": {
-   "file": "zoomies/E_action.png",
+   "file": "sets/zoomies/E_action.png",
    "w": 296,
    "h": 347,
    "comX": 147,
@@ -221,42 +221,42 @@
  },
  "F": {
   "stand": {
-   "file": "zoomies/F_stand.png",
+   "file": "sets/zoomies/F_stand.png",
    "w": 287,
    "h": 307,
    "comX": 134,
    "cellBottom": 39
   },
   "wave": {
-   "file": "zoomies/F_wave.png",
+   "file": "sets/zoomies/F_wave.png",
    "w": 302,
    "h": 309,
    "comX": 151,
    "cellBottom": 39
   },
   "jump": {
-   "file": "zoomies/F_jump.png",
+   "file": "sets/zoomies/F_jump.png",
    "w": 299,
    "h": 318,
    "comX": 148,
    "cellBottom": 39
   },
   "lean": {
-   "file": "zoomies/F_lean.png",
+   "file": "sets/zoomies/F_lean.png",
    "w": 288,
    "h": 330,
    "comX": 131,
    "cellBottom": 65
   },
   "spin": {
-   "file": "zoomies/F_spin.png",
+   "file": "sets/zoomies/F_spin.png",
    "w": 283,
    "h": 317,
    "comX": 148,
    "cellBottom": 65
   },
   "action": {
-   "file": "zoomies/F_action.png",
+   "file": "sets/zoomies/F_action.png",
    "w": 322,
    "h": 307,
    "comX": 165,
@@ -265,42 +265,42 @@
  },
  "G": {
   "stand": {
-   "file": "zoomies/G_stand.png",
+   "file": "sets/zoomies/G_stand.png",
    "w": 294,
    "h": 317,
    "comX": 147,
    "cellBottom": 39
   },
   "wave": {
-   "file": "zoomies/G_wave.png",
+   "file": "sets/zoomies/G_wave.png",
    "w": 300,
    "h": 317,
    "comX": 154,
    "cellBottom": 39
   },
   "jump": {
-   "file": "zoomies/G_jump.png",
+   "file": "sets/zoomies/G_jump.png",
    "w": 304,
    "h": 319,
    "comX": 153,
    "cellBottom": 40
   },
   "lean": {
-   "file": "zoomies/G_lean.png",
+   "file": "sets/zoomies/G_lean.png",
    "w": 304,
    "h": 333,
    "comX": 139,
    "cellBottom": 65
   },
   "spin": {
-   "file": "zoomies/G_spin.png",
+   "file": "sets/zoomies/G_spin.png",
    "w": 316,
    "h": 328,
    "comX": 166,
    "cellBottom": 64
   },
   "action": {
-   "file": "zoomies/G_action.png",
+   "file": "sets/zoomies/G_action.png",
    "w": 271,
    "h": 326,
    "comX": 137,
@@ -309,42 +309,42 @@
  },
  "H": {
   "stand": {
-   "file": "zoomies/H_stand.png",
+   "file": "sets/zoomies/H_stand.png",
    "w": 294,
    "h": 304,
    "comX": 147,
    "cellBottom": 39
   },
   "wave": {
-   "file": "zoomies/H_wave.png",
+   "file": "sets/zoomies/H_wave.png",
    "w": 300,
    "h": 304,
    "comX": 153,
    "cellBottom": 39
   },
   "jump": {
-   "file": "zoomies/H_jump.png",
+   "file": "sets/zoomies/H_jump.png",
    "w": 303,
    "h": 301,
    "comX": 150,
    "cellBottom": 45
   },
   "lean": {
-   "file": "zoomies/H_lean.png",
+   "file": "sets/zoomies/H_lean.png",
    "w": 323,
    "h": 325,
    "comX": 169,
    "cellBottom": 65
   },
   "spin": {
-   "file": "zoomies/H_spin.png",
+   "file": "sets/zoomies/H_spin.png",
    "w": 313,
    "h": 311,
    "comX": 158,
    "cellBottom": 65
   },
   "action": {
-   "file": "zoomies/H_action.png",
+   "file": "sets/zoomies/H_action.png",
    "w": 308,
    "h": 316,
    "comX": 155,
@@ -353,42 +353,42 @@
  },
  "I": {
   "stand": {
-   "file": "zoomies/I_stand.png",
+   "file": "sets/zoomies/I_stand.png",
    "w": 294,
    "h": 321,
    "comX": 147,
    "cellBottom": 39
   },
   "wave": {
-   "file": "zoomies/I_wave.png",
+   "file": "sets/zoomies/I_wave.png",
    "w": 300,
    "h": 321,
    "comX": 154,
    "cellBottom": 39
   },
   "jump": {
-   "file": "zoomies/I_jump.png",
+   "file": "sets/zoomies/I_jump.png",
    "w": 304,
    "h": 315,
    "comX": 152,
    "cellBottom": 45
   },
   "lean": {
-   "file": "zoomies/I_lean.png",
+   "file": "sets/zoomies/I_lean.png",
    "w": 272,
    "h": 319,
    "comX": 136,
    "cellBottom": 65
   },
   "spin": {
-   "file": "zoomies/I_spin.png",
+   "file": "sets/zoomies/I_spin.png",
    "w": 316,
    "h": 325,
    "comX": 166,
    "cellBottom": 65
   },
   "action": {
-   "file": "zoomies/I_action.png",
+   "file": "sets/zoomies/I_action.png",
    "w": 293,
    "h": 327,
    "comX": 149,
@@ -397,42 +397,42 @@
  },
  "J": {
   "stand": {
-   "file": "zoomies/J_stand.png",
+   "file": "sets/zoomies/J_stand.png",
    "w": 228,
    "h": 351,
    "comX": 122,
    "cellBottom": 24
   },
   "wave": {
-   "file": "zoomies/J_wave.png",
+   "file": "sets/zoomies/J_wave.png",
    "w": 228,
    "h": 351,
    "comX": 120,
    "cellBottom": 24
   },
   "jump": {
-   "file": "zoomies/J_jump.png",
+   "file": "sets/zoomies/J_jump.png",
    "w": 250,
    "h": 364,
    "comX": 118,
    "cellBottom": 25
   },
   "lean": {
-   "file": "zoomies/J_lean.png",
+   "file": "sets/zoomies/J_lean.png",
    "w": 214,
    "h": 360,
    "comX": 110,
    "cellBottom": 51
   },
   "spin": {
-   "file": "zoomies/J_spin.png",
+   "file": "sets/zoomies/J_spin.png",
    "w": 360,
    "h": 360,
    "comX": 181,
    "cellBottom": 51
   },
   "action": {
-   "file": "zoomies/J_action.png",
+   "file": "sets/zoomies/J_action.png",
    "w": 261,
    "h": 356,
    "comX": 135,
@@ -441,42 +441,42 @@
  },
  "K": {
   "stand": {
-   "file": "zoomies/K_stand.png",
+   "file": "sets/zoomies/K_stand.png",
    "w": 276,
    "h": 345,
    "comX": 138,
    "cellBottom": 39
   },
   "wave": {
-   "file": "zoomies/K_wave.png",
+   "file": "sets/zoomies/K_wave.png",
    "w": 288,
    "h": 345,
    "comX": 151,
    "cellBottom": 39
   },
   "jump": {
-   "file": "zoomies/K_jump.png",
+   "file": "sets/zoomies/K_jump.png",
    "w": 303,
    "h": 341,
    "comX": 153,
    "cellBottom": 45
   },
   "lean": {
-   "file": "zoomies/K_lean.png",
+   "file": "sets/zoomies/K_lean.png",
    "w": 298,
    "h": 356,
    "comX": 133,
    "cellBottom": 65
   },
   "spin": {
-   "file": "zoomies/K_spin.png",
+   "file": "sets/zoomies/K_spin.png",
    "w": 313,
    "h": 351,
    "comX": 169,
    "cellBottom": 65
   },
   "action": {
-   "file": "zoomies/K_action.png",
+   "file": "sets/zoomies/K_action.png",
    "w": 303,
    "h": 343,
    "comX": 143,
@@ -485,42 +485,42 @@
  },
  "L": {
   "stand": {
-   "file": "zoomies/L_stand.png",
+   "file": "sets/zoomies/L_stand.png",
    "w": 276,
    "h": 320,
    "comX": 127,
    "cellBottom": 39
   },
   "wave": {
-   "file": "zoomies/L_wave.png",
+   "file": "sets/zoomies/L_wave.png",
    "w": 298,
    "h": 320,
    "comX": 145,
    "cellBottom": 39
   },
   "jump": {
-   "file": "zoomies/L_jump.png",
+   "file": "sets/zoomies/L_jump.png",
    "w": 317,
    "h": 323,
    "comX": 160,
    "cellBottom": 36
   },
   "lean": {
-   "file": "zoomies/L_lean.png",
+   "file": "sets/zoomies/L_lean.png",
    "w": 295,
    "h": 323,
    "comX": 147,
    "cellBottom": 65
   },
   "spin": {
-   "file": "zoomies/L_spin.png",
+   "file": "sets/zoomies/L_spin.png",
    "w": 313,
    "h": 324,
    "comX": 154,
    "cellBottom": 65
   },
   "action": {
-   "file": "zoomies/L_action.png",
+   "file": "sets/zoomies/L_action.png",
    "w": 311,
    "h": 323,
    "comX": 157,
@@ -529,42 +529,42 @@
  },
  "M": {
   "stand": {
-   "file": "zoomies/M_stand.png",
+   "file": "sets/zoomies/M_stand.png",
    "w": 350,
    "h": 295,
    "comX": 164,
    "cellBottom": 39
   },
   "wave": {
-   "file": "zoomies/M_wave.png",
+   "file": "sets/zoomies/M_wave.png",
    "w": 357,
    "h": 295,
    "comX": 171,
    "cellBottom": 39
   },
   "jump": {
-   "file": "zoomies/M_jump.png",
+   "file": "sets/zoomies/M_jump.png",
    "w": 339,
    "h": 294,
    "comX": 162,
    "cellBottom": 44
   },
   "lean": {
-   "file": "zoomies/M_lean.png",
+   "file": "sets/zoomies/M_lean.png",
    "w": 320,
    "h": 314,
    "comX": 159,
    "cellBottom": 65
   },
   "spin": {
-   "file": "zoomies/M_spin.png",
+   "file": "sets/zoomies/M_spin.png",
    "w": 313,
    "h": 294,
    "comX": 156,
    "cellBottom": 65
   },
   "action": {
-   "file": "zoomies/M_action.png",
+   "file": "sets/zoomies/M_action.png",
    "w": 382,
    "h": 395,
    "comX": 171,
@@ -573,42 +573,42 @@
  },
  "N": {
   "stand": {
-   "file": "zoomies/N_stand.png",
+   "file": "sets/zoomies/N_stand.png",
    "w": 302,
    "h": 312,
    "comX": 150,
    "cellBottom": 39
   },
   "wave": {
-   "file": "zoomies/N_wave.png",
+   "file": "sets/zoomies/N_wave.png",
    "w": 315,
    "h": 313,
    "comX": 161,
    "cellBottom": 39
   },
   "jump": {
-   "file": "zoomies/N_jump.png",
+   "file": "sets/zoomies/N_jump.png",
    "w": 322,
    "h": 307,
    "comX": 162,
    "cellBottom": 45
   },
   "lean": {
-   "file": "zoomies/N_lean.png",
+   "file": "sets/zoomies/N_lean.png",
    "w": 295,
    "h": 335,
    "comX": 135,
    "cellBottom": 65
   },
   "spin": {
-   "file": "zoomies/N_spin.png",
+   "file": "sets/zoomies/N_spin.png",
    "w": 313,
    "h": 318,
    "comX": 167,
    "cellBottom": 65
   },
   "action": {
-   "file": "zoomies/N_action.png",
+   "file": "sets/zoomies/N_action.png",
    "w": 355,
    "h": 321,
    "comX": 166,
@@ -617,42 +617,42 @@
  },
  "O": {
   "stand": {
-   "file": "zoomies/O_stand.png",
+   "file": "sets/zoomies/O_stand.png",
    "w": 292,
    "h": 290,
    "comX": 146,
    "cellBottom": 39
   },
   "wave": {
-   "file": "zoomies/O_wave.png",
+   "file": "sets/zoomies/O_wave.png",
    "w": 300,
    "h": 290,
    "comX": 152,
    "cellBottom": 39
   },
   "jump": {
-   "file": "zoomies/O_jump.png",
+   "file": "sets/zoomies/O_jump.png",
    "w": 304,
    "h": 308,
    "comX": 152,
    "cellBottom": 26
   },
   "lean": {
-   "file": "zoomies/O_lean.png",
+   "file": "sets/zoomies/O_lean.png",
    "w": 296,
    "h": 287,
    "comX": 138,
    "cellBottom": 64
   },
   "spin": {
-   "file": "zoomies/O_spin.png",
+   "file": "sets/zoomies/O_spin.png",
    "w": 324,
    "h": 288,
    "comX": 165,
    "cellBottom": 64
   },
   "action": {
-   "file": "zoomies/O_action.png",
+   "file": "sets/zoomies/O_action.png",
    "w": 360,
    "h": 288,
    "comX": 179,
@@ -661,42 +661,42 @@
  },
  "P": {
   "stand": {
-   "file": "zoomies/P_stand.png",
+   "file": "sets/zoomies/P_stand.png",
    "w": 294,
    "h": 297,
    "comX": 143,
    "cellBottom": 39
   },
   "wave": {
-   "file": "zoomies/P_wave.png",
+   "file": "sets/zoomies/P_wave.png",
    "w": 300,
    "h": 297,
    "comX": 148,
    "cellBottom": 39
   },
   "jump": {
-   "file": "zoomies/P_jump.png",
+   "file": "sets/zoomies/P_jump.png",
    "w": 303,
    "h": 294,
    "comX": 148,
    "cellBottom": 45
   },
   "lean": {
-   "file": "zoomies/P_lean.png",
+   "file": "sets/zoomies/P_lean.png",
    "w": 299,
    "h": 313,
    "comX": 130,
    "cellBottom": 65
   },
   "spin": {
-   "file": "zoomies/P_spin.png",
+   "file": "sets/zoomies/P_spin.png",
    "w": 316,
    "h": 302,
    "comX": 163,
    "cellBottom": 65
   },
   "action": {
-   "file": "zoomies/P_action.png",
+   "file": "sets/zoomies/P_action.png",
    "w": 316,
    "h": 278,
    "comX": 181,
@@ -705,42 +705,42 @@
  },
  "Q": {
   "stand": {
-   "file": "zoomies/Q_stand.png",
+   "file": "sets/zoomies/Q_stand.png",
    "w": 320,
    "h": 331,
    "comX": 151,
    "cellBottom": 39
   },
   "wave": {
-   "file": "zoomies/Q_wave.png",
+   "file": "sets/zoomies/Q_wave.png",
    "w": 326,
    "h": 331,
    "comX": 157,
    "cellBottom": 39
   },
   "jump": {
-   "file": "zoomies/Q_jump.png",
+   "file": "sets/zoomies/Q_jump.png",
    "w": 303,
    "h": 344,
    "comX": 153,
    "cellBottom": 28
   },
   "lean": {
-   "file": "zoomies/Q_lean.png",
+   "file": "sets/zoomies/Q_lean.png",
    "w": 326,
    "h": 329,
    "comX": 170,
    "cellBottom": 65
   },
   "spin": {
-   "file": "zoomies/Q_spin.png",
+   "file": "sets/zoomies/Q_spin.png",
    "w": 320,
    "h": 337,
    "comX": 166,
    "cellBottom": 65
   },
   "action": {
-   "file": "zoomies/Q_action.png",
+   "file": "sets/zoomies/Q_action.png",
    "w": 337,
    "h": 335,
    "comX": 170,
@@ -749,42 +749,42 @@
  },
  "R": {
   "stand": {
-   "file": "zoomies/R_stand.png",
+   "file": "sets/zoomies/R_stand.png",
    "w": 295,
    "h": 320,
    "comX": 147,
    "cellBottom": 39
   },
   "wave": {
-   "file": "zoomies/R_wave.png",
+   "file": "sets/zoomies/R_wave.png",
    "w": 304,
    "h": 320,
    "comX": 154,
    "cellBottom": 39
   },
   "jump": {
-   "file": "zoomies/R_jump.png",
+   "file": "sets/zoomies/R_jump.png",
    "w": 311,
    "h": 316,
    "comX": 152,
    "cellBottom": 44
   },
   "lean": {
-   "file": "zoomies/R_lean.png",
+   "file": "sets/zoomies/R_lean.png",
    "w": 304,
    "h": 318,
    "comX": 138,
    "cellBottom": 65
   },
   "spin": {
-   "file": "zoomies/R_spin.png",
+   "file": "sets/zoomies/R_spin.png",
    "w": 316,
    "h": 325,
    "comX": 163,
    "cellBottom": 65
   },
   "action": {
-   "file": "zoomies/R_action.png",
+   "file": "sets/zoomies/R_action.png",
    "w": 310,
    "h": 326,
    "comX": 155,
@@ -793,42 +793,42 @@
  },
  "S": {
   "stand": {
-   "file": "zoomies/S_stand.png",
+   "file": "sets/zoomies/S_stand.png",
    "w": 272,
    "h": 318,
    "comX": 135,
    "cellBottom": 39
   },
   "wave": {
-   "file": "zoomies/S_wave.png",
+   "file": "sets/zoomies/S_wave.png",
    "w": 312,
    "h": 318,
    "comX": 173,
    "cellBottom": 39
   },
   "jump": {
-   "file": "zoomies/S_jump.png",
+   "file": "sets/zoomies/S_jump.png",
    "w": 297,
    "h": 320,
    "comX": 150,
    "cellBottom": 37
   },
   "lean": {
-   "file": "zoomies/S_lean.png",
+   "file": "sets/zoomies/S_lean.png",
    "w": 301,
    "h": 320,
    "comX": 144,
    "cellBottom": 64
   },
   "spin": {
-   "file": "zoomies/S_spin.png",
+   "file": "sets/zoomies/S_spin.png",
    "w": 311,
    "h": 322,
    "comX": 165,
    "cellBottom": 65
   },
   "action": {
-   "file": "zoomies/S_action.png",
+   "file": "sets/zoomies/S_action.png",
    "w": 314,
    "h": 323,
    "comX": 157,
@@ -837,42 +837,42 @@
  },
  "T": {
   "stand": {
-   "file": "zoomies/T_stand.png",
+   "file": "sets/zoomies/T_stand.png",
    "w": 285,
    "h": 346,
    "comX": 152,
    "cellBottom": 26
   },
   "wave": {
-   "file": "zoomies/T_wave.png",
+   "file": "sets/zoomies/T_wave.png",
    "w": 288,
    "h": 346,
    "comX": 153,
    "cellBottom": 26
   },
   "jump": {
-   "file": "zoomies/T_jump.png",
+   "file": "sets/zoomies/T_jump.png",
    "w": 342,
    "h": 369,
    "comX": 165,
    "cellBottom": 28
   },
   "lean": {
-   "file": "zoomies/T_lean.png",
+   "file": "sets/zoomies/T_lean.png",
    "w": 272,
    "h": 358,
    "comX": 149,
    "cellBottom": 41
   },
   "spin": {
-   "file": "zoomies/T_spin.png",
+   "file": "sets/zoomies/T_spin.png",
    "w": 378,
    "h": 358,
    "comX": 189,
    "cellBottom": 41
   },
   "action": {
-   "file": "zoomies/T_action.png",
+   "file": "sets/zoomies/T_action.png",
    "w": 296,
    "h": 353,
    "comX": 163,
@@ -881,42 +881,42 @@
  },
  "V": {
   "stand": {
-   "file": "zoomies/V_stand.png",
+   "file": "sets/zoomies/V_stand.png",
    "w": 292,
    "h": 291,
    "comX": 146,
    "cellBottom": 54
   },
   "wave": {
-   "file": "zoomies/V_wave.png",
+   "file": "sets/zoomies/V_wave.png",
    "w": 298,
    "h": 291,
    "comX": 135,
    "cellBottom": 54
   },
   "jump": {
-   "file": "zoomies/V_jump.png",
+   "file": "sets/zoomies/V_jump.png",
    "w": 330,
    "h": 296,
    "comX": 159,
    "cellBottom": 69
   },
   "lean": {
-   "file": "zoomies/V_lean.png",
+   "file": "sets/zoomies/V_lean.png",
    "w": 271,
    "h": 306,
    "comX": 135,
    "cellBottom": 70
   },
   "spin": {
-   "file": "zoomies/V_spin.png",
+   "file": "sets/zoomies/V_spin.png",
    "w": 297,
    "h": 301,
    "comX": 155,
    "cellBottom": 74
   },
   "action": {
-   "file": "zoomies/V_action.png",
+   "file": "sets/zoomies/V_action.png",
    "w": 386,
    "h": 260,
    "comX": 160,
@@ -925,42 +925,42 @@
  },
  "W": {
   "stand": {
-   "file": "zoomies/W_stand.png",
+   "file": "sets/zoomies/W_stand.png",
    "w": 350,
    "h": 334,
    "comX": 172,
    "cellBottom": 28
   },
   "wave": {
-   "file": "zoomies/W_wave.png",
+   "file": "sets/zoomies/W_wave.png",
    "w": 389,
    "h": 334,
    "comX": 201,
    "cellBottom": 28
   },
   "jump": {
-   "file": "zoomies/W_jump.png",
+   "file": "sets/zoomies/W_jump.png",
    "w": 393,
    "h": 338,
    "comX": 194,
    "cellBottom": 28
   },
   "lean": {
-   "file": "zoomies/W_lean.png",
+   "file": "sets/zoomies/W_lean.png",
    "w": 392,
    "h": 328,
    "comX": 195,
    "cellBottom": 40
   },
   "spin": {
-   "file": "zoomies/W_spin.png",
+   "file": "sets/zoomies/W_spin.png",
    "w": 356,
    "h": 337,
    "comX": 183,
    "cellBottom": 40
   },
   "action": {
-   "file": "zoomies/W_action.png",
+   "file": "sets/zoomies/W_action.png",
    "w": 355,
    "h": 310,
    "comX": 172,
@@ -969,42 +969,42 @@
  },
  "X": {
   "stand": {
-   "file": "zoomies/X_stand.png",
+   "file": "sets/zoomies/X_stand.png",
    "w": 315,
    "h": 325,
    "comX": 158,
    "cellBottom": 43
   },
   "wave": {
-   "file": "zoomies/X_wave.png",
+   "file": "sets/zoomies/X_wave.png",
    "w": 321,
    "h": 325,
    "comX": 164,
    "cellBottom": 43
   },
   "jump": {
-   "file": "zoomies/X_jump.png",
+   "file": "sets/zoomies/X_jump.png",
    "w": 330,
    "h": 338,
    "comX": 162,
    "cellBottom": 46
   },
   "lean": {
-   "file": "zoomies/X_lean.png",
+   "file": "sets/zoomies/X_lean.png",
    "w": 330,
    "h": 348,
    "comX": 164,
    "cellBottom": 48
   },
   "spin": {
-   "file": "zoomies/X_spin.png",
+   "file": "sets/zoomies/X_spin.png",
    "w": 353,
    "h": 344,
    "comX": 176,
    "cellBottom": 48
   },
   "action": {
-   "file": "zoomies/X_action.png",
+   "file": "sets/zoomies/X_action.png",
    "w": 305,
    "h": 334,
    "comX": 140,
@@ -1013,42 +1013,42 @@
  },
  "Y": {
   "stand": {
-   "file": "zoomies/Y_stand.png",
+   "file": "sets/zoomies/Y_stand.png",
    "w": 290,
    "h": 340,
    "comX": 139,
    "cellBottom": 22
   },
   "wave": {
-   "file": "zoomies/Y_wave.png",
+   "file": "sets/zoomies/Y_wave.png",
    "w": 298,
    "h": 340,
    "comX": 140,
    "cellBottom": 22
   },
   "jump": {
-   "file": "zoomies/Y_jump.png",
+   "file": "sets/zoomies/Y_jump.png",
    "w": 327,
    "h": 353,
    "comX": 164,
    "cellBottom": 25
   },
   "lean": {
-   "file": "zoomies/Y_lean.png",
+   "file": "sets/zoomies/Y_lean.png",
    "w": 315,
    "h": 346,
    "comX": 157,
    "cellBottom": 48
   },
   "spin": {
-   "file": "zoomies/Y_spin.png",
+   "file": "sets/zoomies/Y_spin.png",
    "w": 345,
    "h": 336,
    "comX": 166,
    "cellBottom": 48
   },
   "action": {
-   "file": "zoomies/Y_action.png",
+   "file": "sets/zoomies/Y_action.png",
    "w": 289,
    "h": 329,
    "comX": 151,
@@ -1057,42 +1057,42 @@
  },
  "U": {
   "stand": {
-   "file": "zoomies/U_stand.png",
+   "file": "sets/zoomies/U_stand.png",
    "w": 254,
    "h": 335,
    "comX": 127,
    "cellBottom": 28
   },
   "wave": {
-   "file": "zoomies/U_wave.png",
+   "file": "sets/zoomies/U_wave.png",
    "w": 307,
    "h": 333,
    "comX": 154,
    "cellBottom": 28
   },
   "jump": {
-   "file": "zoomies/U_jump.png",
+   "file": "sets/zoomies/U_jump.png",
    "w": 263,
    "h": 327,
    "comX": 131,
    "cellBottom": 36
   },
   "lean": {
-   "file": "zoomies/U_lean.png",
+   "file": "sets/zoomies/U_lean.png",
    "w": 293,
    "h": 328,
    "comX": 138,
    "cellBottom": 55
   },
   "spin": {
-   "file": "zoomies/U_spin.png",
+   "file": "sets/zoomies/U_spin.png",
    "w": 288,
    "h": 335,
    "comX": 147,
    "cellBottom": 55
   },
   "action": {
-   "file": "zoomies/U_action.png",
+   "file": "sets/zoomies/U_action.png",
    "w": 272,
    "h": 338,
    "comX": 134,
@@ -1101,42 +1101,42 @@
  },
  "Z": {
   "stand": {
-   "file": "zoomies/Z_stand.png",
+   "file": "sets/zoomies/Z_stand.png",
    "w": 260,
    "h": 311,
    "comX": 129,
    "cellBottom": 39
   },
   "wave": {
-   "file": "zoomies/Z_wave.png",
+   "file": "sets/zoomies/Z_wave.png",
    "w": 272,
    "h": 311,
    "comX": 139,
    "cellBottom": 39
   },
   "jump": {
-   "file": "zoomies/Z_jump.png",
+   "file": "sets/zoomies/Z_jump.png",
    "w": 280,
    "h": 322,
    "comX": 139,
    "cellBottom": 31
   },
   "lean": {
-   "file": "zoomies/Z_lean.png",
+   "file": "sets/zoomies/Z_lean.png",
    "w": 273,
    "h": 332,
    "comX": 139,
    "cellBottom": 63
   },
   "spin": {
-   "file": "zoomies/Z_spin.png",
+   "file": "sets/zoomies/Z_spin.png",
    "w": 261,
    "h": 317,
    "comX": 135,
    "cellBottom": 64
   },
   "action": {
-   "file": "zoomies/Z_action.png",
+   "file": "sets/zoomies/Z_action.png",
    "w": 317,
    "h": 311,
    "comX": 186,

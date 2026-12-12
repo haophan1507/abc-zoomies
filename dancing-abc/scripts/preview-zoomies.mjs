@@ -10,7 +10,7 @@ const inputs = [];
 const filters = [`color=c=0x8fd3c8:s=${CELL * 6}x${CELL * letters.length}[bg0]`];
 let last = "bg0", n = 0;
 letters.forEach((L, r) => POSES.forEach((p, c) => {
-  inputs.push("-i", path.join("public/zoomies", `${L}_${p}.png`));
+  inputs.push("-i", path.join("public/sets/zoomies", `${L}_${p}.png`));
   filters.push(`[${n}:v]scale=${CELL - 10}:${CELL - 10}:force_original_aspect_ratio=decrease[s${n}]`);
   filters.push(`[${last}][s${n}]overlay=x=${c * CELL + 5}+(${CELL - 10}-w)/2:y=${r * CELL + 5}+(${CELL - 10}-h)/2[bg${n + 1}]`);
   last = `bg${n + 1}`; n++;

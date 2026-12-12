@@ -3,7 +3,7 @@
 // squiggles) and a gently waving floor. Everything is pale so the characters stay the brightest thing.
 import React from "react";
 import { AbsoluteFill, random } from "remotion";
-import { mix } from "../theme";
+import { mix } from "../../theme";
 
 const W = 1920;
 const H = 1080;

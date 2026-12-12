@@ -1,13 +1,13 @@
 ﻿// Cut Zoomies sheets (3x2 grid: stand, wave, jump, lean, spin, action) into transparent PNGs + meta.json.
 // Usage: node scripts/cut-zoomies.mjs
 // In:  ../zoomies/raw/zm_<L>.png
-// Out: public/zoomies/<L>_<pose>.png  and public/zoomies/meta.json
+// Out: public/sets/zoomies/<L>_<pose>.png  and public/sets/zoomies/meta.json
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
 const RAW = "../zoomies/raw";
-const OUT = "public/zoomies";
+const OUT = "public/sets/zoomies";
 export const POSES = ["stand", "wave", "jump", "lean", "spin", "action"];
 // Letters whose enclosed white areas are drawn parts (zebra stripes).
 const KEEP_HOLES = new Set(["Z"]);
@@ -141,7 +141,7 @@ for (const f of files) {
     const name = `${key}_${POSES[k]}.png`;
     writePng(path.join(OUT, name), ow, oh, out);
     // comX: horizontal centre of mass (px from left) so poses line up when swapped; feet = bottom edge.
-    meta[key][POSES[k]] = { file: `zoomies/${name}`, w: ow, h: oh, comX: Math.round(mx / Math.max(1, mass)), cellBottom: Math.round((Math.floor(k / 3) + 1) * ch - maxY) };
+    meta[key][POSES[k]] = { file: `sets/zoomies/${name}`, w: ow, h: oh, comX: Math.round(mx / Math.max(1, mass)), cellBottom: Math.round((Math.floor(k / 3) + 1) * ch - maxY) };
   });
   process.stdout.write(key + " ");
 }
