@@ -16,12 +16,6 @@ const EM_W: Record<string, number> = {
   N: 0.7, O: 0.74, P: 0.6, Q: 0.74, R: 0.62, S: 0.57, T: 0.58, U: 0.68, V: 0.66, W: 0.92, X: 0.64, Y: 0.62, Z: 0.58,
 };
 
-/** Face nudge per letter [dx, dy, scale] so eyes sit on a solid part instead of across a counter. */
-const FACE: Record<string, [number, number, number]> = {
-  A: [0, -5, 0.85], B: [-3, -22, 0.72], E: [-5, 9, 0.85], F: [-5, 9, 0.85], K: [-6, 2, 0.9], P: [-4, -22, 0.72], R: [-4, -22, 0.72],
-};
-export const faceAt = (upper: string, style: GlyphStyle): [number, number, number] => (style.body === "pixel" ? [0, 0, 1] : (FACE[upper] ?? [0, 0, 1]));
-
 export type GlyphBox = { hw: number; fs: number; kx: number; pixel: boolean };
 
 /** Font size, horizontal squeeze and half-width of the glyph for a letter. */
@@ -46,7 +40,7 @@ export const mix = (a: string, b: string, t: number): string => {
 
 const RAINBOW = ["#FF5A5A", "#FF9F3D", "#FFD43D", "#5CD65C", "#46A8F0", "#9B6CF0"];
 
-type BodyProps = { upper: string; style: GlyphStyle; color: string; box: GlyphBox; id: string };
+type BodyProps = { upper: string; style: GlyphStyle; color: string; box: GlyphBox; id: string; face: [number, number, number] };
 
 /** The letter shape itself as SVG children, with the given paint. */
 const Shape: React.FC<{ upper: string; style: GlyphStyle; box: GlyphBox; dx?: number; dy?: number } & React.SVGProps<SVGTextElement>> = ({ upper, style, box, dx = 0, dy = 0, ...paint }) => {
@@ -98,18 +92,33 @@ const Outlined: React.FC<{ upper: string; style: GlyphStyle; box: GlyphBox; fill
   return <Shape {...p} fill={fill} stroke={p.style.outline} strokeWidth={ow * 2} />;
 };
 
-/** White highlight blob(s) clipped to the letter. */
-const Shine: React.FC<BodyProps & { op: number }> = ({ upper, style, box, id, op }) => (
-  <>
-    <clipPath id={`${id}-clip`}>
-      <Shape upper={upper} style={style} box={box} />
-    </clipPath>
-    <g clipPath={`url(#${id}-clip)`}>
-      <ellipse cx={-box.hw * 0.45} cy={GLYPH_TOP + 16} rx={box.hw * 0.32 + 3} ry={9} fill="#FFFFFF" opacity={op} transform={`rotate(-25 ${-box.hw * 0.45} ${GLYPH_TOP + 16})`} />
-      <circle cx={-box.hw * 0.1} cy={GLYPH_TOP + 9} r={2.4} fill="#FFFFFF" opacity={op} />
-    </g>
-  </>
-);
+/** Where a highlight of half-height ry can sit without touching the face (eye line ± margin), or null. */
+const shineY = (face: [number, number, number], ry: number): number | null => {
+  const [, fy, k] = face;
+  const top = fy - 6 * k - 6;
+  const bottom = fy + 16 * k + 6;
+  if (GLYPH_TOP + 4 + 2 * ry <= top) return GLYPH_TOP + 4 + ry;
+  if (bottom + 2 * ry <= BASELINE - 2) return bottom + ry;
+  return null;
+};
+
+/** White highlight blob(s) clipped to the letter, kept clear of the face. */
+const Shine: React.FC<BodyProps & { op: number }> = ({ upper, style, box, id, op, face }) => {
+  const cy = shineY(face, 6.5);
+  if (cy === null) return null;
+  const cx = -box.hw * 0.45;
+  return (
+    <>
+      <clipPath id={`${id}-clip`}>
+        <Shape upper={upper} style={style} box={box} />
+      </clipPath>
+      <g clipPath={`url(#${id}-clip)`}>
+        <ellipse cx={cx} cy={cy} rx={box.hw * 0.3 + 3} ry={6.5} fill="#FFFFFF" opacity={op} transform={`rotate(-25 ${cx} ${cy})`} />
+        <circle cx={cx + box.hw * 0.42 + 3} cy={cy - 3} r={2} fill="#FFFFFF" opacity={op} />
+      </g>
+    </>
+  );
+};
 
 export const GlyphBody: React.FC<BodyProps> = (p) => {
   const { upper, style, color, box, id } = p;
@@ -200,13 +209,13 @@ export const GlyphBody: React.FC<BodyProps> = (p) => {
       return (
         <>
           <radialGradient id={`${id}-g`} cx="50%" cy="50%" r="70%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity={0.1} />
-            <stop offset="55%" stopColor={color} stopOpacity={0.25} />
+            <stop offset="0%" stopColor={mix(color, "#FFFFFF", 0.5)} stopOpacity={0.45} />
+            <stop offset="55%" stopColor={color} stopOpacity={0.45} />
             <stop offset="75%" stopColor="#7FE7FF" stopOpacity={0.55} />
             <stop offset="88%" stopColor="#FF9BE0" stopOpacity={0.6} />
             <stop offset="100%" stopColor="#FFF27A" stopOpacity={0.7} />
           </radialGradient>
-          <Shape {...s} fill={`url(#${id}-g)`} stroke={mix(color, "#FFFFFF", 0.3)} strokeOpacity={0.9} strokeWidth={Math.max(ow, 1) * 1.6} />
+          <Shape {...s} fill={`url(#${id}-g)`} stroke={mix(color, "#000000", 0.15)} strokeWidth={Math.max(ow, 1) * 1.8} />
           <Shine {...p} op={0.85} />
         </>
       );

@@ -1,7 +1,9 @@
 import { describe, expect, test } from "vitest";
+import { anchorsFor } from "../src/engine/characters/glyphAnchors";
 import { lerpRig, rigFor } from "../src/engine/characters/glyphPoses";
 import { PIXEL_FONT } from "../src/engine/characters/pixelFont";
 import { POSES } from "../src/engine/poses";
+import type { GlyphStyle } from "../src/engine/types";
 
 describe("glyph poses", () => {
   test("every pose has its own rig", () => {
@@ -40,6 +42,24 @@ describe("pixel font", () => {
       const rows = PIXEL_FONT[String.fromCharCode(65 + i)];
       expect(rows).toHaveLength(9);
       for (const r of rows) expect(r).toMatch(/^[#.]{7}$/);
+    }
+  });
+});
+
+describe("glyph anchors", () => {
+  test("every letter has face, shoulders and hips inside the glyph box, for text and pixel bodies", () => {
+    for (const body of ["flat", "pixel"] as const) {
+      const style = { body } as GlyphStyle;
+      for (let i = 0; i < 26; i++) {
+        const a = anchorsFor(String.fromCharCode(65 + i), style, 0);
+        const [lx, ly, rx, ry] = a.arms;
+        expect(Math.abs(lx)).toBeLessThanOrEqual(42);
+        expect(Math.abs(rx)).toBeLessThanOrEqual(42);
+        expect(lx).toBeLessThan(rx);
+        for (const y of [ly, ry]) expect(y).toBeGreaterThanOrEqual(30);
+        expect(a.hips[0]).toBeLessThan(a.hips[1]);
+        expect(a.face[2]).toBeGreaterThanOrEqual(0.7);
+      }
     }
   });
 });
