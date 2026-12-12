@@ -4,15 +4,14 @@ import React, { useMemo } from "react";
 import { AbsoluteFill, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Audio } from "@remotion/media";
 import { z } from "zod";
-import { mix } from "../theme";
-import { smooth } from "./motion";
 import { Chorus } from "./scenes/Chorus";
 import { CueOverlay } from "./scenes/CueOverlay";
 import { Finale } from "./scenes/Finale";
 import { Intro } from "./scenes/Intro";
 import { LetterScene } from "./scenes/LetterScene";
 import { Strip } from "./scenes/Strip";
-import { makeSetCtx, SetContext, type Letter } from "./SetContext";
+import { makeSetCtx, SetContext } from "./SetContext";
+import { colorAt, colorKeys } from "./stageColor";
 import { activeAt, DEFAULT_GROUPS, defaultCues, validateCues, type Cues } from "./timeline";
 import type { SetDef } from "./types";
 
@@ -47,33 +46,12 @@ export const defaultAlphabetProps = (set: SetDef): AlphabetProps => ({
   cues: null,
 });
 
-/** Stage color keyframes: neutral during intro/groups/gaps, each letter's own color during its bar. */
-const colorKeys = (c: Cues, letters: Letter[], neutral: string) => {
-  const starts = [...c.groups.map((g) => g.start), ...c.letters.map((l) => l.start), c.finale.start];
-  const keys: { at: number; c: string }[] = [
-    { at: -99, c: neutral },
-    ...c.groups.map((g) => ({ at: g.start - 0.6, c: neutral })),
-    ...c.letters.map((l, i) => ({ at: l.start - 0.6, c: letters[i].stage })),
-    // a gap after a letter (nothing starts where it ends) washes back to neutral
-    ...c.letters.filter((l) => !starts.includes(l.start + l.beats)).map((l) => ({ at: l.start + l.beats, c: neutral })),
-    { at: c.finale.start - 0.6, c: neutral },
-  ];
-  return keys.sort((a, b) => a.at - b.at);
-};
-
-const colorAt = (keys: { at: number; c: string }[], beat: number) => {
-  let k = 0;
-  for (let j = 0; j < keys.length; j++) if (beat >= keys[j].at) k = j;
-  if (k === 0) return keys[0].c;
-  return mix(keys[k - 1].c, keys[k].c, smooth((beat - keys[k].at) / 1.2));
-};
-
 export const AlphabetVideo: React.FC<{ set: SetDef } & AlphabetProps> = ({ set, musicFile, bpm, firstBeatSec, showCues, cues: cueProp }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const ctx = useMemo(() => makeSetCtx(set), [set]);
   const cues = useMemo(() => cuesOf(set, cueProp), [set, cueProp]);
-  const keys = useMemo(() => colorKeys(cues, ctx.letters, set.palette.neutralStage), [cues, ctx, set]);
+  const keys = useMemo(() => colorKeys(cues, ctx.letters.map((l) => l.stage), set.palette.neutralStage), [cues, ctx, set]);
   const groups = groupsOf(set);
   const beat = ((frame / fps - firstBeatSec) * bpm) / 60;
   const fadeEnd = interpolate(frame, [durationInFrames - 20, durationInFrames - 1], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
