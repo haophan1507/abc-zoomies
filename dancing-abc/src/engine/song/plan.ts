@@ -146,18 +146,19 @@ export const validateSong = (map: SongMap): { errors: string[]; warnings: string
   map.lines.forEach((l, k) => {
     const at = `${l.start.toFixed(1)}s`;
     const end = k + 1 < map.lines.length ? map.lines[k + 1].start : map.endSec;
-    if (k && l.start < map.lines[k - 1].start) errors.push(`line at ${at} starts before the line above it`);
+    if (k && l.start < map.lines[k - 1].start) errors.push(`câu ở ${at} bắt đầu trước câu ngay trên nó (start phải tăng dần)`);
     if (l.kind !== "letter") return;
     if (!/^[A-Z]$/.test(l.letter)) {
-      errors.push(`line at ${at}: "${l.letter}" is not a letter A–Z`);
+      errors.push(`câu ở ${at}: "${l.letter}" không phải một chữ A–Z`);
       return;
     }
     have.add(l.letter);
     const beats = ((end - l.start) * map.bpm) / 60;
-    if (beats < MIN_LETTER - EPS) errors.push(`letter ${l.letter} at ${at} is too short (${beats.toFixed(1)} beats, min ${MIN_LETTER})`);
+    // (a line that ends before it starts is the wrong-order mistake, reported on the line below it)
+    if (beats > 0 && beats < MIN_LETTER - EPS) errors.push(`chữ ${l.letter} ở ${at} quá ngắn (${beats.toFixed(1)} phách, tối thiểu ${MIN_LETTER})`);
   });
   const lastStart = map.lines.length ? map.lines[map.lines.length - 1].start : 0;
-  if (map.endSec <= lastStart) errors.push(`endSec ${map.endSec} is not after the last line (${lastStart}s)`);
+  if (map.endSec <= lastStart) errors.push(`endSec ${map.endSec} phải sau câu cuối (${lastStart}s)`);
   const guesses = map.lines.filter((l) => l.status === "guess").length;
   if (guesses) warnings.push(`${guesses} guessed line${guesses > 1 ? "s" : ""}`);
   const missing = ALL.map((i) => String.fromCharCode(65 + i)).filter((c) => !have.has(c));

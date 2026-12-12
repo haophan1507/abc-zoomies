@@ -9,6 +9,7 @@ import { AlphabetVideo, alphabetSchemaFor, cuesOf, defaultAlphabetProps, groupsO
 import { musicCutWarning, timedDurationFrames } from "./engine/timeline";
 import type { SetDef } from "./engine/types";
 import { SETS } from "./sets/registry";
+import { SongProblems } from "./engine/scenes/SongProblems";
 import { SongVideo, songVideoSchema, type SongVideoProps } from "./engine/SongVideo";
 import { CHOREOS } from "./engine/song/choreo";
 import { songDurationFrames } from "./engine/song/plan";
@@ -90,6 +91,21 @@ export const RemotionRoot: React.FC = () => {
       const choreo = CHOREOS[p.choreo];
       if (!set) throw new Error(`songs/registry.ts: no letter set "${p.set}"`);
       if (!choreo) throw new Error(`songs/registry.ts: no choreography "${p.choreo}"`);
+      if (p.problem) {
+        // the map file has a bad field: keep the composition in the list and say what to fix
+        const problem = p.problem;
+        return (
+          <Composition
+            key={`${p.song}-${p.set}`}
+            id={`Song-${p.song}-${p.set}`}
+            component={() => <SongProblems solid title="Không đọc được bản đồ bài hát:" problems={[problem]} />}
+            durationInFrames={FPS * 4}
+            fps={FPS}
+            width={1920}
+            height={1080}
+          />
+        );
+      }
       return (
         <Composition
           key={`${p.song}-${p.set}`}

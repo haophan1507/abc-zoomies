@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Goodbye } from "./scenes/Finale";
 import { sceneFor } from "./scenes/registry";
 import { SongOverlay } from "./scenes/SongOverlay";
+import { SongProblems } from "./scenes/SongProblems";
 import { Strip, type StripPlan } from "./scenes/Strip";
 import { TitleBanner } from "./scenes/TitleBanner";
 import { makeSetCtx, SetContext } from "./SetContext";
@@ -13,6 +14,7 @@ import type { Choreo } from "./song/choreo";
 import { firstDoneBeat, planShots } from "./song/plan";
 import { shotsAt } from "./song/plan";
 import type { SongMap } from "./song/types";
+import { songProblems } from "../songtools/check";
 import { colorAt, shotColorKeys } from "./stageColor";
 import type { SetDef } from "./types";
 
@@ -30,6 +32,7 @@ export const SongVideo: React.FC<{ set: SetDef; map: SongMap; choreo: Choreo } &
   const ctx = useMemo(() => makeSetCtx(set), [set]);
   const shots = useMemo(() => planShots(map, choreo), [map, choreo]);
   const keys = useMemo(() => shotColorKeys(shots, ctx.letters.map((l) => l.stage), set.palette.neutralStage), [shots, ctx, set]);
+  const problems = useMemo(() => songProblems(map), [map]);
   const strip = useMemo<StripPlan>(() => {
     const first = shots[0];
     const opener = first && (first.kind === "intro" || first.kind === "recite");
@@ -66,8 +69,9 @@ export const SongVideo: React.FC<{ set: SetDef; map: SongMap; choreo: Choreo } &
           {banner ? <TitleBanner b={beat - Math.min(0, banner.start) + 0.5} hold={Math.max(8, (3 * map.bpm) / 60)} /> : null}
           {farewell ? <Goodbye t={beat - farewell.start - (farewell.goodbyeAt ?? 0)} c={beat} top={30} size={120} oneLine /> : null}
           {showCues ? <SongOverlay active={active} beat={beat} sec={sec} /> : null}
+          <SongProblems title="Bản đồ bài hát có lỗi, sửa trong file .json rồi lưu lại:" problems={problems} />
         </AbsoluteFill>
-        <Audio src={staticFile(map.audio)} volume={fadeEnd} />
+        {map.audio ? <Audio src={staticFile(map.audio)} volume={fadeEnd} /> : null}
       </AbsoluteFill>
     </SetContext.Provider>
   );

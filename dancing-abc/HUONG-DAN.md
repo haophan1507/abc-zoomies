@@ -28,6 +28,7 @@ npm run song -- <file.mp3> --id <songId> --lyrics <lyrics.txt>
 - `start` (giây) của từng câu, `letter`, `word`; sửa xong thì xoá `"status": "guess"`.
 - Máy nhận ra các kiểu câu của chữ: "A is for apple", "A goes…", và "A, A, apple…" (đọc tên chữ hai ba lần rồi tới từ). Chữ nào máy nghe sai tên thì lời sẽ kéo lại đúng chỗ; bảng báo cáo ghi rõ từng chỗ đã sửa hoặc chèn.
 - 3 loại câu: `recite` (đọc liền A→Z), `letter` (câu của một chữ), `group` (câu chung, ví dụ "Let's all shout…").
+- Sửa sai thì biết ngay: câu sai thứ tự, câu của chữ ngắn hơn 2 phách, hoặc trường viết sai sẽ hiện băng đỏ ngay trên khung hình, ghi rõ chỗ cần sửa. Một bản đồ hỏng không làm mất các composition khác.
 - Ép kiểu cảnh cho một câu: thêm `"scene": "slide"`.
 
 **3. Xem trong Studio (không bắt buộc):** composition `Song` nhận bản đồ, bộ chữ và bộ biên đạo qua bảng props. Muốn một cặp có tên riêng `Song-<songId>-<setId>` trong danh sách thì thêm một dòng vào `PAIRINGS` trong `src/songs/registry.ts`. Render thì không cần khai báo gì. Bộ ảnh (zoomies, ocean) ghép được nhưng sẽ cảnh báo những chữ có từ khác với hình.

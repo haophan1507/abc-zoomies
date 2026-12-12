@@ -17,6 +17,12 @@ export const renderGate = (map: SongMap, draft: boolean, allowMissing: boolean):
   return { ok, messages };
 };
 
+/** What is wrong with a map, for the banner in the Studio: mistakes that would make shots overlap or vanish. */
+export const songProblems = (map: SongMap): string[] => {
+  if (!map.lines.length) return ["bản đồ chưa có câu nào (lines rỗng)"];
+  return validateSong(map).errors;
+};
+
 /** Letters whose word in the song differs from the word the set's art was drawn for. */
 export const wordMismatches = (map: SongMap, setWords: string[]): string[] => {
   const out: string[] = [];
