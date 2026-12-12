@@ -1,0 +1,26 @@
+// Shared by the song scripts: ids, option parsing, what exists.
+import fs from "node:fs";
+import path from "node:path";
+
+export const root = path.resolve(import.meta.dirname, "../..");
+
+/** song id from --id or the file name: lower case latin letters, digits and dashes */
+export const songIdOf = (file, id) => (id ?? path.basename(file, path.extname(file))).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** letter sets = folders of src/sets */
+export const setIds = () =>
+  fs
+    .readdirSync(path.join(root, "src/sets"), { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name)
+    .sort();
+
+/** { opt(name), flag(name), rest } for `--name value` options listed in `valued` */
+export const parseArgs = (argv, valued) => {
+  const opt = (name) => {
+    const k = argv.indexOf(name);
+    return k >= 0 ? argv[k + 1] : undefined;
+  };
+  for (const v of valued) if (argv.includes(v) && (!opt(v) || opt(v).startsWith("--"))) throw new Error(`${v} cần một giá trị`);
+  return { opt, flag: (name) => argv.includes(name), rest: argv.filter((a, k) => !a.startsWith("--") && !valued.includes(argv[k - 1])) };
+};

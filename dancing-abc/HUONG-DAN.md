@@ -3,6 +3,17 @@
 ## Gắn nhạc theo "bản đồ bài hát" (cách làm chính cho video có tiếng)
 Video chạy theo bài hát: mỗi câu hát là một cảnh. Thiết kế: `../docs/superpowers/specs/2026-12-12-song-map-design.md`.
 
+**Một lệnh từ file nhạc ra bản nháp** (không phải sửa code; bài nào cũng ghép được với bộ chữ nào):
+```
+npm run make -- <file.mp3> --set <setId> --lyrics <lyrics.txt>
+```
+- Chạy lần lượt: nhập bài (bước 1 bên dưới, in bảng báo cáo) rồi render bản nháp `out/<songId>-<setId>-draft.mp4`.
+- Thêm `--final` để ra bản 1080p, `--choreo classic` để chỉ dùng kiểu cảnh cũ, `--id <songId>` để đặt tên bài.
+- Chạy lại với bộ chữ khác thì bước nhập dùng lại kết quả cũ (vài giây); bản đồ đã sửa tay được giữ nguyên, trừ khi thêm `--force`.
+- Gõ thiếu `--set` thì lệnh in danh sách các bộ chữ đang có.
+
+Các bước bên dưới là từng phần của lệnh trên, dùng khi cần làm riêng.
+
 **1. Nhập bài hát** (cần Node 24+, ffmpeg; lần đầu tải model nghe lời ~590 MB):
 ```
 npm run song -- <file.mp3> --id <songId> --lyrics <lyrics.txt>
@@ -18,7 +29,7 @@ npm run song -- <file.mp3> --id <songId> --lyrics <lyrics.txt>
 - 3 loại câu: `recite` (đọc liền A→Z), `letter` (câu của một chữ), `group` (câu chung, ví dụ "Let's all shout…").
 - Ép kiểu cảnh cho một câu: thêm `"scene": "slide"`.
 
-**3. Ghép bài với bộ chữ:** thêm một dòng vào `PAIRINGS` trong `src/songs/registry.ts`: `{ song, map, set, choreo }`. Bộ vẽ bằng code ghép được với mọi bài. Bộ ảnh (zoomies, ocean) ghép được nhưng Studio/render sẽ cảnh báo những chữ có từ khác với hình.
+**3. Xem trong Studio (không bắt buộc):** composition `Song` nhận bản đồ, bộ chữ và bộ biên đạo qua bảng props. Muốn một cặp có tên riêng `Song-<songId>-<setId>` trong danh sách thì thêm một dòng vào `PAIRINGS` trong `src/songs/registry.ts`. Render thì không cần khai báo gì. Bộ ảnh (zoomies, ocean) ghép được nhưng sẽ cảnh báo những chữ có từ khác với hình.
 
 **4. Render:**
 ```

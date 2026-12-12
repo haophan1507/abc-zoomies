@@ -13,6 +13,7 @@ import { SongVideo, songVideoSchema, type SongVideoProps } from "./engine/SongVi
 import { CHOREOS } from "./engine/song/choreo";
 import { songDurationFrames } from "./engine/song/plan";
 import { PAIRINGS } from "./songs/registry";
+import { anySongSchema, resolveSong, type AnySongProps } from "./songs/resolve";
 import { wordMismatches } from "./songtools/check";
 
 const getAudioDuration = async (src: string) => {
@@ -61,6 +62,29 @@ export const RemotionRoot: React.FC = () => {
         />
       );
     })}
+    {/* any song with any letter set: `npm run render:song` (and `npm run make`) pass the map, set and choreography as props */}
+    <Composition
+      id="Song"
+      component={(props: AnySongProps) => {
+        const { set, choreo } = resolveSong(props);
+        return <SongVideo set={set} map={props.map} choreo={choreo} showCues={props.showCues} />;
+      }}
+      durationInFrames={songDurationFrames(PAIRINGS[0].map, FPS)}
+      fps={FPS}
+      width={1920}
+      height={1080}
+      schema={anySongSchema}
+      defaultProps={{ map: PAIRINGS[0].map, set: PAIRINGS[0].set, choreo: PAIRINGS[0].choreo, showCues: false }}
+      calculateMetadata={({ props }) => {
+        const { set } = resolveSong(props);
+        // sprite art is drawn for the set's own words: say where the song sings something else
+        if (set.character.kind === "sprite") {
+          const diff = wordMismatches(props.map, set.letters.map((l) => l.word));
+          if (diff.length) console.warn(`từ trong bài khác hình của bộ chữ ${set.id} — ${diff.join("; ")}`);
+        }
+        return { durationInFrames: songDurationFrames(props.map, FPS) };
+      }}
+    />
     {PAIRINGS.map((p) => {
       const set = SETS.find((s) => s.id === p.set);
       const choreo = CHOREOS[p.choreo];

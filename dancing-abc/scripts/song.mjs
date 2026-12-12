@@ -7,6 +7,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { detectBpm } from "./lib/bpm.mjs";
+import { songIdOf } from "./lib/song-args.mjs";
 import { buildSongMap, formatReport } from "../src/songtools/build.ts";
 import { wordsOf } from "../src/songtools/parse.ts";
 
@@ -27,7 +28,7 @@ const fail = (msg) => {
   process.exit(1);
 };
 if (!fs.existsSync(src)) fail(`không thấy file nhạc: ${src}`);
-const id = (opt("--id") ?? path.basename(src, path.extname(src))).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const id = songIdOf(src, opt("--id"));
 if (!id) fail("tên file không có chữ/số Latin: thêm --id <songId>");
 if (args.includes("--lyrics") && (!opt("--lyrics") || opt("--lyrics").startsWith("--"))) fail("--lyrics cần đường dẫn file lời");
 const force = args.includes("--force");
@@ -97,13 +98,19 @@ if (!words.length) fail("máy không nghe ra từ nào trong bài này");
 const { map, notes } = buildSongMap({ words, lyricsText, bpm, firstBeatSec, endSec, audio: audioRel });
 fs.mkdirSync(path.dirname(mapFile), { recursive: true });
 const json = JSON.stringify(map, null, 2).replace(/\{\n\s+"letter": "(.)",\n\s+"at": ([0-9.]+)\n\s+\}/g, '{ "letter": "$1", "at": $2 }') + "\n";
-if (fs.existsSync(mapFile) && !force) {
+const newFile = mapFile.replace(/\.json$/, ".new.json");
+if (fs.existsSync(mapFile) && !force && fs.readFileSync(mapFile, "utf8") === json) {
+  // nothing new to compare against: one report, no side file
+  fs.rmSync(newFile, { force: true });
+  console.log(`\n=== ${path.relative(root, mapFile)} (đã có, không đổi) ===\n${formatReport(map, notes)}`);
+} else if (fs.existsSync(mapFile) && !force) {
   const current = JSON.parse(fs.readFileSync(mapFile, "utf8"));
-  const out = mapFile.replace(/\.json$/, ".new.json");
+  const out = newFile;
   fs.writeFileSync(out, json);
   console.log(`\n=== Bản đồ hiện có (giữ nguyên): ${path.relative(root, mapFile)} ===\n${formatReport(current, [])}`);
   console.log(`\n=== Kết quả mới (chưa dùng): ${path.relative(root, out)} — thêm --force để ghi đè ===\n${formatReport(map, notes)}`);
 } else {
   fs.writeFileSync(mapFile, json);
+  fs.rmSync(newFile, { force: true });
   console.log(`\n=== ${path.relative(root, mapFile)} ===\n${formatReport(map, notes)}`);
 }
