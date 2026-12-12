@@ -9,9 +9,11 @@
   },
   "private": true,
   "dependencies": {
+    "@huggingface/transformers": "^4.2.0",
     "@remotion/cli": "4.0.548",
     "@remotion/google-fonts": "4.0.548",
     "@remotion/media": "4.0.548",
+    "@remotion/whisper-webgpu": "^4.0.548",
     "mediabunny": "1.66.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -46,7 +48,8 @@
     "test": "vitest run --passWithNoTests",
     "stills": "node scripts/stills.mjs",
     "measure": "node scripts/measure-font.mjs",
-    "sheets": "node scripts/sheets.mjs"
+    "sheets": "node scripts/sheets.mjs",
+    "song": "node scripts/song.mjs"
   },
   "allowScripts": {
     "esbuild": false
