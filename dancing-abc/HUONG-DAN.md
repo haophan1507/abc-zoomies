@@ -1,5 +1,44 @@
 ﻿# Video "Chữ cái nhảy múa" (Remotion)
 
+## Gắn nhạc theo "bản đồ bài hát" (cách làm chính cho video có tiếng)
+Video chạy theo bài hát: mỗi câu hát là một cảnh. Thiết kế: `../docs/superpowers/specs/2026-12-12-song-map-design.md`.
+
+**1. Nhập bài hát** (cần Node 24+, ffmpeg; lần đầu tải model nghe lời ~590 MB):
+```
+npm run song -- <file.mp3> --id <songId> --lyrics <lyrics.txt>
+```
+- Chuẩn hoá âm lượng về −14 LUFS → `public/songs/<songId>.mp3`; dò BPM, phách đầu, chỗ hết tiếng.
+- Nghe lời, tách thành từng câu, đối chiếu với lời → ghi `src/songs/<songId>.json` và in bảng báo cáo.
+- Lời (`--lyrics`) không cần khớp hoàn toàn: tiếng hát quyết định câu nào được hát và lúc nào, lời chỉ dùng để sửa từ máy nghe sai. Dòng trống và nhãn `[Chorus]` bị bỏ qua; điệp khúc viết một lần là đủ. Không có lời vẫn chạy, nhưng mọi từ bị đánh dấu ĐOÁN.
+- Chạy lại lệnh **không ghi đè** bản đồ đã có (kết quả mới ra `<songId>.new.json`); thêm `--force` để ghi đè.
+
+**2. Kiểm tra và sửa tay:** `npm run dev`, mở `Song-<songId>-<setId>`, bật `showCues`. Câu máy đoán hiện nền đỏ. Sửa thẳng trong `src/songs/<songId>.json`:
+- `start` (giây) của từng câu, `letter`, `word`; sửa xong thì xoá `"status": "guess"`.
+- 3 loại câu: `recite` (đọc liền A→Z), `letter` (câu của một chữ), `group` (câu chung, ví dụ "Let's all shout…").
+- Ép kiểu cảnh cho một câu: thêm `"scene": "slide"`.
+
+**3. Ghép bài với bộ chữ:** thêm một dòng vào `PAIRINGS` trong `src/songs/registry.ts`: `{ song, map, set, choreo }`. Bộ vẽ bằng code ghép được với mọi bài. Bộ ảnh (zoomies, ocean) ghép được nhưng Studio/render sẽ cảnh báo những chữ có từ khác với hình.
+
+**4. Render:**
+```
+npm run render:song -- <songId> <setId> --draft    # out/<songId>-<setId>-draft.mp4
+npm run render:song -- <songId> <setId>            # bản 1080p; bị từ chối nếu còn thiếu chữ nào của A→Z
+```
+Bài thật sự không hát đủ 26 chữ thì thêm `--allow-missing`.
+
+**Kiểu hoạt cảnh và bộ biên đạo**
+| Loại câu | Kiểu có sẵn |
+|---|---|
+| `letter` | `drop` (rơi xuống), `slide` (chạy vào từ trái, chạy ra bên phải), `pop` (bật ra từ chùm sao) |
+| `group` | `row` (rơi thành hàng rồi nhảy), `wave` (chạy vào, làm sóng trái→phải) |
+| `recite` | `rows` (mỗi chữ đáp xuống đúng lúc tên nó được hát) |
+| `finale` | `party` (cả 26 chữ, pháo giấy, lời chào) |
+
+- Bộ biên đạo (`src/engine/song/choreo.ts`) liệt kê những kiểu một video được dùng: `classic` (chỉ kiểu cũ), `mix` (tất cả). Kiểu được xoay vòng cố định: hai chữ liền nhau không bao giờ cùng kiểu, chữ lặp lại (điệp khúc) mỗi lần một kiểu.
+- **Thêm kiểu mới:** viết một file cảnh trong `src/engine/scenes/` (nhận `{ shot, t }`), đăng ký một dòng trong `src/engine/scenes/registry.ts`, rồi thêm tên vào một bộ biên đạo. Test sẽ báo nếu quên một trong ba bước.
+
+Bài mẫu: `Song-zoomies-theme-sticker` (lời ở `../sets-src/songs/zoomies-theme/lyrics.txt` là lời dựng lại từ máy nghe, thay bằng lời thật rồi chạy lại với `--force`).
+
 ## Cấu trúc video (tính theo phách nhạc)
 | Đoạn | Độ dài | Nội dung |
 |---|---|---|

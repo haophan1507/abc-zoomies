@@ -13,6 +13,7 @@ import { SongVideo, songVideoSchema, type SongVideoProps } from "./engine/SongVi
 import { CHOREOS } from "./engine/song/choreo";
 import { songDurationFrames } from "./engine/song/plan";
 import { PAIRINGS } from "./songs/registry";
+import { wordMismatches } from "./songtools/check";
 
 const getAudioDuration = async (src: string) => {
   const input = new Input({ formats: ALL_FORMATS, source: new UrlSource(src) });
@@ -76,6 +77,14 @@ export const RemotionRoot: React.FC = () => {
           height={1080}
           schema={songVideoSchema}
           defaultProps={{ showCues: false }}
+          calculateMetadata={() => {
+            // sprite art is drawn for the set's own words: say where the song sings something else
+            if (set.character.kind === "sprite") {
+              const diff = wordMismatches(p.map, set.letters.map((l) => l.word));
+              if (diff.length) console.warn(`Song-${p.song}-${p.set}: từ trong bài khác hình của bộ chữ — ${diff.join("; ")}`);
+            }
+            return {};
+          }}
         />
       );
     })}
