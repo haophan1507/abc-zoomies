@@ -1,5 +1,22 @@
 import type { SetDef } from "../engine/types";
+import { balloon } from "./balloon/set";
+import { blocks } from "./blocks/set";
+import { bubble } from "./bubble/set";
+import { crayon } from "./crayon/set";
+import { jelly } from "./jelly/set";
 import { neon } from "./neon/set";
+import { pixel } from "./pixel/set";
+import { rainbow } from "./rainbow/set";
 import { zoomies } from "./zoomies/set";
 
-export const SETS: SetDef[] = [zoomies, neon];
+export const SETS: SetDef[] = [
+  zoomies,
+  neon,
+  pixel,
+  jelly,
+  balloon,
+  crayon,
+  blocks,
+  rainbow,
+  bubble,
+];
