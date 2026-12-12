@@ -1,20 +1,28 @@
-﻿// Cut Zoomies sheets (3x2 grid: stand, wave, jump, lean, spin, action) into transparent PNGs + meta.json.
-// Usage: node scripts/cut-zoomies.mjs
-// In:  ../zoomies/raw/zm_<L>.png
-// Out: public/sets/zoomies/<L>_<pose>.png  and public/sets/zoomies/meta.json
+// Cut character sheets (3x2 grid: stand, wave, jump, lean, spin, action) into transparent PNGs + meta.json.
+// Usage: node scripts/cut-set.mjs <id> [letters...] [--out=<dir>]
+// In:  ../sets-src/<id>/raw/<id>_<L>.png (zoomies also accepts legacy zm_<L>.png)
+//      ../sets-src/<id>/prompts.json -> optional "cut": { keepHoles: ["Z"], minHole: { T: 400 }, keepLargest: { B: 1 } }
+// Out: public/sets/<id>/<L>_<pose>.png and meta.json (merged when letters are given; --out writes there instead)
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-const RAW = "../zoomies/raw";
-const OUT = "public/sets/zoomies";
 export const POSES = ["stand", "wave", "jump", "lean", "spin", "action"];
+const args = process.argv.slice(2);
+const outArg = args.find((a) => a.startsWith("--out="));
+const [id, ...only] = args.filter((a) => !a.startsWith("--"));
+if (!id) { console.error("Usage: node scripts/cut-set.mjs <id> [letters...] [--out=<dir>]"); process.exit(1); }
+const SRC = `../sets-src/${id}`;
+const RAW = `${SRC}/raw`;
+const OUT = outArg ? outArg.slice(6) : `public/sets/${id}`;
+const promptsFile = `${SRC}/prompts.json`;
+const cut = fs.existsSync(promptsFile) ? (JSON.parse(fs.readFileSync(promptsFile, "utf8").replace(/^\uFEFF/, "")).cut ?? {}) : {};
 // Letters whose enclosed white areas are drawn parts (zebra stripes).
-const KEEP_HOLES = new Set(["Z"]);
+const KEEP_HOLES = new Set(cut.keepHoles ?? []);
 // Smallest enclosed white area (px) treated as a hole; bigger for T so its white ear tufts stay.
-const MIN_HOLE = { T: 400 };
+const MIN_HOLE = cut.minHole ?? {};
 // Letters whose N largest enclosed white areas per pose are drawn parts (B: white beach-ball centre).
-const KEEP_LARGEST = { B: 1 };
+const KEEP_LARGEST = cut.keepLargest ?? {};
 
 const readPng = (file) => {
   const [w, h] = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", file]).toString().trim().split(",").map(Number);
@@ -103,12 +111,11 @@ function components(bg, w, h) {
 }
 
 fs.mkdirSync(OUT, { recursive: true });
-const only = process.argv.slice(2);
 const metaFile = path.join(OUT, "meta.json");
 const meta = only.length && fs.existsSync(metaFile) ? JSON.parse(fs.readFileSync(metaFile, "utf8")) : {};
-const files = fs.readdirSync(RAW).filter((f) => /^zm_\w+\.png$/.test(f) && (!only.length || only.includes(f.slice(3, -4))));
-for (const f of files) {
-  const key = f.slice(3, -4); // A..Z
+const rawRe = new RegExp(`^(?:${id}${id === "zoomies" ? "|zm" : ""})_(\\w+)\\.png$`);
+const files = fs.readdirSync(RAW).map((f) => [f, f.match(rawRe)?.[1]]).filter(([, k]) => k && (!only.length || only.includes(k))).sort((a, b) => a[1].localeCompare(b[1]));
+for (const [f, key] of files) {
   const letter = key[0];
   const img = readPng(path.join(RAW, f));
   const { w, h, data } = img;
@@ -141,14 +148,11 @@ for (const f of files) {
     const name = `${key}_${POSES[k]}.png`;
     writePng(path.join(OUT, name), ow, oh, out);
     // comX: horizontal centre of mass (px from left) so poses line up when swapped; feet = bottom edge.
-    meta[key][POSES[k]] = { file: `sets/zoomies/${name}`, w: ow, h: oh, comX: Math.round(mx / Math.max(1, mass)), cellBottom: Math.round((Math.floor(k / 3) + 1) * ch - maxY) };
+    meta[key][POSES[k]] = { file: `sets/${id}/${name}`, w: ow, h: oh, comX: Math.round(mx / Math.max(1, mass)), cellBottom: Math.round((Math.floor(k / 3) + 1) * ch - maxY) };
   });
   process.stdout.write(key + " ");
 }
-// Poses that came out broken: reuse another pose of the same letter (Remotion still rotates it for the spin).
-const FALLBACK = {};
-for (const [k, m] of Object.entries(FALLBACK)) for (const [bad, good] of Object.entries(m)) if (meta[k]) meta[k][bad] = { ...meta[k][good] };
-fs.writeFileSync(path.join(OUT, "meta.json"), JSON.stringify(meta, null, 1));
+fs.writeFileSync(metaFile, JSON.stringify(meta, null, 1));
 console.log("\nmeta.json written");
 
 

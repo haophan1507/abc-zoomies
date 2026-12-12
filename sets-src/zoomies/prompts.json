@@ -25,5 +25,6 @@
   "W": ["a WORM: soft pink segmented worm body with ring lines, two little antennae on top.", "wiggling: body squiggly and wavy with wiggle lines"],
   "X": ["a FOX: bright orange body, pointy ears with dark tips on the two top arms, a cream muzzle, a big fluffy orange tail with a cream tip.", "taking a bow: bowing with one arm across the belly, tail up"],
   "Y": ["a YO-YO friend: sky-blue body holding a red yo-yo on a string.", "playing yo-yo: the yo-yo going up and down on its string with motion lines"],
-  "Z": ["a ZEBRA: white body with bold black zebra stripes, a short black mane along the top, small zebra ears.", "zooming around: running super fast with big speed lines and a dust cloud"]
+  "Z": ["a ZEBRA: white body with bold black zebra stripes, a short black mane along the top, small zebra ears.", "zooming around: running super fast with big speed lines and a dust cloud"],
+  "cut": { "keepHoles": ["Z"], "minHole": { "T": 400 }, "keepLargest": { "B": 1 } }
 }
