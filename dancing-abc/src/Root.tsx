@@ -9,6 +9,10 @@ import { AlphabetVideo, alphabetSchemaFor, cuesOf, defaultAlphabetProps, groupsO
 import { musicCutWarning, timedDurationFrames } from "./engine/timeline";
 import type { SetDef } from "./engine/types";
 import { SETS } from "./sets/registry";
+import { SongVideo, songVideoSchema, type SongVideoProps } from "./engine/SongVideo";
+import { CHOREOS } from "./engine/song/choreo";
+import { songDurationFrames } from "./engine/song/plan";
+import { PAIRINGS } from "./songs/registry";
 
 const getAudioDuration = async (src: string) => {
   const input = new Input({ formats: ALL_FORMATS, source: new UrlSource(src) });
@@ -53,6 +57,25 @@ export const RemotionRoot: React.FC = () => {
           schema={alphabetSchemaFor(set)}
           defaultProps={defaults}
           calculateMetadata={alphabetMetadata(set)}
+        />
+      );
+    })}
+    {PAIRINGS.map((p) => {
+      const set = SETS.find((s) => s.id === p.set);
+      const choreo = CHOREOS[p.choreo];
+      if (!set) throw new Error(`songs/registry.ts: no letter set "${p.set}"`);
+      if (!choreo) throw new Error(`songs/registry.ts: no choreography "${p.choreo}"`);
+      return (
+        <Composition
+          key={`${p.song}-${p.set}`}
+          id={`Song-${p.song}-${p.set}`}
+          component={(props: SongVideoProps) => <SongVideo set={set} map={p.map} choreo={choreo} {...props} />}
+          durationInFrames={songDurationFrames(p.map, FPS)}
+          fps={FPS}
+          width={1920}
+          height={1080}
+          schema={songVideoSchema}
+          defaultProps={{ showCues: false }}
         />
       );
     })}

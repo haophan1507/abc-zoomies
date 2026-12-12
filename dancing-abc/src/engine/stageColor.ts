@@ -1,6 +1,7 @@
 // Stage wash color over time: neutral during intro/groups/gaps, each letter's own color during its bar.
 import { mix } from "../theme";
 import { smooth } from "./motion";
+import type { Shot } from "./song/plan";
 import type { Cues } from "./timeline";
 
 export type ColorKey = { at: number; c: string };
@@ -26,6 +27,12 @@ export const colorKeys = (c: Cues, stage: string[], neutral: string): ColorKey[]
   }
   return keys.sort((a, b) => a.at - b.at);
 };
+
+/** Song maps: a letter's color during its shot, neutral during every other shot. */
+export const shotColorKeys = (shots: Shot[], stage: string[], neutral: string): ColorKey[] => [
+  { at: -99, c: neutral },
+  ...shots.map((s) => ({ at: s.start - 0.6, c: s.kind === "letter" && s.letter !== undefined ? stage[s.letter] : neutral })),
+];
 
 export const colorAt = (keys: ColorKey[], beat: number) => {
   let k = 0;

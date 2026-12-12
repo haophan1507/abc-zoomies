@@ -35,8 +35,9 @@ export const applyLyrics = (lines: Draft[], words: Word[], lyrics: Lyric[], beat
       const ly = lyrics.find((l) => l.recite);
       if (!ly) return line;
       used.add(ly);
-      const { status: _s, ...rest } = line;
-      return rest as Draft;
+      const sure = { ...line };
+      delete sure.status;
+      return sure;
     }
     let best: Lyric | null = null;
     let score = 0;
@@ -53,7 +54,6 @@ export const applyLyrics = (lines: Draft[], words: Word[], lyrics: Lyric[], beat
       return { ...line, status: "guess" as const };
     }
     used.add(best);
-    const { status: _s, ...rest } = line;
     const flag = score < SURE ? { status: "guess" as const } : {};
     const place = { start: line.start, end: line.end, from: line.from, to: line.to, heard: line.heard, ...(line.scene ? { scene: line.scene } : {}) };
     if (!best.letter) return { ...place, kind: "group", text: best.text, ...flag };
@@ -61,7 +61,6 @@ export const applyLyrics = (lines: Draft[], words: Word[], lyrics: Lyric[], beat
       notes.push({ at: line.start, kind: "fixed-letter", msg: `${at(line)}: nghe "${line.heard}" → lời chữ ${best.letter} ("${best.text}")` });
     else if (line.word !== best.word)
       notes.push({ at: line.start, kind: "fixed-word", msg: `${at(line)} ${best.letter}: nghe "${line.word}" → lấy theo lời "${best.word}"` });
-    void rest;
     return { ...place, kind: "letter", letter: best.letter, word: best.word, text: best.text, ...flag };
   });
 

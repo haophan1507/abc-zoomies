@@ -23,7 +23,11 @@ export const snapToBeats = (lines: SongLine[], bpm: number, firstBeatSec: number
 };
 
 const strip = (d: Draft): SongLine => {
-  const { end: _e, from: _f, to: _t, heard: _h, ...line } = d;
+  const line: Partial<Draft> = { ...d };
+  delete line.end;
+  delete line.from;
+  delete line.to;
+  delete line.heard;
   return line as SongLine;
 };
 

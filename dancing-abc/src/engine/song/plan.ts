@@ -68,6 +68,14 @@ export const planShots = (map: SongMap, choreo: Choreo): Shot[] => {
   }
   raw = kept;
 
+  // a tag line right after a recital ("1, 2, 3, 4, let's dance!") keeps the recital's 26 on stage
+  raw = raw.filter((r, k) => {
+    const prev = raw[k - 1];
+    if (r.line.kind !== "group" || !prev || prev.line.kind !== "recite" || k === raw.length - 1) return true;
+    prev.end = r.end;
+    return false;
+  });
+
   const shots: Shot[] = [];
   const count: Partial<Record<ShotKind, number>> = {};
   const seen = new Array<number>(26).fill(0);
@@ -152,7 +160,7 @@ export const validateSong = (map: SongMap): { errors: string[]; warnings: string
 export const shotsAt = (shots: Shot[], beat: number): { shot: Shot; t: number }[] => {
   const out: { shot: Shot; t: number }[] = [];
   for (const shot of shots) {
-    const lead = shot.kind === "letter" ? LETTER_LEAD : 0;
+    const lead = shot.kind === "letter" || shot.kind === "recite" ? LETTER_LEAD : 0;
     const tail = shot.kind === "letter" ? LETTER_TAIL : 0;
     const from = shot.kind === "intro" ? -Infinity : shot.start - lead;
     const to = shot.kind === "finale" ? Infinity : shot.start + shot.beats + tail;

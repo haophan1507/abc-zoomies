@@ -49,6 +49,12 @@ describe("song plan", () => {
     const s = planShots(mk([rec, L(6, "A"), G(10)], 20), CHOREOS.classic);
     expect(s[0]).toMatchObject({ kind: "recite", ids: expect.arrayContaining([0, 25]), calls: [{ i: 0, at: 0 }, { i: 1, at: 1 }] });
   });
+  test("a tag line right after the recital extends the recital", () => {
+    const rec: SongLine = { kind: "recite", start: 0, letters: [{ letter: "A", at: 0 }] };
+    const s = planShots(mk([rec, G(4), L(8, "A"), G(12)], 20), CHOREOS.classic);
+    expect(s.map((x) => x.kind)).toEqual(["recite", "letter", "finale"]);
+    expect(s[0].beats).toBe(16);
+  });
   test("song with no recital and no group line still plans", () => {
     const s = planShots(mk([L(0, "A"), L(4, "B")], 8), CHOREOS.classic);
     expect(s).toHaveLength(2);

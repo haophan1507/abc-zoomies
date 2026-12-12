@@ -6,16 +6,26 @@ import { popIn, smooth, wobble } from "../motion";
 import { still } from "../poses";
 import { useSet } from "../SetContext";
 import { ICON_H, SLOT_W, slotX, STRIP_FOOT } from "../stage";
-import type { Cues } from "../timeline";
 
-export const Strip: React.FC<{ beat: number; cues: Cues }> = ({ beat, cues }) => {
+export type StripPlan = {
+  /** beat the strip starts fading in / out */
+  showFrom: number;
+  hideFrom: number;
+  /** per letter: beat its bar starts, beat it is done and becomes a character (null = never) */
+  startOf: (number | null)[];
+  doneAt: (number | null)[];
+  /** windows during which the strip steps aside */
+  hide?: { from: number; to: number }[];
+};
+
+export const Strip: React.FC<{ beat: number; plan: StripPlan }> = ({ beat, plan }) => {
   const { set, letters } = useSet();
-  const firstLetter = Math.min(...cues.letters.map((l) => l.start));
-  const fadeIn = smooth((beat - firstLetter + 1) / 1.5);
-  const fadeOut = smooth((beat - cues.finale.start) / 1.5);
-  if (fadeIn <= 0 || fadeOut >= 1) return null;
+  const fadeIn = smooth((beat - plan.showFrom) / 1.5);
+  const fadeOut = smooth((beat - plan.hideFrom) / 1.5);
+  const aside = (plan.hide ?? []).reduce((m, w) => Math.max(m, smooth((beat - w.from + 1) / 1) * (1 - smooth((beat - w.to) / 1))), 0);
+  if (fadeIn <= 0 || fadeOut >= 1 || aside >= 1) return null;
   return (
-    <div style={{ position: "absolute", inset: 0, opacity: fadeIn * (1 - fadeOut) }}>
+    <div style={{ position: "absolute", inset: 0, opacity: fadeIn * (1 - fadeOut) * (1 - aside) }}>
       <div
         style={{
           position: "absolute",
@@ -28,9 +38,8 @@ export const Strip: React.FC<{ beat: number; cues: Cues }> = ({ beat, cues }) =>
         }}
       />
       {letters.map((L, i) => {
-        const seg = cues.letters[i];
-        const got = beat - (seg.start + seg.beats);
-        const curAmt = smooth((beat - seg.start + 0.3) / 0.4) * (1 - smooth(got / 0.3));
+        const got = beat - (plan.doneAt[i] ?? Infinity);
+        const curAmt = smooth((beat - (plan.startOf[i] ?? Infinity) + 0.3) / 0.4) * (1 - smooth(got / 0.3));
         return (
           <React.Fragment key={L.upper}>
             {got < 0 ? (

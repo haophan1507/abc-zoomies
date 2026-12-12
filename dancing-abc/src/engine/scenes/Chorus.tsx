@@ -12,10 +12,13 @@ import { FOOT_Y, outlineText, W } from "../stage";
 export type Home = { x: number; y: number; h: number };
 export const DANCE: PoseName[] = ["wave", "jump", "action", "stand", "lean", "wave", "action", "jump"];
 
-type Roll = { dropStep: number; callStart: number; callStep: number };
+/** callAt[k] (beats into the section; null = no hop) overrides the even callStart/callStep roll call */
+type Roll = { dropStep: number; callStart: number; callStep: number; callAt?: (number | null)[] };
+const callBeat = (r: Roll, k: number) => (r.callAt ? (r.callAt[k] ?? Infinity) : r.callStart + k * r.callStep);
 
 /** c = beats since the section started, len = section length (sets how many dance moves are planned). */
-export const Group: React.FC<Roll & { c: number; len: number; ids: number[]; homes: Home[]; exitAt: number }> = ({ c, len, ids, homes, dropStep, callStart, callStep, exitAt }) => {
+export const Group: React.FC<Roll & { c: number; len: number; ids: number[]; homes: Home[]; exitAt: number }> = ({ c, len, ids, homes, exitAt, ...roll }) => {
+  const { dropStep } = roll;
   const { letters } = useSet();
   return (
     <>
@@ -45,7 +48,7 @@ export const Group: React.FC<Roll & { c: number; len: number; ids: number[]; hom
           if (jumping) m = { ...m, h: 40 * Math.abs(Math.sin(Math.PI * c)) };
           rot = Math.sin(c * Math.PI * 0.5 + k * 0.6) * 4 * smooth((c - settled) / 0.5);
           // roll call: each letter in turn does a happy hop
-          const u = (c - callStart - k * callStep) / 0.9;
+          const u = (c - callBeat(roll, k)) / 0.9;
           if (u > 0 && u < 1) {
             const hop = Math.sin(Math.PI * u);
             m = { ...m, h: m.h + 100 * hop, sy: m.sy + 0.05 * hop, sx: m.sx - 0.03 * hop };
@@ -64,7 +67,8 @@ export const Group: React.FC<Roll & { c: number; len: number; ids: number[]; hom
 };
 
 /** Letters above the dancers; each one grows while its character hops in the roll call. */
-export const LetterRow: React.FC<Roll & { c: number; ids: number[]; xs: number[]; top: number; size: number; outAt: number }> = ({ c, ids, xs, top, size, dropStep, callStart, callStep, outAt }) => {
+export const LetterRow: React.FC<Roll & { c: number; ids: number[]; xs: number[]; top: number; size: number; outAt: number }> = ({ c, ids, xs, top, size, outAt, ...roll }) => {
+  const { dropStep } = roll;
   const { set, letters } = useSet();
   const out = 1 - smooth((c - outAt) / 0.5);
   if (out <= 0) return null;
@@ -73,7 +77,7 @@ export const LetterRow: React.FC<Roll & { c: number; ids: number[]; xs: number[]
       {ids.map((i, k) => {
         const L = letters[i];
         const p = popIn(c - 0.2 - k * dropStep - FALL, 0.5);
-        const u = (c - callStart - k * callStep) / 0.9;
+        const u = (c - callBeat(roll, k)) / 0.9;
         const call = u > 0 && u < 1 ? Math.sin(Math.PI * u) : 0;
         return (
           <div
@@ -99,7 +103,7 @@ export const LetterRow: React.FC<Roll & { c: number; ids: number[]; xs: number[]
   );
 };
 
-const rowHomes = (n: number): Home[] => {
+export const rowHomes = (n: number): Home[] => {
   // small groups get bigger, more spread-out characters
   const gap = Math.min(n <= 4 ? 340 : n <= 6 ? 270 : 225, 1780 / n);
   const h = n <= 4 ? 320 : n <= 6 ? 285 : n > 8 ? 225 : 255;

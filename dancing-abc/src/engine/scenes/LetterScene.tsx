@@ -8,7 +8,7 @@ import { clamp01, drop, DROP_TOTAL, FALL, idle, leave, popIn, smooth, SPARKLE_AT
 import { poseAt, type Sched } from "../poses";
 import { useSet } from "../SetContext";
 import { CHAR_H, CHAR_X, FOOT_Y, outlineText, rgba } from "../stage";
-import { wordFontSize } from "../word";
+import { highlightIndex, wordFontSize } from "../word";
 import { DANCE } from "./Chorus";
 
 /** Pose plan for a letter bar of `len` beats that leaves the stage at `exit`. */
@@ -26,11 +26,14 @@ const letterSched = (len: number, exit: number): Sched => {
 };
 
 /** i = letter index, b = beats since the bar started, len = bar length in beats. */
-export const LetterScene: React.FC<{ i: number; b: number; len: number }> = ({ i, b, len }) => {
+/** word / hi: the word card of a song line (default: the set's own word; "" hides the card). */
+export const LetterScene: React.FC<{ i: number; b: number; len: number; word?: string; hi?: number }> = ({ i, b, len, word: songWord, hi: songHi }) => {
   const { set, letters } = useSet();
   const { ink } = set.palette;
   const font = set.font.family;
   const L = letters[i];
+  const word = songWord ?? L.word;
+  const hi = songWord === undefined ? L.hi : highlightIndex(songWord, L.upper, songHi);
   const EXIT = len - 0.75; // beat inside the bar where the letter springs away
   const tDrop = b + FALL;
   let m: Motion;
@@ -84,7 +87,7 @@ export const LetterScene: React.FC<{ i: number; b: number; len: number }> = ({ i
       </div>
 
       {/* word card: just the word */}
-      <div
+      {word ? <div
         style={{
           position: "absolute",
           left: 180,
@@ -101,14 +104,14 @@ export const LetterScene: React.FC<{ i: number; b: number; len: number }> = ({ i
           translate: `0 ${-float}px`,
         }}
       >
-        <div style={{ fontFamily: font, fontWeight: 700, fontSize: wordFontSize(L.word), color: ink, lineHeight: "208px" }}>
-          {L.word.split("").map((ch, k) => (
-            <span key={k} style={{ color: k === L.hi ? L.color : ink }}>
+        <div style={{ fontFamily: font, fontWeight: 700, fontSize: wordFontSize(word), color: ink, lineHeight: "208px" }}>
+          {word.split("").map((ch, k) => (
+            <span key={k} style={{ color: k === hi ? L.color : ink }}>
               {ch}
             </span>
           ))}
         </div>
-      </div>
+      </div> : null}
 
       <Puff x={CHAR_X} y={FOOT_Y} t={b} spread={CHAR_H * 0.55} />
       <Actor upper={L.upper} look={look} x={CHAR_X} footY={FOOT_Y} height={CHAR_H} m={m} rot={rot} />

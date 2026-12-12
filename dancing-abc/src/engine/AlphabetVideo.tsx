@@ -9,7 +9,7 @@ import { CueOverlay } from "./scenes/CueOverlay";
 import { Finale } from "./scenes/Finale";
 import { Intro } from "./scenes/Intro";
 import { LetterScene } from "./scenes/LetterScene";
-import { Strip } from "./scenes/Strip";
+import { Strip, type StripPlan } from "./scenes/Strip";
 import { makeSetCtx, SetContext } from "./SetContext";
 import { colorAt, colorKeys } from "./stageColor";
 import { activeAt, DEFAULT_GROUPS, defaultCues, validateCues, type Cues } from "./timeline";
@@ -52,6 +52,15 @@ export const AlphabetVideo: React.FC<{ set: SetDef } & AlphabetProps> = ({ set, 
   const ctx = useMemo(() => makeSetCtx(set), [set]);
   const cues = useMemo(() => cuesOf(set, cueProp), [set, cueProp]);
   const keys = useMemo(() => colorKeys(cues, ctx.letters.map((l) => l.stage), set.palette.neutralStage), [cues, ctx, set]);
+  const strip = useMemo<StripPlan>(
+    () => ({
+      showFrom: Math.min(...cues.letters.map((l) => l.start)) - 1,
+      hideFrom: cues.finale.start,
+      startOf: cues.letters.map((l) => l.start),
+      doneAt: cues.letters.map((l) => l.start + l.beats),
+    }),
+    [cues],
+  );
   const groups = groupsOf(set);
   const beat = ((frame / fps - firstBeatSec) * bpm) / 60;
   const fadeEnd = interpolate(frame, [durationInFrames - 20, durationInFrames - 1], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -63,7 +72,7 @@ export const AlphabetVideo: React.FC<{ set: SetDef } & AlphabetProps> = ({ set, 
       <AbsoluteFill style={{ opacity: fadeEnd, backgroundColor: "#000" }}>
         <AbsoluteFill>
           <Background beat={beat} color={colorAt(keys, beat)} />
-          <Strip beat={beat} cues={cues} />
+          <Strip beat={beat} plan={strip} />
           {active.map((a) => {
             if (a.kind === "intro") return <Intro key="intro" t={a.t} len={a.len} />;
             if (a.kind === "group") return <Chorus key={`g${a.index}`} c={a.t} len={a.len} ids={groups[a.index]} />;
