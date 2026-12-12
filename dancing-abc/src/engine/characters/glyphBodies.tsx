@@ -282,6 +282,58 @@ export const GlyphBody: React.FC<BodyProps> = (p) => {
         </>
       );
     }
+    case "sticker": {
+      // a die-cut sticker: thick white border with a faint rim, lifted off the page by a soft shadow
+      const border = Math.max(ow, 1) * 2;
+      return (
+        <>
+          <filter id={`${id}-sh`} x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation={1.2} />
+          </filter>
+          <g filter={`url(#${id}-sh)`} opacity={0.22}>
+            <Shape {...s} fill="#3A2A20" stroke="#3A2A20" strokeWidth={border} dx={1.2} dy={2.4} />
+          </g>
+          <Shape {...s} fill="none" stroke="#D9D2C3" strokeWidth={border + 1.2} />
+          <Shape {...s} fill="#FFFFFF" stroke="#FFFFFF" strokeWidth={border} />
+          <Shape {...s} fill={color} />
+          <Shine {...p} op={0.55} />
+        </>
+      );
+    }
+    case "soft":
+      // cloud-soft pastel: light on top deepening downwards, a thin rim of its own tone, a hazy highlight
+      return (
+        <>
+          <linearGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" x1={0} y1={GLYPH_TOP} x2={0} y2={BASELINE}>
+            <stop offset="0%" stopColor={mix(color, "#FFFFFF", 0.5)} />
+            <stop offset="55%" stopColor={mix(color, "#FFFFFF", 0.12)} />
+            <stop offset="100%" stopColor={mix(color, "#000000", 0.08)} />
+          </linearGradient>
+          <Shape {...s} fill={`url(#${id}-g)`} stroke={mix(color, "#000000", 0.28)} strokeWidth={Math.max(ow, 0.8) * 2} />
+          <Shine {...p} op={0.45} />
+        </>
+      );
+    case "comic": {
+      // comic print: flat ink, heavy black line, halftone dots over the lower part, a sharp white glint
+      const ink = style.outline;
+      const midY = GLYPH_TOP + (BASELINE - GLYPH_TOP) * 0.55;
+      return (
+        <>
+          <pattern id={`${id}-dots`} width={3.4} height={3.4} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <circle cx={1.7} cy={1.7} r={0.85} fill={mix(color, "#000000", 0.35)} />
+          </pattern>
+          <clipPath id={`${id}-ht`}>
+            <Shape {...s} />
+          </clipPath>
+          <Shape {...s} fill={color} stroke={ink} strokeWidth={ow * 2} />
+          <g clipPath={`url(#${id}-ht)`}>
+            <rect x={-60} y={midY} width={120} height={BASELINE - midY + 4} fill={`url(#${id}-dots)`} />
+          </g>
+          <Shape {...s} fill="none" stroke={ink} strokeWidth={ow * 2} />
+          <Shine {...p} op={0.9} />
+        </>
+      );
+    }
     default:
       return <Outlined {...s} fill={color} />;
   }
