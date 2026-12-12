@@ -18,9 +18,15 @@ const BLEND = 0.3; // beats to fade the idle sway out before a spin and back in 
  * scene, since the scenes never schedule spin): one full turn over the first SPIN_BEATS beats, then facing front. Otherwise a small idle sway driven by the video time (phase shifts it per letter). A look without
  * `since` (a still) only sways.
  */
+const FINISH = 0.6; // beats to finish a turn that the next pose cut short
+const spinAngle = (beats: number) => smooth(beats / SPIN_BEATS) * 2 * Math.PI;
+
 export const turnFor = (look: Look, seconds: number, phase: number): number => {
   const sway = SWAY * Math.sin((2 * Math.PI * seconds) / SWAY_SEC + phase);
   if (look.since === undefined) return sway;
-  if (TURNING.has(look.pose)) return smooth(look.since / SPIN_BEATS) * 2 * Math.PI + sway * (1 - smooth(look.since / BLEND));
-  return TURNING.has(look.prev) ? sway * smooth(look.since / BLEND) : sway;
+  if (TURNING.has(look.pose)) return spinAngle(look.since) + sway * (1 - smooth(look.since / BLEND));
+  if (!TURNING.has(look.prev)) return sway;
+  // the turning pose may have ended before the turn did: carry on from where it stopped and finish the circle
+  const done = spinAngle(look.prevLen ?? Infinity);
+  return done + (2 * Math.PI - done) * smooth(look.since / FINISH) + sway * smooth(look.since / BLEND);
 };

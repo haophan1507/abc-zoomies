@@ -39,7 +39,8 @@ export const Group: React.FC<Roll & { c: number; len: number; ids: number[]; hom
         const te = c - exitAt - k * 0.07;
         if (te >= 0) {
           m = leave(te, 180);
-          look = poseAt([[-9, look.pose], [0.1, "jump"]], te);
+          // the held pose keeps the start it had when the exit began, so a solid character caught mid-turn finishes its turn
+          look = poseAt([[-(poseAt(sched, c - te).since ?? 9), look.pose], [0.1, "jump"]], te);
         } else if (t < DROP_TOTAL) {
           m = drop(t, 750);
         } else {

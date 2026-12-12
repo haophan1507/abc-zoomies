@@ -63,7 +63,8 @@ export const Recite: React.FC<SceneProps> = ({ shot, t: c }) => {
         const te = c - exitAt - k * 0.03;
         if (te >= 0) {
           m = leave(te, 180);
-          look = poseAt([[-9, look.pose], [0.1, "jump"]], te);
+          // the held pose keeps the start it had when the exit began, so a solid character caught mid-turn finishes its turn
+          look = poseAt([[-(poseAt(sched, c - te).since ?? 9), look.pose], [0.1, "jump"]], te);
         } else if (t < DROP_TOTAL) m = drop(t, 750);
         else {
           m = idle(c, 8);

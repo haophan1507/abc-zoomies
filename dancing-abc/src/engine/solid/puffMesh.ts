@@ -169,17 +169,19 @@ export const buildPuffMesh = (c: Contours, o: { cell: number; R: number; T: numb
   return { positions: Float32Array.from(pos), indices: Uint32Array.from(idx), field: f, maxD };
 };
 
-/** Thickness of the front surface at (x, y), from the distance field (bilinear); zero outside the letter. */
-export const heightAt = (m: PuffMesh, o: { R: number; T: number }, x: number, y: number): number => {
+/** Distance to the outline at (x, y), from the distance field (bilinear): positive inside; -Infinity off the grid. */
+export const distAt = (m: PuffMesh, x: number, y: number): number => {
   const { x0, y0, cell, nx, ny, d } = m.field;
   const u = (x - x0) / cell;
   const v = (y - y0) / cell;
   const i = Math.floor(u);
   const j = Math.floor(v);
-  if (i < 0 || j < 0 || i >= nx - 1 || j >= ny - 1) return 0;
+  if (i < 0 || j < 0 || i >= nx - 1 || j >= ny - 1) return -Infinity;
   const fu = u - i;
   const fv = v - j;
   const g = j * nx + i;
-  const dd = (d[g] * (1 - fu) + d[g + 1] * fu) * (1 - fv) + (d[g + nx] * (1 - fu) + d[g + nx + 1] * fu) * fv;
-  return puffHeight(dd, o.R, o.T);
+  return (d[g] * (1 - fu) + d[g + 1] * fu) * (1 - fv) + (d[g + nx] * (1 - fu) + d[g + nx + 1] * fu) * fv;
 };
+
+/** Thickness of the front surface at (x, y), from the distance field (bilinear); zero outside the letter. */
+export const heightAt = (m: PuffMesh, o: { R: number; T: number }, x: number, y: number): number => puffHeight(distAt(m, x, y), o.R, o.T);

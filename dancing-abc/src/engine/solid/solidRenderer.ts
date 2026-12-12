@@ -9,6 +9,7 @@ import { staticFile } from "remotion";
 import type { Rig } from "../characters/glyphPoses";
 import type { SolidStyle } from "../types";
 import { outlineOf, SOLID_BASE_Y } from "./glyphOutline";
+import { EYE_X, faceSpot, MOUTH_Y } from "./faceSpot";
 import { buildPuffMesh, heightAt, type PuffMesh } from "./puffMesh";
 
 /** The part of the character space a canvas shows (y up, feet at 0): room for raised arms and for the shoes. */
@@ -19,7 +20,7 @@ const FOV = 18;
 const ARM = 21;
 const LEG = 14;
 const HIP_Y = SOLID_BASE_Y + 2;
-const LIMB_R = 2.3;
+const LIMB_R = 2.7;
 
 // ---- fonts -------------------------------------------------------------------------------------------------------
 
@@ -46,7 +47,7 @@ export const loadSolidFont = (file: string): Promise<void> => {
 
 // ---- the stage: renderer, camera, lights, and one set of face and limb parts reused for every letter -------------
 
-type Body = { geo: THREE.BufferGeometry; shine: THREE.BufferGeometry | null; mesh: PuffMesh; /** extra outward swing (degrees) per arm so a hanging hand does not rest on the letter */ armOut: [number, number] };
+type Body = { geo: THREE.BufferGeometry; shine: THREE.BufferGeometry | null; mesh: PuffMesh; /** x, y of the eye line (y up) and scale */ face: [number, number, number]; /** extra outward swing (degrees) per arm so a hanging hand does not rest on the letter */ armOut: [number, number] };
 
 type Stage = {
   renderer: THREE.WebGLRenderer;
@@ -85,11 +86,11 @@ const makeStage = (): Stage => {
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.7;
+  scene.environmentIntensity = 0.4;
   pmrem.dispose();
-  scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+  scene.add(new THREE.AmbientLight(0xffffff, 0.75));
   scene.add(new THREE.HemisphereLight(0xffffff, 0xffe4d0, 0.45));
-  const key = new THREE.DirectionalLight(0xffffff, 1.7);
+  const key = new THREE.DirectionalLight(0xffffff, 1.8);
   key.position.set(-250, 600, 500);
   scene.add(key);
   // level camera: the z=0 plane of SOLID_BOX fills the picture exactly, so feet land where the engine puts them
@@ -98,7 +99,7 @@ const makeStage = (): Stage => {
   camera.position.set(SOLID_BOX.x + SOLID_BOX.w / 2, cy, SOLID_BOX.h / 2 / Math.tan((FOV * Math.PI) / 360));
   camera.updateMatrixWorld();
 
-  const bodyMat = new THREE.MeshPhysicalMaterial({ roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.06, emissiveIntensity: 0.1 });
+  const bodyMat = new THREE.MeshPhysicalMaterial({ roughness: 0.28, clearcoat: 0.55, clearcoatRoughness: 0.1, emissiveIntensity: 0.16 });
   const inkMat = new THREE.MeshPhysicalMaterial({ roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.1 });
   const limbMat = new THREE.MeshPhysicalMaterial({ roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.25, emissiveIntensity: 0.12 });
   const shoeMat = new THREE.MeshPhysicalMaterial({ roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15, emissiveIntensity: 0.1 });
@@ -235,7 +236,7 @@ const bodyFor = (s: Stage, style: SolidStyle, upper: string): Body => {
     geo.setAttribute("position", new THREE.BufferAttribute(mesh.positions, 3));
     geo.setIndex(new THREE.BufferAttribute(mesh.indices, 1));
     geo.computeVertexNormals();
-    b = { geo, shine: shineGeometry(mesh), mesh, armOut: [0, 0] };
+    b = { geo, shine: shineGeometry(mesh), mesh, face: faceSpot(mesh), armOut: [0, 0] };
     const an = style.metrics.letters[upper]?.anchors;
     if (an) b.armOut = [armOutFor(mesh, an.arms[0], 100 - an.arms[1], -1), armOutFor(mesh, an.arms[2], 100 - an.arms[3], 1)];
     s.bodies.set(key, b);
@@ -268,29 +269,32 @@ const pose = (s: Stage, b: Body, style: SolidStyle, upper: string, rig: Rig, tur
   s.root.rotation.set(0, turn, (-rig.tilt * Math.PI) / 180);
 
   // face: every feature sits on the surface where it is
-  const [fx, fySvg, fk] = an.face;
-  const fy = 100 - fySvg;
-  const put = (o: THREE.Object3D, ox: number, oy: number, lift: number) => {
-    const x = fx + ox * fk;
-    const y = fy + oy * fk;
-    o.position.set(x, y, h(x, y) + lift * fk);
+  const [fx, fy, fk] = b.face;
+  // The face is one flat sticker on top of the letter: eyes and mouth share the highest point of the surface under
+  // them, so nothing sinks into a curved stroke. Each cheek rides on the highest point under its own footprint.
+  const top = (ox: number, oy: number, rx: number, ry: number) => {
+    let z = 0;
+    for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) z = Math.max(z, h(fx + (ox + u * rx) * fk, fy + (oy + v * ry) * fk));
+    return z;
   };
+  const faceZ = Math.max(top(-EYE_X, 0, 5.6, 6.6), top(EYE_X, 0, 5.6, 6.6), top(0, MOUTH_Y, 5, 4));
+  const put = (o: THREE.Object3D, ox: number, oy: number, z: number) => o.position.set(fx + ox * fk, fy + oy * fk, z);
   [-1, 1].forEach((side, i) => {
     const e = s.eyes[i];
     e.open.visible = !rig.eyesClosed;
     e.closed.visible = rig.eyesClosed;
-    put(e.open, side * 9.8, 0, 0.2);
+    put(e.open, side * EYE_X, 0, faceZ + 0.4 * fk);
     e.open.scale.setScalar(fk);
-    put(e.closed, side * 9.8, 0, 0.5);
+    put(e.closed, side * EYE_X, 0, faceZ + 0.9 * fk);
     e.closed.scale.setScalar(fk);
-    put(s.blush[i], side * 17, -7, 0.1);
-    s.blush[i].scale.set(4.6 * fk, 2.9 * fk, 0.9 * fk);
+    put(s.blush[i], side * 17, -7, Math.min(faceZ, top(side * 17, -7, 4.6, 2.9)) + 0.5 * fk);
+    s.blush[i].scale.set(4.6 * fk, 2.9 * fk, 0.5 * fk);
   });
   s.smile.visible = !rig.mouthOpen;
   s.mouth.visible = rig.mouthOpen;
-  put(s.smile, 0, -9, 0.5);
+  put(s.smile, 0, MOUTH_Y + 1, faceZ + 0.9 * fk);
   s.smile.scale.setScalar(fk);
-  put(s.mouth, 0, -10, 0.3);
+  put(s.mouth, 0, MOUTH_Y, faceZ + 0.9 * fk);
   s.mouth.scale.setScalar(fk);
 
   // arms: from the outer edge of the stroke the shoulder is on, a little in front of the body
@@ -305,7 +309,7 @@ const pose = (s: Stage, b: Body, style: SolidStyle, upper: string, rig: Rig, tur
     const dy = -Math.cos(r);
     va.set(sx, ay, 2);
     vc.set(sx + dx * ARM, ay + dy * ARM, 7);
-    vb.set((va.x + vc.x) / 2 + side * 3, (va.y + vc.y) / 2 - 3, 5.5);
+    vb.set((va.x + vc.x) / 2 + side * 1.2, (va.y + vc.y) / 2 - 1.2, 5);
     const a = s.arms[i];
     span(a.upper, va, vb, LIMB_R);
     span(a.fore, vb, vc, LIMB_R);
