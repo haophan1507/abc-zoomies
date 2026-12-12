@@ -33,7 +33,7 @@ export const Goodbye: React.FC<{ t: number; c: number; top?: number; size?: numb
         textAlign: "center",
         ...(oneLine ? { whiteSpace: "nowrap" as const } : {}),
         fontSize: size,
-        ...outlineText(set.font.family, set.palette.ink, set.palette.goodbye, size * 0.116),
+        ...outlineText(set.font.family, set.palette.ink, set.palette.goodbye, (size * 22) / 190),
         scale: pop,
         opacity: clamp01(pop * 2),
         translate: `0 ${Math.sin(c * Math.PI * 0.5) * 8}px`,

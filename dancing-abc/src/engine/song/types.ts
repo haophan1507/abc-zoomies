@@ -1,7 +1,7 @@
 // Song map: what is sung when. Times are seconds into the audio file; the engine converts to beats.
 import { z } from "zod";
 
-export type LineBase = { start: number; status?: "guess"; scene?: string };
+export type LineBase = { start: number; status?: "guess" | "edited"; scene?: string };
 /** the alphabet recited in a row; `at` = second each letter name is sung */
 export type ReciteLine = LineBase & { kind: "recite"; letters: { letter: string; at: number }[] };
 /** one line about one letter ("D goes dig, in the dirt we play") */
@@ -11,7 +11,7 @@ export type GroupLine = LineBase & { kind: "group"; text: string };
 export type SongLine = ReciteLine | LetterLine | GroupLine;
 export type SongMap = { audio: string; bpm: number; firstBeatSec: number; endSec: number; lines: SongLine[] };
 
-const base = { start: z.number().min(0), status: z.literal("guess").optional(), scene: z.string().optional() };
+const base = { start: z.number().min(0), status: z.enum(["guess", "edited"]).optional(), scene: z.string().optional() };
 const letter = z.string().regex(/^[A-Z]$/);
 export const songMapSchema: z.ZodType<SongMap> = z.object({
   audio: z.string(),

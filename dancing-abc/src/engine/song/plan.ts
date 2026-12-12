@@ -18,7 +18,7 @@ export type Shot = {
   word?: string;
   hi?: number;
   text?: string;
-  status?: "guess";
+  status?: "guess" | "edited";
   /** first shot of a song with no room for an intro: the title rides on top of it */
   titleBanner?: boolean;
   /** beat (from start) the goodbye text pops */
@@ -98,7 +98,6 @@ export const planShots = (map: SongMap, choreo: Choreo): Shot[] => {
   };
 
   if (raw.length && raw[0].start >= MIN_INTRO - EPS) push("intro", { start: 0, end: raw[0].start, line: null }, {}, 0);
-  const lastGroup = raw.map((r) => r.line.kind).lastIndexOf("group");
   let block: number[] = [];
   let lastLetterScene = "";
   raw.forEach((r, k) => {
@@ -123,7 +122,8 @@ export const planShots = (map: SongMap, choreo: Choreo): Shot[] => {
       push("letter", r, { ids: [i], letter: i, word: line.word, hi: line.hi, text: line.text }, rot);
       lastLetterScene = shots[shots.length - 1].scene;
       used[i][rot] = shots.length;
-    } else if (k === lastGroup) {
+    } else if (k === raw.length - 1) {
+      // only a shared line that closes the song is the finale: a finale never leaves the stage
       const beats = r.end - r.start;
       push("finale", r, { ids: ALL, text: line.text, goodbyeAt: beats < LONG_FINALE ? beats * 0.4 : beats - 3.1 }, count.finale ?? 0);
     } else {

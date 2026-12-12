@@ -56,7 +56,12 @@ export const applyLyrics = (lines: Draft[], words: Word[], lyrics: Lyric[], beat
     used.add(best);
     const flag = score < SURE ? { status: "guess" as const } : {};
     const place = { start: line.start, end: line.end, from: line.from, to: line.to, heard: line.heard, ...(line.scene ? { scene: line.scene } : {}) };
-    if (!best.letter) return { ...place, kind: "group", text: best.text, ...flag };
+    if (!best.letter) {
+      if (line.kind !== "letter") return { ...place, kind: "group", text: best.text, ...flag };
+      // heard as a letter line, but the sheet has a shared line here: keep the sheet, and say so
+      notes.push({ at: line.start, kind: "fixed-letter", msg: `${at(line)}: nghe là câu của chữ ${line.letter} ("${line.heard}") nhưng lời là câu chung ("${best.text}")` });
+      return { ...place, kind: "group", text: best.text, status: "guess" as const };
+    }
     if (line.kind !== "letter" || line.letter !== best.letter)
       notes.push({ at: line.start, kind: "fixed-letter", msg: `${at(line)}: nghe "${line.heard}" → lời chữ ${best.letter} ("${best.text}")` });
     else if (line.word !== best.word)
@@ -70,12 +75,19 @@ export const applyLyrics = (lines: Draft[], words: Word[], lyrics: Lyric[], beat
     if (!ly.letter || used.has(ly) || has(ly.letter)) continue;
     const i = ALPHA.indexOf(ly.letter);
     // the line it must hide in: the verse line of the nearest earlier letter that is followed by a later letter
+    // (the closest letter before it in the alphabet wins, at its first such place: U hosts V, not the C of a later chorus)
     let host = -1;
+    let hostLetter = -1;
     for (let k = 0; k < out.length; k++) {
       const l = out[k];
-      if (l.kind !== "letter" || ALPHA.indexOf(l.letter) >= i) continue;
+      if (l.kind !== "letter") continue;
+      const li = ALPHA.indexOf(l.letter);
+      if (li >= i || li <= hostLetter) continue;
       const next = out.slice(k + 1).find((x) => x.kind === "letter") as (Draft & LetterLine) | undefined;
-      if (!next || ALPHA.indexOf(next.letter) > i || ALPHA.indexOf(next.letter) < ALPHA.indexOf(l.letter)) host = k;
+      if (!next || ALPHA.indexOf(next.letter) > i || ALPHA.indexOf(next.letter) < li) {
+        host = k;
+        hostLetter = li;
+      }
     }
     const h = host >= 0 ? out[host] : null;
     let cut = -1;

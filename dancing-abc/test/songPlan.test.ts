@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { CHOREOS, type Choreo } from "../src/engine/song/choreo";
 import { firstDoneBeat, planShots, secOf, shotsAt, validateSong } from "../src/engine/song/plan";
-import type { SongLine, SongMap } from "../src/engine/song/types";
+import { songMapSchema, type SongLine, type SongMap } from "../src/engine/song/types";
 
 // 120 BPM, first beat at 0: one beat = 0.5 s
 const L = (start: number, letter: string, word = "w"): SongLine => ({ kind: "letter", start, letter, word, text: `${letter} is for ${word}` });
@@ -25,6 +25,18 @@ describe("song plan", () => {
   });
   test("long finale says goodbye 3.1 beats before the end", () =>
     expect(planShots(mk([L(0, "A"), G(4)], 16), CHOREOS.classic).at(-1)!.goodbyeAt).toBeCloseTo(24 - 3.1));
+  test("a chorus in the middle is never the finale when the song ends on letter lines", () => {
+    const s = planShots(mk([L(0, "A"), L(4, "B"), G(8), L(12, "Y"), L(16, "Z")], 24), CHOREOS.classic);
+    expect(s.map((x) => x.kind)).toEqual(["letter", "letter", "group", "letter", "letter"]);
+    expect(s.at(-1)!.goodbyeAt).toBeDefined();
+    expect(shotsAt(s, 40).map((x) => x.shot.kind)).toEqual(["letter"]);
+  });
+  test("a short last shout that melts into the last letter leaves no finale behind", () => {
+    const s = planShots(mk([L(0, "A"), G(4), L(8, "Z"), G(11.5)], 12), CHOREOS.classic);
+    expect(s.map((x) => x.kind)).toEqual(["letter", "group", "letter"]);
+  });
+  test("a hand-edited status passes the schema", () =>
+    expect(songMapSchema.safeParse(mk([{ ...L(0, "A"), status: "edited" } as SongLine, G(4)], 8)).success).toBe(true));
   test("song ending on a letter line still says goodbye", () => {
     const s = planShots(mk([L(0, "A"), L(4, "B")], 8), CHOREOS.classic);
     expect(s.at(-1)).toMatchObject({ kind: "letter", goodbyeAt: 4 });

@@ -63,3 +63,19 @@ describe("song parse (small cases)", () => {
   test("a full 26-name recital is certain", () =>
     expect(splitLines(W("A B C D E F G H I J K L M N O P Q R S T U V W X Y Z now A is for ant"), 0.4)[0].status).toBeUndefined());
 });
+
+describe("song parse (letter names the transcriber spelled out or glued)", () => {
+  const mkWords = (text: string): Word[] => text.split(" ").map((t, k) => ({ text: t, start: k * 0.4, end: k * 0.4 + 0.3 }));
+  test("'Dee goes dig' starts its own flagged line instead of folding into the line before", () => {
+    const ls = splitLines(mkWords("C goes cat meow meow meow now Dee goes dig in the sand E goes eat a big lunch"), 0.4);
+    expect(ls.map((l) => l.kind)).toEqual(["letter", "group", "letter"]);
+    expect(ls[1]).toMatchObject({ status: "guess" });
+    expect(ls[1].start).toBeCloseTo(2.8);
+  });
+  test("glued 'D-goes' and 'E-is for' are letter lines", () => {
+    const ls = splitLines(mkWords("C goes cat meow meow meow now D-goes dig in the sand E-is for eat a big lunch"), 0.4);
+    expect(ls.map((l) => (l.kind === "letter" ? l.letter + ":" + l.word : l.kind))).toEqual(["C:cat", "D:dig", "E:eat"]);
+  });
+  test("'it goes' inside a letter line does not cut it", () =>
+    expect(splitLines(mkWords("F goes fly up it goes so high G goes grow"), 0.4).map((l) => l.kind)).toEqual(["letter", "letter"]));
+});

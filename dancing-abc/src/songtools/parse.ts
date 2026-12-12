@@ -24,16 +24,23 @@ const MIN_RECITE = 5;
 /** shortest repeated phrase that counts as a chorus tag line */
 const PHRASE = 4;
 
+/** words that come before "goes" in ordinary speech */
+const SUBJECTS = new Set("it he she that this who what where there here everybody everyone everything nobody one and then song music beat time".split(" "));
+
 type Anchor = { at: number; letter: string; word: string; wordAt: number };
 
 /** "<letter> is for <word>" or "<letter> goes <word>" starting at token k */
 const anchorAt = (t: string[], k: number): Anchor | null => {
-  if (!/^[a-z]$/.test(t[k] ?? "")) return null;
+  // the transcriber may glue the start into one token: "D-goes", "E-is", "A-is-for"
+  const m = /^([a-z])(?: (is for|is|goes|go))?$/.exec(t[k] ?? "");
+  if (!m) return null;
   let w = -1;
-  if (t[k + 1] === "is" && t[k + 2] === "for") w = k + 3;
+  if (m[2] === "is for" || m[2] === "goes" || m[2] === "go") w = k + 1;
+  else if (m[2] === "is") w = t[k + 1] === "for" ? k + 2 : -1;
+  else if (t[k + 1] === "is" && t[k + 2] === "for") w = k + 3;
   else if (t[k + 1] === "goes" || t[k + 1] === "go") w = k + 2;
   if (w < 0 || w >= t.length || !t[w]) return null;
-  return { at: k, letter: t[k].toUpperCase(), word: t[w].split(" ")[0], wordAt: w };
+  return { at: k, letter: m[1].toUpperCase(), word: t[w].split(" ")[0], wordAt: w };
 };
 
 export const splitLines = (words: Word[], beatSec: number): Draft[] => {
@@ -77,7 +84,12 @@ export const splitLines = (words: Word[], beatSec: number): Draft[] => {
   const gaps = at.slice(1).map((v, k) => v - at[k]).sort((a, b) => a - b);
   const typical = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 8 * beatSec;
   /** "<something> is for <word>" where the letter name was not understood */
-  const lostAnchor = (k: number) => !anchors.has(k) && !inAnchor[k] && t[k + 1] === "is" && t[k + 2] === "for" && k + 3 < n;
+  const lostAnchor = (k: number) => {
+    if (anchors.has(k) || inAnchor[k] || !t[k]) return false;
+    if (t[k + 1] === "is" && t[k + 2] === "for") return k + 3 < n;
+    // "Dee goes dig": a spelled-out letter name; everyday subjects ("it goes", "here it goes") do not count
+    return t[k + 1] === "goes" && k + 2 < n && !inAnchor[k + 1] && !SUBJECTS.has(t[k]);
+  };
 
   // line starts
   type Start = { at: number; kind: "recite" | "letter" | "group"; lost?: boolean };

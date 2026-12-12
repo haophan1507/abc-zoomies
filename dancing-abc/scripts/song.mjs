@@ -3,6 +3,7 @@
 // Writes public/songs/<id>.mp3 and src/songs/<id>.json (never overwrites an existing map without --force:
 // the new result goes to src/songs/<id>.new.json instead). Needs ffmpeg and Node 24+.
 import { spawnSync } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { detectBpm } from "./lib/bpm.mjs";
@@ -27,6 +28,8 @@ const fail = (msg) => {
 };
 if (!fs.existsSync(src)) fail(`không thấy file nhạc: ${src}`);
 const id = (opt("--id") ?? path.basename(src, path.extname(src))).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+if (!id) fail("tên file không có chữ/số Latin: thêm --id <songId>");
+if (args.includes("--lyrics") && (!opt("--lyrics") || opt("--lyrics").startsWith("--"))) fail("--lyrics cần đường dẫn file lời");
 const force = args.includes("--force");
 const ffmpeg = (a) => {
   const r = spawnSync("ffmpeg", ["-hide_banner", "-nostdin", ...a], { encoding: "utf8", maxBuffer: 1 << 28 });
@@ -38,15 +41,29 @@ const ffmpeg = (a) => {
 const audioRel = `songs/${id}.mp3`;
 const audio = path.join(root, "public", audioRel);
 fs.mkdirSync(path.dirname(audio), { recursive: true });
-const TARGET = "I=-14:TP=-1:LRA=11";
-const pass1 = ffmpeg(["-i", src, "-af", `loudnorm=${TARGET}:print_format=json`, "-f", "null", "-"]);
-const m = JSON.parse(pass1.slice(pass1.lastIndexOf("{"), pass1.lastIndexOf("}") + 1));
-ffmpeg([
-  "-y", "-i", src,
-  "-af", `loudnorm=${TARGET}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`,
-  "-ar", "44100", "-b:a", "192k", audio,
-]);
-console.log(`âm lượng: ${m.input_i} LUFS (đỉnh ${m.input_tp} dB) → -14 LUFS  →  public/${audioRel}`);
+const srcDir = path.resolve(root, "../sets-src/songs", id);
+fs.mkdirSync(srcDir, { recursive: true });
+const mapFile = path.join(root, "src/songs", `${id}.json`);
+// the audio, the transcript and the map belong together: remember which source file they came from
+const hashFile = path.join(srcDir, "source.sha1");
+const hash = crypto.createHash("sha1").update(fs.readFileSync(src)).digest("hex");
+const known = fs.existsSync(hashFile) ? fs.readFileSync(hashFile, "utf8").trim() : null;
+const changed = known !== null && known !== hash;
+if (changed && fs.existsSync(mapFile) && !force)
+  fail(`file nhạc này khác với file đã nhập cho "${id}". Bản đồ, tiếng và lời nghe cũ được giữ nguyên.\nThêm --force để nhập lại từ đầu (ghi đè bản đồ), hoặc --id <tên khác> để nhập thành bài mới.`);
+const reuse = !force && !changed && fs.existsSync(audio) && (known !== null || fs.existsSync(mapFile));
+if (reuse) console.log(`âm lượng: dùng lại public/${audioRel} (file nguồn không đổi)`);
+else {
+  const TARGET = "I=-14:TP=-1:LRA=11";
+  const pass1 = ffmpeg(["-i", src, "-af", `loudnorm=${TARGET}:print_format=json`, "-f", "null", "-"]);
+  const m = JSON.parse(pass1.slice(pass1.lastIndexOf("{"), pass1.lastIndexOf("}") + 1));
+  ffmpeg([
+    "-y", "-i", src,
+    "-af", `loudnorm=${TARGET}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`,
+    "-ar", "44100", "-b:a", "192k", audio,
+  ]);
+  console.log(`âm lượng: ${m.input_i} LUFS (đỉnh ${m.input_tp} dB) → -14 LUFS  →  public/${audioRel}`);
+}
 
 // 2. where the sound ends (trailing silence is cut from the video, not from the file)
 const { durationSec, bpm, firstBeatSec } = detectBpm(audio);
@@ -59,14 +76,13 @@ const endSec = trailing ? lastSil : durationSec;
 console.log(`nhịp: ${bpm} BPM, phách đầu ${firstBeatSec}s, hết tiếng ${endSec.toFixed(2)}s / ${durationSec}s`);
 
 // 3. words with timestamps (cached next to the lyric sheet)
-const srcDir = path.resolve(root, "../sets-src/songs", id);
-fs.mkdirSync(srcDir, { recursive: true });
 const transcript = path.join(srcDir, "transcript.json");
-if (!fs.existsSync(transcript) || force) {
+if (!fs.existsSync(transcript) || !reuse) {
   console.log("đang nghe lời (lần đầu sẽ tải model ~590 MB)…");
   const r = spawnSync("npx", ["remotion", "whisper", "transcribe", audio, "--raw", "--output", transcript], { cwd: root, stdio: "inherit" });
   if (r.status !== 0) fail("nghe lời thất bại");
 }
+fs.writeFileSync(hashFile, hash + "\n");
 const lyricsFile = path.join(srcDir, "lyrics.txt");
 if (opt("--lyrics")) {
   if (!fs.existsSync(opt("--lyrics"))) fail(`không thấy file lời: ${opt("--lyrics")}`);
@@ -79,7 +95,6 @@ if (lyricsText === undefined) console.log("không có lời: mọi từ lấy th
 const words = wordsOf(JSON.parse(fs.readFileSync(transcript, "utf8")));
 if (!words.length) fail("máy không nghe ra từ nào trong bài này");
 const { map, notes } = buildSongMap({ words, lyricsText, bpm, firstBeatSec, endSec, audio: audioRel });
-const mapFile = path.join(root, "src/songs", `${id}.json`);
 fs.mkdirSync(path.dirname(mapFile), { recursive: true });
 const json = JSON.stringify(map, null, 2).replace(/\{\n\s+"letter": "(.)",\n\s+"at": ([0-9.]+)\n\s+\}/g, '{ "letter": "$1", "at": $2 }') + "\n";
 if (fs.existsSync(mapFile) && !force) {

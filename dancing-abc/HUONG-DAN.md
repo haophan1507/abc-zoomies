@@ -10,7 +10,7 @@ npm run song -- <file.mp3> --id <songId> --lyrics <lyrics.txt>
 - Chuẩn hoá âm lượng về −14 LUFS → `public/songs/<songId>.mp3`; dò BPM, phách đầu, chỗ hết tiếng.
 - Nghe lời, tách thành từng câu, đối chiếu với lời → ghi `src/songs/<songId>.json` và in bảng báo cáo.
 - Lời (`--lyrics`) không cần khớp hoàn toàn: tiếng hát quyết định câu nào được hát và lúc nào, lời chỉ dùng để sửa từ máy nghe sai. Dòng trống và nhãn `[Chorus]` bị bỏ qua; điệp khúc viết một lần là đủ. Không có lời vẫn chạy, nhưng mọi từ bị đánh dấu ĐOÁN.
-- Chạy lại lệnh **không ghi đè** bản đồ đã có (kết quả mới ra `<songId>.new.json`); thêm `--force` để ghi đè.
+- Chạy lại lệnh **không ghi đè** bản đồ đã có (kết quả mới ra `<songId>.new.json`); thêm `--force` để ghi đè. Nếu file nhạc đã đổi (nhạc render lại) mà trùng `--id`, lệnh dừng lại và không đụng vào gì: dùng `--force` để nhập lại từ đầu hoặc `--id` khác.
 
 **2. Kiểm tra và sửa tay:** `npm run dev`, mở `Song-<songId>-<setId>`, bật `showCues`. Câu máy đoán hiện nền đỏ. Sửa thẳng trong `src/songs/<songId>.json`:
 - `start` (giây) của từng câu, `letter`, `word`; sửa xong thì xoá `"status": "guess"`.

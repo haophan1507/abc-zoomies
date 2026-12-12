@@ -6,7 +6,7 @@ import { songMapSchema, type LetterLine } from "../src/engine/song/types";
 import { similarity } from "../src/songtools/align";
 import { buildSongMap, formatReport } from "../src/songtools/build";
 import { parseLyrics } from "../src/songtools/lyrics";
-import { wordsOf, type Word } from "../src/songtools/parse";
+import { norm, wordsOf, type Word } from "../src/songtools/parse";
 import fixture from "./fixtures/zoomies-theme.transcript.json";
 
 const words = wordsOf(fixture);
@@ -74,12 +74,42 @@ describe("lyrics alignment (small cases)", () => {
     expect(p[0].word).toBe("apple");
     expect(p[1].tokens).toEqual(["lets", "all", "shout"]);
   });
+  test("a lost letter is inserted after its neighbour in the verse, not in the last chorus", () => {
+    // the sample song with V's "B is for" unintelligible: V has to come out of the long U line
+    const v = letters().find((l) => l.letter === "V")!;
+    const k = words.findIndex((w) => Math.abs(w.start - v.start) < 0.6 && norm(w.text) === "b");
+    expect(k).toBeGreaterThan(0);
+    const garbled = words.map((w, j) => (j >= k && j < k + 3 ? { ...w, text: "mmh" } : w));
+    const r = buildSongMap({ ...base, words: garbled, lyricsText: lyrics });
+    expect(validateSong(r.map).missing).toEqual([]);
+    const ls = letters(r.map);
+    const got = ls.find((l) => l.letter === "V")!;
+    expect(got.start).toBeGreaterThan(ls.find((l) => l.letter === "U")!.start);
+    expect(got.start).toBeLessThan(ls.find((l) => l.letter === "W")!.start);
+  });
+  test("lyric lines keep their letter behind quotes, bullets, dashes and tags", () => {
+    const ly = parseLyrics("[Chorus] A is for apple\n“B is for ball, bounce”\n1. C is for cat\nD – goes dig\n- X is for x-ray\n[Verse 2]\n1, 2, 3, 4, let’s dance");
+    expect(ly.map((l) => [l.letter, l.word])).toEqual([["A", "apple"], ["B", "ball"], ["C", "cat"], ["D", "dig"], ["X", "x-ray"], [undefined, undefined]]);
+    expect(ly[0].tokens).toEqual(["a", "is", "for", "apple"]);
+  });
+  test("a curly-quoted lyric sheet still finds all 26 letters", () => {
+    const quoted = lyrics.split("\n").map((l) => (l.trim() ? `“${l.trim()}”` : l)).join("\n");
+    expect(validateSong(buildSongMap({ ...base, lyricsText: quoted }).map).missing).toEqual([]);
+  });
+  test("a heard letter line that the lyrics call a shared line is flagged, not silently dropped", () => {
+    const text = "A is for apple round and red B is for ball bounce it high";
+    const w: Word[] = text.split(" ").map((t, j) => ({ text: t, start: j * 0.4, end: j * 0.4 + 0.3 }));
+    const r = buildSongMap({ words: w, bpm: 150, firstBeatSec: 0, endSec: 6, audio: "x", lyricsText: "A is for apple, round and red\nBe a ball, bounce it high" });
+    const second = r.map.lines[1];
+    expect(second).toMatchObject({ kind: "group", status: "guess" });
+    expect(r.notes.some((n) => n.kind === "fixed-letter" && /chữ B/.test(n.msg))).toBe(true);
+  });
   test("similarity is 1 for equal lines and low for unrelated ones", () => {
     expect(similarity(["a", "b"], ["a", "b"])).toBe(1);
     expect(similarity(["a", "b", "c"], ["x", "y", "z"])).toBe(0);
   });
   test("a letter the transcript lost inside a double-length line is inserted as a guess", () => {
-    const text = "P goes pop like a bright bubble gum mmm goes wick and now beat the drum R goes run as fast as you can";
+    const text = "P goes pop like a bright bubble gum mmm nnn wick and now beat the drum R goes run as fast as you can";
     const w: Word[] = text.split(" ").map((t, k) => ({ text: t, start: k * 0.4, end: k * 0.4 + 0.3 }));
     const r = buildSongMap({ words: w, bpm: 150, firstBeatSec: 0, endSec: 10, audio: "x", lyricsText: "P goes pop, like a bright bubble gum\nQ goes quick, and now beat the drum\nR goes run, as fast as you can" });
     const q = letters(r.map).find((l) => l.letter === "Q")!;
