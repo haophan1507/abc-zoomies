@@ -1,6 +1,6 @@
 // The letter body of a GlyphCharacter, in each GlyphStyle body variant.
 // Units: the character is 100 tall, feet at y=100, glyph centered on x=0.
-import React from "react";
+import React, { useId } from "react";
 import type { GlyphStyle } from "../types";
 import { PIXEL_FONT, PIXEL_H, PIXEL_W } from "./pixelFont";
 
@@ -42,8 +42,17 @@ const RAINBOW = ["#FF5A5A", "#FF9F3D", "#FFD43D", "#5CD65C", "#46A8F0", "#9B6CF0
 
 type BodyProps = { upper: string; style: GlyphStyle; color: string; box: GlyphBox; id: string; face: [number, number, number] };
 
+/**
+ * Fills added to Fredoka glyphs so they read as the letter toddlers learn: Fredoka's B has its middle bar
+ * detached from the stem, which merges the two counters into one "[C"-shaped hole. Pre-squeeze units.
+ */
+const PATCH: Record<string, string[]> = {
+  B: ["M-10.8 38 L-2.4 38 L-1 41 L-1 47 L-2.6 50 L-10.8 50 Z"],
+};
+
 /** The letter shape itself as SVG children, with the given paint. */
 const Shape: React.FC<{ upper: string; style: GlyphStyle; box: GlyphBox; dx?: number; dy?: number } & React.SVGProps<SVGTextElement>> = ({ upper, style, box, dx = 0, dy = 0, ...paint }) => {
+  const maskId = `pm${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (box.pixel) {
     const u = GLYPH_H / PIXEL_H;
     const rows = PIXEL_FONT[upper] ?? PIXEL_FONT.A;
@@ -61,21 +70,36 @@ const Shape: React.FC<{ upper: string; style: GlyphStyle; box: GlyphBox; dx?: nu
       </g>
     );
   }
-  return (
-    <text
-      x={0}
-      y={BASELINE}
-      transform={`translate(${dx} ${dy}) scale(${box.kx} 1)`}
-      textAnchor="middle"
-      fontFamily={style.font}
-      fontWeight={style.weight}
-      fontSize={box.fs}
-      strokeLinejoin="round"
-      style={{ paintOrder: "stroke" }}
-      {...paint}
-    >
+  const t = `translate(${dx} ${dy}) scale(${box.kx} 1)`;
+  const text = (key: string, p: React.SVGProps<SVGTextElement>) => (
+    <text key={key} x={0} y={BASELINE} transform={t} textAnchor="middle" fontFamily={style.font} fontWeight={style.weight} fontSize={box.fs} strokeLinejoin="round" style={{ paintOrder: "stroke" }} {...p}>
       {upper}
     </text>
+  );
+  const patches = /fredoka/i.test(style.font) ? (PATCH[upper] ?? []) : [];
+  if (patches.length === 0) return text("t", paint);
+  // letter + patches as one outlined shape: every stroke first, then every fill on top
+  const { fill, fillOpacity, stroke, strokeWidth, strokeOpacity, ...rest } = paint;
+  const stroked = stroke !== undefined && stroke !== "none";
+  const path = (key: string, d: string, p: React.SVGProps<SVGPathElement>) => <path key={key} d={d} transform={t} strokeLinejoin="round" {...(rest as React.SVGProps<SVGPathElement>)} {...p} />;
+  // no outline may show inside a patch (it would shine through translucent bodies)
+  return (
+    <>
+      {stroked ? (
+        <>
+          <mask id={maskId} maskUnits="userSpaceOnUse" x={-200} y={-200} width={400} height={400}>
+            <rect x={-200} y={-200} width={400} height={400} fill="#FFFFFF" />
+            {patches.map((d, i) => path(`pm${i}`, d, { fill: "#000000", stroke: "none" }))}
+          </mask>
+          <g mask={`url(#${maskId})`}>
+            {text("ts", { ...rest, fill: "none", stroke, strokeWidth, strokeOpacity })}
+            {patches.map((d, i) => path(`ps${i}`, d, { fill: "none", stroke, strokeWidth, strokeOpacity }))}
+          </g>
+        </>
+      ) : null}
+      {text("tf", { ...rest, fill, fillOpacity, stroke: "none" })}
+      {patches.map((d, i) => path(`pf${i}`, d, { fill, fillOpacity, stroke: "none" }))}
+    </>
   );
 };
 
@@ -154,13 +178,11 @@ export const GlyphBody: React.FC<BodyProps> = (p) => {
     case "balloon":
       return (
         <>
-          <radialGradient id={`${id}-g`} cx="35%" cy="25%" r="85%">
+          <radialGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" cx={-box.hw * 0.3} cy={GLYPH_TOP + GLYPH_H * 0.25} r={Math.max(box.hw * 2, GLYPH_H) * 0.85}>
             <stop offset="0%" stopColor={mix(color, "#FFFFFF", 0.6)} />
             <stop offset="45%" stopColor={color} />
             <stop offset="100%" stopColor={mix(color, "#000000", 0.35)} />
           </radialGradient>
-          <path d={`M0 ${BASELINE} q -4 5 0 9 q 4 4 0 8`} fill="none" stroke="#9A9A9A" strokeWidth={0.8} />
-          <path d={`M-2.2 ${BASELINE + 2.5} L2.2 ${BASELINE + 2.5} L0 ${BASELINE - 1} Z`} fill={mix(color, "#000000", 0.25)} />
           <Outlined {...s} fill={`url(#${id}-g)`} />
           <Shine {...p} op={0.75} />
         </>
@@ -208,7 +230,7 @@ export const GlyphBody: React.FC<BodyProps> = (p) => {
     case "bubble":
       return (
         <>
-          <radialGradient id={`${id}-g`} cx="50%" cy="50%" r="70%">
+          <radialGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" cx={0} cy={GLYPH_TOP + GLYPH_H / 2} r={Math.max(box.hw, GLYPH_H / 2) * 1.15}>
             <stop offset="0%" stopColor={mix(color, "#FFFFFF", 0.5)} stopOpacity={0.45} />
             <stop offset="55%" stopColor={color} stopOpacity={0.45} />
             <stop offset="75%" stopColor="#7FE7FF" stopOpacity={0.55} />

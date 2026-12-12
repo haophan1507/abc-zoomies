@@ -58,7 +58,7 @@ const Face: React.FC<{ style: GlyphStyle; rig: Rig; ink: string }> = ({ style, r
 type LimbsProps = { limbs: NonNullable<GlyphStyle["limbs"]>; outline: string; anchors: Anchors; rig: Rig };
 
 /** Arms start on a stroke of the letter (behind it) and end in mitten hands. */
-const Arms: React.FC<LimbsProps> = ({ limbs, anchors, rig }) => {
+const Arms: React.FC<Omit<LimbsProps, "outline">> = ({ limbs, anchors, rig }) => {
   const w = limbs.width * 100;
   const [lx, ly, rx, ry] = anchors.arms;
   return (
@@ -136,7 +136,7 @@ export const GlyphCharacter: React.FC<CharacterProps & { style: GlyphStyle; colo
     >
       <g transform={`rotate(${rig.tilt} 0 100)`}>
         {style.limbs ? <Legs limbs={style.limbs} outline={style.outline} anchors={anchors} rig={rig} /> : null}
-        {style.limbs ? <Arms limbs={style.limbs} outline={style.outline} anchors={anchors} rig={rig} /> : null}
+        {style.limbs ? <Arms limbs={style.limbs} anchors={anchors} rig={rig} /> : null}
         <GlyphBody upper={upper} style={style} color={color} box={box} id={id} face={anchors.face} />
         <g transform={`translate(${fx} ${fy}) scale(${fk})`}>
           <Face style={style} rig={rig} ink={ink} />
