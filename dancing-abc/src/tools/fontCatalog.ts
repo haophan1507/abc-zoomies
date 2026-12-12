@@ -1,4 +1,5 @@
 // Fonts the measuring and sheet tools can load, by id (the id names the generated metrics file).
+import { loadFont as baloo2 } from "@remotion/google-fonts/Baloo2";
 import { loadFont as chewy } from "@remotion/google-fonts/Chewy";
 import { loadFont as dynaPuff } from "@remotion/google-fonts/DynaPuff";
 import { loadFont as fredoka } from "@remotion/google-fonts/Fredoka";
@@ -19,6 +20,7 @@ const font = (weight: number, f: (style: "normal", o: { weights: string[]; subse
 
 export const FONT_CATALOG: Record<string, CatalogFont> = {
   "fredoka-700": font(700, fredoka as never),
+  "baloo2-800": font(800, baloo2 as never),
   "titan-one": font(400, titanOne as never),
   "luckiest-guy": font(400, luckiestGuy as never),
   chewy: font(400, chewy as never),

@@ -10,6 +10,7 @@ import { jelly } from "./jelly/set";
 import { neon } from "./neon/set";
 import { ocean } from "./ocean/set";
 import { pixel } from "./pixel/set";
+import { puffy } from "./puffy/set";
 import { rainbow } from "./rainbow/set";
 import { sprout } from "./sprout/set";
 import { sticker } from "./sticker/set";
@@ -31,4 +32,5 @@ export const SETS: SetDef[] = [
   cloud,
   comic,
   chalk,
+  puffy,
 ];
