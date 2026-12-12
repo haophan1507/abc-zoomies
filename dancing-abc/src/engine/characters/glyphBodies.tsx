@@ -334,6 +334,23 @@ export const GlyphBody: React.FC<BodyProps> = (p) => {
         </>
       );
     }
+    case "chalk":
+      // colored chalk on a board: grainy coverage (specks of board show through), a wobbly hand-drawn edge,
+      // and a white chalk outline
+      return (
+        <>
+          <filter id={`${id}-chalk`} x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency={1.4} numOctaves={2} seed={upper.charCodeAt(0)} result="n" />
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -2.4 2.05" result="grain" />
+            <feComposite in="SourceGraphic" in2="grain" operator="in" result="g" />
+            <feTurbulence type="fractalNoise" baseFrequency={0.5} numOctaves={1} seed={upper.charCodeAt(0) + 7} result="w" />
+            <feDisplacementMap in="g" in2="w" scale={1.8} xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+          <g filter={`url(#${id}-chalk)`}>
+            <Shape {...s} fill={color} stroke={style.outline} strokeWidth={ow * 2} />
+          </g>
+        </>
+      );
     default:
       return <Outlined {...s} fill={color} />;
   }

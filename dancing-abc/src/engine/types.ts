@@ -9,7 +9,7 @@ export type SpriteMeta = Record<string, Record<PoseName, { file: string; w: numb
 export type GlyphStyle = {
   font: string;
   weight: number;
-  body: "flat" | "neon" | "jelly" | "balloon" | "crayon" | "block" | "rainbow" | "bubble" | "pixel" | "sticker" | "soft" | "comic";
+  body: "flat" | "neon" | "jelly" | "balloon" | "crayon" | "block" | "rainbow" | "bubble" | "pixel" | "sticker" | "soft" | "comic" | "chalk";
   outline: string;
   outlineW: number;
   face: { eye: "dot" | "sparkle" | "pixel" | "bright"; blush: string | null; mouth: "smile" | "open" };

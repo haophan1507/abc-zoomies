@@ -6,6 +6,7 @@ const NEW: [string, string, string][] = [
   ["sticker", "titan-one", "sticker"],
   ["cloud", "dynapuff", "soft"],
   ["comic", "luckiest-guy", "comic"],
+  ["chalk", "grandstander", "chalk"],
 ];
 
 describe.each(NEW)("set %s", (id, fontId, body) => {

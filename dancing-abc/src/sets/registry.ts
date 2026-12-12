@@ -2,6 +2,7 @@ import type { SetDef } from "../engine/types";
 import { balloon } from "./balloon/set";
 import { blocks } from "./blocks/set";
 import { bubble } from "./bubble/set";
+import { chalk } from "./chalk/set";
 import { cloud } from "./cloud/set";
 import { comic } from "./comic/set";
 import { crayon } from "./crayon/set";
@@ -27,4 +28,5 @@ export const SETS: SetDef[] = [
   sticker,
   cloud,
   comic,
+  chalk,
 ];
