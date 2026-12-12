@@ -78,7 +78,8 @@ export const planShots = (map: SongMap, choreo: Choreo): Shot[] => {
 
   const shots: Shot[] = [];
   const count: Partial<Record<ShotKind, number>> = {};
-  const seen = new Array<number>(26).fill(0);
+  /** per letter: style index -> when it last used that style */
+  const used: Record<number, number>[] = Array.from({ length: 26 }, () => ({}));
   const push = (kind: ShotKind, r: { start: number; end: number; line: SongLine | null }, extra: Partial<Shot>, rot: number) => {
     const n = count[kind] ?? 0;
     count[kind] = n + 1;
@@ -99,6 +100,7 @@ export const planShots = (map: SongMap, choreo: Choreo): Shot[] => {
   if (raw.length && raw[0].start >= MIN_INTRO - EPS) push("intro", { start: 0, end: raw[0].start, line: null }, {}, 0);
   const lastGroup = raw.map((r) => r.line.kind).lastIndexOf("group");
   let block: number[] = [];
+  let lastLetterScene = "";
   raw.forEach((r, k) => {
     const { line } = r;
     if (line.kind === "recite") {
@@ -112,8 +114,15 @@ export const planShots = (map: SongMap, choreo: Choreo): Shot[] => {
     } else if (line.kind === "letter") {
       const i = idx(line.letter);
       block = [...block.filter((x) => x !== i), i];
-      push("letter", r, { ids: [i], letter: i, word: line.word, hi: line.hi, text: line.text }, seen[i] + i);
-      seen[i]++;
+      // each letter takes the style it has gone longest without (A starts on the 1st, B on the 2nd, …),
+      // skipping the one the letter before it just used, so two letters in a row never look the same
+      const names = choreo.letter;
+      const age = (k: number) => used[i][k] ?? -names.length + ((k - i + 26 * names.length) % names.length);
+      const order = names.map((_, k) => k).sort((x, y) => age(x) - age(y));
+      const rot = order.find((k) => names.length === 1 || names[k] !== lastLetterScene) ?? order[0];
+      push("letter", r, { ids: [i], letter: i, word: line.word, hi: line.hi, text: line.text }, rot);
+      lastLetterScene = shots[shots.length - 1].scene;
+      used[i][rot] = shots.length;
     } else if (k === lastGroup) {
       const beats = r.end - r.start;
       push("finale", r, { ids: ALL, text: line.text, goodbyeAt: beats < LONG_FINALE ? beats * 0.4 : beats - 3.1 }, count.finale ?? 0);

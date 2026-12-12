@@ -4,8 +4,11 @@ import React from "react";
 import type { ShotKind } from "../song/choreo";
 import type { Shot } from "../song/plan";
 import { GroupRow } from "./GroupRow";
+import { GroupWave } from "./GroupWave";
 import { Intro } from "./Intro";
+import { LetterPop } from "./LetterPop";
 import { LetterScene } from "./LetterScene";
+import { LetterSlide } from "./LetterSlide";
 import { Party } from "./Party";
 import { Recite } from "./Recite";
 
@@ -19,8 +22,8 @@ const LetterDrop: React.FC<SceneProps> = ({ shot, t }) => h(LetterScene, { i: sh
 export const SCENES: Record<ShotKind, Record<string, React.FC<SceneProps>>> = {
   intro: { title: Title },
   recite: { rows: Recite },
-  letter: { drop: LetterDrop },
-  group: { row: GroupRow },
+  letter: { drop: LetterDrop, slide: LetterSlide, pop: LetterPop },
+  group: { row: GroupRow, wave: GroupWave },
   finale: { party: Party },
 };
 

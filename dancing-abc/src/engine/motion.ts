@@ -68,5 +68,32 @@ export const idle = (b: number, bob: number): Motion => {
   return { h: (bob * (1 - Math.cos(b * Math.PI * 2))) / 2, sx: 1 - br, sy: 1 + br, scale: 1 };
 };
 
+/** A character on the move: dx = px away from its spot, lean = degrees it tilts into the run. */
+export type Travel = { dx: number; m: Motion; lean: number };
+export const RUN_T = 1; // beats a run across the stage takes
+const RUN_HOP = 26;
+
+/** Run in from `from` px away and stop on the spot. t = beats since the run began. */
+export const runIn = (t: number, from: number): Travel => {
+  const u = clamp01(t / RUN_T);
+  if (u >= 1) return { dx: 0, m: REST, lean: 0 };
+  const e = 1 - (1 - u) * (1 - u);
+  return { dx: from * (1 - e), m: { ...REST, h: RUN_HOP * Math.abs(Math.sin(Math.PI * 2 * t)) * (1 - 0.5 * u) }, lean: -Math.sign(from) * 8 * (1 - u) };
+};
+
+/** Run off to `to` px away. t = beats since the run began. */
+export const runOut = (t: number, to: number): Travel => {
+  const u = clamp01(t / RUN_T);
+  if (u <= 0) return { dx: 0, m: REST, lean: 0 };
+  return { dx: to * u * u, m: { ...REST, h: RUN_HOP * Math.abs(Math.sin(Math.PI * 2 * t)) }, lean: Math.sign(to) * 8 * Math.min(1, u * 3) };
+};
+
+/** Grow from nothing with one bounce. t = beats since it began, dur = beats it takes. */
+export const grow = (t: number, dur: number): Motion => {
+  if (t <= 0) return { ...REST, scale: 0 };
+  if (t >= dur) return REST;
+  return { ...REST, scale: backOut(t / dur) };
+};
+
 // Small shared easing/shape helpers, exported for reuse by other engine modules.
 export { clamp01, smooth, backOut, popIn, wobble };

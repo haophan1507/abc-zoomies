@@ -21,6 +21,13 @@ describe("scene registry and pairings", () => {
       expect(validateSong(p.map).errors).toEqual([]);
     }
   });
+  test("mix rotates three letter scenes across the sample song's choruses and alternates group scenes", () => {
+    const s = planShots(PAIRINGS[0].map, CHOREOS.mix);
+    expect(new Set(s.filter((x) => x.kind === "letter" && x.letter === 0).map((x) => x.scene)).size).toBe(3);
+    expect(new Set(s.filter((x) => x.kind === "group").map((x) => x.scene))).toEqual(new Set(["row", "wave"]));
+    const scenes = s.filter((x) => x.kind === "letter").map((x) => x.scene);
+    expect(scenes.some((x, k) => k > 0 && x === scenes[k - 1])).toBe(false); // neighbours never look the same
+  });
   test("sample song plans: recital first with a title banner, 15 chorus letter shots, finale last", () => {
     const s = planShots(PAIRINGS[0].map, CHOREOS.classic);
     expect(s[0]).toMatchObject({ kind: "recite", titleBanner: true });

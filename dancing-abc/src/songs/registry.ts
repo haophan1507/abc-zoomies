@@ -12,4 +12,4 @@ const load = (id: string, json: unknown): SongMap => {
   return r.data;
 };
 
-export const PAIRINGS: Pairing[] = [{ song: "zoomies-theme", map: load("zoomies-theme", zoomiesTheme), set: "sticker", choreo: "classic" }];
+export const PAIRINGS: Pairing[] = [{ song: "zoomies-theme", map: load("zoomies-theme", zoomiesTheme), set: "sticker", choreo: "mix" }];

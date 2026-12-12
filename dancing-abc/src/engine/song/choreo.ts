@@ -5,4 +5,5 @@ export type Choreo = { id: string } & Record<ShotKind, string[]>;
 
 export const CHOREOS: Record<string, Choreo> = {
   classic: { id: "classic", intro: ["title"], recite: ["rows"], letter: ["drop"], group: ["row"], finale: ["party"] },
+  mix: { id: "mix", intro: ["title"], recite: ["rows"], letter: ["drop", "slide", "pop"], group: ["row", "wave"], finale: ["party"] },
 };

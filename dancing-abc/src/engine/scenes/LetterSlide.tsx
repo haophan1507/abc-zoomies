@@ -1,0 +1,39 @@
+// Letter line, "slide" style: the letter runs in from the left, does its moves, and runs off to the right.
+import React from "react";
+import { Actor } from "../characters/Character";
+import { idle, runIn, runOut, RUN_T, smooth, type Motion } from "../motion";
+import { poseAt, type Sched } from "../poses";
+import { CHAR_H, CHAR_X, FOOT_Y, W } from "../stage";
+import { DANCE } from "./Chorus";
+import { LetterText } from "./LetterText";
+import type { SceneProps } from "./registry";
+
+const LEAD = 0.5; // beats before the bar that the run begins
+const OFF = 320; // px past the frame edge
+
+export const LetterSlide: React.FC<SceneProps> = ({ shot, t: b }) => {
+  const i = shot.letter ?? 0;
+  const len = shot.beats;
+  const EXIT = len - 1;
+  const sched: Sched = [
+    [-9, "lean"],
+    [RUN_T - LEAD, "stand"],
+    [1, "wave"],
+    [2, "action"],
+  ];
+  if (len > 4) for (let k = 3, j = 0; k < EXIT; k += 2, j++) sched.push([k, DANCE[j % DANCE.length]]);
+  sched.push([EXIT, "lean"]);
+  let dx = 0;
+  let lean = 0;
+  let m: Motion;
+  if (b >= EXIT) ({ dx, m, lean } = runOut(b - EXIT, W - CHAR_X + OFF));
+  else if (b + LEAD < RUN_T) ({ dx, m, lean } = runIn(b + LEAD, -(CHAR_X + OFF)));
+  else m = idle(b, 10);
+  const sway = b > 0.7 && b < EXIT ? Math.sin(b * Math.PI) * 2.5 * smooth((b - 0.7) / 0.4) : 0;
+  return (
+    <>
+      <LetterText i={i} b={b} exit={EXIT + 0.25} word={shot.word ?? ""} hi={shot.hi} />
+      <Actor upper={String.fromCharCode(65 + i)} look={poseAt(sched, b)} x={CHAR_X + dx} footY={FOOT_Y} height={CHAR_H} m={m} rot={lean + sway} />
+    </>
+  );
+};

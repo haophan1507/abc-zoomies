@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { DROP_TOTAL, FALL, LEAVE_T, REST, SPARKLE_AT, drop, idle, leave } from "../src/engine/motion";
+import { DROP_TOTAL, FALL, LEAVE_T, REST, RUN_T, SPARKLE_AT, drop, grow, idle, leave, runIn, runOut } from "../src/engine/motion";
 import { POSES, XF, poseAt, still } from "../src/engine/poses";
 
 describe("motion helpers", () => {
@@ -36,5 +36,25 @@ describe("pose helpers", () => {
 
   test("still returns a fully settled pose", () => {
     expect(still("wave")).toEqual({ pose: "wave", prev: "wave", fade: 1 });
+  });
+});
+
+describe("travel helpers", () => {
+  test("runIn starts off-stage and lands at rest", () => {
+    expect(runIn(0, 900).dx).toBe(900);
+    expect(runIn(RUN_T, 900)).toEqual({ dx: 0, m: REST, lean: 0 });
+    expect(Math.abs(runIn(0.5, 900).dx)).toBeLessThan(900);
+    expect(runIn(0.2, -900).lean).toBeGreaterThan(0); // leans into a run to the right
+  });
+  test("runOut mirrors runIn", () => {
+    expect(runOut(0, -900)).toEqual({ dx: 0, m: REST, lean: 0 });
+    expect(runOut(RUN_T, -900).dx).toBe(-900);
+    expect(runOut(RUN_T + 5, 700).dx).toBe(700);
+  });
+  test("grow goes 0 -> 1 and rests", () => {
+    expect(grow(0, 0.6).scale).toBe(0);
+    expect(grow(-1, 0.6).scale).toBe(0);
+    expect(grow(0.3, 0.6).scale).toBeGreaterThan(0.5);
+    expect(grow(0.6, 0.6)).toEqual(REST);
   });
 });
