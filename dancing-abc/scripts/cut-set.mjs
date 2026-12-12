@@ -76,7 +76,13 @@ function removeBackground(img, letter) {
           seen[j] = 1; region.push(j);
         }
       }
-      if (region.length > (MIN_HOLE[letter] ?? 70)) found.push(region);
+      if (region.length <= (MIN_HOLE[letter] ?? 70)) continue;
+      // Letter counters are solid blobs; a thin white rim around a pupil is a ring that fills
+      // little of its bounding box. Keep those rings (they are eye whites, not see-through).
+      let x0 = w, y0 = h, x1 = 0, y1 = 0;
+      for (const i of region) { const x = i % w, y = (i / w) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (region.length / ((x1 - x0 + 1) * (y1 - y0 + 1)) < 0.4) continue;
+      found.push(region);
     }
     const keep = KEEP_LARGEST[letter];
     let holes = found;
