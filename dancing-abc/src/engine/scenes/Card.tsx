@@ -12,7 +12,7 @@ export const Card: React.FC<{ text: string; t: number }> = ({ text, t }) => {
   if (t < -LEAD || t > HOLD + 0.5) return null;
   const pop = popIn(t + LEAD, 0.4);
   const out = 1 - smooth((t - HOLD) / 0.5);
-  const size = Math.min(150, Math.floor(1500 / (text.length * 0.58)));
+  const size = Math.min(124, Math.floor(1500 / (text.length * 0.58)));
   return (
     <div style={{ position: "absolute", left: 0, width: W, top: 190, textAlign: "center", whiteSpace: "nowrap" }}>
       <span

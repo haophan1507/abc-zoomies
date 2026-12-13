@@ -53,7 +53,8 @@ export const ZoomChorus: React.FC<SceneProps> = ({ shot, t }) => {
           const hop = 18 * Math.abs(Math.sin(p * Math.PI * 4));
           return (
             <React.Fragment key={`${d}-${i}`}>
-              <Streaks x={x} y={ACT_FOOT - k * 6} h={DASH_H} opacity={Math.sin(Math.PI * p)} />
+              {/* only behind the last runner: streaks behind the others would cross their friends' faces */}
+              {k === 0 ? <Streaks x={x} y={ACT_FOOT} h={DASH_H} opacity={Math.sin(Math.PI * p)} /> : null}
               <Actor upper={letters[i].upper} look={still("lean")} x={x} footY={ACT_FOOT} height={DASH_H} m={{ ...REST, h: hop }} rot={9} />
             </React.Fragment>
           );
