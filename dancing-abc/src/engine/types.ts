@@ -1,9 +1,11 @@
 import type React from "react";
 import type { PoseName } from "./poses";
+import type { MoveDef } from "./moves";
 import type { Cues } from "./timeline";
 import type { FontMetrics } from "./characters/fontMetrics";
 
-export type LetterDef = { word: string; action: string; color: string; stageColor?: string; hi?: number };
+/** move = how the letter acts out its lyric (sets without it just dance) */
+export type LetterDef = { word: string; action: string; color: string; stageColor?: string; hi?: number; move?: MoveDef };
 export type SpriteMeta = Record<string, Record<PoseName, { file: string; w: number; h: number; comX: number }>>;
 /** Look of a code-drawn letter character. Lengths (outlineW, limbs.width) are fractions of the character height. */
 export type GlyphStyle = {

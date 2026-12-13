@@ -1,5 +1,6 @@
 // The set being rendered, shared with every scene and character through React context.
 import { createContext, useContext } from "react";
+import type { MoveDef } from "./moves";
 import type { SetDef } from "./types";
 import { highlightIndex } from "./word";
 
@@ -14,6 +15,8 @@ export type Letter = {
   stage: string;
   /** Index of the highlighted letter inside the word (-1 = none) */
   hi: number;
+  /** how it acts out its lyric (null = the set names no move) */
+  move: MoveDef | null;
 };
 
 export type SetCtx = { set: SetDef; letters: Letter[] };
@@ -30,6 +33,7 @@ export const makeSetCtx = (set: SetDef): SetCtx => ({
       color: d.color,
       stage: d.stageColor ?? d.color,
       hi: highlightIndex(d.word, upper, d.hi),
+      move: d.move ?? null,
     };
   }),
 });
