@@ -1,0 +1,246 @@
+{
+  "audio": "songs/zoomies-sing-it.mp3",
+  "bpm": 111.06,
+  "firstBeatSec": 0.371,
+  "endSec": 115.53,
+  "lines": [
+    {
+      "start": 6.854,
+      "kind": "group",
+      "text": "Zoom, zoom, A-B-C, / Say it, move it, follow me! / Zoom, zoom, A to Z, / Zoomies sing it, you and me!"
+    },
+    {
+      "start": 15.498,
+      "kind": "letter",
+      "letter": "A",
+      "word": "apple",
+      "text": "A, A, apple, reach up high,"
+    },
+    {
+      "start": 17.659,
+      "kind": "letter",
+      "letter": "B",
+      "word": "ball",
+      "text": "B, B, ball, bounce to the sky."
+    },
+    {
+      "start": 19.82,
+      "kind": "letter",
+      "letter": "C",
+      "word": "cat",
+      "text": "C, C, cat, curl up small,"
+    },
+    {
+      "start": 21.981,
+      "kind": "letter",
+      "letter": "D",
+      "word": "dog",
+      "text": "D, D, dog, run down the hall."
+    },
+    {
+      "start": 24.142,
+      "kind": "letter",
+      "letter": "E",
+      "word": "egg",
+      "text": "E, E, egg, crack, crack, crack,",
+      "cues": {
+        "pose": 25.925
+      }
+    },
+    {
+      "start": 26.303,
+      "kind": "letter",
+      "letter": "F",
+      "word": "fish",
+      "text": "F, F, fish, swim there and back."
+    },
+    {
+      "start": 28.464,
+      "kind": "letter",
+      "letter": "G",
+      "word": "goat",
+      "text": "G, G, goat, jump, jump, go!"
+    },
+    {
+      "start": 30.625,
+      "kind": "letter",
+      "letter": "H",
+      "word": "hippo",
+      "text": "H, H, hippo, stomp it slow."
+    },
+    {
+      "start": 32.786,
+      "kind": "group",
+      "text": "Zoom, zoom, A-B-C, / Say it, move it, follow me! / Zoom, zoom, A to Z, / Zoomies sing it, you and me!"
+    },
+    {
+      "start": 41.43,
+      "kind": "letter",
+      "letter": "I",
+      "word": "igloo",
+      "text": "I, I, igloo, shiver, shake,"
+    },
+    {
+      "start": 43.591,
+      "kind": "letter",
+      "letter": "J",
+      "word": "jelly",
+      "text": "J, J, jelly, wiggle, wobble, quake."
+    },
+    {
+      "start": 45.752,
+      "kind": "letter",
+      "letter": "K",
+      "word": "kangaroo",
+      "text": "K, K, kangaroo, hop and bounce,"
+    },
+    {
+      "start": 47.913,
+      "kind": "letter",
+      "letter": "L",
+      "word": "lion",
+      "text": "L, L, lion, roar and pounce."
+    },
+    {
+      "start": 50.074,
+      "kind": "letter",
+      "letter": "M",
+      "word": "monkey",
+      "text": "M, M, monkey, swing, swing, swing,"
+    },
+    {
+      "start": 52.235,
+      "kind": "letter",
+      "letter": "N",
+      "word": "nest",
+      "text": "N, N, nest, flap your wing."
+    },
+    {
+      "start": 54.396,
+      "kind": "letter",
+      "letter": "O",
+      "word": "octopus",
+      "text": "O, O, octopus, wave around,"
+    },
+    {
+      "start": 56.557,
+      "kind": "letter",
+      "letter": "P",
+      "word": "pig",
+      "text": "P, P, pig, roll on the ground."
+    },
+    {
+      "start": 58.718,
+      "kind": "group",
+      "text": "Zoom, zoom, A-B-C, / Say it, move it, follow me! / Zoom, zoom, A to Z, / Zoomies sing it, you and me!"
+    },
+    {
+      "start": 67.362,
+      "kind": "letter",
+      "letter": "Q",
+      "word": "queen",
+      "text": "Q, Q, queen, bow down low,"
+    },
+    {
+      "start": 69.523,
+      "kind": "letter",
+      "letter": "R",
+      "word": "robot",
+      "text": "R, R, robot, beep, beep, go."
+    },
+    {
+      "start": 71.684,
+      "kind": "letter",
+      "letter": "S",
+      "word": "sun",
+      "text": "S, S, sun, spin around,"
+    },
+    {
+      "start": 73.845,
+      "kind": "letter",
+      "letter": "T",
+      "word": "tiger",
+      "text": "T, T, tiger, tiptoe, no sound."
+    },
+    {
+      "start": 76.006,
+      "kind": "letter",
+      "letter": "U",
+      "word": "umbrella",
+      "text": "U, U, umbrella, twirl it, hey,"
+    },
+    {
+      "kind": "letter",
+      "letter": "V",
+      "word": "van",
+      "text": "V, V, van, drive away.",
+      "start": 78.167
+    },
+    {
+      "start": 80.328,
+      "kind": "letter",
+      "letter": "W",
+      "word": "worm",
+      "text": "W, W, worm, wiggle, wow!"
+    },
+    {
+      "kind": "letter",
+      "letter": "X",
+      "word": "fox",
+      "text": "X, X, fox, hear \"ks\", take a bow!",
+      "start": 82.489
+    },
+    {
+      "start": 84.65,
+      "kind": "letter",
+      "letter": "Y",
+      "word": "yo-yo",
+      "text": "Y, Y, yo-yo, up and down,",
+      "cues": {
+        "act": 86.919
+      }
+    },
+    {
+      "start": 88.972,
+      "kind": "letter",
+      "letter": "Z",
+      "word": "zebra",
+      "text": "Z, Z, zebra, zoom around!",
+      "cues": {
+        "act": 91.457
+      }
+    },
+    {
+      "kind": "group",
+      "text": "Now we know our A-B-Cs, / Every letter, every sound, please! / Zoom, zoom, A to Z, / Come back soon and zoom with me! / Zoom, zoom, A-B-C, / Say it, move it, follow me! / Zoom, zoom, A to Z, / Zoomies sing it, you and me! / Zoom!",
+      "start": 95.455,
+      "cues": {
+        "goodbye": 110.582,
+        "zoom": 114.88
+      }
+    }
+  ],
+  "tailSec": 2.5,
+  "places": [
+    {
+      "at": 0,
+      "place": "park"
+    },
+    {
+      "at": 32.786,
+      "place": "jungle"
+    },
+    {
+      "at": 58.718,
+      "place": "road"
+    },
+    {
+      "at": 84.65,
+      "place": "stars"
+    },
+    {
+      "at": 95.455,
+      "place": "party"
+    }
+  ]
+}

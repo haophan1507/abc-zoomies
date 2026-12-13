@@ -1,6 +1,7 @@
 // Which song plays with which letter set, staged by which choreography.
 // Each pairing becomes the composition `Song-<song>-<set>`.
 import { songMapSchema, type SongMap } from "../engine/song/types";
+import zoomiesSingItX2 from "./zoomies-sing-it-x2.json";
 import zoomiesSong from "./zoomies-song.json";
 import zoomiesTheme from "./zoomies-theme.json";
 
@@ -21,4 +22,6 @@ export const loadMap = (id: string, json: unknown): { map: SongMap; problem?: st
 export const PAIRINGS: Pairing[] = [
   { song: "zoomies-theme", ...loadMap("zoomies-theme", zoomiesTheme), set: "sticker", choreo: "mix" },
   { song: "zoomies-song", ...loadMap("zoomies-song", zoomiesSong), set: "zoomies", choreo: "mix" },
+  // the looped long version of Zoomies Sing It, made by `npm run loop -- zoomies-sing-it`
+  { song: "zoomies-sing-it-x2", ...loadMap("zoomies-sing-it-x2", zoomiesSingItX2), set: "zoomies", choreo: "mix" },
 ];

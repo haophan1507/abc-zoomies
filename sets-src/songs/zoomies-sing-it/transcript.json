@@ -1,0 +1,1471 @@
+{
+  "text": "Ready? Set! Let's zoom! 3, 2, 1, GO! Zoom, zoom, A, B, C Say it, move it, follow me Zoom, zoom, A to Z Zoom, you sing it, you and me A, A, Apple, reach up high B, B, ball bounce to the sky C, C, cat, curl up small D, D, dog, run down the hall E, E, eggg, Crack crack crack F-F-Fish, Swin there and back G-G-Goat, Jump jump go H-H-Hippo stomp it slow Zoom zoom, A-B-C Say it, move it, follow me Zoom zoom, A-Z Zoom me, sing it, you and me I-I-Egloo, Shiver shake J-J-Jelly wiggle wobble quake K-K-Kingeroo, Hop and bounce L-L-I and Roaring pounce L-L-I and Roaring Pounce K K kangaroo, hop and bounce L L lion, roar and pounce M M monkey, swing swing swing N N nest, flop your wing O O octopus, wave around P P pig, roll on the ground Zoom Zoom, A B C Say it, move it, follow me Zoom Zoom, A to Z Zoomy sing it, you and me QQ queen, bow down low RR robot, beep beep go SS sun, spin around TT tiger, tiptoe, no sound UU umbrella, twirl it, hey BV then, drive away WW worm wiggle wow XX fox, here, take a bow YY yo-yo Up and down C, C, C CCC Up and down Z, Z, Zebra Zoom around Now we know Our ABC's Every letter, every sound, please Zoom, zoom, A-G-C Come back soon and zoom with me Zoom, zoom, A-B-C say it, move it, follow me. Zoom, zoom, A to C, zoom, we see it, you and me. Zoom.",
+  "words": [
+    {
+      "text": "Ready?",
+      "startInSeconds": 1.38,
+      "endInSeconds": 2.16
+    },
+    {
+      "text": " Set!",
+      "startInSeconds": 2.54,
+      "endInSeconds": 2.98
+    },
+    {
+      "text": " Let's",
+      "startInSeconds": 3.06,
+      "endInSeconds": 3.72
+    },
+    {
+      "text": " zoom!",
+      "startInSeconds": 3.72,
+      "endInSeconds": 4
+    },
+    {
+      "text": " 3,",
+      "startInSeconds": 4.78,
+      "endInSeconds": 4.98
+    },
+    {
+      "text": " 2,",
+      "startInSeconds": 5.32,
+      "endInSeconds": 5.58
+    },
+    {
+      "text": " 1,",
+      "startInSeconds": 5.9,
+      "endInSeconds": 6.4
+    },
+    {
+      "text": " GO!",
+      "startInSeconds": 6.44,
+      "endInSeconds": 6.5
+    },
+    {
+      "text": " Zoom,",
+      "startInSeconds": 7.04,
+      "endInSeconds": 7.44
+    },
+    {
+      "text": " zoom,",
+      "startInSeconds": 7.56,
+      "endInSeconds": 7.88
+    },
+    {
+      "text": " A,",
+      "startInSeconds": 8.08,
+      "endInSeconds": 8.22
+    },
+    {
+      "text": " B,",
+      "startInSeconds": 8.22,
+      "endInSeconds": 8.4
+    },
+    {
+      "text": " C",
+      "startInSeconds": 8.6,
+      "endInSeconds": 8.76
+    },
+    {
+      "text": " Say",
+      "startInSeconds": 9.16,
+      "endInSeconds": 9.38
+    },
+    {
+      "text": " it,",
+      "startInSeconds": 9.38,
+      "endInSeconds": 9.66
+    },
+    {
+      "text": " move",
+      "startInSeconds": 9.7,
+      "endInSeconds": 9.98
+    },
+    {
+      "text": " it,",
+      "startInSeconds": 9.98,
+      "endInSeconds": 10.22
+    },
+    {
+      "text": " follow",
+      "startInSeconds": 10.28,
+      "endInSeconds": 10.5
+    },
+    {
+      "text": " me",
+      "startInSeconds": 10.8,
+      "endInSeconds": 11
+    },
+    {
+      "text": " Zoom,",
+      "startInSeconds": 11.4,
+      "endInSeconds": 11.7
+    },
+    {
+      "text": " zoom,",
+      "startInSeconds": 11.92,
+      "endInSeconds": 12.36
+    },
+    {
+      "text": " A",
+      "startInSeconds": 12.36,
+      "endInSeconds": 12.5
+    },
+    {
+      "text": " to",
+      "startInSeconds": 12.6,
+      "endInSeconds": 12.92
+    },
+    {
+      "text": " Z",
+      "startInSeconds": 12.92,
+      "endInSeconds": 13.1
+    },
+    {
+      "text": " Zoom,",
+      "startInSeconds": 13.46,
+      "endInSeconds": 13.64
+    },
+    {
+      "text": " you",
+      "startInSeconds": 13.64,
+      "endInSeconds": 13.96
+    },
+    {
+      "text": " sing",
+      "startInSeconds": 13.96,
+      "endInSeconds": 14.18
+    },
+    {
+      "text": " it,",
+      "startInSeconds": 14.18,
+      "endInSeconds": 14.28
+    },
+    {
+      "text": " you",
+      "startInSeconds": 14.56,
+      "endInSeconds": 14.8
+    },
+    {
+      "text": " and",
+      "startInSeconds": 14.8,
+      "endInSeconds": 15
+    },
+    {
+      "text": " me",
+      "startInSeconds": 15.22,
+      "endInSeconds": 15.32
+    },
+    {
+      "text": " A,",
+      "startInSeconds": 15.66,
+      "endInSeconds": 15.8
+    },
+    {
+      "text": " A,",
+      "startInSeconds": 15.88,
+      "endInSeconds": 16.14
+    },
+    {
+      "text": " Apple,",
+      "startInSeconds": 16.38,
+      "endInSeconds": 16.58
+    },
+    {
+      "text": " reach",
+      "startInSeconds": 16.72,
+      "endInSeconds": 17
+    },
+    {
+      "text": " up",
+      "startInSeconds": 17,
+      "endInSeconds": 17.38
+    },
+    {
+      "text": " high",
+      "startInSeconds": 17.38,
+      "endInSeconds": 17.5
+    },
+    {
+      "text": " B,",
+      "startInSeconds": 17.82,
+      "endInSeconds": 18.02
+    },
+    {
+      "text": " B,",
+      "startInSeconds": 18.04,
+      "endInSeconds": 18.24
+    },
+    {
+      "text": " ball",
+      "startInSeconds": 18.34,
+      "endInSeconds": 18.62
+    },
+    {
+      "text": " bounce",
+      "startInSeconds": 18.62,
+      "endInSeconds": 18.92
+    },
+    {
+      "text": " to",
+      "startInSeconds": 18.92,
+      "endInSeconds": 19.12
+    },
+    {
+      "text": " the",
+      "startInSeconds": 19.12,
+      "endInSeconds": 19.5
+    },
+    {
+      "text": " sky",
+      "startInSeconds": 19.52,
+      "endInSeconds": 19.74
+    },
+    {
+      "text": " C,",
+      "startInSeconds": 19.92,
+      "endInSeconds": 20.1
+    },
+    {
+      "text": " C,",
+      "startInSeconds": 20.2,
+      "endInSeconds": 20.4
+    },
+    {
+      "text": " cat,",
+      "startInSeconds": 20.54,
+      "endInSeconds": 20.86
+    },
+    {
+      "text": " curl",
+      "startInSeconds": 21.06,
+      "endInSeconds": 21.28
+    },
+    {
+      "text": " up",
+      "startInSeconds": 21.28,
+      "endInSeconds": 21.5
+    },
+    {
+      "text": " small",
+      "startInSeconds": 21.72,
+      "endInSeconds": 21.84
+    },
+    {
+      "text": " D,",
+      "startInSeconds": 22.14,
+      "endInSeconds": 22.3
+    },
+    {
+      "text": " D,",
+      "startInSeconds": 22.4,
+      "endInSeconds": 22.5
+    },
+    {
+      "text": " dog,",
+      "startInSeconds": 22.68,
+      "endInSeconds": 22.82
+    },
+    {
+      "text": " run",
+      "startInSeconds": 22.94,
+      "endInSeconds": 23.24
+    },
+    {
+      "text": " down",
+      "startInSeconds": 23.24,
+      "endInSeconds": 23.46
+    },
+    {
+      "text": " the",
+      "startInSeconds": 23.46,
+      "endInSeconds": 23.5
+    },
+    {
+      "text": " hall",
+      "startInSeconds": 23.86,
+      "endInSeconds": 24.1
+    },
+    {
+      "text": " E,",
+      "startInSeconds": 24.34,
+      "endInSeconds": 24.46
+    },
+    {
+      "text": " E,",
+      "startInSeconds": 24.56,
+      "endInSeconds": 24.66
+    },
+    {
+      "text": " eggg,",
+      "startInSeconds": 24.9,
+      "endInSeconds": 25.3
+    },
+    {
+      "text": " Crack",
+      "startInSeconds": 25.3,
+      "endInSeconds": 25.6
+    },
+    {
+      "text": " crack",
+      "startInSeconds": 25.6,
+      "endInSeconds": 25.94
+    },
+    {
+      "text": " crack",
+      "startInSeconds": 25.94,
+      "endInSeconds": 26
+    },
+    {
+      "text": " F",
+      "startInSeconds": 26.44,
+      "endInSeconds": 26.68
+    },
+    {
+      "text": "-F",
+      "startInSeconds": 26.68,
+      "endInSeconds": 26.9
+    },
+    {
+      "text": "-Fish,",
+      "startInSeconds": 26.9,
+      "endInSeconds": 27.2
+    },
+    {
+      "text": " Swin",
+      "startInSeconds": 27.24,
+      "endInSeconds": 27.6
+    },
+    {
+      "text": " there",
+      "startInSeconds": 27.6,
+      "endInSeconds": 27.86
+    },
+    {
+      "text": " and",
+      "startInSeconds": 27.86,
+      "endInSeconds": 28
+    },
+    {
+      "text": " back",
+      "startInSeconds": 28.1,
+      "endInSeconds": 28.32
+    },
+    {
+      "text": " G",
+      "startInSeconds": 28.6,
+      "endInSeconds": 28.8
+    },
+    {
+      "text": "-G",
+      "startInSeconds": 28.8,
+      "endInSeconds": 29.12
+    },
+    {
+      "text": "-Goat,",
+      "startInSeconds": 29.12,
+      "endInSeconds": 29.62
+    },
+    {
+      "text": " Jump",
+      "startInSeconds": 29.68,
+      "endInSeconds": 29.92
+    },
+    {
+      "text": " jump",
+      "startInSeconds": 29.92,
+      "endInSeconds": 30
+    },
+    {
+      "text": " go",
+      "startInSeconds": 30.3,
+      "endInSeconds": 30.6
+    },
+    {
+      "text": " H",
+      "startInSeconds": 30.78,
+      "endInSeconds": 30.98
+    },
+    {
+      "text": "-H",
+      "startInSeconds": 30.98,
+      "endInSeconds": 31.24
+    },
+    {
+      "text": "-Hippo",
+      "startInSeconds": 31.24,
+      "endInSeconds": 31.82
+    },
+    {
+      "text": " stomp",
+      "startInSeconds": 31.82,
+      "endInSeconds": 32
+    },
+    {
+      "text": " it",
+      "startInSeconds": 32.08,
+      "endInSeconds": 32.46
+    },
+    {
+      "text": " slow",
+      "startInSeconds": 32.46,
+      "endInSeconds": 32.74
+    },
+    {
+      "text": " Zoom",
+      "startInSeconds": 33.04,
+      "endInSeconds": 33.58
+    },
+    {
+      "text": " zoom,",
+      "startInSeconds": 33.58,
+      "endInSeconds": 33.86
+    },
+    {
+      "text": " A",
+      "startInSeconds": 34.06,
+      "endInSeconds": 34.2
+    },
+    {
+      "text": "-B",
+      "startInSeconds": 34.2,
+      "endInSeconds": 34.32
+    },
+    {
+      "text": "-C",
+      "startInSeconds": 34.32,
+      "endInSeconds": 34.74
+    },
+    {
+      "text": " Say",
+      "startInSeconds": 35.16,
+      "endInSeconds": 35.36
+    },
+    {
+      "text": " it,",
+      "startInSeconds": 35.36,
+      "endInSeconds": 35.5
+    },
+    {
+      "text": " move",
+      "startInSeconds": 35.68,
+      "endInSeconds": 36
+    },
+    {
+      "text": " it,",
+      "startInSeconds": 36,
+      "endInSeconds": 36
+    },
+    {
+      "text": " follow",
+      "startInSeconds": 36.24,
+      "endInSeconds": 36.8
+    },
+    {
+      "text": " me",
+      "startInSeconds": 36.8,
+      "endInSeconds": 36.96
+    },
+    {
+      "text": " Zoom",
+      "startInSeconds": 37.34,
+      "endInSeconds": 37.92
+    },
+    {
+      "text": " zoom,",
+      "startInSeconds": 37.92,
+      "endInSeconds": 38
+    },
+    {
+      "text": " A",
+      "startInSeconds": 38.34,
+      "endInSeconds": 38.52
+    },
+    {
+      "text": "-Z",
+      "startInSeconds": 38.52,
+      "endInSeconds": 38.94
+    },
+    {
+      "text": " Zoom",
+      "startInSeconds": 39.44,
+      "endInSeconds": 39.62
+    },
+    {
+      "text": " me,",
+      "startInSeconds": 39.62,
+      "endInSeconds": 39.86
+    },
+    {
+      "text": " sing",
+      "startInSeconds": 39.92,
+      "endInSeconds": 40
+    },
+    {
+      "text": " it,",
+      "startInSeconds": 40.16,
+      "endInSeconds": 40.26
+    },
+    {
+      "text": " you",
+      "startInSeconds": 40.52,
+      "endInSeconds": 40.76
+    },
+    {
+      "text": " and",
+      "startInSeconds": 40.76,
+      "endInSeconds": 41.18
+    },
+    {
+      "text": " me",
+      "startInSeconds": 41.18,
+      "endInSeconds": 41.42
+    },
+    {
+      "text": " I",
+      "startInSeconds": 41.58,
+      "endInSeconds": 41.62
+    },
+    {
+      "text": "-I",
+      "startInSeconds": 41.62,
+      "endInSeconds": 41.92
+    },
+    {
+      "text": "-Egloo,",
+      "startInSeconds": 41.92,
+      "endInSeconds": 42
+    },
+    {
+      "text": " Shiver",
+      "startInSeconds": 42.6,
+      "endInSeconds": 43.12
+    },
+    {
+      "text": " shake",
+      "startInSeconds": 43.12,
+      "endInSeconds": 43.54
+    },
+    {
+      "text": " J",
+      "startInSeconds": 43.72,
+      "endInSeconds": 43.94
+    },
+    {
+      "text": "-J",
+      "startInSeconds": 43.94,
+      "endInSeconds": 44
+    },
+    {
+      "text": "-Jelly",
+      "startInSeconds": 44.22,
+      "endInSeconds": 44.48
+    },
+    {
+      "text": " wiggle",
+      "startInSeconds": 44.48,
+      "endInSeconds": 44.9
+    },
+    {
+      "text": " wobble",
+      "startInSeconds": 44.9,
+      "endInSeconds": 45.38
+    },
+    {
+      "text": " quake",
+      "startInSeconds": 45.38,
+      "endInSeconds": 45.68
+    },
+    {
+      "text": " K",
+      "startInSeconds": 45.86,
+      "endInSeconds": 46.1
+    },
+    {
+      "text": "-K",
+      "startInSeconds": 46.1,
+      "endInSeconds": 46.38
+    },
+    {
+      "text": "-Kingeroo,",
+      "startInSeconds": 46.38,
+      "endInSeconds": 46.88
+    },
+    {
+      "text": " Hop",
+      "startInSeconds": 46.94,
+      "endInSeconds": 47.28
+    },
+    {
+      "text": " and",
+      "startInSeconds": 47.28,
+      "endInSeconds": 47.64
+    },
+    {
+      "text": " bounce",
+      "startInSeconds": 47.64,
+      "endInSeconds": 47.9
+    },
+    {
+      "text": " L",
+      "startInSeconds": 48.06,
+      "endInSeconds": 48.32
+    },
+    {
+      "text": "-L",
+      "startInSeconds": 48.32,
+      "endInSeconds": 48.56
+    },
+    {
+      "text": "-I",
+      "startInSeconds": 48.56,
+      "endInSeconds": 48.92
+    },
+    {
+      "text": " and",
+      "startInSeconds": 48.92,
+      "endInSeconds": 49.12
+    },
+    {
+      "text": " Roaring",
+      "startInSeconds": 49.12,
+      "endInSeconds": 49.66
+    },
+    {
+      "text": " pounce",
+      "startInSeconds": 49.66,
+      "endInSeconds": 49.92
+    },
+    {
+      "text": " L",
+      "startInSeconds": 48.08,
+      "endInSeconds": 48.32
+    },
+    {
+      "text": "-L",
+      "startInSeconds": 48.32,
+      "endInSeconds": 48.34
+    },
+    {
+      "text": "-I",
+      "startInSeconds": 48.34,
+      "endInSeconds": 48.92
+    },
+    {
+      "text": " and",
+      "startInSeconds": 48.92,
+      "endInSeconds": 49.14
+    },
+    {
+      "text": " Roaring",
+      "startInSeconds": 49.14,
+      "endInSeconds": 49.66
+    },
+    {
+      "text": " Pounce",
+      "startInSeconds": 49.66,
+      "endInSeconds": 49.98
+    },
+    {
+      "text": " K",
+      "startInSeconds": 45.88,
+      "endInSeconds": 46.16
+    },
+    {
+      "text": " K",
+      "startInSeconds": 46.16,
+      "endInSeconds": 46.36
+    },
+    {
+      "text": " kangaroo,",
+      "startInSeconds": 46.36,
+      "endInSeconds": 46.92
+    },
+    {
+      "text": " hop",
+      "startInSeconds": 46.96,
+      "endInSeconds": 47.24
+    },
+    {
+      "text": " and",
+      "startInSeconds": 47.24,
+      "endInSeconds": 47.7
+    },
+    {
+      "text": " bounce",
+      "startInSeconds": 47.7,
+      "endInSeconds": 47.7
+    },
+    {
+      "text": " L",
+      "startInSeconds": 48.1,
+      "endInSeconds": 48.34
+    },
+    {
+      "text": " L",
+      "startInSeconds": 48.34,
+      "endInSeconds": 48.76
+    },
+    {
+      "text": " lion,",
+      "startInSeconds": 48.76,
+      "endInSeconds": 49.12
+    },
+    {
+      "text": " roar",
+      "startInSeconds": 49.12,
+      "endInSeconds": 49.44
+    },
+    {
+      "text": " and",
+      "startInSeconds": 49.44,
+      "endInSeconds": 49.66
+    },
+    {
+      "text": " pounce",
+      "startInSeconds": 49.66,
+      "endInSeconds": 49.9
+    },
+    {
+      "text": " M",
+      "startInSeconds": 50.22,
+      "endInSeconds": 50.56
+    },
+    {
+      "text": " M",
+      "startInSeconds": 50.56,
+      "endInSeconds": 50.86
+    },
+    {
+      "text": " monkey,",
+      "startInSeconds": 50.86,
+      "endInSeconds": 51.22
+    },
+    {
+      "text": " swing",
+      "startInSeconds": 51.26,
+      "endInSeconds": 51.5
+    },
+    {
+      "text": " swing",
+      "startInSeconds": 51.5,
+      "endInSeconds": 51.88
+    },
+    {
+      "text": " swing",
+      "startInSeconds": 51.88,
+      "endInSeconds": 51.9
+    },
+    {
+      "text": " N",
+      "startInSeconds": 52.4,
+      "endInSeconds": 52.66
+    },
+    {
+      "text": " N",
+      "startInSeconds": 52.66,
+      "endInSeconds": 53.02
+    },
+    {
+      "text": " nest,",
+      "startInSeconds": 53.02,
+      "endInSeconds": 53.26
+    },
+    {
+      "text": " flop",
+      "startInSeconds": 53.38,
+      "endInSeconds": 53.74
+    },
+    {
+      "text": " your",
+      "startInSeconds": 53.74,
+      "endInSeconds": 54.08
+    },
+    {
+      "text": " wing",
+      "startInSeconds": 54.08,
+      "endInSeconds": 54.1
+    },
+    {
+      "text": " O",
+      "startInSeconds": 54.56,
+      "endInSeconds": 54.84
+    },
+    {
+      "text": " O",
+      "startInSeconds": 54.84,
+      "endInSeconds": 55.08
+    },
+    {
+      "text": " octopus,",
+      "startInSeconds": 55.08,
+      "endInSeconds": 55.48
+    },
+    {
+      "text": " wave",
+      "startInSeconds": 55.66,
+      "endInSeconds": 56.26
+    },
+    {
+      "text": " around",
+      "startInSeconds": 56.26,
+      "endInSeconds": 56.4
+    },
+    {
+      "text": " P",
+      "startInSeconds": 56.68,
+      "endInSeconds": 56.92
+    },
+    {
+      "text": " P",
+      "startInSeconds": 56.92,
+      "endInSeconds": 57.22
+    },
+    {
+      "text": " pig,",
+      "startInSeconds": 57.22,
+      "endInSeconds": 57.26
+    },
+    {
+      "text": " roll",
+      "startInSeconds": 57.5,
+      "endInSeconds": 57.78
+    },
+    {
+      "text": " on",
+      "startInSeconds": 57.78,
+      "endInSeconds": 57.98
+    },
+    {
+      "text": " the",
+      "startInSeconds": 57.98,
+      "endInSeconds": 58.4
+    },
+    {
+      "text": " ground",
+      "startInSeconds": 58.42,
+      "endInSeconds": 58.68
+    },
+    {
+      "text": " Zoom",
+      "startInSeconds": 58.96,
+      "endInSeconds": 59.52
+    },
+    {
+      "text": " Zoom,",
+      "startInSeconds": 59.52,
+      "endInSeconds": 59.78
+    },
+    {
+      "text": " A",
+      "startInSeconds": 59.98,
+      "endInSeconds": 60.14
+    },
+    {
+      "text": " B",
+      "startInSeconds": 60.14,
+      "endInSeconds": 60.4
+    },
+    {
+      "text": " C",
+      "startInSeconds": 60.5,
+      "endInSeconds": 60.72
+    },
+    {
+      "text": " Say",
+      "startInSeconds": 61.08,
+      "endInSeconds": 61.28
+    },
+    {
+      "text": " it,",
+      "startInSeconds": 61.28,
+      "endInSeconds": 61.48
+    },
+    {
+      "text": " move",
+      "startInSeconds": 61.6,
+      "endInSeconds": 61.86
+    },
+    {
+      "text": " it,",
+      "startInSeconds": 61.86,
+      "endInSeconds": 61.94
+    },
+    {
+      "text": " follow",
+      "startInSeconds": 62.18,
+      "endInSeconds": 62.6
+    },
+    {
+      "text": " me",
+      "startInSeconds": 62.7,
+      "endInSeconds": 62.86
+    },
+    {
+      "text": " Zoom",
+      "startInSeconds": 63.28,
+      "endInSeconds": 63.84
+    },
+    {
+      "text": " Zoom,",
+      "startInSeconds": 63.84,
+      "endInSeconds": 64.24
+    },
+    {
+      "text": " A",
+      "startInSeconds": 64.26,
+      "endInSeconds": 64.48
+    },
+    {
+      "text": " to",
+      "startInSeconds": 64.48,
+      "endInSeconds": 64.6
+    },
+    {
+      "text": " Z",
+      "startInSeconds": 64.82,
+      "endInSeconds": 64.96
+    },
+    {
+      "text": " Zoomy",
+      "startInSeconds": 65.36,
+      "endInSeconds": 65.84
+    },
+    {
+      "text": " sing",
+      "startInSeconds": 65.84,
+      "endInSeconds": 66
+    },
+    {
+      "text": " it,",
+      "startInSeconds": 66.04,
+      "endInSeconds": 66.18
+    },
+    {
+      "text": " you",
+      "startInSeconds": 66.46,
+      "endInSeconds": 66.7
+    },
+    {
+      "text": " and",
+      "startInSeconds": 66.7,
+      "endInSeconds": 67.1
+    },
+    {
+      "text": " me",
+      "startInSeconds": 67.1,
+      "endInSeconds": 67.22
+    },
+    {
+      "text": " QQ",
+      "startInSeconds": 67.48,
+      "endInSeconds": 68
+    },
+    {
+      "text": " queen,",
+      "startInSeconds": 68.14,
+      "endInSeconds": 68.4
+    },
+    {
+      "text": " bow",
+      "startInSeconds": 68.56,
+      "endInSeconds": 68.84
+    },
+    {
+      "text": " down",
+      "startInSeconds": 68.84,
+      "endInSeconds": 69.16
+    },
+    {
+      "text": " low",
+      "startInSeconds": 69.16,
+      "endInSeconds": 69.34
+    },
+    {
+      "text": " RR",
+      "startInSeconds": 69.78,
+      "endInSeconds": 70
+    },
+    {
+      "text": " robot,",
+      "startInSeconds": 70.42,
+      "endInSeconds": 70.66
+    },
+    {
+      "text": " beep",
+      "startInSeconds": 70.66,
+      "endInSeconds": 70.9
+    },
+    {
+      "text": " beep",
+      "startInSeconds": 70.9,
+      "endInSeconds": 71.34
+    },
+    {
+      "text": " go",
+      "startInSeconds": 71.34,
+      "endInSeconds": 71.66
+    },
+    {
+      "text": " SS",
+      "startInSeconds": 71.9,
+      "endInSeconds": 72
+    },
+    {
+      "text": " sun,",
+      "startInSeconds": 72.44,
+      "endInSeconds": 72.64
+    },
+    {
+      "text": " spin",
+      "startInSeconds": 72.88,
+      "endInSeconds": 73.5
+    },
+    {
+      "text": " around",
+      "startInSeconds": 73.5,
+      "endInSeconds": 73.92
+    },
+    {
+      "text": " TT",
+      "startInSeconds": 73.98,
+      "endInSeconds": 74
+    },
+    {
+      "text": " tiger,",
+      "startInSeconds": 74.48,
+      "endInSeconds": 74.7
+    },
+    {
+      "text": " tiptoe,",
+      "startInSeconds": 74.7,
+      "endInSeconds": 75.04
+    },
+    {
+      "text": " no",
+      "startInSeconds": 75.26,
+      "endInSeconds": 75.76
+    },
+    {
+      "text": " sound",
+      "startInSeconds": 75.76,
+      "endInSeconds": 75.96
+    },
+    {
+      "text": " UU",
+      "startInSeconds": 76.14,
+      "endInSeconds": 76.78
+    },
+    {
+      "text": " umbrella,",
+      "startInSeconds": 76.78,
+      "endInSeconds": 77.14
+    },
+    {
+      "text": " twirl",
+      "startInSeconds": 77.18,
+      "endInSeconds": 77.5
+    },
+    {
+      "text": " it,",
+      "startInSeconds": 77.5,
+      "endInSeconds": 77.58
+    },
+    {
+      "text": " hey",
+      "startInSeconds": 77.78,
+      "endInSeconds": 78.18
+    },
+    {
+      "text": " BV",
+      "startInSeconds": 78.32,
+      "endInSeconds": 78.96
+    },
+    {
+      "text": " then,",
+      "startInSeconds": 78.96,
+      "endInSeconds": 79.18
+    },
+    {
+      "text": " drive",
+      "startInSeconds": 79.42,
+      "endInSeconds": 79.82
+    },
+    {
+      "text": " away",
+      "startInSeconds": 79.82,
+      "endInSeconds": 80.86
+    },
+    {
+      "text": " WW",
+      "startInSeconds": 80.86,
+      "endInSeconds": 81.54
+    },
+    {
+      "text": " worm",
+      "startInSeconds": 81.54,
+      "endInSeconds": 81.72
+    },
+    {
+      "text": " wiggle",
+      "startInSeconds": 81.72,
+      "endInSeconds": 82.18
+    },
+    {
+      "text": " wow",
+      "startInSeconds": 82.18,
+      "endInSeconds": 82.46
+    },
+    {
+      "text": " XX",
+      "startInSeconds": 82.66,
+      "endInSeconds": 83.08
+    },
+    {
+      "text": " fox,",
+      "startInSeconds": 83.08,
+      "endInSeconds": 83.3
+    },
+    {
+      "text": " here,",
+      "startInSeconds": 83.38,
+      "endInSeconds": 83.76
+    },
+    {
+      "text": " take",
+      "startInSeconds": 83.86,
+      "endInSeconds": 84.04
+    },
+    {
+      "text": " a",
+      "startInSeconds": 84.04,
+      "endInSeconds": 84.36
+    },
+    {
+      "text": " bow",
+      "startInSeconds": 84.36,
+      "endInSeconds": 84.58
+    },
+    {
+      "text": " YY",
+      "startInSeconds": 84.92,
+      "endInSeconds": 85.9
+    },
+    {
+      "text": " yo",
+      "startInSeconds": 85.9,
+      "endInSeconds": 86.26
+    },
+    {
+      "text": "-yo",
+      "startInSeconds": 86.26,
+      "endInSeconds": 86.72
+    },
+    {
+      "text": " Up",
+      "startInSeconds": 86.92,
+      "endInSeconds": 87.4
+    },
+    {
+      "text": " and",
+      "startInSeconds": 87.4,
+      "endInSeconds": 88.12
+    },
+    {
+      "text": " down",
+      "startInSeconds": 88.12,
+      "endInSeconds": 88.8
+    },
+    {
+      "text": " C,",
+      "startInSeconds": 89.18,
+      "endInSeconds": 89.62
+    },
+    {
+      "text": " C,",
+      "startInSeconds": 89.78,
+      "endInSeconds": 89.98
+    },
+    {
+      "text": " C",
+      "startInSeconds": 89.98,
+      "endInSeconds": 89.98
+    },
+    {
+      "text": " CCC",
+      "startInSeconds": 89.2,
+      "endInSeconds": 89.98
+    },
+    {
+      "text": " Up",
+      "startInSeconds": 86.92,
+      "endInSeconds": 87.36
+    },
+    {
+      "text": " and",
+      "startInSeconds": 87.36,
+      "endInSeconds": 88
+    },
+    {
+      "text": " down",
+      "startInSeconds": 88.12,
+      "endInSeconds": 88.84
+    },
+    {
+      "text": " Z,",
+      "startInSeconds": 89.18,
+      "endInSeconds": 89.36
+    },
+    {
+      "text": " Z,",
+      "startInSeconds": 89.76,
+      "endInSeconds": 90
+    },
+    {
+      "text": " Zebra",
+      "startInSeconds": 90.2,
+      "endInSeconds": 90.86
+    },
+    {
+      "text": " Zoom",
+      "startInSeconds": 91.48,
+      "endInSeconds": 92.58
+    },
+    {
+      "text": " around",
+      "startInSeconds": 92.58,
+      "endInSeconds": 94
+    },
+    {
+      "text": " Now",
+      "startInSeconds": 95.38,
+      "endInSeconds": 95.62
+    },
+    {
+      "text": " we",
+      "startInSeconds": 95.62,
+      "endInSeconds": 95.98
+    },
+    {
+      "text": " know",
+      "startInSeconds": 95.98,
+      "endInSeconds": 96
+    },
+    {
+      "text": " Our",
+      "startInSeconds": 96.76,
+      "endInSeconds": 97.32
+    },
+    {
+      "text": " ABC's",
+      "startInSeconds": 97.32,
+      "endInSeconds": 98
+    },
+    {
+      "text": " Every",
+      "startInSeconds": 98.32,
+      "endInSeconds": 98.56
+    },
+    {
+      "text": " letter,",
+      "startInSeconds": 98.56,
+      "endInSeconds": 98.84
+    },
+    {
+      "text": " every",
+      "startInSeconds": 98.94,
+      "endInSeconds": 99.32
+    },
+    {
+      "text": " sound,",
+      "startInSeconds": 99.32,
+      "endInSeconds": 99.34
+    },
+    {
+      "text": " please",
+      "startInSeconds": 99.82,
+      "endInSeconds": 100
+    },
+    {
+      "text": " Zoom,",
+      "startInSeconds": 100.34,
+      "endInSeconds": 100.62
+    },
+    {
+      "text": " zoom,",
+      "startInSeconds": 100.88,
+      "endInSeconds": 101.26
+    },
+    {
+      "text": " A",
+      "startInSeconds": 101.38,
+      "endInSeconds": 101.48
+    },
+    {
+      "text": "-G",
+      "startInSeconds": 101.48,
+      "endInSeconds": 101.56
+    },
+    {
+      "text": "-C",
+      "startInSeconds": 101.56,
+      "endInSeconds": 102
+    },
+    {
+      "text": " Come",
+      "startInSeconds": 102.4,
+      "endInSeconds": 102.64
+    },
+    {
+      "text": " back",
+      "startInSeconds": 102.64,
+      "endInSeconds": 102.96
+    },
+    {
+      "text": " soon",
+      "startInSeconds": 102.96,
+      "endInSeconds": 103.24
+    },
+    {
+      "text": " and",
+      "startInSeconds": 103.24,
+      "endInSeconds": 103.48
+    },
+    {
+      "text": " zoom",
+      "startInSeconds": 103.48,
+      "endInSeconds": 103.76
+    },
+    {
+      "text": " with",
+      "startInSeconds": 103.76,
+      "endInSeconds": 104
+    },
+    {
+      "text": " me",
+      "startInSeconds": 104.12,
+      "endInSeconds": 104.36
+    },
+    {
+      "text": " Zoom,",
+      "startInSeconds": 104.64,
+      "endInSeconds": 104.96
+    },
+    {
+      "text": " zoom,",
+      "startInSeconds": 105.16,
+      "endInSeconds": 105.46
+    },
+    {
+      "text": " A",
+      "startInSeconds": 105.68,
+      "endInSeconds": 105.82
+    },
+    {
+      "text": "-B",
+      "startInSeconds": 105.82,
+      "endInSeconds": 105.92
+    },
+    {
+      "text": "-C",
+      "startInSeconds": 105.92,
+      "endInSeconds": 106.44
+    },
+    {
+      "text": " say",
+      "startInSeconds": 106.8,
+      "endInSeconds": 106.98
+    },
+    {
+      "text": " it,",
+      "startInSeconds": 106.98,
+      "endInSeconds": 107.02
+    },
+    {
+      "text": " move",
+      "startInSeconds": 107.3,
+      "endInSeconds": 107.54
+    },
+    {
+      "text": " it,",
+      "startInSeconds": 107.54,
+      "endInSeconds": 107.88
+    },
+    {
+      "text": " follow",
+      "startInSeconds": 107.88,
+      "endInSeconds": 108.38
+    },
+    {
+      "text": " me.",
+      "startInSeconds": 108.38,
+      "endInSeconds": 108.52
+    },
+    {
+      "text": " Zoom,",
+      "startInSeconds": 108.94,
+      "endInSeconds": 109.08
+    },
+    {
+      "text": " zoom,",
+      "startInSeconds": 109.46,
+      "endInSeconds": 109.92
+    },
+    {
+      "text": " A",
+      "startInSeconds": 109.94,
+      "endInSeconds": 110.16
+    },
+    {
+      "text": " to",
+      "startInSeconds": 110.16,
+      "endInSeconds": 110.52
+    },
+    {
+      "text": " C,",
+      "startInSeconds": 110.52,
+      "endInSeconds": 110.88
+    },
+    {
+      "text": " zoom,",
+      "startInSeconds": 111.06,
+      "endInSeconds": 111.24
+    },
+    {
+      "text": " we",
+      "startInSeconds": 111.24,
+      "endInSeconds": 111.54
+    },
+    {
+      "text": " see",
+      "startInSeconds": 111.54,
+      "endInSeconds": 111.8
+    },
+    {
+      "text": " it,",
+      "startInSeconds": 111.8,
+      "endInSeconds": 111.82
+    },
+    {
+      "text": " you",
+      "startInSeconds": 112.2,
+      "endInSeconds": 112.76
+    },
+    {
+      "text": " and",
+      "startInSeconds": 112.76,
+      "endInSeconds": 113.28
+    },
+    {
+      "text": " me.",
+      "startInSeconds": 113.28,
+      "endInSeconds": 114.26
+    },
+    {
+      "text": " Zoom.",
+      "startInSeconds": 114.88,
+      "endInSeconds": 116
+    }
+  ],
+  "model": "small.en"
+}
