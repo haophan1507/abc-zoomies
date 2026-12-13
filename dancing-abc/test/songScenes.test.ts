@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { SCENES } from "../src/engine/scenes/registry";
 import { CHOREOS, type ShotKind } from "../src/engine/song/choreo";
 import { planShots, validateSong } from "../src/engine/song/plan";
+import { planStrip } from "../src/engine/song/strip";
 import { SETS } from "../src/sets/registry";
 import { PAIRINGS } from "../src/songs/registry";
 
@@ -35,5 +36,39 @@ describe("scene registry and pairings", () => {
     expect(s.filter((x) => x.kind === "letter" && x.letter! < 3)).toHaveLength(15);
     expect(s.filter((x) => x.kind === "group").every((x) => x.ids.slice(-3).join() === "0,1,2" || x.status === "guess")).toBe(true);
     expect(s.at(-1)!.kind).toBe("finale");
+  });
+  test("the long song is staged by zoom: choruses preview their verse", () => {
+    const p = PAIRINGS.find((x) => x.song === "zoomies-sing-it-x2")!;
+    expect(p.choreo).toBe("zoom");
+    const g = planShots(p.map, CHOREOS.zoom).filter((s) => s.kind === "group");
+    expect(g.map((s) => s.ids.length)).toEqual([8, 8, 8, 8, 8, 8]);
+    expect(g[0].ids).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    expect(g[2].ids[0]).toBe(16); // Q
+    expect(g[3].card).toBe("One more time!");
+    expect(g.every((s) => s.scene === "zoomChorus")).toBe(true);
+  });
+  test("letters come in a different way on the second round", () => {
+    const s = planShots(PAIRINGS.find((x) => x.song === "zoomies-sing-it-x2")!.map, CHOREOS.zoom).filter((x) => x.kind === "letter");
+    for (let i = 0; i < 26; i++) {
+      const [a, b] = s.filter((x) => x.letter === i);
+      expect([a.round, b.round]).toEqual([0, 1]);
+      expect(a.scene, String.fromCharCode(65 + i)).not.toBe(b.scene);
+    }
+  });
+  test("the strip: a repeated letter hops again, a zoom chorus sends a wave along it and keeps it on screen", () => {
+    const shots = planShots(PAIRINGS.find((x) => x.song === "zoomies-sing-it-x2")!.map, CHOREOS.zoom);
+    const plan = planStrip(shots, CHOREOS.zoom);
+    expect(plan.again).toHaveLength(26);
+    const a2 = shots.filter((x) => x.kind === "letter" && x.letter === 0)[1];
+    expect(plan.again![0]).toEqual({ i: 0, from: a2.start, to: a2.start + a2.beats });
+    expect(plan.waves).toHaveLength(6);
+    expect(plan.waves![0].from).toBeCloseTo(shots[1].start + 8, 3);
+    expect(plan.hide).toEqual([]);
+    expect(plan.doneAt[0]).toBeCloseTo(shots[2].start + shots[2].beats, 3);
+  });
+  test("the strip of an old song is planned as before", () => {
+    const plan = planStrip(planShots(PAIRINGS[0].map, CHOREOS.mix), CHOREOS.mix);
+    expect(plan.again).toEqual([]);
+    expect(plan.waves).toEqual([]);
   });
 });

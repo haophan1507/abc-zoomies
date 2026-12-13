@@ -12,6 +12,7 @@ import { LetterScene } from "./LetterScene";
 import { LetterSlide } from "./LetterSlide";
 import { Party } from "./Party";
 import { Recite } from "./Recite";
+import { ZoomChorus } from "./ZoomChorus";
 
 /** t = beats since the shot started (negative while a letter is still on its way in) */
 export type SceneProps = { shot: Shot; t: number };
@@ -24,7 +25,7 @@ export const SCENES: Record<ShotKind, Record<string, React.FC<SceneProps>>> = {
   intro: { title: Title },
   recite: { rows: Recite },
   letter: { drop: LetterDrop, slide: LetterSlide, pop: LetterPop, actDrop: ActDrop, actRun: ActRun, actPop: ActPop },
-  group: { row: GroupRow, wave: GroupWave },
+  group: { row: GroupRow, wave: GroupWave, zoomChorus: ZoomChorus },
   finale: { party: Party },
 };
 

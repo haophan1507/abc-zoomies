@@ -1,0 +1,41 @@
+// What the top strip of 26 letters does over a song: when it shows, when each letter lights up and turns into its
+// character, and (for a lively choreography) when a letter hops again and when a wave runs along it. Pure.
+import type { Choreo } from "./choreo";
+import { firstDoneBeat, type Shot } from "./plan";
+
+export type StripPlan = {
+  /** beat the strip starts fading in / out */
+  showFrom: number;
+  hideFrom: number;
+  /** per letter: beat its bar starts, beat it is done and becomes a character (null = never) */
+  startOf: (number | null)[];
+  doneAt: (number | null)[];
+  /** windows during which the strip steps aside */
+  hide?: { from: number; to: number }[];
+  /** a letter sung again: its icon hops through these beats */
+  again?: { i: number; from: number; to: number }[];
+  /** a wave runs along the strip, A to Z, through these beats */
+  waves?: { from: number; to: number }[];
+};
+
+/** part of a zoom chorus (as a fraction of its length) during which "A to Z" is sung and the strip waves */
+export const CHORUS_WAVE: [number, number] = [8 / 16, 12 / 16];
+
+export const planStrip = (shots: Shot[], choreo: Choreo): StripPlan => {
+  const lively = choreo.strip === "lively";
+  const first = shots[0];
+  const opener = first && (first.kind === "intro" || first.kind === "recite");
+  const startOf = new Array<number | null>(26).fill(null);
+  for (const s of shots) if (s.kind === "letter" && s.letter !== undefined && startOf[s.letter] === null) startOf[s.letter] = s.start;
+  const groups = shots.filter((s, k) => k > 0 && s.kind === "group");
+  return {
+    showFrom: first ? (opener ? first.start + first.beats : first.start) - 1 : 0,
+    hideFrom: shots.find((s) => s.kind === "finale")?.start ?? Infinity,
+    startOf,
+    doneAt: firstDoneBeat(shots),
+    // a recital, or a full-alphabet group, needs the room; a lively choreography keeps the strip for its wave
+    hide: shots.filter((s, k) => k > 0 && (s.kind === "recite" || (!lively && s.kind === "group" && s.ids.length > 9))).map((s) => ({ from: s.start, to: s.start + s.beats })),
+    again: lively ? shots.filter((s) => s.kind === "letter" && s.letter !== undefined && (s.round ?? 0) > 0).map((s) => ({ i: s.letter as number, from: s.start, to: s.start + s.beats })) : [],
+    waves: lively ? [...(first?.kind === "group" ? [first] : []), ...groups].map((s) => ({ from: s.start + s.beats * CHORUS_WAVE[0], to: s.start + s.beats * CHORUS_WAVE[1] })) : [],
+  };
+};

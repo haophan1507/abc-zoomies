@@ -23,5 +23,5 @@ export const PAIRINGS: Pairing[] = [
   { song: "zoomies-theme", ...loadMap("zoomies-theme", zoomiesTheme), set: "sticker", choreo: "mix" },
   { song: "zoomies-song", ...loadMap("zoomies-song", zoomiesSong), set: "zoomies", choreo: "mix" },
   // the looped long version of Zoomies Sing It, made by `npm run loop -- zoomies-sing-it`
-  { song: "zoomies-sing-it-x2", ...loadMap("zoomies-sing-it-x2", zoomiesSingItX2), set: "zoomies", choreo: "mix" },
+  { song: "zoomies-sing-it-x2", ...loadMap("zoomies-sing-it-x2", zoomiesSingItX2), set: "zoomies", choreo: "zoom" },
 ];

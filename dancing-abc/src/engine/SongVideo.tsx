@@ -7,12 +7,14 @@ import { Goodbye } from "./scenes/Finale";
 import { sceneFor } from "./scenes/registry";
 import { SongOverlay } from "./scenes/SongOverlay";
 import { SongProblems } from "./scenes/SongProblems";
-import { Strip, type StripPlan } from "./scenes/Strip";
+import { Card } from "./scenes/Card";
+import { Strip } from "./scenes/Strip";
 import { TitleBanner } from "./scenes/TitleBanner";
 import { makeSetCtx, SetContext } from "./SetContext";
 import type { Choreo } from "./song/choreo";
 import { placeAt } from "./song/places";
-import { firstDoneBeat, planShots } from "./song/plan";
+import { planShots } from "./song/plan";
+import { planStrip } from "./song/strip";
 import { shotsAt } from "./song/plan";
 import type { SongMap } from "./song/types";
 import { songProblems } from "../songtools/check";
@@ -34,19 +36,7 @@ export const SongVideo: React.FC<{ set: SetDef; map: SongMap; choreo: Choreo } &
   const shots = useMemo(() => planShots(map, choreo), [map, choreo]);
   const keys = useMemo(() => shotColorKeys(shots, ctx.letters.map((l) => l.stage), set.palette.neutralStage), [shots, ctx, set]);
   const problems = useMemo(() => songProblems(map), [map]);
-  const strip = useMemo<StripPlan>(() => {
-    const first = shots[0];
-    const opener = first && (first.kind === "intro" || first.kind === "recite");
-    const startOf = new Array<number | null>(26).fill(null);
-    for (const s of shots) if (s.kind === "letter" && s.letter !== undefined && startOf[s.letter] === null) startOf[s.letter] = s.start;
-    return {
-      showFrom: first ? (opener ? first.start + first.beats : first.start) - 1 : 0,
-      hideFrom: shots.find((s) => s.kind === "finale")?.start ?? Infinity,
-      startOf,
-      doneAt: firstDoneBeat(shots),
-      hide: shots.filter((s, k) => k > 0 && (s.kind === "recite" || (s.kind === "group" && s.ids.length > 9))).map((s) => ({ from: s.start, to: s.start + s.beats })),
-    };
-  }, [shots]);
+  const strip = useMemo(() => planStrip(shots, choreo), [shots, choreo]);
 
   const sec = frame / fps;
   const beat = ((sec - map.firstBeatSec) * map.bpm) / 60;
@@ -66,6 +56,7 @@ export const SongVideo: React.FC<{ set: SetDef; map: SongMap; choreo: Choreo } &
             const Scene = sceneFor(shot);
             return <Scene key={shot.id} shot={shot} t={t} />;
           })}
+          {active.map(({ shot, t }) => (shot.card ? <Card key={`card-${shot.id}`} text={shot.card} t={t} /> : null))}
           {/* title for songs that start singing at once: at least 3 seconds, at least 8 beats */}
           {banner ? <TitleBanner b={beat - Math.min(0, banner.start) + 0.5} hold={Math.max(8, (3 * map.bpm) / 60)} /> : null}
           {farewell ? <Goodbye t={beat - farewell.start - (farewell.goodbyeAt ?? 0)} c={beat} top={30} size={120} oneLine /> : null}

@@ -5,17 +5,23 @@ import { Character } from "../characters/Character";
 import { popIn, smooth, wobble } from "../motion";
 import { still } from "../poses";
 import { useSet } from "../SetContext";
+import type { StripPlan } from "../song/strip";
 import { ICON_H, SLOT_W, slotX, STRIP_FOOT } from "../stage";
 
-export type StripPlan = {
-  /** beat the strip starts fading in / out */
-  showFrom: number;
-  hideFrom: number;
-  /** per letter: beat its bar starts, beat it is done and becomes a character (null = never) */
-  startOf: (number | null)[];
-  doneAt: (number | null)[];
-  /** windows during which the strip steps aside */
-  hide?: { from: number; to: number }[];
+export type { StripPlan };
+
+/** how high (0..1) slot i is in a wave or in its own "sung again" hop at this beat */
+const lift = (plan: StripPlan, i: number, beat: number) => {
+  let v = 0;
+  for (const w of plan.waves ?? []) {
+    if (beat < w.from || beat > w.to) continue;
+    // two sweeps A to Z across the window, each slot up for a third of a sweep
+    const sweep = (w.to - w.from) / 2;
+    const u = (((beat - w.from) % sweep) / sweep) * 1.35 - i / 26;
+    if (u > 0 && u < 0.35) v = Math.max(v, Math.sin((Math.PI * u) / 0.35));
+  }
+  for (const a of plan.again ?? []) if (a.i === i && beat >= a.from && beat < a.to) v = Math.max(v, Math.abs(Math.sin(Math.PI * (beat - a.from))));
+  return v;
 };
 
 export const Strip: React.FC<{ beat: number; plan: StripPlan }> = ({ beat, plan }) => {
@@ -40,6 +46,7 @@ export const Strip: React.FC<{ beat: number; plan: StripPlan }> = ({ beat, plan 
       {letters.map((L, i) => {
         const got = beat - (plan.doneAt[i] ?? Infinity);
         const curAmt = smooth((beat - (plan.startOf[i] ?? Infinity) + 0.3) / 0.4) * (1 - smooth(got / 0.3));
+        const up = lift(plan, i, beat) * 18;
         return (
           <React.Fragment key={L.upper}>
             {got < 0 ? (
@@ -59,12 +66,13 @@ export const Strip: React.FC<{ beat: number; plan: StripPlan }> = ({ beat, plan 
                   lineHeight: "52px",
                   color: mix("#BCB2AA", "#FFFFFF", curAmt),
                   scale: 1 + 0.18 * curAmt,
+                  translate: `0 ${-up}px`,
                 }}
               >
                 {L.upper}
               </div>
             ) : (
-              <Character upper={L.upper} look={still("stand")} x={slotX(i)} footY={STRIP_FOOT} height={ICON_H * popIn(got, 0.5)} sy={1 + wobble(got, 0.2)} sx={1 - wobble(got, 0.2)} />
+              <Character upper={L.upper} look={still("stand")} x={slotX(i)} footY={STRIP_FOOT - up} height={ICON_H * popIn(got, 0.5)} sy={1 + wobble(got, 0.2)} sx={1 - wobble(got, 0.2)} />
             )}
           </React.Fragment>
         );
