@@ -6,5 +6,7 @@ export type Choreo = { id: string; groupIds?: "sung" | "upcoming"; groupMax?: nu
 
 export const CHOREOS: Record<string, Choreo> = {
   classic: { id: "classic", intro: ["title"], recite: ["rows"], letter: ["drop"], group: ["row"], finale: ["party"] },
+  // the character centre stage, acting out its line; choruses show the letters coming up
+  zoom: { id: "zoom", groupIds: "upcoming", groupMax: 8, intro: ["title"], recite: ["rows"], letter: ["actDrop", "actRun", "actPop"], group: ["row"], finale: ["party"] },
   mix: { id: "mix", intro: ["title"], recite: ["rows"], letter: ["drop", "slide", "pop"], group: ["row", "wave"], finale: ["party"] },
 };

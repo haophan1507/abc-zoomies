@@ -5,12 +5,13 @@ import { Actor } from "../characters/Character";
 import { Puff } from "../fx/Puff";
 import { Sparkle } from "../fx/Sparkle";
 import { clamp01, drop, DROP_TOTAL, FALL, idle, leave, popIn, smooth, SPARKLE_AT, type Motion } from "../motion";
-import { poseAt, type PoseName, type Sched } from "../poses";
+import { poseAt, type Sched } from "../poses";
+import { DANCE } from "./danceOrder";
 import { useSet } from "../SetContext";
 import { FOOT_Y, outlineText, W } from "../stage";
 
 export type Home = { x: number; y: number; h: number };
-export const DANCE: PoseName[] = ["wave", "jump", "action", "stand", "lean", "wave", "action", "jump"];
+export { DANCE };
 
 /** callAt[k] (beats into the section; null = no hop) overrides the even callStart/callStep roll call */
 type Roll = { dropStep: number; callStart: number; callStep: number; callAt?: (number | null)[] };

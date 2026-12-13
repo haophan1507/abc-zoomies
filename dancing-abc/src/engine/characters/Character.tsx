@@ -20,15 +20,30 @@ export const Character: React.FC<CharacterProps> = (p) => {
   return <GlyphCharacter {...p} style={style} color={color} />;
 };
 
-/** A character driven by a Motion (height off the floor, squash and overall scale), with its shadow. */
-export const Actor: React.FC<{ upper: string; look: Look; x: number; footY: number; height: number; m: Motion; rot?: number }> = ({ upper, look, x, footY, height, m, rot = 0 }) => {
+/**
+ * A character driven by a Motion (height off the floor, squash and overall scale), with its shadow.
+ * spin = degrees it turns about the middle of its body (rot turns it about its feet); opacity fades it, shadow included.
+ */
+export const Actor: React.FC<{ upper: string; look: Look; x: number; footY: number; height: number; m: Motion; rot?: number; spin?: number; opacity?: number }> = ({
+  upper,
+  look,
+  x,
+  footY,
+  height,
+  m,
+  rot = 0,
+  spin = 0,
+  opacity = 1,
+}) => {
   const { ink } = useSet().set.palette;
   if (m.scale <= 0.01) return null;
   const fy = footY - m.h - (1 - m.scale) * height * 0.5; // shrink toward the middle of the body
-  return (
+  const body = <Character upper={upper} look={look} x={x} footY={fy} height={height} rot={rot} sx={m.sx * m.scale} sy={m.sy * m.scale} />;
+  const all = (
     <>
       <Shadow x={x} y={footY} w={height * 0.55 * m.scale} lift={m.h} ink={ink} />
-      <Character upper={upper} look={look} x={x} footY={fy} height={height} rot={rot} sx={m.sx * m.scale} sy={m.sy * m.scale} />
+      {spin ? <div style={{ position: "absolute", inset: 0, transformOrigin: `${x}px ${fy - height * 0.5}px`, rotate: `${spin}deg` }}>{body}</div> : body}
     </>
   );
+  return opacity < 1 ? <div style={{ position: "absolute", inset: 0, opacity }}>{all}</div> : all;
 };

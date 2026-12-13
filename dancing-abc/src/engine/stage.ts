@@ -2,6 +2,11 @@
 import type React from "react";
 
 export const W = 1920;
+export const H = 1080;
+/** "act" letter scenes: the character stands centre stage, with the words on a band below the floor */
+export const ACT_X = 960;
+export const ACT_FOOT = 800;
+export const ACT_H = 500;
 export const CHAR_X = 1290;
 export const FOOT_Y = 965;
 export const CHAR_H = 540;
