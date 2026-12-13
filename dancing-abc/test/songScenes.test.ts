@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { SCENES } from "../src/engine/scenes/registry";
 import { CHOREOS, type ShotKind } from "../src/engine/song/choreo";
-import { countMarks, partyMarks } from "../src/engine/scenes/zoomMarks";
+import { cardsAt, CHORUS_MARKS, COUNT_CAST, countMarks, partyMarks } from "../src/engine/scenes/zoomMarks";
 import { planShots, songDurationFrames, validateSong } from "../src/engine/song/plan";
 import { planStrip } from "../src/engine/song/strip";
 import { SETS } from "../src/sets/registry";
@@ -93,5 +93,21 @@ describe("scene registry and pairings", () => {
     expect(partyMarks({ beats: 37, cues: { goodbye: 28, zoom: 36 } })).toEqual({ goodbye: 28, zoom: 36 });
     expect(partyMarks({ beats: 20, goodbyeAt: 9 })).toEqual({ goodbye: 9, zoom: 19 });
     expect(partyMarks({ beats: 10 })).toEqual({ goodbye: 4, zoom: 9 });
+  });
+  test("a line's card pops in before its line starts, during the fill", () => {
+    const shots = planShots(PAIRINGS.find((x) => x.song === "zoomies-sing-it-x2")!.map, CHOREOS.zoom);
+    const g = shots.filter((x) => x.card)[0];
+    expect(cardsAt(shots, g.start - 0.3)).toEqual([{ id: g.id, text: "One more time!", t: expect.closeTo(-0.3, 5) }]);
+    expect(cardsAt(shots, g.start - 2)).toEqual([]);
+    expect(cardsAt(shots, g.start + 2)).toHaveLength(1);
+    expect(cardsAt(shots, g.start + 6)).toEqual([]);
+  });
+  test("zoom chorus marks: the two zooms are a beat apart, and A, B, C pop whatever verse comes next", () => {
+    expect(CHORUS_MARKS.dash).toEqual([0.3, 1.3]);
+    expect(CHORUS_MARKS.dash[1] + CHORUS_MARKS.dashLen).toBeLessThanOrEqual(CHORUS_MARKS.pop[0]);
+    expect(CHORUS_MARKS.lead).toEqual([0, 1, 2]);
+  });
+  test("the countdown puts A, B, C on the start line", () => {
+    expect(COUNT_CAST).toEqual(["A", "B", "C"]);
   });
 });

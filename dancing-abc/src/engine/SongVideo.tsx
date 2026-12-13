@@ -8,6 +8,7 @@ import { sceneFor } from "./scenes/registry";
 import { SongOverlay } from "./scenes/SongOverlay";
 import { SongProblems } from "./scenes/SongProblems";
 import { Card } from "./scenes/Card";
+import { cardsAt } from "./scenes/zoomMarks";
 import { Strip } from "./scenes/Strip";
 import { TitleBanner } from "./scenes/TitleBanner";
 import { makeSetCtx, SetContext } from "./SetContext";
@@ -56,7 +57,9 @@ export const SongVideo: React.FC<{ set: SetDef; map: SongMap; choreo: Choreo } &
             const Scene = sceneFor(shot);
             return <Scene key={shot.id} shot={shot} t={t} />;
           })}
-          {active.map(({ shot, t }) => (shot.card ? <Card key={`card-${shot.id}`} text={shot.card} t={t} /> : null))}
+          {cardsAt(shots, beat).map((c) => (
+            <Card key={`card-${c.id}`} text={c.text} t={c.t} />
+          ))}
           {/* title for songs that start singing at once: at least 3 seconds, at least 8 beats */}
           {banner ? <TitleBanner b={beat - Math.min(0, banner.start) + 0.5} hold={Math.max(8, (3 * map.bpm) / 60)} /> : null}
           {farewell ? <Goodbye t={beat - farewell.start - (farewell.goodbyeAt ?? 0)} c={beat} top={30} size={120} oneLine /> : null}

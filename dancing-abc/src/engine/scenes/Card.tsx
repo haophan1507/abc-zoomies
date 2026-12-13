@@ -3,15 +3,14 @@ import React from "react";
 import { clamp01, popIn, smooth } from "../motion";
 import { useSet } from "../SetContext";
 import { outlineText, W } from "../stage";
+import { CARD_HOLD as HOLD, CARD_LEAD as LEAD } from "./zoomMarks";
 
-const LEAD = 1; // beats before the line that the card pops
-const HOLD = 3.5; // beats into the line that it leaves
 
 /** t = beats since the line started */
 export const Card: React.FC<{ text: string; t: number }> = ({ text, t }) => {
   const { set } = useSet();
   if (t < -LEAD || t > HOLD + 0.5) return null;
-  const pop = popIn(t + LEAD, 0.5);
+  const pop = popIn(t + LEAD, 0.4);
   const out = 1 - smooth((t - HOLD) / 0.5);
   const size = Math.min(150, Math.floor(1500 / (text.length * 0.58)));
   return (

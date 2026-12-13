@@ -9,7 +9,7 @@ import { useSet } from "../SetContext";
 import { ACT_FOOT, outlineText, W } from "../stage";
 import type { SceneProps } from "./registry";
 import { TitleBanner } from "./TitleBanner";
-import { countMarks } from "./zoomMarks";
+import { COUNT_CAST, countMarks } from "./zoomMarks";
 
 const CAST_X = [560, 960, 1360];
 const CAST_H = 330;
@@ -40,7 +40,7 @@ export const Countdown: React.FC<SceneProps> = ({ shot, t }) => {
       {/* start line */}
       <div style={{ position: "absolute", left: 340, width: 1240, top: ACT_FOOT + 4, height: 16, borderRadius: 8, background: "repeating-linear-gradient(90deg, #FFFFFF 0 46px, rgba(255,255,255,0.25) 46px 92px)", opacity: smooth(t / 0.6) * (1 - smooth((t - M.go - 0.4) / 0.4)) }} />
 
-      {set.texts.introCast.map((u, k) => {
+      {COUNT_CAST.map((u, k) => {
         const x = CAST_X[k];
         const start = (0.6 + k * 0.3) * s;
         const tIn = t - start;
@@ -72,7 +72,7 @@ export const Countdown: React.FC<SceneProps> = ({ shot, t }) => {
         );
       })}
 
-      {["3", "2", "1"].map((n, k) => big(n, M.counts[k], letters[set.texts.introCast[k].charCodeAt(0) - 65].color, 0.6))}
+      {["3", "2", "1"].map((n, k) => big(n, M.counts[k], letters[COUNT_CAST[k].charCodeAt(0) - 65].color, 0.6))}
       {big("GO!", M.go, set.palette.goodbye, 0.6)}
     </>
   );

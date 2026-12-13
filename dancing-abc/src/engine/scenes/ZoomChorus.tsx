@@ -12,11 +12,10 @@ import { ACT_FOOT, W } from "../stage";
 import { rowHomes } from "./Chorus";
 import { GroupRow } from "./GroupRow";
 import type { SceneProps } from "./registry";
+import { CHORUS_MARKS } from "./zoomMarks";
 
-const DASH_AT = [0.3, 0.8]; // the two "zoom"s
-const DASH_T = 0.7; // beats a dash takes to cross the frame
+const { dash: DASH_AT, dashLen: DASH_T, pop: POP_AT, lead: LEAD } = CHORUS_MARKS;
 const DASH_H = 300;
-const POP_AT = [2.2, 2.5, 3.1]; // "A, B, C"
 const POP_X = [560, 960, 1360];
 const POP_H = 420;
 const POP_OUT = 3.75;
@@ -41,7 +40,6 @@ export const ZoomChorus: React.FC<SceneProps> = ({ shot, t }) => {
   if (n > 9 || n < 1) return <GroupRow shot={shot} t={t} />; // a full alphabet does not fit one row
   const c = (t * 16) / shot.beats; // beats on the 16-beat ruler
   const homes = rowHomes(n).map((h) => ({ ...h, y: ACT_FOOT }));
-  const lead = ids.slice(0, 3);
 
   return (
     <>
@@ -63,7 +61,7 @@ export const ZoomChorus: React.FC<SceneProps> = ({ shot, t }) => {
       })}
 
       {/* the first three pop up big, one on each name */}
-      {lead.map((i, k) => {
+      {LEAD.map((i, k) => {
         const tIn = c - POP_AT[k];
         const tOut = c - POP_OUT - k * 0.08;
         if (tIn < 0 || tOut > 0.6) return null;

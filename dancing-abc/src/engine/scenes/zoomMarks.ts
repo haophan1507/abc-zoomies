@@ -19,3 +19,20 @@ export const partyMarks = (shot: Pick<Shot, "beats" | "cues" | "goodbyeAt">) => 
   goodbye: shot.cues?.goodbye ?? shot.goodbyeAt ?? shot.beats * 0.4,
   zoom: shot.cues?.zoom ?? shot.beats - 1,
 });
+
+/** Who stands on the start line of the countdown: the song is about to sing "A, B, C". */
+export const COUNT_CAST = ["A", "B", "C"];
+
+/**
+ * Zoom chorus, on its 16-beat ruler: when the two dashes start (the two sung "zoom"s, a beat apart) and how long one takes,
+ * when the three big letters pop ("A, B, C"), and which letters those are: always A, B, C, since that is what is sung,
+ * whatever verse the dashes and the row are previewing.
+ */
+export const CHORUS_MARKS = { dash: [0.3, 1.3], dashLen: 0.7, pop: [2.2, 2.5, 3.1], lead: [0, 1, 2] };
+
+export const CARD_LEAD = 0.6; // beats before its line that a card pops in (the drum fill before a chorus)
+export const CARD_HOLD = 3.5; // beats into the line that it starts to leave
+
+/** the cards on screen at a beat: a card belongs to a line but shows from a little before it, so it is not tied to the active scenes */
+export const cardsAt = (shots: Shot[], beat: number): { id: string; text: string; t: number }[] =>
+  shots.flatMap((s) => (s.card && beat >= s.start - CARD_LEAD && beat <= s.start + CARD_HOLD + 0.5 ? [{ id: s.id, text: s.card, t: beat - s.start }] : []));
