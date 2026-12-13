@@ -17,7 +17,7 @@ import type { SceneProps } from "./registry";
 const FRIEND_DX = 450;
 const FRIEND_H = ACT_H * 0.55;
 const FRIEND_FOOT = ACT_FOOT - 26; // a step behind the lead
-const FRIEND_OPACITY = 0.6;
+const FRIEND_OPACITY = 0.85;
 
 /** A friend copies the lead's move, except that it never runs away: a runner's friends bounce instead. */
 const friendMove = (m: MoveDef): MoveDef => (m.kind === "run" ? { kind: "bounce" } : { ...m, prop: undefined });

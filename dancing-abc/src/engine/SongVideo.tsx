@@ -11,6 +11,7 @@ import { Strip, type StripPlan } from "./scenes/Strip";
 import { TitleBanner } from "./scenes/TitleBanner";
 import { makeSetCtx, SetContext } from "./SetContext";
 import type { Choreo } from "./song/choreo";
+import { placeAt } from "./song/places";
 import { firstDoneBeat, planShots } from "./song/plan";
 import { shotsAt } from "./song/plan";
 import type { SongMap } from "./song/types";
@@ -59,7 +60,7 @@ export const SongVideo: React.FC<{ set: SetDef; map: SongMap; choreo: Choreo } &
     <SetContext.Provider value={ctx}>
       <AbsoluteFill style={{ opacity: fadeEnd, backgroundColor: "#000" }}>
         <AbsoluteFill>
-          <Background beat={beat} color={colorAt(keys, beat)} />
+          <Background beat={beat} color={colorAt(keys, beat)} place={placeAt(map, beat)} />
           <Strip beat={beat} plan={strip} />
           {active.map(({ shot, t }) => {
             const Scene = sceneFor(shot);

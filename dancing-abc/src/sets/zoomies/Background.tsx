@@ -3,7 +3,10 @@
 // squiggles) and a gently waving floor. Everything is pale so the characters stay the brightest thing.
 import React from "react";
 import { AbsoluteFill, random } from "remotion";
+import type { PlaceNow } from "../../engine/song/places";
 import { mix } from "../../theme";
+import { Scenery } from "./Scenery";
+import { isPlace, type PlaceName } from "./sceneryColors";
 
 const W = 1920;
 const H = 1080;
@@ -57,8 +60,26 @@ const wavePath = (baseY: number, amp: number, phase: number) => {
   return `${d} L${W} ${H} Z`;
 };
 
-/** beat: timeline position; color: current stage color (already blended between letters) */
-export const Background: React.FC<{ beat: number; color: string }> = ({ beat, color }) => {
+/**
+ * beat: timeline position; color: current stage color (already blended between letters);
+ * place: where the song is, when its map says so: then the scenery of that place is drawn (cross-fading at a change).
+ */
+export const Background: React.FC<{ beat: number; color: string; place?: PlaceNow | null }> = ({ beat, color, place }) => {
+  if (place && isPlace(place.place)) {
+    const prev = place.prev && isPlace(place.prev.place) ? place.prev : null;
+    return (
+      <AbsoluteFill>
+        {prev && place.mix < 1 ? <Scenery place={prev.place as PlaceName} time={prev.time} beat={beat} color={color} /> : null}
+        <AbsoluteFill style={{ opacity: prev ? place.mix : 1 }}>
+          <Scenery place={place.place} time={place.time} beat={beat} color={color} />
+        </AbsoluteFill>
+      </AbsoluteFill>
+    );
+  }
+  return <Playroom beat={beat} color={color} />;
+};
+
+const Playroom: React.FC<{ beat: number; color: string }> = ({ beat, color }) => {
   const t = Math.max(0, beat);
   const top = mix(color, "#FFFFFF", 0.9);
   const low = mix(color, "#FFFFFF", 0.78);

@@ -1,6 +1,7 @@
 import type React from "react";
 import type { PoseName } from "./poses";
 import type { MoveDef } from "./moves";
+import type { PlaceNow } from "./song/places";
 import type { Cues } from "./timeline";
 import type { FontMetrics } from "./characters/fontMetrics";
 
@@ -37,7 +38,8 @@ export type SetDef = {
   font: { family: string };
   letters: LetterDef[];
   character: { kind: "sprite"; meta: SpriteMeta; fallback: GlyphStyle } | { kind: "glyph"; style: GlyphStyle } | { kind: "solid"; style: SolidStyle };
-  Background: React.FC<{ beat: number; color: string }>;
+  /** place = where the song is now (song maps that name places); a set that cannot draw it ignores it */
+  Background: React.FC<{ beat: number; color: string; place?: PlaceNow | null }>;
   palette: { ink: string; /** face color of glyph characters; defaults to ink (set it on dark-bodied sets) */ faceInk?: string; neutralStage: string; confetti: string[]; goodbye: string; outline: string };
   texts: { goodbye: string; introCast: [string, string, string] };
   music: { file: string | null; bpm: number; firstBeatSec: number };
