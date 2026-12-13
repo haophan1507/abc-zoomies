@@ -19,6 +19,12 @@ export type Shot = {
   hi?: number;
   text?: string;
   status?: "guess" | "edited";
+  /** named moments of the line, in beats from the shot start */
+  cues?: Record<string, number>;
+  /** short text shown as the shot starts */
+  card?: string;
+  /** letter shots: how many letter lines this letter had before this one (0 = its first) */
+  round?: number;
   /** first shot of a song with no room for an intro: the title rides on top of it */
   titleBanner?: boolean;
   /** beat (from start) the goodbye text pops */
@@ -39,7 +45,7 @@ const EPS = 1e-6;
 
 export const beatOf = (map: SongMap, sec: number) => ((sec - map.firstBeatSec) * map.bpm) / 60;
 export const secOf = (map: SongMap, beat: number) => map.firstBeatSec + (beat * 60) / map.bpm;
-export const songDurationFrames = (map: SongMap, fps: number) => Math.ceil((map.endSec + 0.5) * fps);
+export const songDurationFrames = (map: SongMap, fps: number) => Math.ceil((map.endSec + (map.tailSec ?? 0.5)) * fps);
 
 type Raw = { line: SongLine; start: number; end: number };
 
@@ -93,6 +99,8 @@ export const planShots = (map: SongMap, choreo: Choreo): Shot[] => {
       ids: [],
       calls: [],
       ...(r.line?.status ? { status: r.line.status } : {}),
+      ...(r.line?.cues ? { cues: Object.fromEntries(Object.entries(r.line.cues).map(([k, sec]) => [k, beatOf(map, sec) - r.start])) } : {}),
+      ...(r.line?.card ? { card: r.line.card } : {}),
       ...extra,
     });
   };
@@ -100,6 +108,19 @@ export const planShots = (map: SongMap, choreo: Choreo): Shot[] => {
   if (raw.length && raw[0].start >= MIN_INTRO - EPS) push("intro", { start: 0, end: raw[0].start, line: null }, {}, 0);
   let block: number[] = [];
   let lastLetterScene = "";
+  const rounds = new Array<number>(26).fill(0);
+  const groupMax = choreo.groupMax ?? MAX_GROUP_IDS;
+  /** letters of the letter lines right after line k, in sung order, up to the next line of another kind */
+  const upcoming = (k: number) => {
+    const out: number[] = [];
+    for (let j = k + 1; j < raw.length; j++) {
+      const l = raw[j].line;
+      if (l.kind !== "letter") break;
+      const i = idx(l.letter);
+      if (!out.includes(i)) out.push(i);
+    }
+    return out.slice(0, groupMax);
+  };
   raw.forEach((r, k) => {
     const { line } = r;
     if (line.kind === "recite") {
@@ -119,7 +140,7 @@ export const planShots = (map: SongMap, choreo: Choreo): Shot[] => {
       const age = (k: number) => used[i][k] ?? -names.length + ((k - i + 26 * names.length) % names.length);
       const order = names.map((_, k) => k).sort((x, y) => age(x) - age(y));
       const rot = order.find((k) => names.length === 1 || names[k] !== lastLetterScene) ?? order[0];
-      push("letter", r, { ids: [i], letter: i, word: line.word, hi: line.hi, text: line.text }, rot);
+      push("letter", r, { ids: [i], letter: i, word: line.word, hi: line.hi, text: line.text, round: rounds[i]++ }, rot);
       lastLetterScene = shots[shots.length - 1].scene;
       used[i][rot] = shots.length;
     } else if (k === raw.length - 1) {
@@ -127,7 +148,8 @@ export const planShots = (map: SongMap, choreo: Choreo): Shot[] => {
       const beats = r.end - r.start;
       push("finale", r, { ids: ALL, text: line.text, goodbyeAt: beats < LONG_FINALE ? beats * 0.4 : beats - 3.1 }, count.finale ?? 0);
     } else {
-      push("group", r, { ids: block.length ? block.slice(-MAX_GROUP_IDS) : ALL, text: line.text }, count.group ?? 0);
+      const ids = choreo.groupIds === "upcoming" ? upcoming(k) : block.slice(-groupMax);
+      push("group", r, { ids: ids.length ? ids : ALL, text: line.text }, count.group ?? 0);
       block = [];
     }
   });

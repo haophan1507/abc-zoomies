@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { CHOREOS, type Choreo } from "../src/engine/song/choreo";
-import { firstDoneBeat, planShots, secOf, shotsAt, validateSong } from "../src/engine/song/plan";
+import { firstDoneBeat, planShots, secOf, shotsAt, songDurationFrames, validateSong } from "../src/engine/song/plan";
+import { PAIRINGS } from "../src/songs/registry";
 import { songMapSchema, type SongLine, type SongMap } from "../src/engine/song/types";
 
 // 120 BPM, first beat at 0: one beat = 0.5 s
@@ -100,4 +101,40 @@ describe("song plan", () => {
   });
   test("firstDoneBeat: end of the first letter line of each letter", () =>
     expect(firstDoneBeat(planShots(mk([L(0, "A"), L(4, "A"), G(8)], 16), CHOREOS.classic))[0]).toBe(8));
+});
+
+describe("zoom additions: upcoming groups, cues, card, round, tail", () => {
+  const mk = (lines: SongLine[], extra: Partial<SongMap> = {}): SongMap => ({ audio: "", bpm: 60, firstBeatSec: 0, endSec: 60, lines, ...extra });
+  const L = (letter: string, start: number, extra = {}) => ({ kind: "letter" as const, letter, start, text: "", ...extra });
+  const G = (start: number, extra = {}) => ({ kind: "group" as const, start, text: "", ...extra });
+
+  test("upcoming: a group takes the letters sung after it, up to the next group", () => {
+    const s = planShots(mk([G(0), L("A", 8), L("B", 12), G(16), L("C", 24), G(28)]), { ...CHOREOS.classic, groupIds: "upcoming" });
+    expect(s.filter((x) => x.kind === "group").map((x) => x.ids)).toEqual([[0, 1], [2]]);
+  });
+  test("upcoming: a group with no letter line after it takes all 26", () => {
+    const s = planShots(mk([L("A", 0), G(4), G(12), L("B", 20)]), { ...CHOREOS.classic, groupIds: "upcoming" });
+    expect(s[1].ids).toHaveLength(26);
+  });
+  test("upcoming: groupMax keeps the first letters of a long verse", () => {
+    const s = planShots(mk([G(0), L("A", 8), L("B", 12), L("C", 16), G(20)]), { ...CHOREOS.classic, groupIds: "upcoming", groupMax: 2 });
+    expect(s[0].ids).toEqual([0, 1]);
+  });
+  test("sung stays the default", () => {
+    expect(planShots(mk([L("A", 0), G(4), L("B", 12)]), CHOREOS.classic)[1].ids).toEqual([0]);
+  });
+  test("cues become beats from the shot start; card and round ride along", () => {
+    const s = planShots(mk([G(0, { card: "One more time!" }), L("A", 8, { cues: { pose: 11 } }), L("A", 12), G(16)], { bpm: 120 }), CHOREOS.classic);
+    expect(s[0].card).toBe("One more time!");
+    expect(s[1].cues).toEqual({ pose: 6 });
+    expect([s[1].round, s[2].round]).toEqual([0, 1]);
+  });
+  test("tailSec sets the picture after the audio; 0.5 s without it", () => {
+    expect(songDurationFrames(mk([], { endSec: 10 }), 30)).toBe(315);
+    expect(songDurationFrames(mk([], { endSec: 10, tailSec: 2.5 }), 30)).toBe(375);
+  });
+  test("an old map plans exactly as before", () => {
+    const s = planShots(PAIRINGS[0].map, CHOREOS.mix);
+    expect(s.every((x) => x.cues === undefined && x.card === undefined)).toBe(true);
+  });
 });
