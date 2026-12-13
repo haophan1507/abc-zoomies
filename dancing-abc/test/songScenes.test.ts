@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { SCENES } from "../src/engine/scenes/registry";
 import { CHOREOS, type ShotKind } from "../src/engine/song/choreo";
-import { planShots, validateSong } from "../src/engine/song/plan";
+import { countMarks, partyMarks } from "../src/engine/scenes/zoomMarks";
+import { planShots, songDurationFrames, validateSong } from "../src/engine/song/plan";
 import { planStrip } from "../src/engine/song/strip";
 import { SETS } from "../src/sets/registry";
 import { PAIRINGS } from "../src/songs/registry";
@@ -70,5 +71,27 @@ describe("scene registry and pairings", () => {
     const plan = planStrip(planShots(PAIRINGS[0].map, CHOREOS.mix), CHOREOS.mix);
     expect(plan.again).toEqual([]);
     expect(plan.waves).toEqual([]);
+  });
+  test("the long song opens on a countdown and ends on one long finale that knows when to say goodbye and when to zoom", () => {
+    const p = PAIRINGS.find((x) => x.song === "zoomies-sing-it-x2")!;
+    const s = planShots(p.map, CHOREOS.zoom);
+    expect(s[0]).toMatchObject({ kind: "intro", scene: "countdown" });
+    expect(s[0].beats).toBeCloseTo(12, 1);
+    const f = s.at(-1)!;
+    expect(f).toMatchObject({ kind: "finale", scene: "zoomParty" });
+    expect(f.beats).toBeGreaterThan(36);
+    expect(f.cues!.goodbye).toBeCloseTo(28, 0);
+    expect(f.cues!.zoom).toBeCloseTo(36, 0);
+    expect(songDurationFrames(p.map, 30) / 30).toBeGreaterThan(p.map.endSec + 2.4);
+  });
+  test("countdown marks: 3, 2, 1 on the last beats, go just before the first line", () => {
+    expect(countMarks(12)).toEqual({ title: true, ready: 8, counts: [8.2, 9.2, 10.2], go: 11.2 });
+    expect(countMarks(5).title).toBe(false);
+    expect(countMarks(5).counts[0]).toBeGreaterThan(0);
+  });
+  test("party marks: the goodbye and the dash come from the line's cues, with fallbacks", () => {
+    expect(partyMarks({ beats: 37, cues: { goodbye: 28, zoom: 36 } })).toEqual({ goodbye: 28, zoom: 36 });
+    expect(partyMarks({ beats: 20, goodbyeAt: 9 })).toEqual({ goodbye: 9, zoom: 19 });
+    expect(partyMarks({ beats: 10 })).toEqual({ goodbye: 4, zoom: 9 });
   });
 });
