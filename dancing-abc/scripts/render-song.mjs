@@ -6,7 +6,7 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { expandSets, parseArgs, root, setIds, setInfos } from "./lib/song-args.mjs";
+import { choreoFor, expandSets, parseArgs, root, setIds, setInfos } from "./lib/song-args.mjs";
 import { renderGate } from "../src/songtools/check.ts";
 import { pickSet } from "../src/songtools/fit.ts";
 
@@ -53,7 +53,7 @@ for (const set of sets) {
   }
   if (sets.length > 1) console.log(`\n── bộ chữ "${set}" (${done.length + failed.length + skipped.length + 1}/${sets.length}) ──`);
   const propsFile = path.join(root, "out", `.props-${song}-${set}.json`);
-  fs.writeFileSync(propsFile, JSON.stringify({ map, set, choreo: a.opt("--choreo") ?? "mix", showCues: false }));
+  fs.writeFileSync(propsFile, JSON.stringify({ map, set, choreo: a.opt("--choreo") ?? choreoFor(song, set), showCues: false }));
   const r = spawnSync("npx", ["remotion", "render", "Song", out, `--props=${propsFile}`, ...extra], { cwd: root, stdio: "inherit" });
   fs.rmSync(propsFile, { force: true });
   // one set failing does not stop the others

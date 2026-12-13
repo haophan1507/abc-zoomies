@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 // @ts-expect-error plain .mjs helper shared by the scripts
-import { expandSets, parseArgs, songIdOf } from "../scripts/lib/song-args.mjs";
+import { choreoFor, expandSets, pairingRows, parseArgs, songIdOf } from "../scripts/lib/song-args.mjs";
+import { PAIRINGS } from "../src/songs/registry";
 
 const IDS = ["chalk", "neon", "sticker"];
 
@@ -23,5 +24,12 @@ describe("song script arguments", () => {
     expect(a.opt("--set")).toBe("neon");
     expect(a.flag("--draft")).toBe(true);
     expect(() => parseArgs(["a.mp3", "--set"], ["--set"])).toThrow(/--set/);
+  });
+  test("render picks the choreography of the pairing, else mix", () => {
+    expect(choreoFor("zoomies-sing-it-x2", "zoomies")).toBe("zoom");
+    expect(choreoFor("zoomies-song", "neon")).toBe("mix");
+    expect(choreoFor("no-such-song", "zoomies")).toBe("mix");
+    // the script reads the registry's source; it must see every pairing the app has
+    expect(pairingRows()).toEqual(PAIRINGS.map(({ song, set, choreo }) => ({ song, set, choreo })));
   });
 });

@@ -43,12 +43,13 @@ Bài thật sự không hát đủ 26 chữ thì thêm `--allow-missing`.
 **Kiểu hoạt cảnh và bộ biên đạo**
 | Loại câu | Kiểu có sẵn |
 |---|---|
-| `letter` | `drop` (rơi xuống), `slide` (chạy vào từ trái, chạy ra bên phải), `pop` (bật ra từ chùm sao) |
-| `group` | `row` (rơi thành hàng rồi nhảy), `wave` (chạy vào, làm sóng trái→phải) |
+| `intro` | `title` (tên bộ chữ và ba bạn nhảy ra), `countdown` (ba bạn đứng vạch xuất phát, số 3-2-1 rồi "GO!") |
+| `letter` | `drop` (rơi xuống), `slide` (chạy vào từ trái, chạy ra bên phải), `pop` (bật ra từ chùm sao); `actDrop`, `actRun`, `actPop` (nhân vật đứng giữa khung và diễn đúng động tác trong lời hát) |
+| `group` | `row` (rơi thành hàng rồi nhảy), `wave` (chạy vào, làm sóng trái→phải), `zoomChorus` (lao ngang hai lần, ba chữ đầu bật to, cả hàng chạy vào, vẫy rồi bật đi) |
 | `recite` | `rows` (mỗi chữ đáp xuống đúng lúc tên nó được hát) |
-| `finale` | `party` (cả 26 chữ, pháo giấy, lời chào) |
+| `finale` | `party` (cả 26 chữ, pháo giấy, lời chào), `zoomParty` (nhảy, làm sóng, chào đúng câu hát, rồi cả nhóm lao khỏi khung ở tiếng "Zoom!") |
 
-- Bộ biên đạo (`src/engine/song/choreo.ts`) liệt kê những kiểu một video được dùng: `classic` (chỉ kiểu cũ), `mix` (tất cả). Kiểu được xoay vòng cố định: hai chữ liền nhau không bao giờ cùng kiểu, chữ lặp lại (điệp khúc) mỗi lần một kiểu.
+- Bộ biên đạo (`src/engine/song/choreo.ts`) liệt kê những kiểu một video được dùng: `classic` (chỉ kiểu cũ), `mix` (các kiểu chung), `zoom` (bài hát có động tác theo lời: `countdown`, ba kiểu `act…`, `zoomChorus`, `zoomParty`; điệp khúc giới thiệu trước 8 chữ sắp hát; dải chữ trên cùng làm sóng ở điệp khúc và chữ hát lại thì nhún). Kiểu được xoay vòng cố định: hai chữ liền nhau không bao giờ cùng kiểu, chữ lặp lại (điệp khúc) mỗi lần một kiểu.
 - **Thêm kiểu mới:** viết một file cảnh trong `src/engine/scenes/` (nhận `{ shot, t }`), đăng ký một dòng trong `src/engine/scenes/registry.ts`, rồi thêm tên vào một bộ biên đạo. Test sẽ báo nếu quên một trong ba bước.
 
 Bài mẫu: `Song-zoomies-theme-sticker` (lời ở `../sets-src/songs/zoomies-theme/lyrics.txt` là lời dựng lại từ máy nghe, thay bằng lời thật rồi chạy lại với `--force`).
@@ -144,6 +145,42 @@ Dùng bộ chữ Zoomies (2D phẳng, thân chữ là con vật/đồ vật tron
 - Ảnh tư thế: `public/sets/zoomies/` (cắt bằng `node scripts/cut-set.mjs zoomies [chữ]` từ `../sets-src/zoomies/raw/zoomies_<chữ>.png` hoặc `zm_<chữ>.png`). Đủ 26 chữ; chữ nào chưa có ảnh sẽ tự hiện bản chữ tròn thay thế.
 - Muốn gắn nhạc: đổi `musicFile` thành `"zoomies-song.mp3"` (trong Studio hoặc `defaultZoomiesProps`).
 - Lệnh: `npm run render:zoomies:draft` (nháp) / `npm run render:zoomies` (1080p → `out/zoomies-abc.mp4`)
+
+## Video "Zoomies Sing It" (bản dài, ~3:27)
+Bài gốc dài 1:56 được nối thành một bài liền 3:25: hát hết lượt 1 đến hết đoạn Y–Z, quay lại điệp khúc đầu, hát lượt 2 đến hết. Lượt 2 lệch đúng 164 phách nên mọi thứ vẫn khớp nhịp.
+
+```bash
+npm run loop -- zoomies-sing-it                               # tạo public/songs/zoomies-sing-it-x2.mp3 và src/songs/zoomies-sing-it-x2.json
+npm run render:song -- zoomies-sing-it-x2 zoomies --draft     # bản nháp 960×540
+npm run render:song -- zoomies-sing-it-x2 zoomies             # bản 1080p
+node scripts/song-stills.mjs zoomies-sing-it-x2 zoomies zoom <thư mục> 20 b176.4   # xuất ảnh tại giây 20 và phách 176,4 để soát nhanh
+```
+
+- Sửa lời hay mốc giờ ở **bản gốc** `src/songs/zoomies-sing-it.json`, rồi chạy lại `npm run loop`. Không sửa tay file `-x2.json`: lệnh loop ghi đè nó.
+- Điểm cắt và điểm quay lại nằm trong `CUTS` của `scripts/loop-song.mjs` (cắt ở 95,09 s, quay lại 6,52 s, đệm 31 ms).
+- `render:song` tự lấy biên đạo của cặp ghép trong `src/songs/registry.ts` (ở đây là `zoom`); `--choreo <tên>` vẫn ghi đè được.
+
+| Giây (bản dài) | Đoạn | Nơi | Hình |
+|---|---|---|---|
+| 0 – 6,9 | Lời dạo "Ready, set… go!" | công viên, ngày | tên video, đếm 3-2-1, GO! |
+| 6,9 – 15,5 | Điệp khúc | công viên | A–H giới thiệu |
+| 15,5 – 32,8 | A–H | công viên | mỗi chữ 4 phách: tên chữ, từ, động tác |
+| 32,8 – 58,7 | Điệp khúc, I–P | rừng | |
+| 58,7 – 84,7 | Điệp khúc, Q–X | con phố | |
+| 84,7 – 95,5 | Y, Z | đồi sao | chậm, có đèn rọi |
+| 95,5 – 121,4 | "One more time!", điệp khúc, A–H lượt 2 | công viên, tối | hai bạn hát trước đó nhảy theo ở hai bên |
+| 121,4 – 147,3 | Điệp khúc, I–P lượt 2 | rừng, tối | |
+| 147,3 – 173,3 | Điệp khúc, Q–X lượt 2 | con phố, tối | |
+| 173,3 – 184,1 | Y, Z lượt 2 | đồi sao | |
+| 184,1 – 204,8 | Hai điệp khúc cuối, "Zoom!" | bữa tiệc | cả 26 chữ; "See you soon!" ở 199,2 s; lao đi ở 203,5 s; hình giữ thêm 2,5 s |
+
+**Trường mới của bản đồ bài hát** (đều không bắt buộc, bài cũ không cần):
+- `places`: `[{ "at": <giây>, "place": "park|jungle|road|stars|party", "time": "day|night" }]`. Nền đổi sang nơi đó (mờ dần trong 1 phách). Bộ chữ nào không vẽ được nơi đó thì giữ nền cũ. Bộ Zoomies vẽ ở `src/sets/zoomies/Scenery.tsx`, màu ở `sceneryColors.ts` (màu nền phải nhạt hơn nhân vật, có test giữ).
+- `cues` trong một câu: mốc giây cho cảnh của câu đó. Câu chữ cái: `act` (lúc bắt đầu động tác), `pose` (lúc đổi sang tư thế động tác, ví dụ chữ E giữ đến tiếng "crack" thứ ba). Câu kết: `goodbye` (lúc hiện lời chào), `zoom` (lúc cả nhóm lao đi).
+- `card`: dòng chữ bật lên khi câu đó bắt đầu ("One more time!").
+- `tailSec`: số giây hình còn giữ sau khi hết nhạc (mặc định 0,5).
+
+**Khai động tác cho một bộ chữ** (`move` trong `set.ts`, xem `src/sets/zoomies/set.ts`): mỗi chữ một `MoveDef` gồm `kind` (`reach` vươn, `bounce` nảy, `tuck` cuộn, `run` chạy, `shake` rung, `spin` xoay, `swing` đu, `stomp` giậm) và tuỳ chọn `dir` (hướng chạy: -1 trái, 1 phải), `pace`, `roll`, `hang`, `laps`, `prop` (`glint`, `dust`, `zz`, `wave`, `beep`). Ảnh không bao giờ bị lật: chữ nào trong ảnh nhìn sang trái thì cho chạy sang trái. Bộ chữ không khai `move` vẫn dùng được biên đạo `zoom`, nhân vật chỉ đứng nhún.
 
 ## Ảnh gốc đã xoá cho nhẹ
 Ảnh lưới gốc (`sets-src/zoomies/raw/`, `public/letters/raw/`) và ảnh xem thử đã được xoá sau khi cắt xong; video chỉ cần ảnh tư thế đã cắt. Muốn cắt lại thì lấy ảnh gốc từ git:
