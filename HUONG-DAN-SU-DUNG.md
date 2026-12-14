@@ -96,7 +96,7 @@ Nếu đang làm video mà tắt ứng dụng, việc đó dừng lại và ghi 
 
 ## 3. Làm một video từ đầu đến cuối
 
-Ứng dụng có ba trang, chọn ở thanh trên cùng: **Video** (bảng mọi video), **Hàng đợi** (các việc máy đang làm), **Cài đặt**.
+Ứng dụng có bốn trang, chọn ở thanh trên cùng: **Video** (bảng mọi video), **Hàng đợi** (các việc máy đang làm), **Claude** (hỏi Claude về ứng dụng), **Cài đặt**.
 
 ### Bước 1: Thêm bài hát
 

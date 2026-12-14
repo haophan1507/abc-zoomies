@@ -380,7 +380,7 @@ function ChatView({ id, claude }: { id: string; claude?: ClaudeState }) {
       return (
         <div className="p-6">
           <Problem
-            {...(gone ? { what: "Không tìm thấy cuộc trò chuyện này.", next: "Có thể nó vừa bị xoá. Mở một cuộc mới để hỏi." } : asProblem(error))}
+            {...(gone ? { what: "Không tìm thấy cuộc trò chuyện này.", next: "Có thể nó vừa bị xoá. Mở một cuộc trò chuyện mới để hỏi." } : asProblem(error))}
             action={
               <KitButton asChild variant="outline">
                 <a href="#/claude">Cuộc trò chuyện mới</a>
@@ -425,7 +425,7 @@ function ChatView({ id, claude }: { id: string; claude?: ClaudeState }) {
       {problem ? <Problem className="mx-5 mb-3" {...problem} /> : null}
       {chat.full ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border px-6 py-4">
-          <span className="min-w-60 flex-1">Cuộc trò chuyện này đã dài. Mở cuộc mới để hỏi tiếp.</span>
+          <span className="min-w-60 flex-1">Cuộc trò chuyện này đã dài. Mở cuộc trò chuyện mới để hỏi tiếp.</span>
           <KitButton asChild>
             <a href="#/claude">Cuộc trò chuyện mới</a>
           </KitButton>

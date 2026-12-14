@@ -1,7 +1,7 @@
 // The page frame: top bar, the "app has stopped" band, and routing by location.hash.
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Toaster, TooltipProvider } from "@/ui";
-import { isActive, useQueue, videoHash } from "./data";
+import { chatHash, isActive, useQueue, videoHash } from "./data";
 import type { ChatAbout, Job } from "./data";
 import { useConnected, useTopic } from "./live";
 import { notify } from "./notify";
@@ -159,6 +159,22 @@ function TopBar({ route }: { route: Route }) {
   );
 }
 
+// What a Claude job that ended says: it made no video. A chat's answer opens its chat, and is said only when that chat
+// is not in front of the person; the other kinds' answers show on the page that asked for them.
+function claudeNotice(j: Job): { title: string; body: string; hash?: string; quiet?: boolean } | null {
+  if (j.kind === "chat" && j.about) {
+    const hash = chatHash(j.about);
+    if (location.hash === hash && document.visibilityState === "visible" && document.hasFocus()) return null;
+    return j.state === "done"
+      ? { title: "Claude đã trả lời", body: j.title, hash, quiet: true }
+      : { title: "Claude không trả lời được", body: `${j.title}. Mở cuộc trò chuyện để hỏi lại.`, hash };
+  }
+  if (j.state === "failed") return { title: `Lỗi: ${j.title}`, body: j.problems[0] ?? "Mở hàng đợi để xem chuyện gì xảy ra.", hash: "#/queue" };
+  if (j.kind === "explain") return { title: `Xong: ${j.title}`, body: "Lời giải thích nằm dưới việc bị lỗi, trong Hàng đợi.", hash: "#/queue" };
+  if (j.kind === "words") return { title: `Xong: ${j.title}`, body: "Xem hình mới ở trang đã nhờ Claude vẽ." };
+  return { title: `Xong: ${j.title}`, body: "Claude đã làm xong. Kết quả hiện ở trang đã nhờ Claude." };
+}
+
 // A job that ends tells the person, whichever page is open. Each job once.
 function useJobNotices() {
   const told = useRef(new Set<string>());
@@ -166,7 +182,10 @@ function useJobNotices() {
     const j = data as Job | null;
     if (!j || told.current.has(j.id) || (j.state !== "done" && j.state !== "failed")) return;
     told.current.add(j.id);
-    if (j.state === "done") {
+    if (j.lane === "claude") {
+      const n = claudeNotice(j);
+      if (n) notify(n.title, n.body, n.hash, n.quiet);
+    } else if (j.state === "done") {
       const one = j.videoIds.length === 1 ? videoHash(j.videoIds[0]) : "#/";
       notify(`Xong: ${j.title}`, "Video đã sẵn sàng để xem.", one);
     } else {

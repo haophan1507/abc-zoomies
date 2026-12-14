@@ -281,7 +281,8 @@ export type ChatInfo = { id: string; title: string; updatedAt: number; turns: nu
 // full = the chat has had as many questions as one may (a new one is needed)
 export type Chat = ChatInfo & { messages: ChatMessage[]; full: boolean };
 // what the server says of the last Claude turn of chat `id` as it goes
-type ChatEvent = { id: string; at: number; delta?: string; step?: string; state?: ChatTurnState; problem?: ChatProblem };
+// (from = the length of the text before delta, index = the place of step: what the page already has is dropped)
+type ChatEvent = { id: string; at: number; delta?: string; from?: number; step?: string; index?: number; state?: ChatTurnState; problem?: ChatProblem };
 
 export const chatPath = (id: string) => `/api/chats/${encodeURIComponent(id)}`;
 export const chatHash = (id: string) => `#/claude/${encodeURIComponent(id)}`;
@@ -303,8 +304,18 @@ function applyChatEvent(chat: Chat, e: ChatEvent): Chat | null {
   // a new turn starting while the page still shows the previous one as ended
   if (!isTurnActive(last.state) && (e.delta !== undefined || e.step !== undefined || (e.state && isTurnActive(e.state)))) return null;
   const next = { ...last };
-  if (e.delta) next.text += e.delta;
-  if (e.step) next.steps = [...next.steps, e.step];
+  if (e.delta) {
+    // a delta the chat as read already holds (read while the event was on its way) adds only what it lacks; one
+    // after a gap reads the chat again
+    const from = e.from ?? next.text.length;
+    if (from > next.text.length) return null;
+    next.text += e.delta.slice(next.text.length - from);
+  }
+  if (e.step) {
+    const index = e.index ?? next.steps.length;
+    if (index > next.steps.length) return null;
+    if (index === next.steps.length) next.steps = [...next.steps, e.step];
+  }
   if (e.state) next.state = e.state;
   if (e.problem) next.problem = e.problem;
   const messages = chat.messages.slice();

@@ -8,10 +8,10 @@ export function askToNotify(): void {
   if (supported && Notification.permission === "default") void Notification.requestPermission();
 }
 
-// Shown only once the person has allowed it; a click brings the page forward at `hash`.
-export function notify(title: string, body: string, hash?: string): void {
+// Shown only once the person has allowed it; a click brings the page forward at `hash`. quiet: no sound.
+export function notify(title: string, body: string, hash?: string, quiet = false): void {
   if (!supported || Notification.permission !== "granted") return;
-  const n = new Notification(title, { body, lang: "vi" });
+  const n = new Notification(title, { body, lang: "vi", silent: quiet });
   n.onclick = () => {
     window.focus();
     if (hash) location.hash = hash;
