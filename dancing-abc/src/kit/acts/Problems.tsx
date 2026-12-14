@@ -1,9 +1,9 @@
-// A red banner over the video while the song map has mistakes (overlapping or too-short lines, a file that cannot be read).
-// It is drawn in renders too, on purpose: a video made from a broken map must not pass for a finished one.
+// A red banner over the video while its script has mistakes (a song map with overlapping or too-short lines, a file that cannot be read).
+// It is drawn in renders too, on purpose: a video made from a broken script must not pass for a finished one.
 import React from "react";
 import { AbsoluteFill } from "remotion";
 
-export const SongProblems: React.FC<{ title: string; problems: string[]; solid?: boolean }> = ({ title, problems, solid }) => {
+export const Problems: React.FC<{ title: string; problems: string[]; solid?: boolean }> = ({ title, problems, solid }) => {
   if (!problems.length) return null;
   return (
     <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", padding: 40, backgroundColor: solid ? "#3B0A0A" : undefined }}>

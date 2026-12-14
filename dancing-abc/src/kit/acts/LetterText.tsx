@@ -1,6 +1,6 @@
 // The words of a letter scene: glow behind the character, big "Aa", and the word card.
 import React from "react";
-import { lighten } from "../../theme";
+import { lighten } from "../theme";
 import { clamp01, popIn, smooth } from "../motion";
 import { useSet } from "../SetContext";
 import { CHAR_H, CHAR_X, FOOT_Y, outlineText, rgba } from "../stage";

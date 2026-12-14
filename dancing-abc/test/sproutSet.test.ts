@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { POSES } from "../src/engine/poses";
+import { POSES } from "../src/kit/poses";
 import { SETS } from "../src/sets/registry";
 import { LETTERS, poseOf } from "../src/sets/sprout/data";
 

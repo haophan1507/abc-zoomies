@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { colorAt, shotColorKeys } from "../src/engine/stageColor";
+import { shotColorKeys } from "../src/engine/stageColor";
+import { colorAt } from "../src/kit/stageColor";
 import { CHOREOS } from "../src/engine/song/choreo";
 import { planShots } from "../src/engine/song/plan";
 

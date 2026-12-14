@@ -1,6 +1,6 @@
 // The words of an "act" letter line: an "Aa" badge top left, and below the floor the word and the action being sung.
 import React from "react";
-import { lighten } from "../../theme";
+import { lighten } from "../theme";
 import { clamp01, popIn, smooth } from "../motion";
 import { useSet } from "../SetContext";
 import { ACT_FOOT, ACT_H, ACT_X, outlineText, rgba, W } from "../stage";

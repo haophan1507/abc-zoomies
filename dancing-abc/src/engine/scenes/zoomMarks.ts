@@ -1,4 +1,5 @@
 // Beats at which things happen in the countdown intro and the zoom-away finale. Pure.
+import { CARD_HOLD, CARD_LEAD } from "../../kit/acts/Card";
 import type { Shot } from "../song/plan";
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -29,9 +30,6 @@ export const COUNT_CAST = ["A", "B", "C"];
  * whatever verse the dashes and the row are previewing.
  */
 export const CHORUS_MARKS = { dash: [0.3, 1.3], dashLen: 0.7, pop: [2.2, 2.5, 3.1], lead: [0, 1, 2] };
-
-export const CARD_LEAD = 0.6; // beats before its line that a card pops in (the drum fill before a chorus)
-export const CARD_HOLD = 3.5; // beats into the line that it starts to leave
 
 /** the cards on screen at a beat: a card belongs to a line but shows from a little before it, so it is not tied to the active scenes */
 export const cardsAt = (shots: Shot[], beat: number): { id: string; text: string; t: number }[] =>

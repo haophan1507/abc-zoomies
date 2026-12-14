@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { moveAt, REST_MOVE, type MoveKind } from "../src/engine/moves";
-import { makeSetCtx } from "../src/engine/SetContext";
+import { moveAt, REST_MOVE, type MoveKind } from "../src/kit/moves";
+import { makeSetCtx } from "../src/kit/SetContext";
 import { SETS } from "../src/sets/registry";
 
 const KINDS: MoveKind[] = ["reach", "bounce", "tuck", "run", "shake", "spin", "swing", "stomp"];

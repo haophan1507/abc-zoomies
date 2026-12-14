@@ -1,5 +1,5 @@
 import { loadFont } from "@remotion/google-fonts/Baloo2";
-import type { SetDef } from "../../engine/types";
+import type { SetDef } from "../../kit/types";
 import { withColors } from "../basicWords";
 import { Background } from "./Background";
 

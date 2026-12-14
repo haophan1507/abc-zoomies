@@ -1,17 +1,17 @@
 // Letter line, "act" styles: the character stands centre stage, big, and acts out what its line sings
 // ("A, A, apple, reach up high"). Three entrances share one scene. On a repeat of the letter, two friends copy the move.
 import React from "react";
-import { Actor } from "../characters/Character";
-import { Puff } from "../fx/Puff";
-import { Sparkle } from "../fx/Sparkle";
-import { grow, SPARKLE_AT } from "../motion";
-import { moveAt, REST_MOVE, type MoveDef } from "../moves";
-import { poseAt } from "../poses";
-import { useSet } from "../SetContext";
-import { ACT_FOOT, ACT_H, ACT_X } from "../stage";
-import { actState, actTiming, followers, POP_AT, type Entrance } from "./actPlan";
-import { ActProp } from "./ActProps";
-import { ActText } from "./ActText";
+import { Actor } from "../../kit/characters/Character";
+import { Puff } from "../../kit/fx/Puff";
+import { Sparkle } from "../../kit/fx/Sparkle";
+import { grow, SPARKLE_AT } from "../../kit/motion";
+import { moveAt, REST_MOVE, type MoveDef } from "../../kit/moves";
+import { poseAt } from "../../kit/poses";
+import { useSet } from "../../kit/SetContext";
+import { ACT_FOOT, ACT_H, ACT_X } from "../../kit/stage";
+import { actState, actTiming, followers, POP_AT, type Entrance } from "../../kit/acts/actPlan";
+import { ActProp } from "../../kit/acts/ActProps";
+import { ActText } from "../../kit/acts/ActText";
 import type { SceneProps } from "./registry";
 
 const FRIEND_DX = 450;

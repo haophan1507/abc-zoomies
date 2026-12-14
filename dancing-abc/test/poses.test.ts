@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { poseAt, still, type Sched } from "../src/engine/poses";
+import { poseAt, still, type Sched } from "../src/kit/poses";
 
 const S: Sched = [
   [0, "stand"],

@@ -1,5 +1,5 @@
 // Pure motion helpers for the Zoomies letter characters (moved verbatim from ZoomiesABC.tsx).
-import { theme } from "../theme";
+import { theme } from "./theme";
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const smooth = (t: number) => {

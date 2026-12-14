@@ -42,6 +42,6 @@ export const SetContext = createContext<SetCtx | null>(null);
 
 export const useSet = (): SetCtx => {
   const ctx = useContext(SetContext);
-  if (!ctx) throw new Error("useSet() must be used inside <AlphabetVideo>");
+  if (!ctx) throw new Error("useSet() must be used inside a video (kit/Show)");
   return ctx;
 };

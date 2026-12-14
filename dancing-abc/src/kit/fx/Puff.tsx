@@ -1,6 +1,6 @@
 // Little dust puffs at the feet on landing.
 import React from "react";
-import { theme } from "../../theme";
+import { theme } from "../theme";
 
 /** t = beats since touchdown. */
 export const Puff: React.FC<{ x: number; y: number; t: number; spread: number }> = ({ x, y, t, spread }) => {

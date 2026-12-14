@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { FACE_MIN, measureAnchors, type Mask } from "../src/engine/characters/measureGlyph";
+import { FACE_MIN, measureAnchors, type Mask } from "../src/kit/characters/measureGlyph";
 
 const PX = 4;
 const blank = (): Mask => ({ w: 120 * PX, h: 100 * PX, px: PX, ox: -60, oy: 0, ink: new Uint8Array(120 * PX * 100 * PX) });

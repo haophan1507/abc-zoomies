@@ -1,6 +1,6 @@
 // Measures a catalog font into FontMetrics (browser only).
-import type { FontMetrics } from "../engine/characters/fontMetrics";
-import { measureAnchors } from "../engine/characters/measureGlyph";
+import type { FontMetrics } from "../kit/characters/fontMetrics";
+import { measureAnchors } from "../kit/characters/measureGlyph";
 import { FONT_CATALOG } from "./fontCatalog";
 import { capOf, maskFromFont, widthOf } from "./maskFromFont";
 

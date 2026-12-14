@@ -1,7 +1,7 @@
 import { loadFont as loadFredoka } from "@remotion/google-fonts/Fredoka";
 import { loadFont } from "@remotion/google-fonts/LuckiestGuy";
-import { FONT_METRICS } from "../../engine/characters/fonts";
-import type { SetDef } from "../../engine/types";
+import { FONT_METRICS } from "../../kit/characters/fonts";
+import type { SetDef } from "../../kit/types";
 import { withColors } from "../basicWords";
 import { Background } from "./Background";
 

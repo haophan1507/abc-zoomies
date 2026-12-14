@@ -1,15 +1,15 @@
 // Last line of the song, "zoom party" style: all 26 on stage under confetti, dancing, then a wave rolling along the rows;
 // the goodbye pops when its cue is sung, and on the last "Zoom!" everybody dashes out of the frame.
 import React from "react";
-import { Actor } from "../characters/Character";
-import { Confetti } from "../fx/Confetti";
-import { Puff } from "../fx/Puff";
-import { drop, DROP_TOTAL, FALL, idle, RUN_T, runOut, type Motion } from "../motion";
-import { still, type PoseName } from "../poses";
-import { useSet } from "../SetContext";
-import { W } from "../stage";
-import { DANCE } from "./danceOrder";
-import { finHomes, Goodbye, IDS } from "./Finale";
+import { Actor } from "../../kit/characters/Character";
+import { Confetti } from "../../kit/fx/Confetti";
+import { Puff } from "../../kit/fx/Puff";
+import { drop, DROP_TOTAL, FALL, idle, RUN_T, runOut, type Motion } from "../../kit/motion";
+import { still, type PoseName } from "../../kit/poses";
+import { useSet } from "../../kit/SetContext";
+import { W } from "../../kit/stage";
+import { DANCE } from "../../kit/acts/danceOrder";
+import { finHomes, Goodbye, IDS } from "../../kit/acts/Finale";
 import type { SceneProps } from "./registry";
 import { partyMarks } from "./zoomMarks";
 

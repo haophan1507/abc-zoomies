@@ -1,7 +1,7 @@
 import { loadFont } from "@remotion/google-fonts/Fredoka";
 import meta from "../../../public/sets/zoomies/meta.json";
-import type { MoveDef } from "../../engine/moves";
-import type { LetterDef, SetDef, SpriteMeta } from "../../engine/types";
+import type { MoveDef } from "../../kit/moves";
+import type { LetterDef, SetDef, SpriteMeta } from "../../kit/types";
 import { Background } from "./Background";
 
 const { fontFamily } = loadFont("normal", { weights: ["600", "700"], subsets: ["latin"] });

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { anchorsFor, type Anchors } from "../src/engine/characters/glyphAnchors";
-import { glyphBox } from "../src/engine/characters/glyphBodies";
-import type { GlyphStyle } from "../src/engine/types";
+import { anchorsFor, type Anchors } from "../src/kit/characters/glyphAnchors";
+import { glyphBox } from "../src/kit/characters/glyphBodies";
+import type { GlyphStyle } from "../src/kit/types";
 
 const LETTERS = Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i));
 const base: GlyphStyle = {
@@ -31,7 +31,7 @@ describe("glyph layout with font metrics", () => {
   const X: Anchors = { face: [3, 30, 0.8], arms: [-40, 48, 40, 50], hips: [-15, 15] };
 
   test("a wide letter is squeezed to fit and uses its measured anchors", async () => {
-    const { withOverrides } = await import("../src/engine/characters/fontMetrics");
+    const { withOverrides } = await import("../src/kit/characters/fontMetrics");
     const metrics = { family: "Wide", weight: 400, cap: 0.7, letters: { M: { w: 1.2, anchors: X } } };
     const style: GlyphStyle = { ...base, metrics: withOverrides(metrics, {}) };
     const box = glyphBox("M", style);
@@ -46,7 +46,7 @@ describe("glyph layout with font metrics", () => {
   });
 
   test("overrides replace only the fields given", async () => {
-    const { withOverrides } = await import("../src/engine/characters/fontMetrics");
+    const { withOverrides } = await import("../src/kit/characters/fontMetrics");
     const m = withOverrides({ family: "F", weight: 400, cap: 0.7, letters: { M: { w: 1, anchors: X } } }, { M: { face: [0, 20, 1] } });
     expect(m.letters.M.anchors).toEqual({ ...X, face: [0, 20, 1] });
     expect(m.letters.M.w).toBe(1);

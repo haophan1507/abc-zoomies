@@ -1,12 +1,12 @@
 // Top strip: the 26 letters, each turning into its little character once its bar is done.
 import React from "react";
-import { mix } from "../../theme";
-import { Character } from "../characters/Character";
-import { popIn, smooth, wobble } from "../motion";
-import { still } from "../poses";
-import { useSet } from "../SetContext";
+import { mix } from "../../kit/theme";
+import { Character } from "../../kit/characters/Character";
+import { popIn, smooth, wobble } from "../../kit/motion";
+import { still } from "../../kit/poses";
+import { useSet } from "../../kit/SetContext";
 import type { StripPlan } from "../song/strip";
-import { ICON_H, SLOT_W, slotX, STRIP_FOOT } from "../stage";
+import { ICON_H, SLOT_W, slotX, STRIP_FOOT } from "../../kit/stage";
 
 export type { StripPlan };
 

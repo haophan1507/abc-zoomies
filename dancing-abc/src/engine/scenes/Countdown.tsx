@@ -1,14 +1,14 @@
 // Intro, "countdown" style, for a spoken "Ready, set… three, two, one, go!": the title, three friends on a start line,
 // big numbers on the count, and on "go!" the three run off.
 import React from "react";
-import { Actor } from "../characters/Character";
-import { Puff } from "../fx/Puff";
-import { clamp01, drop, DROP_TOTAL, FALL, idle, popIn, runOut, smooth, type Motion } from "../motion";
-import { poseAt } from "../poses";
-import { useSet } from "../SetContext";
-import { ACT_FOOT, outlineText, W } from "../stage";
+import { Actor } from "../../kit/characters/Character";
+import { Puff } from "../../kit/fx/Puff";
+import { clamp01, drop, DROP_TOTAL, FALL, idle, popIn, runOut, smooth, type Motion } from "../../kit/motion";
+import { poseAt } from "../../kit/poses";
+import { useSet } from "../../kit/SetContext";
+import { ACT_FOOT, outlineText, W } from "../../kit/stage";
 import type { SceneProps } from "./registry";
-import { TitleBanner } from "./TitleBanner";
+import { TitleBanner } from "../../kit/acts/TitleBanner";
 import { COUNT_CAST, countMarks } from "./zoomMarks";
 
 const CAST_X = [560, 960, 1360];

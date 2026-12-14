@@ -1,11 +1,11 @@
 // Letter line, "slide" style: the letter runs in from the left, does its moves, and runs off to the right.
 import React from "react";
-import { Actor } from "../characters/Character";
-import { idle, runIn, runOut, RUN_T, smooth, type Motion } from "../motion";
-import { poseAt, type Sched } from "../poses";
-import { CHAR_H, CHAR_X, FOOT_Y, W } from "../stage";
-import { DANCE } from "./Chorus";
-import { LetterText } from "./LetterText";
+import { Actor } from "../../kit/characters/Character";
+import { idle, runIn, runOut, RUN_T, smooth, type Motion } from "../../kit/motion";
+import { poseAt, type Sched } from "../../kit/poses";
+import { CHAR_H, CHAR_X, FOOT_Y, W } from "../../kit/stage";
+import { DANCE } from "../../kit/acts/Chorus";
+import { LetterText } from "../../kit/acts/LetterText";
 import type { SceneProps } from "./registry";
 
 const LEAD = 0.5; // beats before the bar that the run begins

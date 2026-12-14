@@ -1,13 +1,13 @@
 // Letter line, "pop" style: the big "Aa" shows first, the character pops out of a burst of stars, and shrinks away.
 import React from "react";
-import { Actor } from "../characters/Character";
-import { Sparkle } from "../fx/Sparkle";
-import { grow, idle, smooth, type Motion } from "../motion";
-import { poseAt, type Sched } from "../poses";
-import { useSet } from "../SetContext";
-import { CHAR_H, CHAR_X, FOOT_Y } from "../stage";
-import { DANCE } from "./Chorus";
-import { LetterText } from "./LetterText";
+import { Actor } from "../../kit/characters/Character";
+import { Sparkle } from "../../kit/fx/Sparkle";
+import { grow, idle, smooth, type Motion } from "../../kit/motion";
+import { poseAt, type Sched } from "../../kit/poses";
+import { useSet } from "../../kit/SetContext";
+import { CHAR_H, CHAR_X, FOOT_Y } from "../../kit/stage";
+import { DANCE } from "../../kit/acts/Chorus";
+import { LetterText } from "../../kit/acts/LetterText";
 import type { SceneProps } from "./registry";
 
 const TEXT_LEAD = 0.3; // the "Aa" is this many beats ahead of the bar

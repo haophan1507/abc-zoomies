@@ -1,7 +1,7 @@
 // Group line, "row" style: the letters just sung drop in as a row, dance, and spring away.
 import React from "react";
-import { Group, LetterRow, rowHomes } from "./Chorus";
-import { finHomes } from "./Finale";
+import { Group, LetterRow, rowHomes } from "../../kit/acts/Chorus";
+import { finHomes } from "../../kit/acts/Finale";
 import type { SceneProps } from "./registry";
 
 export const GroupRow: React.FC<SceneProps> = ({ shot, t }) => {

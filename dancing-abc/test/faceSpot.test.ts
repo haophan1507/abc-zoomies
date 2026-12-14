@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { EYE_X, faceSpot, MOUTH_Y } from "../src/engine/solid/faceSpot";
-import { buildPuffMesh, distAt, type Contours, type Pt } from "../src/engine/solid/puffMesh";
+import { EYE_X, faceSpot, MOUTH_Y } from "../src/kit/solid/faceSpot";
+import { buildPuffMesh, distAt, type Contours, type Pt } from "../src/kit/solid/puffMesh";
 
 const O = { cell: 1, R: 10, T: 8 };
 const poly = (...p: Pt[]): Contours => [p];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { highlightIndex, wordFontSize } from "../src/engine/word";
+import { highlightIndex, wordFontSize } from "../src/kit/word";
 
 describe("word helpers", () => {
   it("highlightIndex", () => {

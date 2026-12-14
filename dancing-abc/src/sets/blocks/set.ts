@@ -1,6 +1,6 @@
 import { loadFont as loadLilita } from "@remotion/google-fonts/LilitaOne";
 import { loadFont as loadFredoka } from "@remotion/google-fonts/Fredoka";
-import type { SetDef } from "../../engine/types";
+import type { SetDef } from "../../kit/types";
 import { withColors } from "../basicWords";
 import { Background } from "./Background";
 

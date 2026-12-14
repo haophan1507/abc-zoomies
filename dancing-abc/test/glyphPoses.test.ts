@@ -1,9 +1,9 @@
 import { describe, expect, test } from "vitest";
-import { anchorsFor } from "../src/engine/characters/glyphAnchors";
-import { lerpRig, rigFor } from "../src/engine/characters/glyphPoses";
-import { PIXEL_FONT } from "../src/engine/characters/pixelFont";
-import { POSES } from "../src/engine/poses";
-import type { GlyphStyle } from "../src/engine/types";
+import { anchorsFor } from "../src/kit/characters/glyphAnchors";
+import { lerpRig, rigFor } from "../src/kit/characters/glyphPoses";
+import { PIXEL_FONT } from "../src/kit/characters/pixelFont";
+import { POSES } from "../src/kit/poses";
+import type { GlyphStyle } from "../src/kit/types";
 
 describe("glyph poses", () => {
   test("every pose has its own rig", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { actState, actTiming, followers, type Entrance } from "../src/engine/scenes/actPlan";
+import { actState, actTiming, followers, type Entrance } from "../src/kit/acts/actPlan";
 import { zoomies } from "../src/sets/zoomies/set";
 
 const near = (v: number) => expect.closeTo(v, 5);

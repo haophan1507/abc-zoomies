@@ -1,9 +1,9 @@
 // Song map: what is sung when. Times are seconds into the audio file; the engine converts to beats.
 import { z } from "zod";
 
-export type TimeOfDay = "day" | "night";
-/** where the song is from second `at` on; the letter set's backdrop decides what a place looks like */
-export type PlaceMark = { at: number; place: string; time?: TimeOfDay };
+import type { PlaceMark, TimeOfDay } from "../../kit/places";
+
+export type { PlaceMark, TimeOfDay };
 /** cues = named moments inside the line (seconds into the audio); card = a short text shown as the line starts */
 export type LineBase = { start: number; status?: "guess" | "edited"; scene?: string; cues?: Record<string, number>; card?: string };
 /** the alphabet recited in a row; `at` = second each letter name is sung */

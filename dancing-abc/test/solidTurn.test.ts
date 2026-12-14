@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import type { Look } from "../src/engine/poses";
-import { turnFor } from "../src/engine/solid/turn";
+import type { Look } from "../src/kit/poses";
+import { turnFor } from "../src/kit/solid/turn";
 
 const spin = (since?: number): Look => ({ pose: "spin", prev: "stand", fade: 1, since });
 

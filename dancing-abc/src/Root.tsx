@@ -1,6 +1,6 @@
 import { Composition } from "remotion";
 import { SETS } from "./sets/registry";
-import { SongProblems } from "./engine/scenes/SongProblems";
+import { Problems } from "./kit/acts/Problems";
 import { SongVideo, songVideoSchema, type SongVideoProps } from "./engine/SongVideo";
 import { CHOREOS } from "./engine/song/choreo";
 import { songDurationFrames } from "./engine/song/plan";
@@ -48,7 +48,7 @@ export const RemotionRoot: React.FC = () => {
           <Composition
             key={`${p.song}-${p.set}`}
             id={`Song-${p.song}-${p.set}`}
-            component={() => <SongProblems solid title="Không đọc được bản đồ bài hát:" problems={[problem]} />}
+            component={() => <Problems solid title="Không đọc được bản đồ bài hát:" problems={[problem]} />}
             durationInFrames={FPS * 4}
             fps={FPS}
             width={1920}

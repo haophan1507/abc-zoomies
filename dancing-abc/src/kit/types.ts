@@ -1,7 +1,7 @@
 import type React from "react";
 import type { PoseName } from "./poses";
 import type { MoveDef } from "./moves";
-import type { PlaceNow } from "./song/places";
+import type { PlaceNow } from "./places";
 import type { FontMetrics } from "./characters/fontMetrics";
 
 /** move = how the letter acts out its lyric (sets without it just dance) */

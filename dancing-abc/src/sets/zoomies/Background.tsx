@@ -3,8 +3,8 @@
 // squiggles) and a gently waving floor. Everything is pale so the characters stay the brightest thing.
 import React from "react";
 import { AbsoluteFill, random } from "remotion";
-import type { PlaceNow } from "../../engine/song/places";
-import { mix } from "../../theme";
+import type { PlaceNow } from "../../kit/places";
+import { mix } from "../../kit/theme";
 import { Scenery } from "./Scenery";
 import { isPlace, type PlaceName } from "./sceneryColors";
 

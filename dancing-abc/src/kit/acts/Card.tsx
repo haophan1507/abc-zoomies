@@ -3,7 +3,13 @@ import React from "react";
 import { clamp01, popIn, smooth } from "../motion";
 import { useSet } from "../SetContext";
 import { outlineText, W } from "../stage";
-import { CARD_HOLD as HOLD, CARD_LEAD as LEAD } from "./zoomMarks";
+
+/** beats before its moment that a card pops in (the drum fill before a chorus) */
+export const CARD_LEAD = 0.6;
+/** beats after its moment that it starts to leave */
+export const CARD_HOLD = 3.5;
+const LEAD = CARD_LEAD;
+const HOLD = CARD_HOLD;
 
 
 /** t = beats since the line started */

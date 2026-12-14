@@ -3,9 +3,9 @@
 // Everything is drawn pale (see sceneryColors.ts): the characters stay the brightest thing on screen.
 import React from "react";
 import { AbsoluteFill, random } from "remotion";
-import { ACT_FOOT, ACT_X, H, W } from "../../engine/stage";
-import type { TimeOfDay } from "../../engine/song/types";
-import { mix } from "../../theme";
+import { ACT_FOOT, ACT_X, H, W } from "../../kit/stage";
+import type { TimeOfDay } from "../../kit/places";
+import { mix } from "../../kit/theme";
 import { sceneryColors, type PlaceName, type SceneryColors } from "./sceneryColors";
 
 const GROUND = ACT_FOOT + 22;

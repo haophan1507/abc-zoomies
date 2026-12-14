@@ -1,11 +1,11 @@
 // Contact sheet: all 26 characters standing, with their words. For a set (setId) or a catalog font (fontId).
 import React, { useState } from "react";
 import { AbsoluteFill, continueRender, delayRender } from "remotion";
-import { Character } from "../engine/characters/Character";
-import { FONT_METRICS } from "../engine/characters/fonts";
-import { still } from "../engine/poses";
-import { makeSetCtx, SetContext } from "../engine/SetContext";
-import type { GlyphStyle, SetDef } from "../engine/types";
+import { Character } from "../kit/characters/Character";
+import { FONT_METRICS } from "../kit/characters/fonts";
+import { still } from "../kit/poses";
+import { makeSetCtx, SetContext } from "../kit/SetContext";
+import type { GlyphStyle, SetDef } from "../kit/types";
 import { jelly } from "../sets/jelly/set";
 import { SETS } from "../sets/registry";
 import { FONT_CATALOG } from "./fontCatalog";

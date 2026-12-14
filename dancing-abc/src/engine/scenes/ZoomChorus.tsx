@@ -3,13 +3,13 @@
 // stands while the strip above waves A to Z, then waves at the viewer and springs away.
 // Marks are written for a 16-beat chorus and stretch with the length of the line.
 import React from "react";
-import { Actor } from "../characters/Character";
-import { Sparkle } from "../fx/Sparkle";
-import { grow, idle, leave, REST, RUN_T, runIn, smooth, SPARKLE_AT, type Motion } from "../motion";
-import { still } from "../poses";
-import { useSet } from "../SetContext";
-import { ACT_FOOT, W } from "../stage";
-import { rowHomes } from "./Chorus";
+import { Actor } from "../../kit/characters/Character";
+import { Sparkle } from "../../kit/fx/Sparkle";
+import { grow, idle, leave, REST, RUN_T, runIn, smooth, SPARKLE_AT, type Motion } from "../../kit/motion";
+import { still } from "../../kit/poses";
+import { useSet } from "../../kit/SetContext";
+import { ACT_FOOT, W } from "../../kit/stage";
+import { rowHomes } from "../../kit/acts/Chorus";
 import { GroupRow } from "./GroupRow";
 import type { SceneProps } from "./registry";
 import { CHORUS_MARKS } from "./zoomMarks";

@@ -1,11 +1,11 @@
 // Group line, "wave" style: the row runs in from the left, a wave rolls along it again and again, and it runs off to the right.
 import React from "react";
-import { Actor } from "../characters/Character";
-import { idle, runIn, runOut, RUN_T, type Motion } from "../motion";
-import { still } from "../poses";
-import { useSet } from "../SetContext";
-import { W } from "../stage";
-import { LetterRow, rowHomes } from "./Chorus";
+import { Actor } from "../../kit/characters/Character";
+import { idle, runIn, runOut, RUN_T, type Motion } from "../../kit/motion";
+import { still } from "../../kit/poses";
+import { useSet } from "../../kit/SetContext";
+import { W } from "../../kit/stage";
+import { LetterRow, rowHomes } from "../../kit/acts/Chorus";
 import { GroupRow } from "./GroupRow";
 import type { SceneProps } from "./registry";
 

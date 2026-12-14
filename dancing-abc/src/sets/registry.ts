@@ -1,4 +1,4 @@
-import type { SetDef } from "../engine/types";
+import type { SetDef } from "../kit/types";
 import { balloon } from "./balloon/set";
 import { blocks } from "./blocks/set";
 import { bubble } from "./bubble/set";

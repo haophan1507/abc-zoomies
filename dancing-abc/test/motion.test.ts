@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { DROP_TOTAL, FALL, LEAVE_T, REST, RUN_T, SPARKLE_AT, drop, grow, idle, leave, runIn, runOut } from "../src/engine/motion";
-import { POSES, XF, poseAt, still } from "../src/engine/poses";
+import { DROP_TOTAL, FALL, LEAVE_T, REST, RUN_T, SPARKLE_AT, drop, grow, idle, leave, runIn, runOut } from "../src/kit/motion";
+import { POSES, XF, poseAt, still } from "../src/kit/poses";
 
 describe("motion helpers", () => {
   test("drop starts at full fall height and lands on the floor", () => {

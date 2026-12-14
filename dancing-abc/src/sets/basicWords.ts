@@ -1,5 +1,5 @@
 // The 26 toddler first-words and action lines shared by the code-drawn sets. Each set supplies its own colors.
-import type { LetterDef } from "../engine/types";
+import type { LetterDef } from "../kit/types";
 
 export const basicWords: Omit<LetterDef, "color">[] = [
   { word: "apple", action: "reach up high!" },

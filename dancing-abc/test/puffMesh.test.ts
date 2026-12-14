@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { buildPuffMesh, heightAt, puffHeight, windingAt, type Contours, type Pt } from "../src/engine/solid/puffMesh";
+import { buildPuffMesh, heightAt, puffHeight, windingAt, type Contours, type Pt } from "../src/kit/solid/puffMesh";
 
 const rect = (x0: number, y0: number, x1: number, y1: number, ccw = true): Pt[] =>
   ccw

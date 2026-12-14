@@ -1,10 +1,10 @@
 // Sprout ABC on the shared engine: the original Gemini pose images (public/letters/actions) with the
 // Sprout words and colors. Sprout has no "lean"/"action" poses, so its blink and wink take those roles.
 import { loadFont } from "@remotion/google-fonts/Fredoka";
-import type { PoseName } from "../../engine/poses";
-import type { LetterDef, SetDef, SpriteMeta } from "../../engine/types";
+import type { PoseName } from "../../kit/poses";
+import type { LetterDef, SetDef, SpriteMeta } from "../../kit/types";
 import { LETTERS, poseOf } from "./data";
-import { theme } from "../../theme";
+import { theme } from "../../kit/theme";
 import { Background } from "./Background";
 
 const { fontFamily } = loadFont("normal", { weights: ["600", "700"], subsets: ["latin"] });

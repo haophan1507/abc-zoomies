@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { CHOREOS, type Choreo } from "../engine/song/choreo";
 import { songMapSchema, type SongMap } from "../engine/song/types";
-import type { SetDef } from "../engine/types";
+import type { SetDef } from "../kit/types";
 import { SETS } from "../sets/registry";
 
 export const anySongSchema = z.object({

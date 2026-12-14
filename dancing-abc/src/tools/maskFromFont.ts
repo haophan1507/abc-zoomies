@@ -1,5 +1,5 @@
 // Renders a letter the way GlyphBody's <text> does and reads it back as an ink mask (browser only).
-import type { Mask } from "../engine/characters/measureGlyph";
+import type { Mask } from "../kit/characters/measureGlyph";
 
 const GLYPH_TOP = 6;
 const BASELINE = 84;

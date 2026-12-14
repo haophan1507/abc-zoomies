@@ -1,9 +1,9 @@
 // Last line of the song: all 26 on stage, confetti and the set's goodbye.
 import React from "react";
-import { Confetti } from "../fx/Confetti";
-import { useSet } from "../SetContext";
-import { Group } from "./Chorus";
-import { Finale, finHomes, Goodbye, IDS } from "./Finale";
+import { Confetti } from "../../kit/fx/Confetti";
+import { useSet } from "../../kit/SetContext";
+import { Group } from "../../kit/acts/Chorus";
+import { Finale, finHomes, Goodbye, IDS } from "../../kit/acts/Finale";
 import type { SceneProps } from "./registry";
 
 /** below this many beats there is no room for the roll call and the exit of the full finale */

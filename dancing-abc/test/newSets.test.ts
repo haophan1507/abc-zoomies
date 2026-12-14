@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { FONT_METRICS } from "../src/engine/characters/fonts";
+import { FONT_METRICS } from "../src/kit/characters/fonts";
 import { SETS } from "../src/sets/registry";
 
 const NEW: [string, string, string][] = [

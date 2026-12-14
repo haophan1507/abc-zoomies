@@ -3,15 +3,15 @@ import React, { useMemo } from "react";
 import { AbsoluteFill, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Audio } from "@remotion/media";
 import { z } from "zod";
-import { Goodbye } from "./scenes/Finale";
+import { Goodbye } from "../kit/acts/Finale";
 import { sceneFor } from "./scenes/registry";
 import { SongOverlay } from "./scenes/SongOverlay";
-import { SongProblems } from "./scenes/SongProblems";
-import { Card } from "./scenes/Card";
+import { Problems } from "../kit/acts/Problems";
+import { Card } from "../kit/acts/Card";
 import { cardsAt } from "./scenes/zoomMarks";
 import { Strip } from "./scenes/Strip";
-import { TitleBanner } from "./scenes/TitleBanner";
-import { makeSetCtx, SetContext } from "./SetContext";
+import { TitleBanner } from "../kit/acts/TitleBanner";
+import { makeSetCtx, SetContext } from "../kit/SetContext";
 import type { Choreo } from "./song/choreo";
 import { placeAt } from "./song/places";
 import { planShots } from "./song/plan";
@@ -19,8 +19,9 @@ import { planStrip } from "./song/strip";
 import { shotsAt } from "./song/plan";
 import type { SongMap } from "./song/types";
 import { songProblems } from "../songtools/check";
-import { colorAt, shotColorKeys } from "./stageColor";
-import type { SetDef } from "./types";
+import { colorAt } from "../kit/stageColor";
+import { shotColorKeys } from "./stageColor";
+import type { SetDef } from "../kit/types";
 
 export const songVideoSchema = z.object({
   /** Studio only: show the song line that is playing (guessed lines in red) */
@@ -64,7 +65,7 @@ export const SongVideo: React.FC<{ set: SetDef; map: SongMap; choreo: Choreo } &
           {banner ? <TitleBanner b={beat - Math.min(0, banner.start) + 0.5} hold={Math.max(8, (3 * map.bpm) / 60)} /> : null}
           {farewell ? <Goodbye t={beat - farewell.start - (farewell.goodbyeAt ?? 0)} c={beat} top={30} size={120} oneLine /> : null}
           {showCues ? <SongOverlay active={active} beat={beat} sec={sec} /> : null}
-          <SongProblems title="Bản đồ bài hát có lỗi, sửa trong file .json rồi lưu lại:" problems={problems} />
+          <Problems title="Bản đồ bài hát có lỗi, sửa trong file .json rồi lưu lại:" problems={problems} />
         </AbsoluteFill>
         {map.audio ? <Audio src={staticFile(map.audio)} volume={fadeEnd} /> : null}
       </AbsoluteFill>

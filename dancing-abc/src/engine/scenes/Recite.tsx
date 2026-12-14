@@ -1,14 +1,14 @@
 // Recital ("A, B, C … Z"): each letter lands on the stage as its name is sung, then all 26 dance.
 import React from "react";
-import { Actor } from "../characters/Character";
-import { Puff } from "../fx/Puff";
-import { Sparkle } from "../fx/Sparkle";
-import { clamp01, drop, DROP_TOTAL, FALL, idle, leave, popIn, smooth, SPARKLE_AT, type Motion } from "../motion";
-import { poseAt, type Sched } from "../poses";
-import { useSet } from "../SetContext";
-import { outlineText, slotX } from "../stage";
-import { DANCE } from "./Chorus";
-import { finHomes } from "./Finale";
+import { Actor } from "../../kit/characters/Character";
+import { Puff } from "../../kit/fx/Puff";
+import { Sparkle } from "../../kit/fx/Sparkle";
+import { clamp01, drop, DROP_TOTAL, FALL, idle, leave, popIn, smooth, SPARKLE_AT, type Motion } from "../../kit/motion";
+import { poseAt, type Sched } from "../../kit/poses";
+import { useSet } from "../../kit/SetContext";
+import { outlineText, slotX } from "../../kit/stage";
+import { DANCE } from "../../kit/acts/Chorus";
+import { finHomes } from "../../kit/acts/Finale";
 import type { SceneProps } from "./registry";
 
 export const Recite: React.FC<SceneProps> = ({ shot, t: c }) => {

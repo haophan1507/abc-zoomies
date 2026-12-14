@@ -1,7 +1,7 @@
 // The places the Zoomies backdrop can draw, and their colours by time of day. Plain data (no React).
 // Every colour here is paler than the palest character, so the characters stay the brightest thing on screen
 // (test/scenery.test.ts holds that line). `light` is the one small glowing accent of a place.
-import type { TimeOfDay } from "../../engine/song/types";
+import type { TimeOfDay } from "../../kit/places";
 import { PLACES } from "./places";
 
 export { PLACES };

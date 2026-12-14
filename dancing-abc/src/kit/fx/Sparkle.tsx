@@ -1,6 +1,6 @@
 // Stars bursting outward when a character springs away.
 import React from "react";
-import { theme } from "../../theme";
+import { theme } from "../theme";
 
 const starD = (() => {
   const pts: string[] = [];

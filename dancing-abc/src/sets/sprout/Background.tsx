@@ -2,7 +2,7 @@
 // warm stage floor. Same look as components/Background, but driven by the engine's beat prop.
 import React from "react";
 import { AbsoluteFill, random } from "remotion";
-import { theme } from "../../theme";
+import { theme } from "../../kit/theme";
 
 const W = 1920;
 const H = 1080;
