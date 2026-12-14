@@ -54,6 +54,7 @@ const PUBLISH_MS = 250;
 const ETA_WINDOW_MS = 20_000;
 // a part file untouched this long belongs to no running render
 const STALE_PART_MS = 60_000;
+const OLD_BUNDLE_MS = 24 * 60 * 60_000;
 
 // A render's share of its part of the job: one bundle for every set, then each set's frames and encode.
 const BUNDLE = 0.1;
@@ -181,6 +182,28 @@ function removeParts(test: (mtimeMs: number) => boolean): void {
 // At start-up: only parts nobody has written to for a while. A render started from the command
 // line may be writing a fresher one right now; if it was abandoned, the next start removes it.
 const removeStaleParts = () => removeParts((mtime) => Date.now() - mtime > STALE_PART_MS);
+
+// Remotion's render bundles in the system's temporary folder that no render removed (the window was
+// closed in the middle of one, or a virus scan held it): only those a day old, so none a render
+// running now still uses. Nothing else, and nothing outside that folder.
+function removeOldBundles(): void {
+  const tmp = os.tmpdir();
+  let names: string[] = [];
+  try {
+    names = fs.readdirSync(tmp).filter((n) => n.startsWith("remotion-webpack-bundle-"));
+  } catch {
+    return;
+  }
+  for (const name of names) {
+    const dir = path.join(tmp, name);
+    try {
+      const st = fs.lstatSync(dir);
+      if (st.isDirectory() && Date.now() - st.mtimeMs > OLD_BUNDLE_MS) fs.rmSync(dir, { recursive: true, force: true });
+    } catch {
+      // held, or not ours to remove: left
+    }
+  }
+}
 
 // After a tree was killed on Windows, where a script gets no chance to clean up after itself: what
 // it said it may leave half-written. A `temp` path is a file, or the start of the names of files in
@@ -517,6 +540,7 @@ for (const job of jobs) {
 }
 for (const lane of LANES) if (jobs.some((j) => j.lane === lane && j.state === "waiting")) paused.add(lane);
 removeStaleParts();
+removeOldBundles();
 save();
 
 // The server stopping: running jobs are interrupted and their processes stopped, none left rendering.

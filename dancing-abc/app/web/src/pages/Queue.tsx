@@ -81,6 +81,8 @@ export function JobCard({ job }: { job: Job }) {
           )}
         </div>
       ) : null}
+      {/* a job that ended well may still have something to say (where its file went) */}
+      {job.state === "done" ? job.problems.map((p, i) => <p key={i} className="job-note">{p}</p>) : null}
       {job.state === "interrupted" ? (
         <p className="job-note">Ứng dụng đã tắt khi việc này đang chạy, nên việc dừng lại. Bấm "Chạy lại" để làm lại từ đầu.</p>
       ) : null}

@@ -34,10 +34,20 @@ const removePart = (part) => {
     }
   }
 };
+// the bundle folder lies in the system's temporary folder: one a virus scan still holds (Windows) is
+// left there, and the app removes it once it is a day old
+const removeBundle = () => {
+  try {
+    if (bundleDir) retryHeld(() => fs.rmSync(bundleDir, { recursive: true, force: true }));
+  } catch {
+    // still held
+  }
+  bundleDir = null;
+};
 const onSignal = (signal) => {
   active?.cancel();
   if (active) removePart(active.part);
-  if (bundleDir) fs.rmSync(bundleDir, { recursive: true, force: true });
+  removeBundle();
   if (!jsonMode && process.stdout.isTTY) process.stdout.write("\n");
   // Remotion closes its Chrome on exit
   process.exit(signal === "SIGINT" ? 130 : 143);
@@ -145,9 +155,32 @@ const progress = (pct, frame, frames) => {
 fs.mkdirSync(path.join(root, "out"), { recursive: true });
 const outOf = (set) => `out/${cli.id}-${scriptId}-${set}${draft ? "-draft" : ""}.mp4`;
 const skipped = a.flag("--new-only") ? sets.filter((set) => fs.existsSync(path.join(root, outOf(set)))).map(outOf) : [];
-const todo = sets.filter((set) => !skipped.includes(outOf(set)));
 const done = [];
 const failed = [];
+// Windows: an old video open in a player cannot be replaced. Found out now, not after a render that
+// may take an hour: the old video is moved aside and back.
+const HELD_OLD = "Không thay được video cũ bằng video mới vì video cũ đang được mở ở một chương trình khác. Đóng chương trình đó (hoặc rời trang đang phát video) rồi bấm làm lại.";
+const replaceable = (out) => {
+  const file = path.join(root, out);
+  if (!fs.existsSync(file)) return true;
+  const aside = `${file}.${process.pid}.check`;
+  try {
+    retryHeld(() => fs.renameSync(file, aside));
+  } catch (e) {
+    if (!isHeld(e)) throw e;
+    return false;
+  }
+  retryHeld(() => fs.renameSync(aside, file));
+  return true;
+};
+const todo = sets.filter((set) => {
+  if (skipped.includes(outOf(set))) return false;
+  if (replaceable(outOf(set))) return true;
+  failed.push(outOf(set));
+  if (jsonMode) emit({ t: "problem", text: HELD_OLD });
+  else console.error(`${outOf(set)}: ${HELD_OLD}`);
+  return false;
+});
 
 if (todo.length) {
   say(`số luồng: ${concurrency}`);
@@ -218,15 +251,21 @@ if (todo.length) {
           else progress(p.renderedFrames / frames, p.renderedFrames, frames);
         },
       });
+      let made = out;
       try {
         retryHeld(() => fs.renameSync(part, path.join(root, out)));
       } catch (e) {
-        // Windows: the video of the last render is open in a player
-        if (jsonMode && isHeld(e)) emit({ t: "problem", text: "Không thay được video cũ bằng video mới vì video cũ đang được mở ở một chương trình khác. Đóng chương trình đó (hoặc rời trang đang phát video) rồi bấm làm lại." });
-        throw e;
+        if (!isHeld(e)) throw e;
+        // Windows: the old video was opened in a player during the render. The new one is kept
+        // next to it under a name of its own, not thrown away.
+        made = out.replace(/\.mp4$/, "-moi.mp4");
+        retryHeld(() => fs.renameSync(part, path.join(root, made)));
+        const text = `Video cũ đang được mở ở một chương trình khác nên video mới được lưu thành file ${path.basename(made)} trong thư mục out, cạnh video cũ.`;
+        if (jsonMode) emit({ t: "problem", text });
+        else console.log(text);
       }
-      done.push(out);
-      emit({ t: "file", path: out, set, draft });
+      done.push(made);
+      emit({ t: "file", path: made, set, draft });
     } catch (e) {
       // one set failing does not stop the others
       removePart(part);
@@ -239,8 +278,7 @@ if (todo.length) {
     active = null;
   }
   endLine();
-  if (bundleDir) fs.rmSync(bundleDir, { recursive: true, force: true });
-  bundleDir = null;
+  removeBundle();
 }
 for (const o of done) say(`xong: ${o}`);
 for (const o of skipped) say(`đã có, bỏ qua: ${o}`);

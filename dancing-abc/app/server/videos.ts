@@ -1,6 +1,7 @@
 // The videos of this machine (app/data/videos.json): one script with one letter set, the jobs
 // that render them, and the prepare step that makes a new script from a source file first.
 // A video file in out/ that no entry knows (rendered from the command line) gets an entry of its own.
+import { execFile } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { FORMAT_CLIS } from "../../src/formats/cli.ts";
@@ -357,6 +358,35 @@ route("POST", "/api/videos/:id/render", async (req) => {
   });
   publish("videos", null);
   return { json: job };
+});
+
+// The system's file manager, open on the folder of the file with the file picked out. Explorer
+// answers 1 even when it opened, so its answer tells nothing.
+function reveal(file: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (process.platform === "win32") {
+      // the path quoted as Explorer wants it after /select, (a Windows path holds no ")
+      execFile("explorer.exe", [`/select,"${file}"`], { windowsVerbatimArguments: true }, () => resolve());
+      return;
+    }
+    const [cmd, args] = process.platform === "darwin" ? ["open", ["-R", file]] : ["xdg-open", [path.dirname(file)]];
+    execFile(cmd, args, (err) => (err ? reject(err) : resolve()));
+  });
+}
+
+// The folder of one of the video's own files; which one comes from the request, the path never does.
+route("POST", "/api/videos/:id/reveal", async (req) => {
+  const v = get(req.params.id);
+  const { quality } = await req.json<{ quality?: unknown }>();
+  if (quality !== "draft" && quality !== "final") throw new UserError("Chưa chọn bản nháp hay bản đẹp.", reload);
+  const f = local(v)[quality];
+  if (!f) throw new UserError("File này không còn trên máy.", reload);
+  try {
+    await reveal(path.join(outDir, f.file));
+  } catch (err) {
+    throw new UserError("Không mở được thư mục chứa file.", `File nằm trong thư mục ${outDir}.`, String(err));
+  }
+  return { json: { ok: true } };
 });
 
 // The format's own options of a video (FormatCli.flags), for its next renders.

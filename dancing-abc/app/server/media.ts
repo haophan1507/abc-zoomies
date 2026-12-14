@@ -88,5 +88,23 @@ route("GET", "/media/:file", (req) => {
   if (!ok || !fs.statSync(file, { throwIfNoEntry: false })?.isFile()) {
     return { status: 404, json: { error: { what: "Không tìm thấy video này.", next: "Tải lại trang rồi thử lại." } } };
   }
-  return { file, headers: { "cache-control": "no-cache" } };
+  // ?download=<name>: saved by the browser under that name instead of played
+  const asked = req.query.get("download");
+  return { file, headers: { "cache-control": "no-cache", ...(asked !== null ? { "content-disposition": attachment(asked, name) } : {}) } };
 });
+
+// A file name any system takes (no folder signs, no characters Windows refuses), with an ASCII copy
+// for old browsers next to the UTF-8 one (RFC 6266).
+function attachment(asked: string, fallback: string): string {
+  // eslint-disable-next-line no-control-regex
+  let name = asked.replace(/[\\/:*?"<>|\x00-\x1f]/g, " ").replace(/\s+/g, " ").trim();
+  if (!name || name.startsWith(".")) name = fallback;
+  if (!/\.mp4$/i.test(name)) name += ".mp4";
+  const ascii = name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[đĐ]/g, (c) => (c === "đ" ? "d" : "D"))
+    .replace(/[^\x20-\x7e]/g, "_");
+  const utf8 = encodeURIComponent(name).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+  return `attachment; filename="${ascii}"; filename*=UTF-8''${utf8}`;
+}

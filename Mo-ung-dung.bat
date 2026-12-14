@@ -2,7 +2,8 @@
 rem Double-click to open the app: go to dancing-abc\ next to this file, check node, install the
 rem packages when needed, start the server. Saved as UTF-8 without BOM, CRLF (.gitattributes).
 chcp 65001 >nul
-cd /d "%~dp0dancing-abc"
+rem pushd, not cd: it also works from a network folder (\\server\share), on a drive letter of its own
+pushd "%~dp0dancing-abc"
 if errorlevel 1 goto :nofolder
 
 where node >nul 2>nul
@@ -75,9 +76,9 @@ pause
 exit /b 1
 
 :nonode
-echo Cần cài Node bản 24 trở lên. Cách cài: bấm nút Start, gõ PowerShell rồi bấm Enter;
+echo Cần cài Node bản 24. Cách cài: bấm nút Start, gõ PowerShell rồi bấm Enter;
 echo trong cửa sổ hiện ra gõ dòng sau rồi bấm Enter, đợi cài xong:
-echo     winget install OpenJS.NodeJS.LTS
+echo     winget install OpenJS.NodeJS.24
 echo Sau đó đóng cửa sổ này và bấm đúp lại file Mo-ung-dung.bat.
 pause
 exit /b 1

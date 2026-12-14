@@ -1230,6 +1230,24 @@ a {
   width: 100%;
 }
 
+.side-file {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.side-file > .btn {
+  width: 100%;
+}
+
+.side-file + .side-file {
+  margin-top: 6px;
+}
+
+.side-file .side-job {
+  margin-bottom: 0;
+}
+
 .side-why {
   margin: -4px 0 0;
   color: var(--muted);

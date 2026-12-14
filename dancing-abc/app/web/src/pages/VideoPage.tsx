@@ -184,6 +184,50 @@ function Options({ video, defs, words, working }: { video: VideoView; defs: Flag
   );
 }
 
+// Each file the video has on this machine: saved where the user wants it, or shown in its folder.
+function Files({ video, setTitle }: { video: VideoView; setTitle: string }) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [problem, setProblem] = useState<Shown | null>(null);
+  const files = (["draft", "final"] as const).flatMap((q) => {
+    const f = video.local[q];
+    return f ? [{ q, f, label: q === "draft" ? "Bản nháp" : "Bản đẹp (1080p)" }] : [];
+  });
+  if (!files.length) return null;
+  const reveal = async (q: "draft" | "final") => {
+    setBusy(q);
+    setProblem(null);
+    try {
+      await api.post(`${videoPath(video.id)}/reveal`, { quality: q });
+    } catch (e) {
+      setProblem(asProblem(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+  return (
+    <div className="card side-card">
+      <h2 className="side-title">File trên máy</h2>
+      <div className="side-actions">
+        {files.map(({ q, f, label }) => {
+          const name = `${video.title} - bộ ${setTitle} - ${q === "draft" ? "bản nháp" : "1080p"}.mp4`;
+          return (
+            <div key={q} className="side-file">
+              <div className="side-job">{label}</div>
+              <a className="btn btn-plain" href={`${mediaUrl(f)}&download=${encodeURIComponent(name)}`} download={name}>
+                Tải về
+              </a>
+              <Button busy={busy === q} onClick={() => void reveal(q)}>
+                Mở thư mục chứa file
+              </Button>
+            </div>
+          );
+        })}
+      </div>
+      {problem ? <Problem {...problem} /> : null}
+    </div>
+  );
+}
+
 function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: string; words: FormatWords; flags: FlagDef[] }) {
   const { data: queue } = useQueue();
   const [busy, setBusy] = useState<string | null>(null);
@@ -339,6 +383,8 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
               </span>
             </div>
           </div>
+
+          <Files video={video} setTitle={setTitle} />
 
           <Options video={video} defs={shownFlags(flags)} words={words} working={working} />
 

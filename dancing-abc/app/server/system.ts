@@ -32,6 +32,10 @@ function run(cmd: string, args: string[], opts: { timeout?: number; shell?: bool
   });
 }
 
+// A project copied from a Mac keeps the Mac's file modes in .git/config: on Windows every file would
+// look changed and the app could never update. Changed modes are not changes here, on any system.
+const git = (args: string[], opts: { timeout?: number } = {}) => run("git", ["-c", "core.filemode=false", ...args], opts);
+
 const firstLine = (s: string) => s.trim().split(/\r?\n/)[0] ?? "";
 
 type Check = { id: "node" | "ffmpeg" | "git" | "claude" | "youtube"; ok: boolean; found?: string; fix: { mac: string; windows: string } };
@@ -58,8 +62,8 @@ async function checkNode(): Promise<Check> {
     ok: major >= 24,
     found: process.version,
     fix: {
-      mac: `Cần Node bản 24 trở lên: vào trang nodejs.org, tải bản cho macOS rồi cài như mọi ứng dụng khác. ${MAC_AGAIN}`,
-      windows: `Cần Node bản 24 trở lên. ${winget("OpenJS.NodeJS.LTS")}`,
+      mac: `Cần Node bản 24: vào trang https://nodejs.org/download/release/latest-v24.x/, tải file có đuôi .pkg rồi cài như mọi ứng dụng khác. ${MAC_AGAIN}`,
+      windows: `Cần Node bản 24. ${winget("OpenJS.NodeJS.24")}`,
     },
   };
 }
@@ -116,7 +120,7 @@ function sizeOf(files: string[]): { count: number; bytes: number } {
 }
 
 async function version(): Promise<{ commit: string; date: string; dirty: boolean }> {
-  const [log, status] = await Promise.all([run("git", ["log", "-1", "--format=%h%n%cI"]), run("git", ["status", "--porcelain", "--untracked-files=no"])]);
+  const [log, status] = await Promise.all([run("git", ["log", "-1", "--format=%h%n%cI"]), git(["status", "--porcelain", "--untracked-files=no"])]);
   const [commit = "", date = ""] = log.stdout.trim().split(/\r?\n/);
   // Tracked files only: scripts added through the app are untracked files, and `git pull --ff-only`
   // refuses by itself when an incoming file would overwrite one. No git, no changes to tell of.
@@ -203,7 +207,7 @@ route("POST", "/api/system/update", async () => {
     // Studio reads the files the update replaces
     stopStudio();
     const before = await run("git", ["rev-parse", "HEAD"]);
-    const pull = await run("git", ["pull", "--ff-only"], { timeout: 120_000 });
+    const pull = await git(["pull", "--ff-only"], { timeout: 120_000 });
     if (!pull.ok) {
       console.error(pull.stderr);
       throw new UserError("Không tải được bản mới.", "Kiểm tra mạng rồi bấm cập nhật lại; nếu vẫn lỗi, nhờ Claude xem.", tail(pull));

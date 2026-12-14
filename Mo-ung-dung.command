@@ -25,7 +25,7 @@ stop() {
 
 major=$(node -p 'parseInt(process.versions.node)' 2>/dev/null)
 if ! [ "$major" -ge 24 ] 2>/dev/null; then
-  stop "Cần cài Node 24: https://nodejs.org"
+  stop "Cần cài Node 24: tải file .pkg ở https://nodejs.org/download/release/latest-v24.x/ rồi cài."
 fi
 
 echo "Đừng đóng cửa sổ này khi đang dùng ứng dụng."
