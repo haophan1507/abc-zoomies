@@ -89,7 +89,7 @@ const DOT: Record<Stage, string> = {
 
 // A card on the board (a video, or a job standing in for one): the kit's card look, smaller, the stage's colour on top.
 function BoardCard({ edge, children }: { edge: string; children: ReactNode }) {
-  return <article className={cn("flex min-w-0 flex-col gap-3 rounded-md border border-t-4 border-border bg-card p-4 shadow-card", edge)}>{children}</article>;
+  return <article className={cn("flex min-w-0 flex-col gap-3 rounded-lg border border-t-4 border-border bg-card p-4 shadow-card", edge)}>{children}</article>;
 }
 
 function VideoCard({
@@ -367,7 +367,7 @@ export function Board() {
             </div>
             {rows(list).map((r) => (
               <section key={r.key} className="border-b border-border pt-4.5 pb-5.5">
-                <h2 className="mb-3 flex items-baseline gap-2.5 text-xl font-bold">
+                <h2 className="mb-3 flex items-baseline gap-2.5 text-[21px] leading-tight font-bold">
                   {r.title}
                   <span className="text-[15px] font-medium text-muted-foreground">{r.videos.length} video</span>
                 </h2>

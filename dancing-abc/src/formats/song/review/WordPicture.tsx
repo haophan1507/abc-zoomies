@@ -108,7 +108,7 @@ export const MissingPictures: React.FC<{ lines: SongLine[]; pictures: WordPictur
   const missing = words.filter((w) => !p.src(w) && p.claude(w) !== "waiting" && p.claude(w) !== "drawing");
   const problem = p.problem && !p.problem.word ? p.problem : null;
   return (
-    <div className="flex flex-col gap-1.5 rounded-lg border border-border bg-card px-4 py-3">
+    <div className="flex flex-col gap-1.5 rounded-lg border border-border bg-card px-4 py-3 shadow-card">
       <div className="flex min-h-9 flex-wrap items-center gap-2">
         <strong>Hình của từ</strong>
         {p.batch ? (

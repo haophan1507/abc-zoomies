@@ -3,13 +3,13 @@
 import { useEffect, useId, useState } from "react";
 import type { ReactNode } from "react";
 import { Download, FolderOpen } from "lucide-react";
-import { Button, Checkbox, cn, Field, NativeSelect, Section, Segment, Segmented, Separator, Skeleton, Stand, TextLink } from "@/ui";
+import { Button, Checkbox, cn, Field, NativeSelect, Section, Segment, Segmented, Separator, Stand, TextLink } from "@/ui";
 import { api, asProblem } from "../api";
 import { capital, isActive, mediaUrl, pendingText, renameOf, reviewHash, reviewText, timeText, useFormats, useQueue, useSetTitles, useVideos, videoPath, wordsOf } from "../data";
 import type { FlagDef, FormatWords, VideoView } from "../data";
 import { askToNotify } from "../notify";
 import { Preview } from "../Preview";
-import { Confirm, Page, Problem } from "../ui";
+import { Confirm, Page, PageLoading, Problem } from "../ui";
 import { JobProgress } from "./Queue";
 
 type Shown = { what: string; next: string; detail?: string };
@@ -300,11 +300,10 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
   const hasFiles = Boolean(video.local.draft || video.local.final);
 
   return (
-    <Page title={video.title} rename={renameOf(video, words)}>
-      <div data-ui className="flex flex-col gap-6">
-        <p className="-mt-4 text-[19px] text-muted-foreground">Bộ chữ {setTitle}</p>
+    <Page title={video.title} rename={renameOf(video, words)} sub={<p className="text-[19px]">Bộ chữ {setTitle}</p>}>
+      <div data-ui className="flex flex-col gap-5">
         {problem ? <Problem {...problem} /> : null}
-        <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-7">
+        <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-6">
           <div className="flex min-w-0 flex-col gap-4">
             <div>
               {previewing ? <LivePreview video={video} /> : <Player video={video} />}
@@ -457,23 +456,6 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
   );
 }
 
-// While the video list loads: grey blocks where the title, the player and the side column will be.
-function Loading() {
-  return (
-    <main data-ui className="mx-auto max-w-[1160px] px-8 pt-9 pb-20" aria-busy>
-      <Skeleton className="mb-3 h-9 w-72" />
-      <Skeleton className="mb-6 h-6 w-48" />
-      <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-7">
-        <Skeleton className="aspect-video w-full rounded-lg" />
-        <div className="flex flex-col gap-4">
-          <Skeleton className="h-64 rounded-lg" />
-          <Skeleton className="h-40 rounded-lg" />
-        </div>
-      </div>
-    </main>
-  );
-}
-
 export function VideoPage({ id }: { id: string }) {
   const { data, error } = useVideos();
   const formats = useFormats();
@@ -481,7 +463,7 @@ export function VideoPage({ id }: { id: string }) {
   const title = useSetTitles(video ? [video.format] : []);
   const failed = error ?? formats.error;
   if (failed && (!data || !formats.data)) return <Page title="Video">{<Problem {...asProblem(failed)} />}</Page>;
-  if (!data || !formats.data) return <Loading />;
+  if (!data || !formats.data) return <PageLoading />;
   if (!video) {
     return (
       <Page title="Video">

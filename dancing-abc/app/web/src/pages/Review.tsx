@@ -13,7 +13,7 @@ import { useTopic } from "../live";
 import { askToNotify } from "../notify";
 import { Preview } from "../Preview";
 import type { PreviewHandle } from "../Preview";
-import { Button, Confirm, Page, Problem } from "../ui";
+import { Button, Confirm, Page, PageLoading, Problem } from "../ui";
 import { Button as KitButton, Note, Section, Skeleton } from "@/ui";
 import { useWordPictures } from "../WordPictures";
 
@@ -227,12 +227,11 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
   }
   if (!saved || screen === undefined) {
     return (
-      <Page title={video.title}>
+      <Page title={video.title} sub={problem ? undefined : <p className="text-[15px]">Đang mở {short}…</p>}>
         {problem ? (
           <Problem {...problem} />
         ) : (
           <div data-ui className="flex flex-col gap-5" aria-busy>
-            <p className="m-0 -mt-3 text-[15px] text-muted-foreground">Đang mở {short}…</p>
             <div className={LAYOUT}>
               <Skeleton className="h-[60vh]" />
               <Skeleton className="aspect-video" />
@@ -261,20 +260,8 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
       title={video.title}
       rename={renameOf(video, words)}
       stickyHead
-      actions={
+      sub={
         <>
-          {revertButton}
-          <Button disabled={!dirty || readOnly} onClick={discard}>
-            Bỏ thay đổi
-          </Button>
-          <Button kind="primary" busy={busy === "save"} disabled={!dirty || readOnly} onClick={() => save(false)}>
-            Lưu
-          </Button>
-        </>
-      }
-    >
-      <div data-ui className="flex flex-col gap-5">
-        <div className="-mt-5 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2">
           <span className={current.pending ? "font-bold text-destructive" : "font-semibold text-success"}>
             {current.pending ? pendingText(words, current.pending) : `không còn ${words.line ?? "chỗ"} nào cần xem`}
           </span>
@@ -288,7 +275,21 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
               ) : null}
             </>
           ) : null}
-        </div>
+        </>
+      }
+      actions={
+        <>
+          {revertButton}
+          <Button disabled={!dirty || readOnly} onClick={discard}>
+            Bỏ thay đổi
+          </Button>
+          <Button kind="primary" busy={busy === "save"} disabled={!dirty || readOnly} onClick={() => save(false)}>
+            Lưu
+          </Button>
+        </>
+      }
+    >
+      <div data-ui className="flex flex-col gap-5">
         {saved.busy ? <div className="rounded-md bg-muted px-4.5 py-3.5">{capital(short)} này đang được nhập lại, đợi xong rồi soát.</div> : null}
         {problem ? <Problem {...problem} /> : null}
         <div className={LAYOUT}>
@@ -363,7 +364,7 @@ export function ReviewPage({ id }: { id: string }) {
   const title = steps.length === 1 && steps[0] ? capital(steps[0]) : "Trang soát";
   const failed = error ?? formats.error;
   if (failed && (!data || !formats.data)) return <Page title={title}>{<Problem {...asProblem(failed)} />}</Page>;
-  if (!data || !formats.data) return null;
+  if (!data || !formats.data) return <PageLoading />;
   if (!video) {
     return (
       <Page title={title}>

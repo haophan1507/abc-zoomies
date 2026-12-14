@@ -283,7 +283,7 @@ function Version({ version }: { version: System["version"] }) {
             : ""}
       </Hint>
       <div>
-        <Button kind="primary" busy={busy} onClick={() => update(false)}>
+        <Button busy={busy} onClick={() => update(false)}>
           {busy ? "Đang cập nhật…" : "Cập nhật ứng dụng"}
         </Button>
       </div>

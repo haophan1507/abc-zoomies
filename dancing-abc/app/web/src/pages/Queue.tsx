@@ -275,7 +275,7 @@ export function Queue() {
   const kinds = ["làm bản nháp", "bản đẹp", ...new Set((formats.data ?? []).filter((f) => f.prepare).map((f) => `thêm ${f.words.short}`))];
   return (
     <Page title="Hàng đợi">
-      <div data-ui className="flex flex-col gap-10">
+      <div data-ui className="flex flex-col gap-8">
         {error ? <Problem {...asProblem(error)} /> : null}
         {data ? (
           LANES.map(({ lane, title, always }) => {

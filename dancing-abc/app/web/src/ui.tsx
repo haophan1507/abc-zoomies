@@ -14,6 +14,7 @@ import {
   cn,
   Input,
   Progress as KitProgress,
+  Skeleton,
 } from "@/ui";
 import { asProblem } from "./api";
 
@@ -41,17 +42,21 @@ export function Progress({ pct, label }: { pct?: number; label?: string }) {
 // (a refusal is shown under the box, in the server's words).
 export type Rename = { label: string; save: (name: string) => Promise<unknown> };
 
-// stickyHead = the head (title and actions, Lưu) stays in view under the top bar (65px) while the window scrolls.
+// Every page's frame: the title (actions on the right), sub = a line under it (whose video, how much is left), then
+// the content. stickyHead = the head (title and actions, Lưu) stays in view under the top bar (65px) while the
+// window scrolls.
 export function Page({
   title,
   actions,
   rename,
+  sub,
   stickyHead = false,
   children,
 }: {
   title: string;
   actions?: ReactNode;
   rename?: Rename;
+  sub?: ReactNode;
   stickyHead?: boolean;
   children: ReactNode;
 }) {
@@ -64,7 +69,26 @@ export function Page({
         {rename ? <TitleEdit title={title} rename={rename} /> : <PageTitle>{title}</PageTitle>}
         {actions ? <div className="ml-auto flex gap-2.5">{actions}</div> : null}
       </div>
+      {sub ? <div className="-mt-4 mb-5 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 text-muted-foreground">{sub}</div> : null}
       {children}
+    </main>
+  );
+}
+
+// While a page's data loads, before its title is known: grey blocks where the title, the main column and the side
+// column will be.
+export function PageLoading() {
+  return (
+    <main className="mx-auto max-w-[1160px] px-8 pt-9 pb-20" aria-busy>
+      <Skeleton className="mb-3 h-9 w-72" />
+      <Skeleton className="mb-6 h-6 w-48" />
+      <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-6">
+        <Skeleton className="aspect-video w-full rounded-lg" />
+        <div className="flex flex-col gap-4">
+          <Skeleton className="h-64 rounded-lg" />
+          <Skeleton className="h-40 rounded-lg" />
+        </div>
+      </div>
     </main>
   );
 }

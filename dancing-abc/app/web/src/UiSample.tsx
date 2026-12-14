@@ -493,7 +493,7 @@ export default function UiSample() {
           <Section title="Phiên bản" action={<Button variant="outline">Kiểm tra lại</Button>}>
             <p className="m-0 text-muted-foreground">Bản abc1234, ngày 14 tháng 12, 2026.</p>
             <div>
-              <Button>Cập nhật ứng dụng</Button>
+              <Button variant="outline">Cập nhật ứng dụng</Button>
             </div>
             <Note ok>Ứng dụng đang là bản mới nhất.</Note>
             <Note>Studio đã đang chạy rồi.</Note>
