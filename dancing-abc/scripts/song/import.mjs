@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { detectBpm } from "../lib/bpm.mjs";
 import { setInfos } from "../lib/args.mjs";
+import { runRemotion } from "../lib/run.mjs";
 import { songIdOf } from "../../src/formats/song/cli.ts";
 import { buildSongMap, formatReport } from "../../src/formats/song/import/build.ts";
 import { formatFits, rankSets } from "../../src/formats/song/import/fit.ts";
@@ -82,7 +83,7 @@ console.log(`nhịp: ${bpm} BPM, phách đầu ${firstBeatSec}s, hết tiếng $
 const transcript = path.join(srcDir, "transcript.json");
 if (!fs.existsSync(transcript) || !reuse) {
   console.log("đang nghe lời (lần đầu sẽ tải model ~590 MB)…");
-  const r = spawnSync("npx", ["remotion", "whisper", "transcribe", audio, "--raw", "--output", transcript], { cwd: root, stdio: "inherit" });
+  const r = runRemotion(["whisper", "transcribe", audio, "--raw", "--output", transcript], { stdio: "inherit" });
   if (r.status !== 0) fail("nghe lời thất bại");
 }
 fs.writeFileSync(hashFile, hash + "\n");

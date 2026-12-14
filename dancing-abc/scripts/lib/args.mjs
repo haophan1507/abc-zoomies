@@ -1,6 +1,7 @@
 // Shared by the scripts: option parsing, the letter sets that exist, finding a script file.
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 export const root = path.resolve(import.meta.dirname, "../..");
 
@@ -40,8 +41,8 @@ export const setInfos = async () => {
   for (const id of setIds()) {
     const wordsFile = path.join(root, "src/sets", id, "words.ts");
     const placesFile = path.join(root, "src/sets", id, "places.ts");
-    const words = fs.existsSync(wordsFile) ? (await import(wordsFile)).WORDS : null;
-    const places = fs.existsSync(placesFile) ? [...(await import(placesFile)).PLACES] : [];
+    const words = fs.existsSync(wordsFile) ? (await import(pathToFileURL(wordsFile).href)).WORDS : null;
+    const places = fs.existsSync(placesFile) ? [...(await import(pathToFileURL(placesFile).href)).PLACES] : [];
     out.push({ id, words, places });
   }
   return out;
