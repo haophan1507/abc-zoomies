@@ -1,0 +1,269 @@
+{
+  "audio": "songs/sing-the-letters.mp3",
+  "bpm": 120.13,
+  "firstBeatSec": 0.33,
+  "endSec": 159.56,
+  "lines": [
+    {
+      "start": 1.828,
+      "kind": "group",
+      "text": "Hey, kids! Let's learn our letters! / Ready? Let's go!"
+    },
+    {
+      "start": 20.308,
+      "kind": "letter",
+      "letter": "D",
+      "word": "this",
+      "text": "D, D, This is letter D!"
+    },
+    {
+      "start": 24.304,
+      "kind": "letter",
+      "letter": "E",
+      "word": "this",
+      "text": "E, E, This is letter E!"
+    },
+    {
+      "start": 28.3,
+      "kind": "letter",
+      "letter": "F",
+      "word": "this",
+      "text": "F, F, This is letter F!"
+    },
+    {
+      "start": 32.295,
+      "kind": "letter",
+      "letter": "G",
+      "word": "this",
+      "text": "G, G, This is letter G!"
+    },
+    {
+      "kind": "recite",
+      "letters": [
+        { "letter": "G", "at": 34.793 },
+        { "letter": "A", "at": 36.6 },
+        { "letter": "B", "at": 36.98 },
+        { "letter": "C", "at": 37.52 },
+        { "letter": "D", "at": 38.3 },
+        { "letter": "E", "at": 38.66 },
+        { "letter": "F", "at": 39.04 },
+        { "letter": "G", "at": 39.5 }
+      ],
+      "start": 34.793
+    },
+    {
+      "start": 40.786,
+      "kind": "group",
+      "text": "Sing the letters, sing with me! Hey!"
+    },
+    {
+      "start": 44.782,
+      "kind": "letter",
+      "letter": "H",
+      "word": "this",
+      "text": "H, H, This is letter H!"
+    },
+    {
+      "start": 48.278,
+      "kind": "letter",
+      "letter": "I",
+      "word": "this",
+      "text": "I, I, This is letter I!"
+    },
+    {
+      "start": 52.274,
+      "kind": "letter",
+      "letter": "J",
+      "word": "this",
+      "text": "J, J, This is letter J!"
+    },
+    {
+      "start": 56.769,
+      "kind": "letter",
+      "letter": "K",
+      "word": "this",
+      "text": "K, K, This is letter K!"
+    },
+    {
+      "start": 60.765,
+      "kind": "letter",
+      "letter": "L",
+      "word": "this",
+      "text": "L, L, This is letter L!"
+    },
+    {
+      "start": 64.261,
+      "kind": "letter",
+      "letter": "M",
+      "word": "this",
+      "text": "M, M, This is letter M!"
+    },
+    {
+      "start": 68.256,
+      "kind": "letter",
+      "letter": "N",
+      "word": "this",
+      "text": "N, N, This is letter N!"
+    },
+    {
+      "kind": "recite",
+      "letters": [
+        { "letter": "N", "at": 71.42 },
+        { "letter": "H", "at": 72.42 },
+        { "letter": "I", "at": 72.64 },
+        { "letter": "J", "at": 72.96 },
+        { "letter": "K", "at": 73.44 },
+        { "letter": "L", "at": 74.22 },
+        { "letter": "M", "at": 74.7 },
+        { "letter": "N", "at": 75.18 }
+      ],
+      "start": 71.253
+    },
+    {
+      "start": 75.748,
+      "kind": "group",
+      "text": "Let's sing the letters once again! Hey!"
+    },
+    {
+      "start": 80.243,
+      "kind": "letter",
+      "letter": "O",
+      "word": "this",
+      "text": "O, O, This is letter O!"
+    },
+    {
+      "start": 84.239,
+      "kind": "letter",
+      "letter": "P",
+      "word": "this",
+      "text": "P, P, This is letter P!"
+    },
+    {
+      "start": 88.235,
+      "kind": "letter",
+      "letter": "Q",
+      "word": "this",
+      "text": "Q, Q, This is letter Q!"
+    },
+    {
+      "start": 92.23,
+      "kind": "letter",
+      "letter": "R",
+      "word": "this",
+      "text": "R, R, This is letter R!"
+    },
+    {
+      "start": 96.226,
+      "kind": "letter",
+      "letter": "S",
+      "word": "this",
+      "text": "S, S, This is letter S!"
+    },
+    {
+      "start": 100.222,
+      "kind": "letter",
+      "letter": "T",
+      "word": "this",
+      "text": "T, T, This is letter T!"
+    },
+    {
+      "start": 104.217,
+      "kind": "letter",
+      "letter": "U",
+      "word": "this",
+      "text": "U, U, This is letter U!"
+    },
+    {
+      "kind": "recite",
+      "letters": [
+        { "letter": "U", "at": 106.715 },
+        { "letter": "O", "at": 108.34 },
+        { "letter": "P", "at": 108.72 },
+        { "letter": "Q", "at": 109.24 },
+        { "letter": "R", "at": 109.68 },
+        { "letter": "S", "at": 109.98 },
+        { "letter": "T", "at": 110.48 },
+        { "letter": "U", "at": 111.1 },
+        { "letter": "I", "at": 112.26 }
+      ],
+      "start": 106.715
+    },
+    {
+      "start": 112.708,
+      "kind": "group",
+      "text": "I can sing, and so can you! Hey!"
+    },
+    {
+      "start": 116.204,
+      "kind": "letter",
+      "letter": "V",
+      "word": "this",
+      "text": "V, V, This is letter V!"
+    },
+    {
+      "start": 119.201,
+      "kind": "letter",
+      "letter": "W",
+      "word": "this",
+      "text": "W, W, This is letter W!"
+    },
+    {
+      "start": 123.197,
+      "kind": "letter",
+      "letter": "X",
+      "word": "this",
+      "text": "X, X, This is letter X!"
+    },
+    {
+      "start": 125.694,
+      "kind": "letter",
+      "letter": "Y",
+      "word": "this",
+      "text": "Y, Y, This is letter Y!"
+    },
+    {
+      "start": 127.692,
+      "kind": "letter",
+      "letter": "Z",
+      "word": "this",
+      "text": "Z, Z, This is letter Z!"
+    },
+    {
+      "kind": "recite",
+      "letters": [
+        { "letter": "A", "at": 130.189 },
+        { "letter": "B", "at": 132.02 },
+        { "letter": "C", "at": 132.4 },
+        { "letter": "D", "at": 132.92 },
+        { "letter": "E", "at": 133.6 },
+        { "letter": "F", "at": 134.08 },
+        { "letter": "G", "at": 134.42 },
+        { "letter": "H", "at": 134.92 },
+        { "letter": "I", "at": 135.72 },
+        { "letter": "J", "at": 136.06 },
+        { "letter": "K", "at": 136.36 },
+        { "letter": "L", "at": 136.84 },
+        { "letter": "M", "at": 137.34 },
+        { "letter": "N", "at": 137.56 },
+        { "letter": "O", "at": 137.84 },
+        { "letter": "P", "at": 138.32 },
+        { "letter": "Q", "at": 138.84 },
+        { "letter": "R", "at": 139.8 },
+        { "letter": "S", "at": 140.32 },
+        { "letter": "T", "at": 140.84 },
+        { "letter": "U", "at": 141.74 },
+        { "letter": "V", "at": 142.26 },
+        { "letter": "W", "at": 142.82 },
+        { "letter": "X", "at": 143.88 },
+        { "letter": "Y", "at": 144.86 },
+        { "letter": "Z", "at": 145.54 }
+      ],
+      "start": 130.189
+    },
+    {
+      "start": 146.172,
+      "kind": "group",
+      "text": "Yay! We know our ABC! / Bye bye, friends! See you next time!"
+    }
+  ]
+}

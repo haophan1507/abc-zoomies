@@ -1,0 +1,544 @@
+{
+  "audio": "songs/a-to-z-abc-song.mp3",
+  "bpm": 105.06,
+  "firstBeatSec": 0.295,
+  "endSec": 148,
+  "lines": [
+    {
+      "start": 2.579,
+      "kind": "group",
+      "text": "Hello friends, let's sing along! A to Z, the ABC song!"
+    },
+    {
+      "start": 9.433,
+      "kind": "letter",
+      "letter": "A",
+      "word": "apple",
+      "text": "A is for Apple, A-A-Apple, A-A-Apple, A - Apple!",
+      "status": "guess"
+    },
+    {
+      "start": 10.575,
+      "kind": "letter",
+      "letter": "A",
+      "word": "apple",
+      "text": "A is for Apple, A-A-Apple, A-A-Apple, A - Apple!",
+      "status": "guess"
+    },
+    {
+      "start": 11.717,
+      "kind": "letter",
+      "letter": "A",
+      "word": "apple",
+      "text": "A is for Apple, A-A-Apple, A-A-Apple, A - Apple!"
+    },
+    {
+      "start": 14.001,
+      "kind": "letter",
+      "letter": "B",
+      "word": "ball",
+      "text": "B is for Ball, B-B-Ball, B-B-Ball, B - Ball!",
+      "status": "guess"
+    },
+    {
+      "start": 15.144,
+      "kind": "letter",
+      "letter": "B",
+      "word": "ball",
+      "text": "B is for Ball, B-B-Ball, B-B-Ball, B - Ball!",
+      "status": "guess"
+    },
+    {
+      "start": 16.286,
+      "kind": "letter",
+      "letter": "B",
+      "word": "ball",
+      "text": "B is for Ball, B-B-Ball, B-B-Ball, B - Ball!"
+    },
+    {
+      "start": 18.57,
+      "kind": "letter",
+      "letter": "C",
+      "word": "cat",
+      "text": "C is for Cat, C-C-Cat, C-C-Cat, C - Cat!",
+      "status": "guess"
+    },
+    {
+      "start": 19.712,
+      "kind": "letter",
+      "letter": "C",
+      "word": "cat",
+      "text": "C is for Cat, C-C-Cat, C-C-Cat, C - Cat!",
+      "status": "guess"
+    },
+    {
+      "start": 20.855,
+      "kind": "letter",
+      "letter": "C",
+      "word": "cat",
+      "text": "C is for Cat, C-C-Cat, C-C-Cat, C - Cat!"
+    },
+    {
+      "start": 23.139,
+      "kind": "letter",
+      "letter": "D",
+      "word": "dog",
+      "text": "D is for Dog, D-D-Dog, D-D-Dog, D - Dog!",
+      "status": "guess"
+    },
+    {
+      "start": 24.281,
+      "kind": "letter",
+      "letter": "D",
+      "word": "dog",
+      "text": "D is for Dog, D-D-Dog, D-D-Dog, D - Dog!",
+      "status": "guess"
+    },
+    {
+      "start": 27.708,
+      "kind": "letter",
+      "letter": "E",
+      "word": "egg",
+      "text": "E is for Egg, E-E-Egg, E-E-Egg, E - Egg!",
+      "status": "guess"
+    },
+    {
+      "start": 28.85,
+      "kind": "letter",
+      "letter": "E",
+      "word": "egg",
+      "text": "E is for Egg, E-E-Egg, E-E-Egg, E - Egg!"
+    },
+    {
+      "start": 29.992,
+      "kind": "letter",
+      "letter": "E",
+      "word": "egg",
+      "text": "E is for Egg, E-E-Egg, E-E-Egg, E - Egg!"
+    },
+    {
+      "start": 31.135,
+      "kind": "letter",
+      "letter": "E",
+      "word": "egg",
+      "text": "E is for Egg, E-E-Egg, E-E-Egg, E - Egg!",
+      "status": "guess"
+    },
+    {
+      "start": 32.277,
+      "kind": "letter",
+      "letter": "F",
+      "word": "fish",
+      "text": "F is for Fish, F-F-Fish, F-F-Fish, F - Fish!",
+      "status": "guess"
+    },
+    {
+      "start": 33.419,
+      "kind": "letter",
+      "letter": "F",
+      "word": "fish",
+      "text": "F is for Fish, F-F-Fish, F-F-Fish, F - Fish!"
+    },
+    {
+      "start": 36.846,
+      "kind": "letter",
+      "letter": "G",
+      "word": "grapes",
+      "text": "G is for Grapes, G-G-Grapes, G-G-Grapes, G - Grapes!",
+      "status": "guess"
+    },
+    {
+      "start": 37.988,
+      "kind": "letter",
+      "letter": "J",
+      "word": "juice",
+      "text": "J is for Juice, J-J-Juice, J-J-Juice, J - Juice!",
+      "status": "guess"
+    },
+    {
+      "start": 39.13,
+      "kind": "letter",
+      "letter": "J",
+      "word": "juice",
+      "text": "J is for Juice, J-J-Juice, J-J-Juice, J - Juice!",
+      "status": "guess"
+    },
+    {
+      "start": 41.414,
+      "kind": "letter",
+      "letter": "H",
+      "word": "hat",
+      "text": "H is for Hat, H-H-Hat, H-H-Hat, H - Hat!",
+      "status": "guess"
+    },
+    {
+      "start": 42.557,
+      "kind": "letter",
+      "letter": "H",
+      "word": "hat",
+      "text": "H is for Hat, H-H-Hat, H-H-Hat, H - Hat!",
+      "status": "guess"
+    },
+    {
+      "start": 43.699,
+      "kind": "letter",
+      "letter": "H",
+      "word": "hat",
+      "text": "H is for Hat, H-H-Hat, H-H-Hat, H - Hat!"
+    },
+    {
+      "start": 45.983,
+      "kind": "letter",
+      "letter": "K",
+      "word": "kite",
+      "text": "K is for Kite, K-K-Kite, K-K-Kite, K - Kite!",
+      "status": "guess"
+    },
+    {
+      "start": 47.125,
+      "kind": "letter",
+      "letter": "I",
+      "word": "ice",
+      "text": "I is for Ice cream, I-I-Ice cream, I-I-Ice cream, I - Ice cream!",
+      "status": "guess"
+    },
+    {
+      "start": 48.268,
+      "kind": "letter",
+      "letter": "I",
+      "word": "ice",
+      "text": "I is for Ice cream, I-I-Ice cream, I-I-Ice cream, I - Ice cream!"
+    },
+    {
+      "start": 50.552,
+      "kind": "letter",
+      "letter": "J",
+      "word": "juice",
+      "text": "J is for Juice, J-J-Juice, J-J-Juice, J - Juice!",
+      "status": "guess"
+    },
+    {
+      "start": 51.694,
+      "kind": "letter",
+      "letter": "J",
+      "word": "juice",
+      "text": "J is for Juice, J-J-Juice, J-J-Juice, J - Juice!",
+      "status": "guess"
+    },
+    {
+      "start": 52.836,
+      "kind": "letter",
+      "letter": "J",
+      "word": "juice",
+      "text": "J is for Juice, J-J-Juice, J-J-Juice, J - Juice!"
+    },
+    {
+      "start": 55.692,
+      "kind": "letter",
+      "letter": "K",
+      "word": "kite",
+      "text": "K is for Kite, K-K-Kite, K-K-Kite, K - Kite!"
+    },
+    {
+      "start": 59.69,
+      "kind": "letter",
+      "letter": "L",
+      "word": "leaf",
+      "text": "L is for Leaf, L-L-Leaf, L-L-Leaf, L - Leaf!",
+      "status": "guess"
+    },
+    {
+      "start": 60.832,
+      "kind": "letter",
+      "letter": "L",
+      "word": "leaf",
+      "text": "L is for Leaf, L-L-Leaf, L-L-Leaf, L - Leaf!",
+      "status": "guess"
+    },
+    {
+      "start": 61.974,
+      "kind": "letter",
+      "letter": "L",
+      "word": "leaf",
+      "text": "L is for Leaf, L-L-Leaf, L-L-Leaf, L - Leaf!"
+    },
+    {
+      "start": 64.258,
+      "kind": "letter",
+      "letter": "M",
+      "word": "moon",
+      "text": "M is for Moon, M-M-Moon, M-M-Moon, M - Moon!"
+    },
+    {
+      "start": 66.543,
+      "kind": "letter",
+      "letter": "M",
+      "word": "moon",
+      "text": "M is for Moon, M-M-Moon, M-M-Moon, M - Moon!",
+      "status": "guess"
+    },
+    {
+      "start": 68.827,
+      "kind": "letter",
+      "letter": "N",
+      "word": "nest",
+      "text": "N is for Nest, N-N-Nest, N-N-Nest, N - Nest!",
+      "status": "guess"
+    },
+    {
+      "start": 69.969,
+      "kind": "letter",
+      "letter": "N",
+      "word": "nest",
+      "text": "N is for Nest, N-N-Nest, N-N-Nest, N - Nest!",
+      "status": "guess"
+    },
+    {
+      "start": 71.112,
+      "kind": "letter",
+      "letter": "N",
+      "word": "nest",
+      "text": "N is for Nest, N-N-Nest, N-N-Nest, N - Nest!",
+      "status": "guess"
+    },
+    {
+      "start": 72.254,
+      "kind": "letter",
+      "letter": "N",
+      "word": "nest",
+      "text": "N is for Nest, N-N-Nest, N-N-Nest, N - Nest!",
+      "status": "guess"
+    },
+    {
+      "start": 73.396,
+      "kind": "letter",
+      "letter": "O",
+      "word": "orange",
+      "text": "O is for Orange, O-O-Orange, O-O-Orange, O - Orange!",
+      "status": "guess"
+    },
+    {
+      "start": 74.538,
+      "kind": "letter",
+      "letter": "O",
+      "word": "orange",
+      "text": "O is for Orange, O-O-Orange, O-O-Orange, O - Orange!",
+      "status": "guess"
+    },
+    {
+      "start": 75.68,
+      "kind": "letter",
+      "letter": "O",
+      "word": "orange",
+      "text": "O is for Orange, O-O-Orange, O-O-Orange, O - Orange!"
+    },
+    {
+      "start": 77.965,
+      "kind": "letter",
+      "letter": "P",
+      "word": "pig",
+      "text": "P is for Pig, P-P-Pig, P-P-Pig, P - Pig!",
+      "status": "guess"
+    },
+    {
+      "start": 79.107,
+      "kind": "letter",
+      "letter": "P",
+      "word": "pig",
+      "text": "P is for Pig, P-P-Pig, P-P-Pig, P - Pig!",
+      "status": "guess"
+    },
+    {
+      "start": 80.249,
+      "kind": "letter",
+      "letter": "P",
+      "word": "pig",
+      "text": "P is for Pig, P-P-Pig, P-P-Pig, P - Pig!"
+    },
+    {
+      "start": 82.534,
+      "kind": "letter",
+      "letter": "Q",
+      "word": "queen",
+      "text": "Q is for Queen, Q-Q-Queen, Q-Q-Queen, Q - Queen!",
+      "status": "guess"
+    },
+    {
+      "kind": "letter",
+      "letter": "Q",
+      "word": "queen",
+      "text": "Q, Q, queen",
+      "start": 83.676,
+      "status": "guess"
+    },
+    {
+      "start": 87.103,
+      "kind": "letter",
+      "letter": "R",
+      "word": "rainbow",
+      "text": "R is for Rainbow, R-R-Rainbow, R-R-Rainbow, R - Rainbow!",
+      "status": "guess"
+    },
+    {
+      "start": 88.245,
+      "kind": "letter",
+      "letter": "R",
+      "word": "rainbow",
+      "text": "R is for Rainbow, R-R-Rainbow, R-R-Rainbow, R - Rainbow!"
+    },
+    {
+      "start": 91.671,
+      "kind": "letter",
+      "letter": "S",
+      "word": "sun",
+      "text": "S is for Sun, S-S-Sun, S-S-Sun, S - Sun!",
+      "status": "guess"
+    },
+    {
+      "kind": "letter",
+      "letter": "S",
+      "word": "sun",
+      "text": "S, S, sun",
+      "start": 93.956,
+      "status": "guess"
+    },
+    {
+      "start": 96.24,
+      "kind": "letter",
+      "letter": "T",
+      "word": "tree",
+      "text": "T is for Tree, T-T-Tree, T-T-Tree, T - Tree!",
+      "status": "guess"
+    },
+    {
+      "kind": "letter",
+      "letter": "T",
+      "word": "tree",
+      "text": "T, T, tree",
+      "start": 97.382,
+      "status": "guess"
+    },
+    {
+      "start": 100.238,
+      "kind": "letter",
+      "letter": "U",
+      "word": "umbrella",
+      "text": "U is for Umbrella, U-U-Umbrella, U-U-Umbrella, U - Umbrella!"
+    },
+    {
+      "start": 106.52,
+      "kind": "letter",
+      "letter": "V",
+      "word": "van",
+      "text": "V is for Van, V-V-Van, V-V-Van, V - Van!",
+      "status": "guess"
+    },
+    {
+      "start": 107.662,
+      "kind": "letter",
+      "letter": "V",
+      "word": "van",
+      "text": "V is for Van, V-V-Van, V-V-Van, V - Van!",
+      "status": "guess"
+    },
+    {
+      "start": 108.804,
+      "kind": "letter",
+      "letter": "V",
+      "word": "van",
+      "text": "V is for Van, V-V-Van, V-V-Van, V - Van!",
+      "status": "guess"
+    },
+    {
+      "start": 109.947,
+      "kind": "letter",
+      "letter": "V",
+      "word": "van",
+      "text": "V is for Van, V-V-Van, V-V-Van, V - Van!",
+      "status": "guess"
+    },
+    {
+      "start": 110.518,
+      "kind": "letter",
+      "letter": "W",
+      "word": "water",
+      "text": "W is for Water, W-W-Water, W-W-Water, W - Water!"
+    },
+    {
+      "start": 115.658,
+      "kind": "letter",
+      "letter": "X",
+      "word": "xmas",
+      "text": "X is for Xmas tree, X-X-Xmas tree, X-X-Xmas tree, X - Xmas tree!",
+      "status": "guess"
+    },
+    {
+      "start": 117.371,
+      "kind": "letter",
+      "letter": "X",
+      "word": "xmas",
+      "text": "X is for Xmas tree, X-X-Xmas tree, X-X-Xmas tree, X - Xmas tree!",
+      "status": "guess"
+    },
+    {
+      "start": 119.084,
+      "kind": "letter",
+      "letter": "X",
+      "word": "xmas",
+      "text": "X is for Xmas tree, X-X-Xmas tree, X-X-Xmas tree, X - Xmas tree!",
+      "status": "guess"
+    },
+    {
+      "start": 121.369,
+      "kind": "letter",
+      "letter": "X",
+      "word": "xmas",
+      "text": "X is for Xmas tree, X-X-Xmas tree, X-X-Xmas tree, X - Xmas tree!",
+      "status": "guess"
+    },
+    {
+      "start": 123.082,
+      "kind": "letter",
+      "letter": "Y",
+      "word": "yarn",
+      "text": "Y is for Yarn, Y-Y-Yarn, Y-Y-Yarn, Y - Yarn!",
+      "status": "guess"
+    },
+    {
+      "start": 124.795,
+      "kind": "letter",
+      "letter": "Y",
+      "word": "yarn",
+      "text": "Y is for Yarn, Y-Y-Yarn, Y-Y-Yarn, Y - Yarn!",
+      "status": "guess"
+    },
+    {
+      "start": 125.937,
+      "kind": "letter",
+      "letter": "Y",
+      "word": "yarn",
+      "text": "Y is for Yarn, Y-Y-Yarn, Y-Y-Yarn, Y - Yarn!",
+      "status": "guess"
+    },
+    {
+      "start": 127.08,
+      "kind": "letter",
+      "letter": "Y",
+      "word": "yarn",
+      "text": "Y is for Yarn, Y-Y-Yarn, Y-Y-Yarn, Y - Yarn!"
+    },
+    {
+      "start": 129.364,
+      "kind": "letter",
+      "letter": "Z",
+      "word": "zebra",
+      "text": "Z is for Zebra, Z-Z-Zebra, Z-Z-Zebra, Z - Zebra!",
+      "status": "guess"
+    },
+    {
+      "kind": "group",
+      "text": "Yay! A to Z! Now we know our ABC! / Bye bye! See you!",
+      "start": 135.646
+    }
+  ]
+}

@@ -2,6 +2,9 @@
 // A new song: import its map here, add it to MAPS, and name a pairing for it in pairings.ts.
 import { songMapSchema, type SongMap } from "../types";
 import { PAIRING_ROWS } from "./pairings";
+import aToZAbcSong from "./a-to-z-abc-song.json";
+import ourAlphabetSong from "./our-alphabet-song.json";
+import singTheLetters from "./sing-the-letters.json";
 import zoomiesSingIt from "./zoomies-sing-it.json";
 
 export type Pairing = { song: string; map: SongMap; set: string; choreo: string; /** set when the map file could not be read */ problem?: string };
@@ -20,6 +23,9 @@ export const loadMap = (id: string, json: unknown): { map: SongMap; problem?: st
 
 /** the map files as they are on disk (unchecked) */
 export const MAPS: Record<string, unknown> = {
+  "a-to-z-abc-song": aToZAbcSong,
+  "our-alphabet-song": ourAlphabetSong,
+  "sing-the-letters": singTheLetters,
   "zoomies-sing-it": zoomiesSingIt,
 };
 

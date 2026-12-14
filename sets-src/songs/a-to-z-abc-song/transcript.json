@@ -1,0 +1,1716 @@
+{
+  "text": "Hello friends, let's sing along! A to Z, the ABC song! A is for apple, A, A, apple, A, A, apple, A, apple B is for ball, B, B, ball, B, B, ball, B, ball C is for cat, C, C, cat, C, C, cat, C, cat D is for dog, D, D, dog, du du du, dog, du, dog. E is for egg, ee ee egg, ee ee egg, ee egg. F is for fish, f a fish, f a fish, f a fish. G is for grapes, jj jj grapes, jj jj grapes, jj grapes. H is for hat, h h hat, h, H, H, hat, H, hat I is for ice cream, I, I, ice cream, I, I, ice cream, I, ice cream J is for juice, J, J, juice, J, J, juice, J, juice K is for kite, k, kite, k, kite, k, kite L is for leaf, L, L, leaf, L, L, leaf, L, leaf M is for moon, m, moon, M M moon, M moon N is for nest, N N nest, N N nest, N N nest O is for orange, O O orange, O O orange, O orange P is for pig, P P pig, P P pig, P pig Q is for queen Q, Q, queen R is for rainbow R, R, rainbow R, rainbow, rainbow S is for sun S, S, sun T is for tree T, T, tree U is for umbrella U, umbrella U, umbrella V is for van The band, the band, the band V is for van V v van V v van V v van W is for water W will water W water W water X is for X-mas tree X X X-mas tree X X X-mas tree X X-mas tree Y is for tree Y is for yarn Y Y yarn Y Y yarn Y yarn Z is for Zbraszzz Zbraszzz Zbraszz Zbraszz Zbrasz Zbrasz Yay! A to Z! And now we know our ABC! Bye bye! Bye bye! See you!",
+  "words": [
+    {
+      "text": "Hello",
+      "startInSeconds": 2.7,
+      "endInSeconds": 3.22
+    },
+    {
+      "text": " friends,",
+      "startInSeconds": 3.22,
+      "endInSeconds": 3.46
+    },
+    {
+      "text": " let's",
+      "startInSeconds": 3.54,
+      "endInSeconds": 3.88
+    },
+    {
+      "text": " sing",
+      "startInSeconds": 3.88,
+      "endInSeconds": 4.44
+    },
+    {
+      "text": " along!",
+      "startInSeconds": 4.44,
+      "endInSeconds": 4.6
+    },
+    {
+      "text": " A",
+      "startInSeconds": 5.02,
+      "endInSeconds": 5.26
+    },
+    {
+      "text": " to",
+      "startInSeconds": 5.26,
+      "endInSeconds": 5.62
+    },
+    {
+      "text": " Z,",
+      "startInSeconds": 5.62,
+      "endInSeconds": 5.88
+    },
+    {
+      "text": " the",
+      "startInSeconds": 5.96,
+      "endInSeconds": 6.3
+    },
+    {
+      "text": " ABC",
+      "startInSeconds": 6.3,
+      "endInSeconds": 6.84
+    },
+    {
+      "text": " song!",
+      "startInSeconds": 6.84,
+      "endInSeconds": 7
+    },
+    {
+      "text": " A",
+      "startInSeconds": 9.6,
+      "endInSeconds": 9.8
+    },
+    {
+      "text": " is",
+      "startInSeconds": 9.8,
+      "endInSeconds": 9.98
+    },
+    {
+      "text": " for",
+      "startInSeconds": 9.98,
+      "endInSeconds": 10.4
+    },
+    {
+      "text": " apple,",
+      "startInSeconds": 10.4,
+      "endInSeconds": 10.54
+    },
+    {
+      "text": " A,",
+      "startInSeconds": 10.72,
+      "endInSeconds": 10.86
+    },
+    {
+      "text": " A,",
+      "startInSeconds": 10.98,
+      "endInSeconds": 11.2
+    },
+    {
+      "text": " apple,",
+      "startInSeconds": 11.52,
+      "endInSeconds": 11.64
+    },
+    {
+      "text": " A,",
+      "startInSeconds": 11.86,
+      "endInSeconds": 12.06
+    },
+    {
+      "text": " A,",
+      "startInSeconds": 12.1,
+      "endInSeconds": 12.18
+    },
+    {
+      "text": " apple,",
+      "startInSeconds": 12.58,
+      "endInSeconds": 12.62
+    },
+    {
+      "text": " A,",
+      "startInSeconds": 12.78,
+      "endInSeconds": 12.84
+    },
+    {
+      "text": " apple",
+      "startInSeconds": 13.34,
+      "endInSeconds": 13.4
+    },
+    {
+      "text": " B",
+      "startInSeconds": 14.18,
+      "endInSeconds": 14.36
+    },
+    {
+      "text": " is",
+      "startInSeconds": 14.36,
+      "endInSeconds": 14.52
+    },
+    {
+      "text": " for",
+      "startInSeconds": 14.52,
+      "endInSeconds": 14.94
+    },
+    {
+      "text": " ball,",
+      "startInSeconds": 14.94,
+      "endInSeconds": 15.22
+    },
+    {
+      "text": " B,",
+      "startInSeconds": 15.22,
+      "endInSeconds": 15.3
+    },
+    {
+      "text": " B,",
+      "startInSeconds": 15.52,
+      "endInSeconds": 15.7
+    },
+    {
+      "text": " ball,",
+      "startInSeconds": 16.06,
+      "endInSeconds": 16.24
+    },
+    {
+      "text": " B,",
+      "startInSeconds": 16.36,
+      "endInSeconds": 16.58
+    },
+    {
+      "text": " B,",
+      "startInSeconds": 16.7,
+      "endInSeconds": 16.72
+    },
+    {
+      "text": " ball,",
+      "startInSeconds": 17.08,
+      "endInSeconds": 17.1
+    },
+    {
+      "text": " B,",
+      "startInSeconds": 17.24,
+      "endInSeconds": 17.28
+    },
+    {
+      "text": " ball",
+      "startInSeconds": 17.8,
+      "endInSeconds": 17.9
+    },
+    {
+      "text": " C",
+      "startInSeconds": 18.68,
+      "endInSeconds": 18.9
+    },
+    {
+      "text": " is",
+      "startInSeconds": 18.9,
+      "endInSeconds": 19.1
+    },
+    {
+      "text": " for",
+      "startInSeconds": 19.1,
+      "endInSeconds": 19.34
+    },
+    {
+      "text": " cat,",
+      "startInSeconds": 19.34,
+      "endInSeconds": 19.78
+    },
+    {
+      "text": " C,",
+      "startInSeconds": 19.78,
+      "endInSeconds": 19.92
+    },
+    {
+      "text": " C,",
+      "startInSeconds": 20.1,
+      "endInSeconds": 20.4
+    },
+    {
+      "text": " cat,",
+      "startInSeconds": 20.48,
+      "endInSeconds": 20.82
+    },
+    {
+      "text": " C,",
+      "startInSeconds": 20.92,
+      "endInSeconds": 21.14
+    },
+    {
+      "text": " C,",
+      "startInSeconds": 21.32,
+      "endInSeconds": 21.5
+    },
+    {
+      "text": " cat,",
+      "startInSeconds": 21.52,
+      "endInSeconds": 21.62
+    },
+    {
+      "text": " C,",
+      "startInSeconds": 21.8,
+      "endInSeconds": 21.9
+    },
+    {
+      "text": " cat",
+      "startInSeconds": 22.22,
+      "endInSeconds": 22.4
+    },
+    {
+      "text": " D",
+      "startInSeconds": 23.28,
+      "endInSeconds": 23.5
+    },
+    {
+      "text": " is",
+      "startInSeconds": 23.5,
+      "endInSeconds": 23.68
+    },
+    {
+      "text": " for",
+      "startInSeconds": 23.68,
+      "endInSeconds": 24.1
+    },
+    {
+      "text": " dog,",
+      "startInSeconds": 24.1,
+      "endInSeconds": 24.36
+    },
+    {
+      "text": " D,",
+      "startInSeconds": 24.36,
+      "endInSeconds": 24.48
+    },
+    {
+      "text": " D,",
+      "startInSeconds": 24.66,
+      "endInSeconds": 24.76
+    },
+    {
+      "text": " dog,",
+      "startInSeconds": 25.16,
+      "endInSeconds": 25.46
+    },
+    {
+      "text": " du",
+      "startInSeconds": 25.54,
+      "endInSeconds": 25.8
+    },
+    {
+      "text": " du",
+      "startInSeconds": 25.8,
+      "endInSeconds": 26.06
+    },
+    {
+      "text": " du,",
+      "startInSeconds": 26.06,
+      "endInSeconds": 26.24
+    },
+    {
+      "text": " dog,",
+      "startInSeconds": 26.3,
+      "endInSeconds": 26.32
+    },
+    {
+      "text": " du,",
+      "startInSeconds": 26.4,
+      "endInSeconds": 26.58
+    },
+    {
+      "text": " dog.",
+      "startInSeconds": 26.92,
+      "endInSeconds": 27.46
+    },
+    {
+      "text": " E",
+      "startInSeconds": 27.88,
+      "endInSeconds": 28.08
+    },
+    {
+      "text": " is",
+      "startInSeconds": 28.08,
+      "endInSeconds": 28.26
+    },
+    {
+      "text": " for",
+      "startInSeconds": 28.26,
+      "endInSeconds": 28.52
+    },
+    {
+      "text": " egg,",
+      "startInSeconds": 28.52,
+      "endInSeconds": 28.94
+    },
+    {
+      "text": " ee",
+      "startInSeconds": 28.98,
+      "endInSeconds": 29.26
+    },
+    {
+      "text": " ee",
+      "startInSeconds": 29.26,
+      "endInSeconds": 29.78
+    },
+    {
+      "text": " egg,",
+      "startInSeconds": 29.78,
+      "endInSeconds": 30.06
+    },
+    {
+      "text": " ee",
+      "startInSeconds": 30.14,
+      "endInSeconds": 30.36
+    },
+    {
+      "text": " ee",
+      "startInSeconds": 30.36,
+      "endInSeconds": 30.78
+    },
+    {
+      "text": " egg,",
+      "startInSeconds": 30.78,
+      "endInSeconds": 30.84
+    },
+    {
+      "text": " ee",
+      "startInSeconds": 31,
+      "endInSeconds": 31.46
+    },
+    {
+      "text": " egg.",
+      "startInSeconds": 31.46,
+      "endInSeconds": 32.12
+    },
+    {
+      "text": " F",
+      "startInSeconds": 32.4,
+      "endInSeconds": 32.62
+    },
+    {
+      "text": " is",
+      "startInSeconds": 32.62,
+      "endInSeconds": 32.78
+    },
+    {
+      "text": " for",
+      "startInSeconds": 32.78,
+      "endInSeconds": 33.06
+    },
+    {
+      "text": " fish,",
+      "startInSeconds": 33.06,
+      "endInSeconds": 33.52
+    },
+    {
+      "text": " f",
+      "startInSeconds": 33.54,
+      "endInSeconds": 33.76
+    },
+    {
+      "text": " a",
+      "startInSeconds": 33.76,
+      "endInSeconds": 34.2
+    },
+    {
+      "text": " fish,",
+      "startInSeconds": 34.2,
+      "endInSeconds": 34.52
+    },
+    {
+      "text": " f",
+      "startInSeconds": 34.68,
+      "endInSeconds": 34.92
+    },
+    {
+      "text": " a",
+      "startInSeconds": 34.92,
+      "endInSeconds": 35.28
+    },
+    {
+      "text": " fish,",
+      "startInSeconds": 35.28,
+      "endInSeconds": 35.38
+    },
+    {
+      "text": " f",
+      "startInSeconds": 35.52,
+      "endInSeconds": 35.76
+    },
+    {
+      "text": " a",
+      "startInSeconds": 35.76,
+      "endInSeconds": 36
+    },
+    {
+      "text": " fish.",
+      "startInSeconds": 36,
+      "endInSeconds": 36.62
+    },
+    {
+      "text": " G",
+      "startInSeconds": 36.96,
+      "endInSeconds": 37.2
+    },
+    {
+      "text": " is",
+      "startInSeconds": 37.2,
+      "endInSeconds": 37.4
+    },
+    {
+      "text": " for",
+      "startInSeconds": 37.4,
+      "endInSeconds": 37.66
+    },
+    {
+      "text": " grapes,",
+      "startInSeconds": 37.66,
+      "endInSeconds": 38.1
+    },
+    {
+      "text": " jj",
+      "startInSeconds": 38.1,
+      "endInSeconds": 38.38
+    },
+    {
+      "text": " jj",
+      "startInSeconds": 38.38,
+      "endInSeconds": 38.78
+    },
+    {
+      "text": " grapes,",
+      "startInSeconds": 38.78,
+      "endInSeconds": 39.14
+    },
+    {
+      "text": " jj",
+      "startInSeconds": 39.24,
+      "endInSeconds": 39.52
+    },
+    {
+      "text": " jj",
+      "startInSeconds": 39.52,
+      "endInSeconds": 39.84
+    },
+    {
+      "text": " grapes,",
+      "startInSeconds": 39.84,
+      "endInSeconds": 40.04
+    },
+    {
+      "text": " jj",
+      "startInSeconds": 40.1,
+      "endInSeconds": 40.54
+    },
+    {
+      "text": " grapes.",
+      "startInSeconds": 40.54,
+      "endInSeconds": 41.28
+    },
+    {
+      "text": " H",
+      "startInSeconds": 41.56,
+      "endInSeconds": 41.76
+    },
+    {
+      "text": " is",
+      "startInSeconds": 41.76,
+      "endInSeconds": 41.98
+    },
+    {
+      "text": " for",
+      "startInSeconds": 41.98,
+      "endInSeconds": 42.18
+    },
+    {
+      "text": " hat,",
+      "startInSeconds": 42.18,
+      "endInSeconds": 42.6
+    },
+    {
+      "text": " h",
+      "startInSeconds": 42.7,
+      "endInSeconds": 42.94
+    },
+    {
+      "text": " h",
+      "startInSeconds": 42.94,
+      "endInSeconds": 43.32
+    },
+    {
+      "text": " hat,",
+      "startInSeconds": 43.32,
+      "endInSeconds": 43.64
+    },
+    {
+      "text": " h,",
+      "startInSeconds": 43.86,
+      "endInSeconds": 148
+    },
+    {
+      "text": " H,",
+      "startInSeconds": 43.84,
+      "endInSeconds": 44.04
+    },
+    {
+      "text": " H,",
+      "startInSeconds": 44.14,
+      "endInSeconds": 44.34
+    },
+    {
+      "text": " hat,",
+      "startInSeconds": 44.46,
+      "endInSeconds": 44.48
+    },
+    {
+      "text": " H,",
+      "startInSeconds": 44.72,
+      "endInSeconds": 44.74
+    },
+    {
+      "text": " hat",
+      "startInSeconds": 45.08,
+      "endInSeconds": 45.66
+    },
+    {
+      "text": " I",
+      "startInSeconds": 46.18,
+      "endInSeconds": 46.36
+    },
+    {
+      "text": " is",
+      "startInSeconds": 46.36,
+      "endInSeconds": 46.5
+    },
+    {
+      "text": " for",
+      "startInSeconds": 46.5,
+      "endInSeconds": 46.72
+    },
+    {
+      "text": " ice",
+      "startInSeconds": 46.72,
+      "endInSeconds": 47
+    },
+    {
+      "text": " cream,",
+      "startInSeconds": 47,
+      "endInSeconds": 47.3
+    },
+    {
+      "text": " I,",
+      "startInSeconds": 47.3,
+      "endInSeconds": 47.38
+    },
+    {
+      "text": " I,",
+      "startInSeconds": 47.58,
+      "endInSeconds": 47.66
+    },
+    {
+      "text": " ice",
+      "startInSeconds": 47.9,
+      "endInSeconds": 48.18
+    },
+    {
+      "text": " cream,",
+      "startInSeconds": 48.18,
+      "endInSeconds": 48.26
+    },
+    {
+      "text": " I,",
+      "startInSeconds": 48.46,
+      "endInSeconds": 48.58
+    },
+    {
+      "text": " I,",
+      "startInSeconds": 48.68,
+      "endInSeconds": 48.76
+    },
+    {
+      "text": " ice",
+      "startInSeconds": 48.96,
+      "endInSeconds": 49.1
+    },
+    {
+      "text": " cream,",
+      "startInSeconds": 49.1,
+      "endInSeconds": 49.14
+    },
+    {
+      "text": " I,",
+      "startInSeconds": 49.3,
+      "endInSeconds": 49.62
+    },
+    {
+      "text": " ice",
+      "startInSeconds": 49.62,
+      "endInSeconds": 49.94
+    },
+    {
+      "text": " cream",
+      "startInSeconds": 49.94,
+      "endInSeconds": 50
+    },
+    {
+      "text": " J",
+      "startInSeconds": 50.7,
+      "endInSeconds": 50.92
+    },
+    {
+      "text": " is",
+      "startInSeconds": 50.92,
+      "endInSeconds": 51.08
+    },
+    {
+      "text": " for",
+      "startInSeconds": 51.08,
+      "endInSeconds": 51.4
+    },
+    {
+      "text": " juice,",
+      "startInSeconds": 51.4,
+      "endInSeconds": 51.74
+    },
+    {
+      "text": " J,",
+      "startInSeconds": 51.84,
+      "endInSeconds": 52
+    },
+    {
+      "text": " J,",
+      "startInSeconds": 52.1,
+      "endInSeconds": 52.22
+    },
+    {
+      "text": " juice,",
+      "startInSeconds": 52.5,
+      "endInSeconds": 52.8
+    },
+    {
+      "text": " J,",
+      "startInSeconds": 52.98,
+      "endInSeconds": 53.08
+    },
+    {
+      "text": " J,",
+      "startInSeconds": 53.2,
+      "endInSeconds": 53.38
+    },
+    {
+      "text": " juice,",
+      "startInSeconds": 53.56,
+      "endInSeconds": 53.66
+    },
+    {
+      "text": " J,",
+      "startInSeconds": 53.86,
+      "endInSeconds": 53.92
+    },
+    {
+      "text": " juice",
+      "startInSeconds": 54.24,
+      "endInSeconds": 54.8
+    },
+    {
+      "text": " K",
+      "startInSeconds": 55.26,
+      "endInSeconds": 55.48
+    },
+    {
+      "text": " is",
+      "startInSeconds": 55.48,
+      "endInSeconds": 55.84
+    },
+    {
+      "text": " for",
+      "startInSeconds": 55.84,
+      "endInSeconds": 55.84
+    },
+    {
+      "text": " kite,",
+      "startInSeconds": 55.84,
+      "endInSeconds": 56.36
+    },
+    {
+      "text": " k,",
+      "startInSeconds": 56.36,
+      "endInSeconds": 56.5
+    },
+    {
+      "text": " kite,",
+      "startInSeconds": 56.66,
+      "endInSeconds": 57.32
+    },
+    {
+      "text": " k,",
+      "startInSeconds": 57.5,
+      "endInSeconds": 57.72
+    },
+    {
+      "text": " kite,",
+      "startInSeconds": 57.88,
+      "endInSeconds": 58.12
+    },
+    {
+      "text": " k,",
+      "startInSeconds": 58.38,
+      "endInSeconds": 58.5
+    },
+    {
+      "text": " kite",
+      "startInSeconds": 58.7,
+      "endInSeconds": 59
+    },
+    {
+      "text": " L",
+      "startInSeconds": 59.86,
+      "endInSeconds": 60.06
+    },
+    {
+      "text": " is",
+      "startInSeconds": 60.06,
+      "endInSeconds": 60.2
+    },
+    {
+      "text": " for",
+      "startInSeconds": 60.2,
+      "endInSeconds": 60.46
+    },
+    {
+      "text": " leaf,",
+      "startInSeconds": 60.46,
+      "endInSeconds": 60.82
+    },
+    {
+      "text": " L,",
+      "startInSeconds": 61.06,
+      "endInSeconds": 61.26
+    },
+    {
+      "text": " L,",
+      "startInSeconds": 61.28,
+      "endInSeconds": 61.54
+    },
+    {
+      "text": " leaf,",
+      "startInSeconds": 61.62,
+      "endInSeconds": 61.94
+    },
+    {
+      "text": " L,",
+      "startInSeconds": 62.18,
+      "endInSeconds": 62.38
+    },
+    {
+      "text": " L,",
+      "startInSeconds": 62.38,
+      "endInSeconds": 62.52
+    },
+    {
+      "text": " leaf,",
+      "startInSeconds": 62.68,
+      "endInSeconds": 62.84
+    },
+    {
+      "text": " L,",
+      "startInSeconds": 63.04,
+      "endInSeconds": 63.28
+    },
+    {
+      "text": " leaf",
+      "startInSeconds": 63.4,
+      "endInSeconds": 64
+    },
+    {
+      "text": " M",
+      "startInSeconds": 64.44,
+      "endInSeconds": 64.64
+    },
+    {
+      "text": " is",
+      "startInSeconds": 64.64,
+      "endInSeconds": 64.82
+    },
+    {
+      "text": " for",
+      "startInSeconds": 64.82,
+      "endInSeconds": 65.16
+    },
+    {
+      "text": " moon,",
+      "startInSeconds": 65.16,
+      "endInSeconds": 65.54
+    },
+    {
+      "text": " m,",
+      "startInSeconds": 65.58,
+      "endInSeconds": 65.64
+    },
+    {
+      "text": " moon,",
+      "startInSeconds": 66.28,
+      "endInSeconds": 66.52
+    },
+    {
+      "text": " M",
+      "startInSeconds": 66.7,
+      "endInSeconds": 67.02
+    },
+    {
+      "text": " M",
+      "startInSeconds": 67.02,
+      "endInSeconds": 67.3
+    },
+    {
+      "text": " moon,",
+      "startInSeconds": 67.3,
+      "endInSeconds": 67.36
+    },
+    {
+      "text": " M",
+      "startInSeconds": 67.54,
+      "endInSeconds": 68.02
+    },
+    {
+      "text": " moon",
+      "startInSeconds": 68.02,
+      "endInSeconds": 68.6
+    },
+    {
+      "text": " N",
+      "startInSeconds": 68.98,
+      "endInSeconds": 69.18
+    },
+    {
+      "text": " is",
+      "startInSeconds": 69.18,
+      "endInSeconds": 69.36
+    },
+    {
+      "text": " for",
+      "startInSeconds": 69.36,
+      "endInSeconds": 69.74
+    },
+    {
+      "text": " nest,",
+      "startInSeconds": 69.74,
+      "endInSeconds": 70.1
+    },
+    {
+      "text": " N",
+      "startInSeconds": 70.1,
+      "endInSeconds": 70.3
+    },
+    {
+      "text": " N",
+      "startInSeconds": 70.3,
+      "endInSeconds": 70.78
+    },
+    {
+      "text": " nest,",
+      "startInSeconds": 70.78,
+      "endInSeconds": 71.08
+    },
+    {
+      "text": " N",
+      "startInSeconds": 71.18,
+      "endInSeconds": 71.46
+    },
+    {
+      "text": " N",
+      "startInSeconds": 71.46,
+      "endInSeconds": 71.8
+    },
+    {
+      "text": " nest,",
+      "startInSeconds": 71.8,
+      "endInSeconds": 71.82
+    },
+    {
+      "text": " N",
+      "startInSeconds": 72.04,
+      "endInSeconds": 72.22
+    },
+    {
+      "text": " N",
+      "startInSeconds": 72.22,
+      "endInSeconds": 72.64
+    },
+    {
+      "text": " nest",
+      "startInSeconds": 72.64,
+      "endInSeconds": 73.34
+    },
+    {
+      "text": " O",
+      "startInSeconds": 73.58,
+      "endInSeconds": 73.78
+    },
+    {
+      "text": " is",
+      "startInSeconds": 73.78,
+      "endInSeconds": 73.98
+    },
+    {
+      "text": " for",
+      "startInSeconds": 73.98,
+      "endInSeconds": 74.38
+    },
+    {
+      "text": " orange,",
+      "startInSeconds": 74.38,
+      "endInSeconds": 74.6
+    },
+    {
+      "text": " O",
+      "startInSeconds": 74.66,
+      "endInSeconds": 74.94
+    },
+    {
+      "text": " O",
+      "startInSeconds": 74.94,
+      "endInSeconds": 75.52
+    },
+    {
+      "text": " orange,",
+      "startInSeconds": 75.52,
+      "endInSeconds": 75.66
+    },
+    {
+      "text": " O",
+      "startInSeconds": 75.82,
+      "endInSeconds": 76.04
+    },
+    {
+      "text": " O",
+      "startInSeconds": 76.04,
+      "endInSeconds": 76.48
+    },
+    {
+      "text": " orange,",
+      "startInSeconds": 76.48,
+      "endInSeconds": 76.62
+    },
+    {
+      "text": " O",
+      "startInSeconds": 76.72,
+      "endInSeconds": 77.3
+    },
+    {
+      "text": " orange",
+      "startInSeconds": 77.3,
+      "endInSeconds": 77.78
+    },
+    {
+      "text": " P",
+      "startInSeconds": 78.1,
+      "endInSeconds": 78.32
+    },
+    {
+      "text": " is",
+      "startInSeconds": 78.32,
+      "endInSeconds": 78.5
+    },
+    {
+      "text": " for",
+      "startInSeconds": 78.5,
+      "endInSeconds": 78.78
+    },
+    {
+      "text": " pig,",
+      "startInSeconds": 78.78,
+      "endInSeconds": 79.2
+    },
+    {
+      "text": " P",
+      "startInSeconds": 79.2,
+      "endInSeconds": 79.46
+    },
+    {
+      "text": " P",
+      "startInSeconds": 79.46,
+      "endInSeconds": 79.94
+    },
+    {
+      "text": " pig,",
+      "startInSeconds": 79.94,
+      "endInSeconds": 80.24
+    },
+    {
+      "text": " P",
+      "startInSeconds": 80.32,
+      "endInSeconds": 80.58
+    },
+    {
+      "text": " P",
+      "startInSeconds": 80.58,
+      "endInSeconds": 80.92
+    },
+    {
+      "text": " pig,",
+      "startInSeconds": 80.92,
+      "endInSeconds": 80.94
+    },
+    {
+      "text": " P",
+      "startInSeconds": 81.2,
+      "endInSeconds": 81.62
+    },
+    {
+      "text": " pig",
+      "startInSeconds": 81.62,
+      "endInSeconds": 82.32
+    },
+    {
+      "text": " Q",
+      "startInSeconds": 82.7,
+      "endInSeconds": 82.9
+    },
+    {
+      "text": " is",
+      "startInSeconds": 82.9,
+      "endInSeconds": 83.06
+    },
+    {
+      "text": " for",
+      "startInSeconds": 83.06,
+      "endInSeconds": 83.4
+    },
+    {
+      "text": " queen",
+      "startInSeconds": 83.4,
+      "endInSeconds": 83.76
+    },
+    {
+      "text": " Q,",
+      "startInSeconds": 83.76,
+      "endInSeconds": 84.06
+    },
+    {
+      "text": " Q,",
+      "startInSeconds": 84.06,
+      "endInSeconds": 84.32
+    },
+    {
+      "text": " queen",
+      "startInSeconds": 84.54,
+      "endInSeconds": 85.58
+    },
+    {
+      "text": " R",
+      "startInSeconds": 87.26,
+      "endInSeconds": 87.46
+    },
+    {
+      "text": " is",
+      "startInSeconds": 87.46,
+      "endInSeconds": 87.62
+    },
+    {
+      "text": " for",
+      "startInSeconds": 87.62,
+      "endInSeconds": 87.94
+    },
+    {
+      "text": " rainbow",
+      "startInSeconds": 87.94,
+      "endInSeconds": 88
+    },
+    {
+      "text": " R,",
+      "startInSeconds": 88.4,
+      "endInSeconds": 88.66
+    },
+    {
+      "text": " R,",
+      "startInSeconds": 88.66,
+      "endInSeconds": 88.96
+    },
+    {
+      "text": " rainbow",
+      "startInSeconds": 89.18,
+      "endInSeconds": 89.5
+    },
+    {
+      "text": " R,",
+      "startInSeconds": 89.54,
+      "endInSeconds": 89.78
+    },
+    {
+      "text": " rainbow,",
+      "startInSeconds": 90.1,
+      "endInSeconds": 90.26
+    },
+    {
+      "text": " rainbow",
+      "startInSeconds": 90.68,
+      "endInSeconds": 91.6
+    },
+    {
+      "text": " S",
+      "startInSeconds": 91.86,
+      "endInSeconds": 92.04
+    },
+    {
+      "text": " is",
+      "startInSeconds": 92.04,
+      "endInSeconds": 92.18
+    },
+    {
+      "text": " for",
+      "startInSeconds": 92.18,
+      "endInSeconds": 92.48
+    },
+    {
+      "text": " sun",
+      "startInSeconds": 92.48,
+      "endInSeconds": 93.76
+    },
+    {
+      "text": " S,",
+      "startInSeconds": 94.12,
+      "endInSeconds": 94.36
+    },
+    {
+      "text": " S,",
+      "startInSeconds": 94.36,
+      "endInSeconds": 94.6
+    },
+    {
+      "text": " sun",
+      "startInSeconds": 94.64,
+      "endInSeconds": 95.58
+    },
+    {
+      "text": " T",
+      "startInSeconds": 96.4,
+      "endInSeconds": 96.6
+    },
+    {
+      "text": " is",
+      "startInSeconds": 96.6,
+      "endInSeconds": 96.76
+    },
+    {
+      "text": " for",
+      "startInSeconds": 96.76,
+      "endInSeconds": 97.1
+    },
+    {
+      "text": " tree",
+      "startInSeconds": 97.1,
+      "endInSeconds": 97.4
+    },
+    {
+      "text": " T,",
+      "startInSeconds": 97.46,
+      "endInSeconds": 97.64
+    },
+    {
+      "text": " T,",
+      "startInSeconds": 97.78,
+      "endInSeconds": 97.88
+    },
+    {
+      "text": " tree",
+      "startInSeconds": 98.24,
+      "endInSeconds": 99.62
+    },
+    {
+      "text": " U",
+      "startInSeconds": 100.4,
+      "endInSeconds": 100.64
+    },
+    {
+      "text": " is",
+      "startInSeconds": 100.64,
+      "endInSeconds": 101.06
+    },
+    {
+      "text": " for",
+      "startInSeconds": 101.06,
+      "endInSeconds": 101.6
+    },
+    {
+      "text": " umbrella",
+      "startInSeconds": 101.6,
+      "endInSeconds": 101.94
+    },
+    {
+      "text": " U,",
+      "startInSeconds": 102.1,
+      "endInSeconds": 102.24
+    },
+    {
+      "text": " umbrella",
+      "startInSeconds": 102.76,
+      "endInSeconds": 104
+    },
+    {
+      "text": " U,",
+      "startInSeconds": 104.38,
+      "endInSeconds": 104.52
+    },
+    {
+      "text": " umbrella",
+      "startInSeconds": 104.98,
+      "endInSeconds": 105
+    },
+    {
+      "text": " V",
+      "startInSeconds": 106.7,
+      "endInSeconds": 106.88
+    },
+    {
+      "text": " is",
+      "startInSeconds": 106.88,
+      "endInSeconds": 107.06
+    },
+    {
+      "text": " for",
+      "startInSeconds": 107.06,
+      "endInSeconds": 107.4
+    },
+    {
+      "text": " van",
+      "startInSeconds": 107.4,
+      "endInSeconds": 107.9
+    },
+    {
+      "text": " The",
+      "startInSeconds": 108.18,
+      "endInSeconds": 108.58
+    },
+    {
+      "text": " band,",
+      "startInSeconds": 108.58,
+      "endInSeconds": 108.78
+    },
+    {
+      "text": " the",
+      "startInSeconds": 108.92,
+      "endInSeconds": 109.54
+    },
+    {
+      "text": " band,",
+      "startInSeconds": 109.54,
+      "endInSeconds": 109.56
+    },
+    {
+      "text": " the",
+      "startInSeconds": 109.82,
+      "endInSeconds": 109.98
+    },
+    {
+      "text": " band",
+      "startInSeconds": 109.98,
+      "endInSeconds": 109.98
+    },
+    {
+      "text": " V",
+      "startInSeconds": 106.7,
+      "endInSeconds": 106.88
+    },
+    {
+      "text": " is",
+      "startInSeconds": 106.88,
+      "endInSeconds": 107
+    },
+    {
+      "text": " for",
+      "startInSeconds": 107.06,
+      "endInSeconds": 107.4
+    },
+    {
+      "text": " van",
+      "startInSeconds": 107.4,
+      "endInSeconds": 107.66
+    },
+    {
+      "text": " V",
+      "startInSeconds": 107.76,
+      "endInSeconds": 108
+    },
+    {
+      "text": " v",
+      "startInSeconds": 108.02,
+      "endInSeconds": 108.5
+    },
+    {
+      "text": " van",
+      "startInSeconds": 108.5,
+      "endInSeconds": 108.76
+    },
+    {
+      "text": " V",
+      "startInSeconds": 108.9,
+      "endInSeconds": 109
+    },
+    {
+      "text": " v",
+      "startInSeconds": 109.16,
+      "endInSeconds": 109.54
+    },
+    {
+      "text": " van",
+      "startInSeconds": 109.54,
+      "endInSeconds": 109.76
+    },
+    {
+      "text": " V",
+      "startInSeconds": 109.78,
+      "endInSeconds": 109.9
+    },
+    {
+      "text": " v",
+      "startInSeconds": 109.9,
+      "endInSeconds": 110
+    },
+    {
+      "text": " van",
+      "startInSeconds": 110.3,
+      "endInSeconds": 110.5
+    },
+    {
+      "text": " W",
+      "startInSeconds": 110.76,
+      "endInSeconds": 111.42
+    },
+    {
+      "text": " is",
+      "startInSeconds": 111.42,
+      "endInSeconds": 111.62
+    },
+    {
+      "text": " for",
+      "startInSeconds": 111.62,
+      "endInSeconds": 112
+    },
+    {
+      "text": " water",
+      "startInSeconds": 112.02,
+      "endInSeconds": 112.18
+    },
+    {
+      "text": " W",
+      "startInSeconds": 112.44,
+      "endInSeconds": 112.76
+    },
+    {
+      "text": " will",
+      "startInSeconds": 112.76,
+      "endInSeconds": 113
+    },
+    {
+      "text": " water",
+      "startInSeconds": 113.2,
+      "endInSeconds": 113.34
+    },
+    {
+      "text": " W",
+      "startInSeconds": 113.62,
+      "endInSeconds": 114
+    },
+    {
+      "text": " water",
+      "startInSeconds": 114.14,
+      "endInSeconds": 114.22
+    },
+    {
+      "text": " W",
+      "startInSeconds": 114.36,
+      "endInSeconds": 114.88
+    },
+    {
+      "text": " water",
+      "startInSeconds": 114.88,
+      "endInSeconds": 115
+    },
+    {
+      "text": " X",
+      "startInSeconds": 115.84,
+      "endInSeconds": 116.02
+    },
+    {
+      "text": " is",
+      "startInSeconds": 116.02,
+      "endInSeconds": 116.22
+    },
+    {
+      "text": " for",
+      "startInSeconds": 116.22,
+      "endInSeconds": 116.44
+    },
+    {
+      "text": " X",
+      "startInSeconds": 116.44,
+      "endInSeconds": 116.6
+    },
+    {
+      "text": "-mas",
+      "startInSeconds": 116.6,
+      "endInSeconds": 117
+    },
+    {
+      "text": " tree",
+      "startInSeconds": 117,
+      "endInSeconds": 117
+    },
+    {
+      "text": " X",
+      "startInSeconds": 117.56,
+      "endInSeconds": 117.8
+    },
+    {
+      "text": " X",
+      "startInSeconds": 117.8,
+      "endInSeconds": 118.1
+    },
+    {
+      "text": " X",
+      "startInSeconds": 118.1,
+      "endInSeconds": 118.3
+    },
+    {
+      "text": "-mas",
+      "startInSeconds": 118.3,
+      "endInSeconds": 118.72
+    },
+    {
+      "text": " tree",
+      "startInSeconds": 118.72,
+      "endInSeconds": 119
+    },
+    {
+      "text": " X",
+      "startInSeconds": 119.3,
+      "endInSeconds": 119.54
+    },
+    {
+      "text": " X",
+      "startInSeconds": 119.54,
+      "endInSeconds": 119.82
+    },
+    {
+      "text": " X",
+      "startInSeconds": 119.82,
+      "endInSeconds": 120.04
+    },
+    {
+      "text": "-mas",
+      "startInSeconds": 120.04,
+      "endInSeconds": 120.46
+    },
+    {
+      "text": " tree",
+      "startInSeconds": 120.46,
+      "endInSeconds": 120.88
+    },
+    {
+      "text": " X",
+      "startInSeconds": 121.14,
+      "endInSeconds": 121.52
+    },
+    {
+      "text": " X",
+      "startInSeconds": 121.52,
+      "endInSeconds": 121.76
+    },
+    {
+      "text": "-mas",
+      "startInSeconds": 121.76,
+      "endInSeconds": 122
+    },
+    {
+      "text": " tree",
+      "startInSeconds": 122.22,
+      "endInSeconds": 122.58
+    },
+    {
+      "text": " Y",
+      "startInSeconds": 122.9,
+      "endInSeconds": 123.22
+    },
+    {
+      "text": " is",
+      "startInSeconds": 123.22,
+      "endInSeconds": 123.66
+    },
+    {
+      "text": " for",
+      "startInSeconds": 123.66,
+      "endInSeconds": 123.88
+    },
+    {
+      "text": " tree",
+      "startInSeconds": 123.88,
+      "endInSeconds": 124
+    },
+    {
+      "text": " Y",
+      "startInSeconds": 124.96,
+      "endInSeconds": 125.14
+    },
+    {
+      "text": " is",
+      "startInSeconds": 125.14,
+      "endInSeconds": 125.32
+    },
+    {
+      "text": " for",
+      "startInSeconds": 125.32,
+      "endInSeconds": 125.66
+    },
+    {
+      "text": " yarn",
+      "startInSeconds": 125.66,
+      "endInSeconds": 125.92
+    },
+    {
+      "text": " Y",
+      "startInSeconds": 126.1,
+      "endInSeconds": 126.34
+    },
+    {
+      "text": " Y",
+      "startInSeconds": 126.34,
+      "endInSeconds": 126.78
+    },
+    {
+      "text": " yarn",
+      "startInSeconds": 126.78,
+      "endInSeconds": 127.06
+    },
+    {
+      "text": " Y",
+      "startInSeconds": 127.24,
+      "endInSeconds": 127.46
+    },
+    {
+      "text": " Y",
+      "startInSeconds": 127.46,
+      "endInSeconds": 127.84
+    },
+    {
+      "text": " yarn",
+      "startInSeconds": 127.84,
+      "endInSeconds": 128.08
+    },
+    {
+      "text": " Y",
+      "startInSeconds": 128.08,
+      "endInSeconds": 128.64
+    },
+    {
+      "text": " yarn",
+      "startInSeconds": 128.64,
+      "endInSeconds": 129.42
+    },
+    {
+      "text": " Z",
+      "startInSeconds": 129.42,
+      "endInSeconds": 129.7
+    },
+    {
+      "text": " is",
+      "startInSeconds": 129.7,
+      "endInSeconds": 129.86
+    },
+    {
+      "text": " for",
+      "startInSeconds": 129.86,
+      "endInSeconds": 130.1
+    },
+    {
+      "text": " Zbraszzz",
+      "startInSeconds": 130.1,
+      "endInSeconds": 131.28
+    },
+    {
+      "text": " Zbraszzz",
+      "startInSeconds": 131.28,
+      "endInSeconds": 132.28
+    },
+    {
+      "text": " Zbraszz",
+      "startInSeconds": 132.28,
+      "endInSeconds": 132.64
+    },
+    {
+      "text": " Zbraszz",
+      "startInSeconds": 132.64,
+      "endInSeconds": 132.94
+    },
+    {
+      "text": " Zbrasz",
+      "startInSeconds": 132.94,
+      "endInSeconds": 133.48
+    },
+    {
+      "text": " Zbrasz",
+      "startInSeconds": 133.48,
+      "endInSeconds": 133.98
+    },
+    {
+      "text": " Yay!",
+      "startInSeconds": 133.98,
+      "endInSeconds": 135.5
+    },
+    {
+      "text": " A",
+      "startInSeconds": 135.82,
+      "endInSeconds": 136.06
+    },
+    {
+      "text": " to",
+      "startInSeconds": 136.06,
+      "endInSeconds": 136.5
+    },
+    {
+      "text": " Z!",
+      "startInSeconds": 136.5,
+      "endInSeconds": 137.5
+    },
+    {
+      "text": " And",
+      "startInSeconds": 138.4,
+      "endInSeconds": 139.04
+    },
+    {
+      "text": " now",
+      "startInSeconds": 139.04,
+      "endInSeconds": 139.5
+    },
+    {
+      "text": " we",
+      "startInSeconds": 139.5,
+      "endInSeconds": 139.8
+    },
+    {
+      "text": " know",
+      "startInSeconds": 139.8,
+      "endInSeconds": 140.12
+    },
+    {
+      "text": " our",
+      "startInSeconds": 140.12,
+      "endInSeconds": 140.78
+    },
+    {
+      "text": " ABC!",
+      "startInSeconds": 140.78,
+      "endInSeconds": 141.5
+    },
+    {
+      "text": " Bye",
+      "startInSeconds": 142.4,
+      "endInSeconds": 142.92
+    },
+    {
+      "text": " bye!",
+      "startInSeconds": 142.92,
+      "endInSeconds": 143.3
+    },
+    {
+      "text": " Bye",
+      "startInSeconds": 143.8,
+      "endInSeconds": 144.2
+    },
+    {
+      "text": " bye!",
+      "startInSeconds": 144.2,
+      "endInSeconds": 144.5
+    },
+    {
+      "text": " See",
+      "startInSeconds": 144.98,
+      "endInSeconds": 145.32
+    },
+    {
+      "text": " you!",
+      "startInSeconds": 145.32,
+      "endInSeconds": 146.5
+    }
+  ],
+  "model": "small.en"
+}

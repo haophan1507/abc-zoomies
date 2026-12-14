@@ -1,0 +1,1156 @@
+{
+  "text": "Hey kids, let's learn our letters! Ready? Let's go! D, D, this is letter D E, E, this is letter E F, F, this is letter F G, G, this is letter G A, B, C, D, E, F, G Sing the letters, sing with me, hey! H, H, this is letter H I I this is letter I J J this is letter J K K this is letter K L L this is letter L M M this is letter M N N, this is letter N H I J K, L M N, let's sing the letters once again O O, this is letter O P P, this is letter P Q, Q, this is letter Q R, R, this is letter R S, S, this is letter S T, T, this is letter T U, U, this is letter U O, P, Q, R, S, T, U I can sing and so can you Hey! V, V, this is letter V W, W, this is letter W X, X, this is letter X Y Y this is letter Y Z Z this is letter Z A B C D E F G H I J K L M N O P Q R S T U V W X Y and Z Yay! We know our A B C Bye bye friends! See you next time!",
+  "words": [
+    {
+      "text": "Hey",
+      "startInSeconds": 1.72,
+      "endInSeconds": 2.16
+    },
+    {
+      "text": " kids,",
+      "startInSeconds": 2.16,
+      "endInSeconds": 2.7
+    },
+    {
+      "text": " let's",
+      "startInSeconds": 2.9,
+      "endInSeconds": 3.24
+    },
+    {
+      "text": " learn",
+      "startInSeconds": 3.24,
+      "endInSeconds": 3.52
+    },
+    {
+      "text": " our",
+      "startInSeconds": 3.52,
+      "endInSeconds": 3.94
+    },
+    {
+      "text": " letters!",
+      "startInSeconds": 3.94,
+      "endInSeconds": 4
+    },
+    {
+      "text": " Ready?",
+      "startInSeconds": 6.88,
+      "endInSeconds": 7.46
+    },
+    {
+      "text": " Let's",
+      "startInSeconds": 7.68,
+      "endInSeconds": 8.1
+    },
+    {
+      "text": " go!",
+      "startInSeconds": 8.1,
+      "endInSeconds": 8.8
+    },
+    {
+      "text": " D,",
+      "startInSeconds": 20.54,
+      "endInSeconds": 21
+    },
+    {
+      "text": " D,",
+      "startInSeconds": 21,
+      "endInSeconds": 21.32
+    },
+    {
+      "text": " this",
+      "startInSeconds": 21.48,
+      "endInSeconds": 21.74
+    },
+    {
+      "text": " is",
+      "startInSeconds": 21.74,
+      "endInSeconds": 22.06
+    },
+    {
+      "text": " letter",
+      "startInSeconds": 22.06,
+      "endInSeconds": 22.68
+    },
+    {
+      "text": " D",
+      "startInSeconds": 22.68,
+      "endInSeconds": 23.98
+    },
+    {
+      "text": " E,",
+      "startInSeconds": 24.52,
+      "endInSeconds": 24.7
+    },
+    {
+      "text": " E,",
+      "startInSeconds": 25,
+      "endInSeconds": 25.3
+    },
+    {
+      "text": " this",
+      "startInSeconds": 25.48,
+      "endInSeconds": 25.7
+    },
+    {
+      "text": " is",
+      "startInSeconds": 25.7,
+      "endInSeconds": 26.12
+    },
+    {
+      "text": " letter",
+      "startInSeconds": 26.12,
+      "endInSeconds": 26.78
+    },
+    {
+      "text": " E",
+      "startInSeconds": 26.78,
+      "endInSeconds": 27
+    },
+    {
+      "text": " F,",
+      "startInSeconds": 28.54,
+      "endInSeconds": 28.92
+    },
+    {
+      "text": " F,",
+      "startInSeconds": 29,
+      "endInSeconds": 29.36
+    },
+    {
+      "text": " this",
+      "startInSeconds": 29.5,
+      "endInSeconds": 29.74
+    },
+    {
+      "text": " is",
+      "startInSeconds": 29.74,
+      "endInSeconds": 30.14
+    },
+    {
+      "text": " letter",
+      "startInSeconds": 30.14,
+      "endInSeconds": 30.66
+    },
+    {
+      "text": " F",
+      "startInSeconds": 30.66,
+      "endInSeconds": 31
+    },
+    {
+      "text": " G,",
+      "startInSeconds": 32.52,
+      "endInSeconds": 32.9
+    },
+    {
+      "text": " G,",
+      "startInSeconds": 32.94,
+      "endInSeconds": 33.3
+    },
+    {
+      "text": " this",
+      "startInSeconds": 33.46,
+      "endInSeconds": 33.68
+    },
+    {
+      "text": " is",
+      "startInSeconds": 33.68,
+      "endInSeconds": 34.14
+    },
+    {
+      "text": " letter",
+      "startInSeconds": 34.14,
+      "endInSeconds": 34.6
+    },
+    {
+      "text": " G",
+      "startInSeconds": 34.6,
+      "endInSeconds": 35.96
+    },
+    {
+      "text": " A,",
+      "startInSeconds": 36.6,
+      "endInSeconds": 36.96
+    },
+    {
+      "text": " B,",
+      "startInSeconds": 36.98,
+      "endInSeconds": 37.42
+    },
+    {
+      "text": " C,",
+      "startInSeconds": 37.52,
+      "endInSeconds": 38.2
+    },
+    {
+      "text": " D,",
+      "startInSeconds": 38.3,
+      "endInSeconds": 38.64
+    },
+    {
+      "text": " E,",
+      "startInSeconds": 38.66,
+      "endInSeconds": 39
+    },
+    {
+      "text": " F,",
+      "startInSeconds": 39.04,
+      "endInSeconds": 39.22
+    },
+    {
+      "text": " G",
+      "startInSeconds": 39.5,
+      "endInSeconds": 40
+    },
+    {
+      "text": " Sing",
+      "startInSeconds": 40.54,
+      "endInSeconds": 41.14
+    },
+    {
+      "text": " the",
+      "startInSeconds": 41.14,
+      "endInSeconds": 41.7
+    },
+    {
+      "text": " letters,",
+      "startInSeconds": 41.7,
+      "endInSeconds": 42.1
+    },
+    {
+      "text": " sing",
+      "startInSeconds": 42.34,
+      "endInSeconds": 42.92
+    },
+    {
+      "text": " with",
+      "startInSeconds": 42.92,
+      "endInSeconds": 43.52
+    },
+    {
+      "text": " me,",
+      "startInSeconds": 43.52,
+      "endInSeconds": 43.54
+    },
+    {
+      "text": " hey!",
+      "startInSeconds": 44.06,
+      "endInSeconds": 44.24
+    },
+    {
+      "text": " H,",
+      "startInSeconds": 44.54,
+      "endInSeconds": 44.8
+    },
+    {
+      "text": " H,",
+      "startInSeconds": 44.96,
+      "endInSeconds": 45.28
+    },
+    {
+      "text": " this",
+      "startInSeconds": 45.46,
+      "endInSeconds": 45.7
+    },
+    {
+      "text": " is",
+      "startInSeconds": 45.7,
+      "endInSeconds": 46.06
+    },
+    {
+      "text": " letter",
+      "startInSeconds": 46.06,
+      "endInSeconds": 46.62
+    },
+    {
+      "text": " H",
+      "startInSeconds": 46.62,
+      "endInSeconds": 46.7
+    },
+    {
+      "text": " I",
+      "startInSeconds": 48.5,
+      "endInSeconds": 49
+    },
+    {
+      "text": " I",
+      "startInSeconds": 49,
+      "endInSeconds": 49.42
+    },
+    {
+      "text": " this",
+      "startInSeconds": 49.42,
+      "endInSeconds": 49.66
+    },
+    {
+      "text": " is",
+      "startInSeconds": 49.66,
+      "endInSeconds": 50.02
+    },
+    {
+      "text": " letter",
+      "startInSeconds": 50.02,
+      "endInSeconds": 50.7
+    },
+    {
+      "text": " I",
+      "startInSeconds": 50.74,
+      "endInSeconds": 52.44
+    },
+    {
+      "text": " J",
+      "startInSeconds": 52.5,
+      "endInSeconds": 52.94
+    },
+    {
+      "text": " J",
+      "startInSeconds": 52.94,
+      "endInSeconds": 53.38
+    },
+    {
+      "text": " this",
+      "startInSeconds": 53.38,
+      "endInSeconds": 53.66
+    },
+    {
+      "text": " is",
+      "startInSeconds": 53.66,
+      "endInSeconds": 54.06
+    },
+    {
+      "text": " letter",
+      "startInSeconds": 54.06,
+      "endInSeconds": 54.7
+    },
+    {
+      "text": " J",
+      "startInSeconds": 54.74,
+      "endInSeconds": 55.92
+    },
+    {
+      "text": " K",
+      "startInSeconds": 56.52,
+      "endInSeconds": 56.94
+    },
+    {
+      "text": " K",
+      "startInSeconds": 56.94,
+      "endInSeconds": 57.36
+    },
+    {
+      "text": " this",
+      "startInSeconds": 57.36,
+      "endInSeconds": 57.64
+    },
+    {
+      "text": " is",
+      "startInSeconds": 57.64,
+      "endInSeconds": 58.06
+    },
+    {
+      "text": " letter",
+      "startInSeconds": 58.06,
+      "endInSeconds": 58.62
+    },
+    {
+      "text": " K",
+      "startInSeconds": 58.62,
+      "endInSeconds": 58.7
+    },
+    {
+      "text": " L",
+      "startInSeconds": 60.52,
+      "endInSeconds": 61
+    },
+    {
+      "text": " L",
+      "startInSeconds": 61,
+      "endInSeconds": 61.42
+    },
+    {
+      "text": " this",
+      "startInSeconds": 61.42,
+      "endInSeconds": 61.64
+    },
+    {
+      "text": " is",
+      "startInSeconds": 61.64,
+      "endInSeconds": 62.08
+    },
+    {
+      "text": " letter",
+      "startInSeconds": 62.08,
+      "endInSeconds": 62.68
+    },
+    {
+      "text": " L",
+      "startInSeconds": 62.68,
+      "endInSeconds": 62.7
+    },
+    {
+      "text": " M",
+      "startInSeconds": 64.5,
+      "endInSeconds": 64.96
+    },
+    {
+      "text": " M",
+      "startInSeconds": 64.96,
+      "endInSeconds": 65.38
+    },
+    {
+      "text": " this",
+      "startInSeconds": 65.38,
+      "endInSeconds": 65.64
+    },
+    {
+      "text": " is",
+      "startInSeconds": 65.64,
+      "endInSeconds": 66.04
+    },
+    {
+      "text": " letter",
+      "startInSeconds": 66.04,
+      "endInSeconds": 66.58
+    },
+    {
+      "text": " M",
+      "startInSeconds": 66.58,
+      "endInSeconds": 67
+    },
+    {
+      "text": " N",
+      "startInSeconds": 68.46,
+      "endInSeconds": 68.92
+    },
+    {
+      "text": " N,",
+      "startInSeconds": 68.92,
+      "endInSeconds": 69.24
+    },
+    {
+      "text": " this",
+      "startInSeconds": 69.42,
+      "endInSeconds": 69.66
+    },
+    {
+      "text": " is",
+      "startInSeconds": 69.66,
+      "endInSeconds": 70.08
+    },
+    {
+      "text": " letter",
+      "startInSeconds": 70.08,
+      "endInSeconds": 71
+    },
+    {
+      "text": " N",
+      "startInSeconds": 71.42,
+      "endInSeconds": 71.96
+    },
+    {
+      "text": " H",
+      "startInSeconds": 72.42,
+      "endInSeconds": 72.64
+    },
+    {
+      "text": " I",
+      "startInSeconds": 72.64,
+      "endInSeconds": 72.96
+    },
+    {
+      "text": " J",
+      "startInSeconds": 72.96,
+      "endInSeconds": 73.44
+    },
+    {
+      "text": " K,",
+      "startInSeconds": 73.44,
+      "endInSeconds": 74
+    },
+    {
+      "text": " L",
+      "startInSeconds": 74.22,
+      "endInSeconds": 74.7
+    },
+    {
+      "text": " M",
+      "startInSeconds": 74.7,
+      "endInSeconds": 75.18
+    },
+    {
+      "text": " N,",
+      "startInSeconds": 75.18,
+      "endInSeconds": 75.4
+    },
+    {
+      "text": " let's",
+      "startInSeconds": 75.84,
+      "endInSeconds": 76.42
+    },
+    {
+      "text": " sing",
+      "startInSeconds": 76.42,
+      "endInSeconds": 77.06
+    },
+    {
+      "text": " the",
+      "startInSeconds": 77.06,
+      "endInSeconds": 77.62
+    },
+    {
+      "text": " letters",
+      "startInSeconds": 77.62,
+      "endInSeconds": 78.18
+    },
+    {
+      "text": " once",
+      "startInSeconds": 78.18,
+      "endInSeconds": 79
+    },
+    {
+      "text": " again",
+      "startInSeconds": 79.38,
+      "endInSeconds": 80.04
+    },
+    {
+      "text": " O",
+      "startInSeconds": 80.44,
+      "endInSeconds": 80.94
+    },
+    {
+      "text": " O,",
+      "startInSeconds": 80.94,
+      "endInSeconds": 81.26
+    },
+    {
+      "text": " this",
+      "startInSeconds": 81.36,
+      "endInSeconds": 81.58
+    },
+    {
+      "text": " is",
+      "startInSeconds": 81.58,
+      "endInSeconds": 82
+    },
+    {
+      "text": " letter",
+      "startInSeconds": 82,
+      "endInSeconds": 82.66
+    },
+    {
+      "text": " O",
+      "startInSeconds": 82.66,
+      "endInSeconds": 83
+    },
+    {
+      "text": " P",
+      "startInSeconds": 84.4,
+      "endInSeconds": 84.88
+    },
+    {
+      "text": " P,",
+      "startInSeconds": 84.88,
+      "endInSeconds": 85.26
+    },
+    {
+      "text": " this",
+      "startInSeconds": 85.34,
+      "endInSeconds": 85.56
+    },
+    {
+      "text": " is",
+      "startInSeconds": 85.56,
+      "endInSeconds": 85.92
+    },
+    {
+      "text": " letter",
+      "startInSeconds": 85.92,
+      "endInSeconds": 86.58
+    },
+    {
+      "text": " P",
+      "startInSeconds": 86.58,
+      "endInSeconds": 87
+    },
+    {
+      "text": " Q,",
+      "startInSeconds": 88.4,
+      "endInSeconds": 88.8
+    },
+    {
+      "text": " Q,",
+      "startInSeconds": 88.86,
+      "endInSeconds": 89.24
+    },
+    {
+      "text": " this",
+      "startInSeconds": 89.32,
+      "endInSeconds": 89.56
+    },
+    {
+      "text": " is",
+      "startInSeconds": 89.56,
+      "endInSeconds": 89.94
+    },
+    {
+      "text": " letter",
+      "startInSeconds": 89.94,
+      "endInSeconds": 90.58
+    },
+    {
+      "text": " Q",
+      "startInSeconds": 90.58,
+      "endInSeconds": 91
+    },
+    {
+      "text": " R,",
+      "startInSeconds": 92.42,
+      "endInSeconds": 92.8
+    },
+    {
+      "text": " R,",
+      "startInSeconds": 92.9,
+      "endInSeconds": 93.18
+    },
+    {
+      "text": " this",
+      "startInSeconds": 93.28,
+      "endInSeconds": 93.52
+    },
+    {
+      "text": " is",
+      "startInSeconds": 93.52,
+      "endInSeconds": 93.92
+    },
+    {
+      "text": " letter",
+      "startInSeconds": 93.92,
+      "endInSeconds": 94.6
+    },
+    {
+      "text": " R",
+      "startInSeconds": 94.6,
+      "endInSeconds": 95
+    },
+    {
+      "text": " S,",
+      "startInSeconds": 96.38,
+      "endInSeconds": 96.72
+    },
+    {
+      "text": " S,",
+      "startInSeconds": 96.8,
+      "endInSeconds": 97.16
+    },
+    {
+      "text": " this",
+      "startInSeconds": 97.26,
+      "endInSeconds": 97.5
+    },
+    {
+      "text": " is",
+      "startInSeconds": 97.5,
+      "endInSeconds": 97.9
+    },
+    {
+      "text": " letter",
+      "startInSeconds": 97.9,
+      "endInSeconds": 98.52
+    },
+    {
+      "text": " S",
+      "startInSeconds": 98.52,
+      "endInSeconds": 99
+    },
+    {
+      "text": " T,",
+      "startInSeconds": 100.28,
+      "endInSeconds": 100.66
+    },
+    {
+      "text": " T,",
+      "startInSeconds": 100.72,
+      "endInSeconds": 101.12
+    },
+    {
+      "text": " this",
+      "startInSeconds": 101.24,
+      "endInSeconds": 101.48
+    },
+    {
+      "text": " is",
+      "startInSeconds": 101.48,
+      "endInSeconds": 101.86
+    },
+    {
+      "text": " letter",
+      "startInSeconds": 101.86,
+      "endInSeconds": 102.38
+    },
+    {
+      "text": " T",
+      "startInSeconds": 102.38,
+      "endInSeconds": 103
+    },
+    {
+      "text": " U,",
+      "startInSeconds": 104.28,
+      "endInSeconds": 104.5
+    },
+    {
+      "text": " U,",
+      "startInSeconds": 104.78,
+      "endInSeconds": 105.06
+    },
+    {
+      "text": " this",
+      "startInSeconds": 105.22,
+      "endInSeconds": 105.44
+    },
+    {
+      "text": " is",
+      "startInSeconds": 105.44,
+      "endInSeconds": 105.76
+    },
+    {
+      "text": " letter",
+      "startInSeconds": 105.76,
+      "endInSeconds": 106.5
+    },
+    {
+      "text": " U",
+      "startInSeconds": 106.5,
+      "endInSeconds": 107.7
+    },
+    {
+      "text": " O,",
+      "startInSeconds": 108.34,
+      "endInSeconds": 108.42
+    },
+    {
+      "text": " P,",
+      "startInSeconds": 108.72,
+      "endInSeconds": 108.88
+    },
+    {
+      "text": " Q,",
+      "startInSeconds": 109.24,
+      "endInSeconds": 109.66
+    },
+    {
+      "text": " R,",
+      "startInSeconds": 109.68,
+      "endInSeconds": 109.9
+    },
+    {
+      "text": " S,",
+      "startInSeconds": 109.98,
+      "endInSeconds": 110.38
+    },
+    {
+      "text": " T,",
+      "startInSeconds": 110.48,
+      "endInSeconds": 110.54
+    },
+    {
+      "text": " U",
+      "startInSeconds": 111.1,
+      "endInSeconds": 111.3
+    },
+    {
+      "text": " I",
+      "startInSeconds": 112.26,
+      "endInSeconds": 112.7
+    },
+    {
+      "text": " can",
+      "startInSeconds": 112.7,
+      "endInSeconds": 113.16
+    },
+    {
+      "text": " sing",
+      "startInSeconds": 113.16,
+      "endInSeconds": 113.48
+    },
+    {
+      "text": " and",
+      "startInSeconds": 113.48,
+      "endInSeconds": 113.96
+    },
+    {
+      "text": " so",
+      "startInSeconds": 113.96,
+      "endInSeconds": 114.68
+    },
+    {
+      "text": " can",
+      "startInSeconds": 114.68,
+      "endInSeconds": 115.22
+    },
+    {
+      "text": " you",
+      "startInSeconds": 115.22,
+      "endInSeconds": 115.3
+    },
+    {
+      "text": " Hey!",
+      "startInSeconds": 115.72,
+      "endInSeconds": 116.04
+    },
+    {
+      "text": " V,",
+      "startInSeconds": 116.22,
+      "endInSeconds": 116.66
+    },
+    {
+      "text": " V,",
+      "startInSeconds": 116.7,
+      "endInSeconds": 117.1
+    },
+    {
+      "text": " this",
+      "startInSeconds": 117.1,
+      "endInSeconds": 117.3
+    },
+    {
+      "text": " is",
+      "startInSeconds": 117.3,
+      "endInSeconds": 117.68
+    },
+    {
+      "text": " letter",
+      "startInSeconds": 117.68,
+      "endInSeconds": 118.32
+    },
+    {
+      "text": " V",
+      "startInSeconds": 118.32,
+      "endInSeconds": 118.5
+    },
+    {
+      "text": " W,",
+      "startInSeconds": 119.16,
+      "endInSeconds": 120.24
+    },
+    {
+      "text": " W,",
+      "startInSeconds": 120.24,
+      "endInSeconds": 120.42
+    },
+    {
+      "text": " this",
+      "startInSeconds": 121.04,
+      "endInSeconds": 121.24
+    },
+    {
+      "text": " is",
+      "startInSeconds": 121.24,
+      "endInSeconds": 121.66
+    },
+    {
+      "text": " letter",
+      "startInSeconds": 121.66,
+      "endInSeconds": 122.54
+    },
+    {
+      "text": " W",
+      "startInSeconds": 122.54,
+      "endInSeconds": 122.8
+    },
+    {
+      "text": " X,",
+      "startInSeconds": 123.18,
+      "endInSeconds": 123.32
+    },
+    {
+      "text": " X,",
+      "startInSeconds": 123.56,
+      "endInSeconds": 123.82
+    },
+    {
+      "text": " this",
+      "startInSeconds": 123.98,
+      "endInSeconds": 124.22
+    },
+    {
+      "text": " is",
+      "startInSeconds": 124.22,
+      "endInSeconds": 124.64
+    },
+    {
+      "text": " letter",
+      "startInSeconds": 124.64,
+      "endInSeconds": 125.14
+    },
+    {
+      "text": " X",
+      "startInSeconds": 125.14,
+      "endInSeconds": 125.24
+    },
+    {
+      "text": " Y",
+      "startInSeconds": 125.46,
+      "endInSeconds": 125.74
+    },
+    {
+      "text": " Y",
+      "startInSeconds": 125.74,
+      "endInSeconds": 126
+    },
+    {
+      "text": " this",
+      "startInSeconds": 126,
+      "endInSeconds": 126.2
+    },
+    {
+      "text": " is",
+      "startInSeconds": 126.2,
+      "endInSeconds": 126.58
+    },
+    {
+      "text": " letter",
+      "startInSeconds": 126.58,
+      "endInSeconds": 127.06
+    },
+    {
+      "text": " Y",
+      "startInSeconds": 127.06,
+      "endInSeconds": 127.24
+    },
+    {
+      "text": " Z",
+      "startInSeconds": 127.46,
+      "endInSeconds": 127.7
+    },
+    {
+      "text": " Z",
+      "startInSeconds": 127.7,
+      "endInSeconds": 128.18
+    },
+    {
+      "text": " this",
+      "startInSeconds": 128.18,
+      "endInSeconds": 128.48
+    },
+    {
+      "text": " is",
+      "startInSeconds": 128.48,
+      "endInSeconds": 129.04
+    },
+    {
+      "text": " letter",
+      "startInSeconds": 129.04,
+      "endInSeconds": 130.04
+    },
+    {
+      "text": " Z",
+      "startInSeconds": 130.04,
+      "endInSeconds": 131.24
+    },
+    {
+      "text": " A",
+      "startInSeconds": 132.02,
+      "endInSeconds": 132.4
+    },
+    {
+      "text": " B",
+      "startInSeconds": 132.4,
+      "endInSeconds": 132.92
+    },
+    {
+      "text": " C",
+      "startInSeconds": 132.92,
+      "endInSeconds": 133.6
+    },
+    {
+      "text": " D",
+      "startInSeconds": 133.6,
+      "endInSeconds": 134.08
+    },
+    {
+      "text": " E",
+      "startInSeconds": 134.08,
+      "endInSeconds": 134.42
+    },
+    {
+      "text": " F",
+      "startInSeconds": 134.42,
+      "endInSeconds": 134.92
+    },
+    {
+      "text": " G",
+      "startInSeconds": 134.92,
+      "endInSeconds": 135.24
+    },
+    {
+      "text": " H",
+      "startInSeconds": 135.72,
+      "endInSeconds": 136.06
+    },
+    {
+      "text": " I",
+      "startInSeconds": 136.06,
+      "endInSeconds": 136.36
+    },
+    {
+      "text": " J",
+      "startInSeconds": 136.36,
+      "endInSeconds": 136.84
+    },
+    {
+      "text": " K",
+      "startInSeconds": 136.84,
+      "endInSeconds": 137.34
+    },
+    {
+      "text": " L",
+      "startInSeconds": 137.34,
+      "endInSeconds": 137.56
+    },
+    {
+      "text": " M",
+      "startInSeconds": 137.56,
+      "endInSeconds": 137.84
+    },
+    {
+      "text": " N",
+      "startInSeconds": 137.84,
+      "endInSeconds": 138.32
+    },
+    {
+      "text": " O",
+      "startInSeconds": 138.32,
+      "endInSeconds": 138.84
+    },
+    {
+      "text": " P",
+      "startInSeconds": 138.84,
+      "endInSeconds": 139.24
+    },
+    {
+      "text": " Q",
+      "startInSeconds": 139.8,
+      "endInSeconds": 140.32
+    },
+    {
+      "text": " R",
+      "startInSeconds": 140.32,
+      "endInSeconds": 140.84
+    },
+    {
+      "text": " S",
+      "startInSeconds": 140.84,
+      "endInSeconds": 141.74
+    },
+    {
+      "text": " T",
+      "startInSeconds": 141.74,
+      "endInSeconds": 142.26
+    },
+    {
+      "text": " U",
+      "startInSeconds": 142.26,
+      "endInSeconds": 142.82
+    },
+    {
+      "text": " V",
+      "startInSeconds": 142.82,
+      "endInSeconds": 143.24
+    },
+    {
+      "text": " W",
+      "startInSeconds": 143.88,
+      "endInSeconds": 144.86
+    },
+    {
+      "text": " X",
+      "startInSeconds": 144.86,
+      "endInSeconds": 145.52
+    },
+    {
+      "text": " Y",
+      "startInSeconds": 145.54,
+      "endInSeconds": 146.22
+    },
+    {
+      "text": " and",
+      "startInSeconds": 146.22,
+      "endInSeconds": 146.78
+    },
+    {
+      "text": " Z",
+      "startInSeconds": 146.78,
+      "endInSeconds": 147
+    },
+    {
+      "text": " Yay!",
+      "startInSeconds": 147.76,
+      "endInSeconds": 148.44
+    },
+    {
+      "text": " We",
+      "startInSeconds": 148.76,
+      "endInSeconds": 149.04
+    },
+    {
+      "text": " know",
+      "startInSeconds": 149.04,
+      "endInSeconds": 149.3
+    },
+    {
+      "text": " our",
+      "startInSeconds": 149.3,
+      "endInSeconds": 149.74
+    },
+    {
+      "text": " A",
+      "startInSeconds": 149.74,
+      "endInSeconds": 150.06
+    },
+    {
+      "text": " B",
+      "startInSeconds": 150.06,
+      "endInSeconds": 150.8
+    },
+    {
+      "text": " C",
+      "startInSeconds": 150.8,
+      "endInSeconds": 151
+    },
+    {
+      "text": " Bye",
+      "startInSeconds": 151.78,
+      "endInSeconds": 152.08
+    },
+    {
+      "text": " bye",
+      "startInSeconds": 152.08,
+      "endInSeconds": 152.58
+    },
+    {
+      "text": " friends!",
+      "startInSeconds": 152.58,
+      "endInSeconds": 153.4
+    },
+    {
+      "text": " See",
+      "startInSeconds": 153.78,
+      "endInSeconds": 154
+    },
+    {
+      "text": " you",
+      "startInSeconds": 154,
+      "endInSeconds": 154.28
+    },
+    {
+      "text": " next",
+      "startInSeconds": 154.28,
+      "endInSeconds": 154.72
+    },
+    {
+      "text": " time!",
+      "startInSeconds": 154.72,
+      "endInSeconds": 155
+    }
+  ],
+  "model": "small.en"
+}

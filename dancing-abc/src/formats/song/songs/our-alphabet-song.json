@@ -1,0 +1,266 @@
+{
+  "audio": "songs/our-alphabet-song.mp3",
+  "bpm": 107.81,
+  "firstBeatSec": 0.121,
+  "endSec": 139.96,
+  "lines": [
+    {
+      "start": 5.686,
+      "kind": "letter",
+      "letter": "A",
+      "word": "apple",
+      "text": "A is for apple, B is for bear,"
+    },
+    {
+      "start": 12.365,
+      "kind": "letter",
+      "letter": "A",
+      "word": "apple",
+      "text": "A is for apple, B is for bear,"
+    },
+    {
+      "start": 14.591,
+      "kind": "letter",
+      "letter": "C",
+      "word": "caterpillar",
+      "text": "C is for caterpillar crawling with care."
+    },
+    {
+      "start": 19.043,
+      "kind": "letter",
+      "letter": "D",
+      "word": "duckling",
+      "text": "D is for duckling, E is for egg,"
+    },
+    {
+      "start": 21.269,
+      "kind": "letter",
+      "letter": "E",
+      "word": "elbow",
+      "text": "E is for elbow, F is for feather,"
+    },
+    {
+      "start": 23.495,
+      "kind": "letter",
+      "letter": "F",
+      "word": "frog",
+      "text": "F is for frog with a hop in each leg."
+    },
+    {
+      "start": 27.948,
+      "kind": "letter",
+      "letter": "G",
+      "word": "garden",
+      "text": "G is for garden, H is for home,"
+    },
+    {
+      "start": 30.73,
+      "kind": "letter",
+      "letter": "H",
+      "word": "hat",
+      "text": "H is for hat, I is for ice,"
+    },
+    {
+      "start": 32.957,
+      "kind": "letter",
+      "letter": "I",
+      "word": "inchworm",
+      "text": "I is for inchworm moving alone."
+    },
+    {
+      "start": 37.409,
+      "kind": "letter",
+      "letter": "J",
+      "word": "jacket",
+      "text": "J is for jacket, K is for kite,"
+    },
+    {
+      "start": 39.635,
+      "kind": "letter",
+      "letter": "K",
+      "word": "kitten",
+      "text": "K is for kitten, L is for leaf,"
+    },
+    {
+      "kind": "recite",
+      "letters": [
+        { "letter": "L", "at": 41.56 },
+        { "letter": "M", "at": 41.8 },
+        { "letter": "N", "at": 42.08 },
+        { "letter": "O", "at": 42.34 },
+        { "letter": "P", "at": 42.68 }
+      ],
+      "start": 41.305
+    },
+    {
+      "start": 43.531,
+      "kind": "group",
+      "text": "L, M, N, O, P—say each one right.",
+      "status": "guess"
+    },
+    {
+      "start": 46.313,
+      "kind": "letter",
+      "letter": "Q",
+      "word": "quiet",
+      "text": "Q is for quiet, R is for rain,"
+    },
+    {
+      "start": 48.54,
+      "kind": "letter",
+      "letter": "Q",
+      "word": "quiet",
+      "text": "Q is for quiet, R is for rain,"
+    },
+    {
+      "start": 50.766,
+      "kind": "letter",
+      "letter": "S",
+      "word": "sunshine",
+      "text": "S is for sunshine after the rain."
+    },
+    {
+      "start": 54.661,
+      "kind": "letter",
+      "letter": "T",
+      "word": "turtle",
+      "text": "T is for turtle, U is for up,"
+    },
+    {
+      "start": 56.888,
+      "kind": "letter",
+      "letter": "T",
+      "word": "turtle",
+      "text": "T is for turtle, U is for up,"
+    },
+    {
+      "start": 59.114,
+      "kind": "letter",
+      "letter": "V",
+      "word": "violet",
+      "text": "V is for violet growing in a cup."
+    },
+    {
+      "kind": "group",
+      "text": "W, X, Y, Z, we learned them today, / Let's sing our letters again on the way!",
+      "start": 63.566
+    },
+    {
+      "start": 75.253,
+      "kind": "letter",
+      "letter": "A",
+      "word": "acorn",
+      "text": "A is for acorn, B is for boat,"
+    },
+    {
+      "start": 76.923,
+      "kind": "letter",
+      "letter": "A",
+      "word": "acorn",
+      "text": "A is for acorn, B is for boat,"
+    },
+    {
+      "start": 79.149,
+      "kind": "letter",
+      "letter": "C",
+      "word": "cookie",
+      "text": "C is for cookie and D is for goat."
+    },
+    {
+      "start": 81.932,
+      "kind": "letter",
+      "letter": "D",
+      "word": "duckling",
+      "text": "D is for duckling, E is for egg,"
+    },
+    {
+      "start": 83.601,
+      "kind": "letter",
+      "letter": "E",
+      "word": "elbow",
+      "text": "E is for elbow, F is for feather,"
+    },
+    {
+      "start": 85.827,
+      "kind": "letter",
+      "letter": "E",
+      "word": "elbow",
+      "text": "E is for elbow, F is for feather,"
+    },
+    {
+      "start": 88.053,
+      "kind": "letter",
+      "letter": "G",
+      "word": "giggles",
+      "text": "G is for giggles we share together."
+    },
+    {
+      "start": 93.062,
+      "kind": "letter",
+      "letter": "H",
+      "word": "hat",
+      "text": "H is for hat, I is for ice,"
+    },
+    {
+      "start": 95.288,
+      "kind": "letter",
+      "letter": "I",
+      "word": "inchworm",
+      "text": "I is for inchworm moving alone."
+    },
+    {
+      "start": 96.958,
+      "kind": "letter",
+      "letter": "J",
+      "word": "jelly",
+      "text": "J is for jelly, a wiggly surprise."
+    },
+    {
+      "start": 101.967,
+      "kind": "letter",
+      "letter": "K",
+      "word": "kitten",
+      "text": "K is for kitten, L is for leaf,"
+    },
+    {
+      "start": 103.636,
+      "kind": "letter",
+      "letter": "K",
+      "word": "kitten",
+      "text": "K is for kitten, L is for leaf,"
+    },
+    {
+      "start": 105.863,
+      "kind": "letter",
+      "letter": "M",
+      "word": "mitten",
+      "text": "M is for mitten, warm and sweet."
+    },
+    {
+      "kind": "group",
+      "text": "N, O, P—now say them with me,",
+      "start": 110.315
+    },
+    {
+      "kind": "recite",
+      "letters": [
+        { "letter": "U", "at": 115.02 },
+        { "letter": "R", "at": 115.62 },
+        { "letter": "S", "at": 116.22 },
+        { "letter": "T", "at": 117.24 },
+        { "letter": "U", "at": 117.84 },
+        { "letter": "V", "at": 118.4 },
+        { "letter": "W", "at": 118.88 },
+        { "letter": "X", "at": 119.38 },
+        { "letter": "Y", "at": 120.06 },
+        { "letter": "Z", "at": 120.54 }
+      ],
+      "start": 114.767
+    },
+    {
+      "start": 121.446,
+      "kind": "group",
+      "text": "W, X, Y, Z, all the way through, / We know our letters, and so do you!"
+    }
+  ]
+}

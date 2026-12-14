@@ -1,0 +1,42 @@
+[Intro]
+Hello friends, let's sing along! A to Z, the ABC song!
+
+[Verse 1]
+A is for Apple, A-A-Apple, A-A-Apple, A - Apple!
+B is for Ball, B-B-Ball, B-B-Ball, B - Ball!
+C is for Cat, C-C-Cat, C-C-Cat, C - Cat!
+D is for Dog, D-D-Dog, D-D-Dog, D - Dog!
+E is for Egg, E-E-Egg, E-E-Egg, E - Egg!
+F is for Fish, F-F-Fish, F-F-Fish, F - Fish!
+G is for Grapes, G-G-Grapes, G-G-Grapes, G - Grapes!
+
+[Verse 2]
+H is for Hat, H-H-Hat, H-H-Hat, H - Hat!
+I is for Ice cream, I-I-Ice cream, I-I-Ice cream, I - Ice cream!
+J is for Juice, J-J-Juice, J-J-Juice, J - Juice!
+K is for Kite, K-K-Kite, K-K-Kite, K - Kite!
+L is for Leaf, L-L-Leaf, L-L-Leaf, L - Leaf!
+M is for Moon, M-M-Moon, M-M-Moon, M - Moon!
+N is for Nest, N-N-Nest, N-N-Nest, N - Nest!
+
+[Verse 3]
+O is for Orange, O-O-Orange, O-O-Orange, O - Orange!
+P is for Pig, P-P-Pig, P-P-Pig, P - Pig!
+Q is for Queen, Q-Q-Queen, Q-Q-Queen, Q - Queen!
+R is for Rainbow, R-R-Rainbow, R-R-Rainbow, R - Rainbow!
+S is for Sun, S-S-Sun, S-S-Sun, S - Sun!
+T is for Tree, T-T-Tree, T-T-Tree, T - Tree!
+U is for Umbrella, U-U-Umbrella, U-U-Umbrella, U - Umbrella!
+
+[Verse 4]
+V is for Van, V-V-Van, V-V-Van, V - Van!
+W is for Water, W-W-Water, W-W-Water, W - Water!
+X is for Xmas tree, X-X-Xmas tree, X-X-Xmas tree, X - Xmas tree!
+Y is for Yarn, Y-Y-Yarn, Y-Y-Yarn, Y - Yarn!
+Z is for Zebra, Z-Z-Zebra, Z-Z-Zebra, Z - Zebra!
+
+[Chorus]
+Yay! A to Z! Now we know our ABC!
+
+[Outro]
+Bye bye! See you!
