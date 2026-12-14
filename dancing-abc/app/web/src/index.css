@@ -15,4 +15,4 @@
 /* where class names are read from: the page, the kit and the formats' review screens (not the video code) */
 @source "./";
 @source "../../../src/ui";
-@source "../../../src/formats/*/review";
+@source "../../../src/formats/*/review/**/*";
