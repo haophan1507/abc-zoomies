@@ -1591,6 +1591,46 @@ a.stage-name:hover {
   margin-top: 0;
 }
 
+/* a choice with a sound to hear before choosing it: the play button sits in the tile's corner */
+.tile-wrap {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+
+.tile-wrap .tile {
+  padding-bottom: 44px;
+}
+
+.listen {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.tile-wrap .listen {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+}
+
+.listen:hover {
+  border-color: var(--accent);
+}
+
+.listen[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
 /* ---------- review page ---------- */
 
 .review-status {

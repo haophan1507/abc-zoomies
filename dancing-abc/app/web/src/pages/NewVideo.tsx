@@ -1,7 +1,7 @@
 // Làm video mới: three steps on one page, each opening once the one before is done: the track
 // (a new one from the format's source file, or one the project has), the letter sets, then the drafts.
 // Every word about the format (its scripts, its file, its text box) comes from the format (data.ts Format).
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { DragEvent, ReactNode, RefObject } from "react";
 import { api, ApiError, asProblem } from "../api";
 import { capital, KIND, loadFormats, loadSets, orList, videoPath } from "../data";
@@ -24,6 +24,48 @@ const latin = (s: string) =>
     .replace(/đ/g, "d")
     .replace(/Đ/g, "D")
     .trim();
+
+// 95.4 -> "1:35"
+const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
+
+// One sound at a time, heard before choosing: `player` is its element, `playing` the key of what plays.
+// It stops when the component that holds it goes away (another branch, another format, another page).
+function useListen() {
+  const ref = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState<string | null>(null);
+  const stop = useCallback(() => {
+    ref.current?.pause();
+    setPlaying(null);
+  }, []);
+  useEffect(() => {
+    const a = ref.current;
+    return () => a?.pause();
+  }, []);
+  const toggle = (key: string, src: string) => {
+    const a = ref.current;
+    if (!a) return;
+    if (playing === key) {
+      stop();
+      return;
+    }
+    a.src = src;
+    setPlaying(key);
+    // a sound that cannot play leaves the button as it was (unless another one was asked for since)
+    a.play().catch(() => setPlaying((p) => (p === key && a.paused ? null : p)));
+  };
+  // a page of the app, not a video: the plain element is what plays here
+  // eslint-disable-next-line @remotion/warn-native-media-tag
+  const player = <audio ref={ref} preload="none" hidden onEnded={() => setPlaying(null)} />;
+  return { player, playing, toggle, stop };
+}
+
+function ListenButton({ on, name, onClick }: { on: boolean; name: string; onClick: () => void }) {
+  return (
+    <button type="button" className="listen" aria-pressed={on} aria-label={`${on ? "Dừng" : "Nghe thử"}: ${name}`} onClick={onClick}>
+      <span aria-hidden>{on ? "■" : "▶"}</span> {on ? "Dừng" : "Nghe thử"}
+    </button>
+  );
+}
 
 const sizeText = (n: number) =>
   n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} MB`;
@@ -79,6 +121,18 @@ function NewTrack({
 }) {
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const listen = useListen();
+  // the chosen file, heard from this computer before it is sent (a file that is not a sound has no button)
+  const file = upload?.file;
+  const local = useMemo(() => (file?.type.startsWith("audio/") ? URL.createObjectURL(file) : null), [file]);
+  const { stop } = listen;
+  useEffect(
+    () => () => {
+      stop();
+      if (local) URL.revokeObjectURL(local);
+    },
+    [local, stop],
+  );
   const drop = (e: DragEvent) => {
     e.preventDefault();
     setOver(false);
@@ -105,6 +159,7 @@ function NewTrack({
               <div className="drop-name">{upload.file.name}</div>
               <div className="hint">{upload.busy ? "Đang đưa file vào ứng dụng…" : `${sizeText(upload.file.size)}, đã nhận`}</div>
             </div>
+            {local ? <ListenButton on={listen.playing === local} name={upload.file.name} onClick={() => listen.toggle(local, local)} /> : null}
             <Button className="drop-again" disabled={upload.busy} onClick={() => input.current?.click()}>
               Chọn file khác
             </Button>
@@ -130,6 +185,7 @@ function NewTrack({
             e.target.value = "";
           }}
         />
+        {listen.player}
       </div>
       {problem ? <Problem {...problem} /> : null}
 
@@ -164,6 +220,7 @@ function TrackList({
   onChoose: (id: string) => void;
 }) {
   const { short } = words;
+  const listen = useListen();
   if (!scripts) return <p className="hint">Đang đọc danh sách {short}…</p>;
   if (!scripts.length) {
     return (
@@ -175,10 +232,15 @@ function TrackList({
   return (
     <div className="tiles">
       {scripts.map((s) => (
-        <button key={s.id} type="button" className="choice tile" aria-pressed={chosen === s.id} onClick={() => onChoose(s.id)}>
-          <span className="choice-name">{s.title}</span>
-        </button>
+        <div key={s.id} className="tile-wrap">
+          <button type="button" className="choice tile" aria-pressed={chosen === s.id} onClick={() => onChoose(s.id)}>
+            <span className="choice-name">{s.title}</span>
+            {s.seconds ? <span className="choice-sub">{clock(s.seconds)}</span> : null}
+          </button>
+          {s.listen ? <ListenButton on={listen.playing === s.id} name={s.title} onClick={() => s.listen && listen.toggle(s.id, s.listen)} /> : null}
+        </div>
       ))}
+      {listen.player}
     </div>
   );
 }

@@ -140,9 +140,22 @@ route("GET", "/api/formats", () => ({
   })),
 }));
 
+// What the page can play of a script before it is chosen (FormatCli.listen): the URL of a file of public/,
+// which the app serves at "/", and how long it lasts. Nothing when the format has no sound or the file is not there.
+function listenOf(cli: Cli, scriptId: string): { listen?: string; seconds?: number } {
+  if (!cli.listen) return {};
+  const read = readScript(cli, scriptId);
+  const sound = "script" in read ? cli.listen(read.script) : null;
+  if (!sound) return {};
+  const publicDir = path.join(root, "public");
+  const rel = path.relative(publicDir, path.resolve(publicDir, sound.file));
+  if (!rel || rel.startsWith("..") || path.isAbsolute(rel) || !fs.statSync(path.join(publicDir, rel), { throwIfNoEntry: false })?.isFile()) return {};
+  return { listen: "/" + rel.split(path.sep).map(encodeURIComponent).join("/"), seconds: sound.seconds };
+}
+
 route("GET", "/api/scripts", (req) => {
   const cli = formatOf(req.query.get("format"));
-  return { json: scriptIds(cli).map((id) => ({ id, title: titleOf(id) })) };
+  return { json: scriptIds(cli).map((id) => ({ id, title: titleOf(id), ...listenOf(cli, id) })) };
 });
 
 // Every set, with the one the format suggests for the script and what does not fit it. A message
