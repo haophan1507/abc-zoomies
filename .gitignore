@@ -20,3 +20,7 @@ Thumbs.db
 
 # Raw character sheets (in git history / regenerated)
 sets-src/*/raw/
+
+# Design docs, plans and agent scratch (kept on this machine only)
+docs/
+.superpowers/
