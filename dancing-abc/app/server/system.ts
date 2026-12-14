@@ -9,6 +9,7 @@ import { FORMAT_CLIS } from "../../src/formats/cli.ts";
 import { orList } from "../../src/formats/cliTypes.ts";
 import { defaultConcurrency, readMachine, writeMachine } from "../../scripts/lib/machine.mjs";
 import { remotionBin } from "../../scripts/lib/run.mjs";
+import { claudeReady } from "./claude.ts";
 import { route, UserError } from "./http.ts";
 import { killTree, listJobs, setUpdating } from "./jobs.ts";
 
@@ -19,7 +20,7 @@ const win = process.platform === "win32";
 type Ran = { ok: boolean; stdout: string; stderr: string };
 
 // A command with its arguments as an array, never a shell string. `shell` is only for the
-// Windows .cmd shims (npm.cmd, claude.cmd), which cannot be started without one; their
+// Windows .cmd shim npm.cmd, which cannot be started without one; its
 // arguments are fixed here, never from a request.
 function run(cmd: string, args: string[], opts: { timeout?: number; shell?: boolean } = {}): Promise<Ran> {
   return new Promise((resolve) => {
@@ -81,18 +82,23 @@ const checkGit = () =>
     windows: winget("Git.Git"),
   });
 
+// Installed and logged in (claude.ts; asks the model nothing). Logging in needs no restart of the app.
 async function checkClaude(): Promise<Check> {
-  // On Windows the installer puts claude.exe in PATH; an npm install gives claude.cmd instead.
-  let r = await run("claude", ["--version"], { timeout: 15_000 });
-  if (!r.ok && win) r = await run("claude.cmd", ["--version"], { timeout: 15_000, shell: true });
+  const s = await claudeReady(true);
+  const found = s.version ? `${s.version}${s.reason === "login" ? " · chưa đăng nhập" : " · đã đăng nhập"}` : undefined;
+  const login = (shell: string) =>
+    `${shell} Gõ claude rồi bấm Enter, rồi làm theo hướng dẫn hiện ra để đăng nhập tài khoản Claude (trình duyệt sẽ mở trang đăng nhập). Đăng nhập xong, gõ /exit rồi bấm Enter, đóng cửa sổ lệnh đó và bấm "Kiểm tra lại" ở đây.`;
   return {
     id: "claude",
-    ok: r.ok,
-    ...(r.ok ? { found: firstLine(r.stdout) } : {}),
-    fix: {
-      mac: `${MAC_SHELL} Dán dòng curl -fsSL https://claude.ai/install.sh | bash rồi bấm Enter và đợi cài xong. ${MAC_AGAIN}`,
-      windows: `${WIN_SHELL} Dán dòng irm https://claude.ai/install.ps1 | iex rồi bấm Enter và đợi cài xong. ${WIN_AGAIN}`,
-    },
+    ok: s.ready,
+    ...(found ? { found } : {}),
+    fix:
+      s.reason === "login"
+        ? { mac: login(MAC_SHELL), windows: login(WIN_SHELL) }
+        : {
+            mac: `${MAC_SHELL} Dán dòng curl -fsSL https://claude.ai/install.sh | bash rồi bấm Enter và đợi cài xong. ${MAC_AGAIN} Rồi đăng nhập: mở lại Terminal, gõ claude, bấm Enter và làm theo hướng dẫn.`,
+            windows: `${WIN_SHELL} Dán dòng irm https://claude.ai/install.ps1 | iex rồi bấm Enter và đợi cài xong. ${WIN_AGAIN} Rồi đăng nhập: mở lại PowerShell, gõ claude, bấm Enter và làm theo hướng dẫn.`,
+          },
   };
 }
 

@@ -1,5 +1,5 @@
-// The job queue: renders and imports run one at a time per lane as child processes
-// (`node <script> <args> --json`), their JSON lines (scripts/lib/events.mjs) turned into progress.
+// The job queue: renders, imports and questions to Claude run one at a time per lane as child
+// processes (`node <script> <args> --json`), their JSON lines (scripts/lib/events.mjs) turned into progress.
 // The queue is kept in app/data/queue.json and survives a restart: a job that was running is
 // marked interrupted, waiting jobs stay but the lanes pause until the user resumes them.
 import { execFile, spawn, spawnSync } from "node:child_process";
@@ -14,7 +14,7 @@ import { publish } from "./bus.ts";
 import { route, UserError } from "./http.ts";
 import { readJson, writeJson } from "./store.ts";
 
-export type Lane = "machine" | "net";
+export type Lane = "machine" | "net" | "claude";
 export type JobState = "waiting" | "running" | "done" | "failed" | "cancelled" | "interrupted";
 export type Job = {
   id: string;
@@ -34,19 +34,28 @@ export type Job = {
   files: string[];
   // the last LOG_LINES lines
   log: string[];
+  // what the job is, for the module that reads its answers (a Claude job: see claude.ts), and what it is about
+  kind?: string;
+  about?: string;
+  // the text the job is writing now (a Claude job: Claude's answer as it comes)
+  text?: string;
+  // Claude's explanation of why this job failed (claude.ts)
+  explain?: { text: string; at: number };
   createdAt: number;
   startedAt?: number;
   endedAt?: number;
-  // script relative to dancing-abc/ (or absolute)
-  run: { script: string; args: string[] };
+  // script relative to dancing-abc/ (or absolute); `input` is written to its stdin
+  run: { script: string; args: string[]; input?: string };
 };
 
 const root = path.resolve(import.meta.dirname, "..", "..");
 const outDir = path.join(root, "out");
 const win = process.platform === "win32";
-const LANES: Lane[] = ["machine", "net"];
+const LANES: Lane[] = ["machine", "net", "claude"];
 const QUEUE = "queue.json";
 const LOG_LINES = 500;
+// the end of a job's text that is kept and shown
+const TEXT_CHARS = 20_000;
 const KEEP_ENDED = 100;
 const KILL_AFTER_MS = 5000;
 // progress messages per job: at most one every PUBLISH_MS (4 a second)
@@ -82,6 +91,8 @@ type Running = {
   // what the child said it may leave half-written (`temp` events), from dancing-abc/
   temp: string[];
   ok?: boolean;
+  // an answer the server did not accept (onJobReply): the job ends as failed
+  rejected?: boolean;
   cancel: boolean;
   killTimer?: NodeJS.Timeout;
 };
@@ -93,6 +104,7 @@ const pids: Record<string, number> = {};
 const running = new Map<string, Running>();
 const paused = new Set<Lane>();
 const endListeners: ((job: Job) => void)[] = [];
+const replyListeners: ((job: Job, id: string, text: string) => string | void)[] = [];
 // set by an update (system.ts) for its whole pull and install: no job may start meanwhile
 let updating = false;
 
@@ -274,6 +286,8 @@ function onStep(job: Job, t: Track, e: { id?: unknown; label?: unknown; set?: un
   t.hi = t.segStart + t.segSize * hi;
   t.samples = [];
   job.step = typeof e.label === "string" ? e.label : id;
+  // a new question to Claude: a new answer
+  job.text = undefined;
   job.pct = Math.max(job.pct ?? 0, t.lo);
   job.frame = undefined;
   job.frames = undefined;
@@ -318,6 +332,24 @@ function onLine(job: Job, r: Running, line: string): void {
     const text = String(e.text ?? "");
     job.problems.push(text);
     addLog(job, text);
+  } else if (e.t === "text") {
+    job.text = ((job.text ?? "") + String(e.text ?? "")).slice(-TEXT_CHARS);
+  } else if (e.t === "reply") {
+    // an answer for the server to check: a listener that refuses it says why, in Vietnamese
+    for (const fn of replyListeners) {
+      let problem: string | void;
+      try {
+        problem = fn(job, String(e.id ?? ""), String(e.text ?? ""));
+      } catch (err) {
+        console.error(err);
+        problem = "Ứng dụng không dùng được câu trả lời này.";
+      }
+      if (problem) {
+        job.problems.push(problem);
+        addLog(job, problem);
+        r.rejected = true;
+      }
+    }
   } else if (e.t === "done") {
     r.ok = e.ok === true;
     for (const f of Array.isArray(e.files) ? e.files : []) if (typeof f === "string" && !job.files.includes(f)) job.files.push(f);
@@ -331,14 +363,18 @@ function start(job: Job): void {
   const script = path.resolve(root, job.run.script);
   const child = spawn(process.execPath, ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", script, ...job.run.args, "--json"], {
     cwd: root,
-    stdio: ["ignore", "pipe", "pipe"],
+    stdio: [job.run.input === undefined ? "ignore" : "pipe", "pipe", "pipe"],
     // its own process group, so a cancel reaches its Chrome too
     detached: !win,
     windowsHide: true,
   });
   const r: Running = { child, track: { segStart: 0, segSize: 1, lo: 0, hi: 0, samples: [] }, temp: [], cancel: false };
   running.set(job.id, r);
-  Object.assign(job, { state: "running", startedAt: Date.now(), pct: 0, problems: [], files: [], log: [] });
+  Object.assign(job, { state: "running", startedAt: Date.now(), pct: 0, problems: [], files: [], log: [], text: undefined });
+  if (child.stdin) {
+    child.stdin.on("error", () => {});
+    child.stdin.end(job.run.input);
+  }
   if (child.pid) pids[job.id] = child.pid;
   changed(job);
 
@@ -362,7 +398,7 @@ function start(job: Job): void {
       // a tree killed on Windows had no chance to remove its half-written files
       if (win) removeTemp(r.temp);
       finish(job, "cancelled");
-    } else if (code === 0 && r.ok !== false) {
+    } else if (code === 0 && r.ok !== false && !r.rejected) {
       job.pct = 1;
       finish(job, "done");
     } else finish(job, "failed");
@@ -384,7 +420,7 @@ function get(id: string): Job {
 
 // --- API ---
 
-export function addJob(j: Pick<Job, "lane" | "title" | "videoIds" | "run">): Job {
+export function addJob(j: Pick<Job, "lane" | "title" | "videoIds" | "run" | "kind" | "about">): Job {
   if (updating) throw new UserError("Ứng dụng đang cập nhật.", "Đợi cập nhật xong rồi thử lại.");
   const job: Job = {
     id: crypto.randomUUID(),
@@ -396,7 +432,9 @@ export function addJob(j: Pick<Job, "lane" | "title" | "videoIds" | "run">): Job
     files: [],
     log: [],
     createdAt: Date.now(),
-    run: { script: j.run.script, args: [...j.run.args] },
+    run: { script: j.run.script, args: [...j.run.args], ...(j.run.input !== undefined ? { input: j.run.input } : {}) },
+    ...(j.kind !== undefined ? { kind: j.kind } : {}),
+    ...(j.about !== undefined ? { about: j.about } : {}),
   };
   jobs.push(job);
   changed(job);
@@ -452,6 +490,25 @@ export function retryJob(id: string): Job {
 
 export function onJobEnd(fn: (job: Job) => void): void {
   endListeners.push(fn);
+}
+
+// A `reply` event of a running job (scripts/claude/ask.mjs): `id` is what the answer is for.
+// Returning a text (Vietnamese) refuses the answer: it becomes a problem and the job ends as failed.
+export function onJobReply(fn: (job: Job, id: string, text: string) => string | void): void {
+  replyListeners.push(fn);
+}
+
+// Claude's explanation of a job, kept with the job (a new one replaces the old); false when the job is gone.
+export function setExplain(id: string, explain: NonNullable<Job["explain"]>): boolean {
+  const job = jobs.find((j) => j.id === id);
+  if (!job) return false;
+  job.explain = explain;
+  changed(job);
+  return true;
+}
+
+export function findJob(id: string): Job | undefined {
+  return jobs.find((j) => j.id === id);
 }
 
 const pausedLanes = () => LANES.filter((l) => paused.has(l));

@@ -1,8 +1,8 @@
-// Hàng đợi: every job of this machine, by lane, newest work first; cancel, run again, remove.
-// After the app was closed with jobs waiting, a band asks before they run on.
+// Hàng đợi: every job of this machine, by lane, newest work first; cancel, run again, remove, ask
+// Claude why a job failed. After the app was closed with jobs waiting, a band asks before they run on.
 import { useState } from "react";
 import { api, asProblem } from "../api";
-import { etaText, hasEnded, lengthText, STATE, timeText, useFormats, useQueue, useStepFigure, videoHash } from "../data";
+import { etaText, hasEnded, isActive, lengthText, STATE, timeText, useClaude, useFormats, useQueue, useStepFigure, videoHash } from "../data";
 import type { Job, Lane } from "../data";
 import { Button, Confirm, Details, Page, Problem, Progress } from "../ui";
 
@@ -28,6 +28,7 @@ export function JobProgress({ job }: { job: Job }) {
 const LANES: { lane: Lane; title: string; always: boolean }[] = [
   { lane: "machine", title: "Đang làm trên máy", always: true },
   { lane: "net", title: "Đang tải lên", always: false },
+  { lane: "claude", title: "Claude", always: false },
 ];
 
 // running, then waiting in the order they run, then the ended ones newest first
@@ -42,7 +43,63 @@ function ended(job: Job): string {
   return `${STATE[job.state][0].toUpperCase()}${STATE[job.state].slice(1)} ${timeText(job.endedAt)}${took}.`;
 }
 
-export function JobCard({ job }: { job: Job }) {
+// Under a failed job: Claude's explanation, if asked for, and the button that asks (again).
+// `asking`: the Claude job working on it now.
+function Explain({ job, asking }: { job: Job; asking?: Job }) {
+  const claude = useClaude();
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<Shown | null>(null);
+  const ask = async () => {
+    setBusy(true);
+    setProblem(null);
+    try {
+      await api.post(`/api/jobs/${encodeURIComponent(job.id)}/explain`);
+    } catch (e) {
+      setProblem(asProblem(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const ready = claude?.ready === true;
+  return (
+    <div className="explain">
+      {asking ? (
+        <div className="claude-said">
+          <div className="claude-said-head">
+            <span className="claude-label">Claude</span>
+            <span>{asking.state === "waiting" ? "đang chờ tới lượt…" : "đang xem việc này… (chữ Claude đang viết hiện ở mục Claude bên dưới)"}</span>
+          </div>
+        </div>
+      ) : job.explain ? (
+        <div className="claude-said">
+          <div className="claude-said-head">
+            <span className="claude-label">Claude</span>
+            <span>{timeText(job.explain.at)}</span>
+          </div>
+          <p className="claude-text">{job.explain.text}</p>
+        </div>
+      ) : null}
+      <div className="explain-ask">
+        <Button disabled={!ready || !!asking} busy={busy} onClick={ask}>
+          {job.explain ? "Nhờ Claude xem lại" : "Nhờ Claude xem lỗi này"}
+        </Button>
+        <span className="explain-note">
+          Gửi cho Claude: tên việc, bước đang làm và phần cuối nhật ký của việc này.
+          {claude && !ready ? (
+            <>
+              {" "}
+              {claude.reason === "login" ? "Claude Code trên máy này chưa đăng nhập" : "Máy này chưa có Claude Code"}: xem cách sửa ở{" "}
+              <a href="#/settings">Cài đặt</a>.
+            </>
+          ) : null}
+        </span>
+      </div>
+      {problem ? <Problem {...problem} /> : null}
+    </div>
+  );
+}
+
+export function JobCard({ job, explaining }: { job: Job; explaining?: Job }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<Shown | null>(null);
   const [asking, setAsking] = useState(false);
@@ -81,6 +138,9 @@ export function JobCard({ job }: { job: Job }) {
           )}
         </div>
       ) : null}
+      {job.state === "failed" ? <Explain job={job} asking={explaining} /> : null}
+      {/* what Claude is writing for this job */}
+      {job.lane === "claude" && job.state === "running" && job.text ? <p className="claude-text claude-live">{job.text}</p> : null}
       {/* a job that ended well may still have something to say (where its file went) */}
       {job.state === "done" ? job.problems.map((p, i) => <p key={i} className="job-note">{p}</p>) : null}
       {job.state === "interrupted" ? (
@@ -111,12 +171,6 @@ export function JobCard({ job }: { job: Job }) {
           <Button busy={busy === "remove"} onClick={() => act("remove", () => api.del(path))}>
             Xoá khỏi danh sách
           </Button>
-        ) : null}
-        {job.state === "failed" ? (
-          <span className="later">
-            <Button disabled>Nhờ Claude xem lỗi này</Button>
-            <span className="later-note">sẽ có ở bản sau</span>
-          </span>
         ) : null}
         <div className="job-details">{job.log.length ? <Details text={job.log.join("\n")} /> : null}</div>
       </div>
@@ -185,7 +239,7 @@ export function Queue() {
                 {jobs.length ? (
                   <ul className="jobs">
                     {jobs.map((j) => (
-                      <JobCard key={j.id} job={j} />
+                      <JobCard key={j.id} job={j} explaining={data.jobs.find((a) => a.kind === "explain" && a.about === j.id && isActive(a))} />
                     ))}
                   </ul>
                 ) : (

@@ -34,7 +34,7 @@ const CHECKS: Record<CheckId, { name: string; role: string }> = {
   node: { name: "Node.js", role: "chạy ứng dụng" },
   ffmpeg: { name: "ffmpeg", role: "ghép hình và tiếng thành video" },
   git: { name: "git", role: "cập nhật ứng dụng" },
-  claude: { name: "Claude Code", role: "trợ giúp trong trang (bước sau)" },
+  claude: { name: "Claude Code", role: "đã cài và đã đăng nhập, để nhờ Claude trong trang" },
   youtube: { name: "YouTube", role: "đăng video lên kênh (bước sau)" },
 };
 

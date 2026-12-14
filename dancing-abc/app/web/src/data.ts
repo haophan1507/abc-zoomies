@@ -33,7 +33,7 @@ export type VideoView = {
 };
 
 export type JobState = "waiting" | "running" | "done" | "failed" | "cancelled" | "interrupted";
-export type Lane = "machine" | "net";
+export type Lane = "machine" | "net" | "claude";
 export type Job = {
   id: string;
   lane: Lane;
@@ -48,6 +48,13 @@ export type Job = {
   problems: string[];
   files: string[];
   log: string[];
+  // what a Claude job is for ("explain": why job `about` failed)
+  kind?: string;
+  about?: string;
+  // a Claude job: Claude's answer as it is written
+  text?: string;
+  // Claude's explanation of why this job failed
+  explain?: { text: string; at: number };
   createdAt: number;
   startedAt?: number;
   endedAt?: number;
@@ -115,6 +122,32 @@ export function useQueue() {
 // The videos are read again whenever the server says they changed.
 export function useVideos() {
   return useLiveState<VideoView[]>(loadVideos, { videos: "reload" });
+}
+
+// Whether Claude Code is installed and logged in on this machine (the server asks `claude`, not the
+// model). Asked again after a minute, so logging in shows without reloading the page.
+export type ClaudeState = { ready: boolean; reason?: "missing" | "login" };
+let claude: { at: number; p: Promise<ClaudeState> } | null = null;
+export function useClaude(): ClaudeState | undefined {
+  const [state, setState] = useState<ClaudeState>();
+  useEffect(() => {
+    if (!claude || Date.now() - claude.at > 60_000) {
+      const p = api.get<ClaudeState>("/api/claude");
+      claude = { at: Date.now(), p };
+      p.catch(() => {
+        if (claude?.p === p) claude = null;
+      });
+    }
+    let live = true;
+    claude.p.then(
+      (s) => live && setState(s),
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, []);
+  return state;
 }
 
 // The formats and their sets change only with the project: asked once per page load.
