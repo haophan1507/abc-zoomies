@@ -7,7 +7,7 @@ import type { ReviewProps } from "../../../../src/formats/types";
 import { api, ApiError, asProblem } from "../api";
 import { useLeaveGuard } from "../App";
 import { Assists, MARK } from "../Assist";
-import { capital, pendingText, useFormats, useVideos, videoHash, videoPath, wordsOf } from "../data";
+import { capital, pendingText, renameOf, useFormats, useVideos, videoHash, videoPath, wordsOf } from "../data";
 import type { Assist, FormatWords, VideoView } from "../data";
 import { useTopic } from "../live";
 import { askToNotify } from "../notify";
@@ -236,6 +236,7 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
   return (
     <Page
       title={video.title}
+      rename={renameOf(video, words)}
       actions={
         <>
           {revertButton}

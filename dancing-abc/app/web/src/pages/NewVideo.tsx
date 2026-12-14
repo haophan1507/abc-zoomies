@@ -6,6 +6,7 @@ import type { DragEvent, ReactNode, RefObject } from "react";
 import { api, ApiError, asProblem } from "../api";
 import { capital, KIND, loadFormats, loadSets, orList, videoPath } from "../data";
 import type { Format, FormatWords, ScriptChoice, SetChoice, VideoView } from "../data";
+import { useTopic } from "../live";
 import { askToNotify } from "../notify";
 import { Button, Confirm, Page, Problem } from "../ui";
 import { ChoiceField } from "./VideoPage";
@@ -351,6 +352,10 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
     setScripts(undefined);
     api.get<ScriptChoice[]>(`/api/scripts?format=${encodeURIComponent(formatId)}`).then(setScripts, (e: unknown) => setProblem(asProblem(e)));
   }, [formatId]);
+  // a script renamed or added elsewhere: the list as it is now, without emptying it first
+  useTopic("videos", () => {
+    if (formatId) api.get<ScriptChoice[]>(`/api/scripts?format=${encodeURIComponent(formatId)}`).then(setScripts, () => {});
+  });
 
   const pickedDone = mode === "old" ? Boolean(script) : mode === "new" ? Boolean(upload?.path && name.trim()) : false;
   const setsFor = mode === "old" ? script : mode === "new" ? "" : null;

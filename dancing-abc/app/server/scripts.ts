@@ -8,7 +8,7 @@ import { isHeld, writeAtomic } from "../../scripts/lib/files.mjs";
 import { publish } from "./bus.ts";
 import { addClaudeJob, contextOf, onClaudeReply } from "./claude.ts";
 import { capital } from "../../src/formats/cliTypes.ts";
-import { formatOf, originalFile, scriptFile, scriptIds, titleOf, type Cli } from "./catalog.ts";
+import { formatOf, originalFile, scriptFile, scriptIds, scriptName, setScriptName, type Cli } from "./catalog.ts";
 import { route, UserError, type Res } from "./http.ts";
 import { listJobs, setResult, type Job } from "./jobs.ts";
 import { preparingScript } from "./videos.ts";
@@ -49,7 +49,7 @@ function saveFile(cli: Cli, file: string, text: string | Buffer): void {
 }
 
 function scriptOf(cli: Cli, id: string): string {
-  if (!scriptIds(cli).includes(id)) throw new UserError(`${capital(cli.words.short)} "${titleOf(id) || id}" không còn trong dự án.`, reload);
+  if (!scriptIds(cli).includes(id)) throw new UserError(`${capital(cli.words.short)} "${scriptName(cli, id) || id}" không còn trong dự án.`, reload);
   return scriptFile(cli, id);
 }
 
@@ -69,7 +69,7 @@ function state(cli: Cli, id: string): Res {
       status: 400,
       json: {
         error: {
-          what: `Không đọc được ${short} "${titleOf(id)}": file của ${short} bị sửa hỏng.`,
+          what: `Không đọc được ${short} "${scriptName(cli, id)}": file của ${short} bị sửa hỏng.`,
           next: hasOriginal
             ? `Bấm 'Trả về bản ${machine}' để lấy lại ${short} như lúc nhập.`
             : `Nhờ Claude sửa file của ${short}${cli.prepare ? `, hoặc thêm lại ${short} từ ${cli.prepare.source.label}` : ""}.`,
@@ -155,6 +155,18 @@ route("PUT", "/api/scripts/:format/:id", async (req) => {
   return state(cli, id);
 });
 
+// The name the pages show for a script (catalog.ts scriptName); the script file is not touched.
+route("PUT", "/api/scripts/:format/:id/name", async (req) => {
+  const cli = formatOf(req.params.format);
+  const id = req.params.id;
+  scriptOf(cli, id);
+  const { name } = await req.json<{ name?: unknown }>();
+  notBusy(cli, id);
+  setScriptName(cli, id, name);
+  publish("videos", null);
+  return { json: { name: scriptName(cli, id) } };
+});
+
 // A script being edited, judged as a save would judge it; nothing is written.
 // A script the schema refuses: valid false, the save's words in `invalid`, its issues as the problems.
 route("POST", "/api/scripts/:format/:id/check", async (req) => {
@@ -221,7 +233,7 @@ route("POST", "/api/scripts/:format/:id/assist/:assistId", async (req) => {
   const job = await addClaudeJob({
     kind: "assist",
     about,
-    title: `${assist.label}: ${titleOf(id)}`,
+    title: `${assist.label}: ${scriptName(cli, id)}`,
     tools: "none",
     items: [{ id: assist.id, label: assist.label, prompt: assist.prompt(b.script, input) }],
     context: { format: cli.id, script: b.script, input },

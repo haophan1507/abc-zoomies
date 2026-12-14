@@ -175,6 +175,38 @@ a {
   letter-spacing: -0.3px;
 }
 
+/* a title that can be renamed in place (ui.tsx TitleEdit) */
+.title-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-width: 0;
+}
+
+.title-rename {
+  font-size: 15px;
+}
+
+.title-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.title-input {
+  font-size: 22px;
+  font-weight: 700;
+  width: min(32em, 60vw);
+}
+
+.title-refused {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--bad);
+  font-size: 15px;
+}
+
 .page-head .actions {
   margin-left: auto;
   display: flex;

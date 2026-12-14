@@ -18,6 +18,7 @@ import {
   readFlags,
   readScript,
   scriptFile,
+  scriptName,
   setsOf,
   titleOf,
   type Cli,
@@ -206,7 +207,7 @@ function view(v: Video, infos: SetInfo[], pictures: ReturnType<typeof wordPictur
   }
   return {
     ...v,
-    title: titleOf(v.script),
+    title: cli ? scriptName(cli, v.script) : titleOf(v.script),
     formatTitle: cli?.title ?? v.format,
     local: files,
     stage: files.final ? "final" : files.draft ? "draft" : ok && !review?.pending ? "ready" : "review",
@@ -364,7 +365,7 @@ route("POST", "/api/videos/:id/render", async (req) => {
   if (!g.ok) throw new UserError(`Chưa làm được ${draft ? "bản nháp" : "bản đẹp"}: ${g.messages.join(" ")}`, "Sửa những chỗ trên rồi thử lại.");
   const job = addJob({
     lane: "machine",
-    title: `${draft ? "Bản nháp" : "Bản đẹp"}: ${titleOf(v.script)}, bộ ${set.title}`,
+    title: `${draft ? "Bản nháp" : "Bản đẹp"}: ${scriptName(cli, v.script)}, bộ ${set.title}`,
     videoIds: [v.id],
     run: { script: "scripts/render.mjs", args: [cli.id, v.script, "--set", v.set, ...opts.argv, ...(draft ? ["--draft"] : [])] },
   });
@@ -458,7 +459,7 @@ route("POST", "/api/prepare", async (req) => {
     return {
       status: 409,
       json: {
-        error: { what: `Đã có ${short} "${titleOf(scriptId)}".`, next: `Chọn 'nhập lại từ đầu' để thay ${short} cũ, hoặc đặt tên khác cho ${short}.` },
+        error: { what: `Đã có ${short} "${scriptName(cli, scriptId)}".`, next: `Chọn 'nhập lại từ đầu' để thay ${short} cũ, hoặc đặt tên khác cho ${short}.` },
         exists: true,
       },
     };
@@ -480,7 +481,7 @@ route("POST", "/api/prepare", async (req) => {
   if (made.length) save();
   const job = addJob({
     lane: "machine",
-    title: `Thêm ${short}: ${titleOf(scriptId)}`,
+    title: `Thêm ${short}: ${scriptName(cli, scriptId)}`,
     videoIds: made.map((v) => v.id),
     run: { script: "scripts/make.mjs", args: [cli.id, source, ...prepOpts.argv, ...render.argv, "--set", sets === "auto" ? "auto" : sets.join(",")] },
   });

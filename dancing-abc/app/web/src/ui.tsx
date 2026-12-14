@@ -1,6 +1,7 @@
 // The small pieces every page is built from.
 import { useEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { asProblem } from "./api";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   kind?: "primary" | "plain" | "danger";
@@ -69,18 +70,107 @@ export function Problem({ what, next, detail, action }: { what: string; next: st
   );
 }
 
-export function Page({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) {
+// rename = the title can be changed in place: label = the box's name ("Tên bài"), save = sends the new one
+// (a refusal is shown under the box, in the server's words).
+export type Rename = { label: string; save: (name: string) => Promise<unknown> };
+
+export function Page({ title, actions, rename, children }: { title: string; actions?: ReactNode; rename?: Rename; children: ReactNode }) {
   useEffect(() => {
     document.title = `${title} · Xưởng video ABC`;
   }, [title]);
   return (
     <main className="page">
       <div className="page-head">
-        <h1>{title}</h1>
+        {rename ? <TitleEdit title={title} rename={rename} /> : <h1>{title}</h1>}
         {actions ? <div className="actions">{actions}</div> : null}
       </div>
       {children}
     </main>
+  );
+}
+
+// The title with "Đổi tên" beside it; Enter or Lưu sends the new name, Esc or Huỷ leaves it as it was.
+const NAME_CHARS = 60;
+function TitleEdit({ title, rename }: { title: string; rename: Rename }) {
+  const [text, setText] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [refused, setRefused] = useState<string | null>(null);
+  const edit = useRef<HTMLButtonElement>(null);
+  // the focus goes back to "Đổi tên" once the box closes
+  const editing = useRef(false);
+  useEffect(() => {
+    if (text === null && editing.current) edit.current?.focus();
+    editing.current = text !== null;
+  }, [text]);
+  const close = () => {
+    setText(null);
+    setRefused(null);
+  };
+  const save = async () => {
+    if (text === null) return;
+    const name = text.trim();
+    if (name === title) return close();
+    setBusy(true);
+    try {
+      await rename.save(name);
+      close();
+    } catch (e) {
+      const p = asProblem(e);
+      setRefused(`${p.what} ${p.next}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (text === null) {
+    return (
+      <div className="title-edit">
+        <h1>{title}</h1>
+        <button ref={edit} type="button" className="btn btn-link title-rename" onClick={() => setText(title)}>
+          Đổi tên
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className="title-edit">
+      <form
+        className="title-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void save();
+        }}
+      >
+        <input
+          className="text title-input"
+          aria-label={rename.label}
+          value={text}
+          maxLength={NAME_CHARS + 20}
+          autoFocus
+          disabled={busy}
+          onChange={(e) => {
+            setText(e.target.value);
+            setRefused(null);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.preventDefault();
+              close();
+            }
+          }}
+        />
+        <Button kind="primary" type="submit" busy={busy}>
+          Lưu
+        </Button>
+        <Button disabled={busy} onClick={close}>
+          Huỷ
+        </Button>
+      </form>
+      {refused ? (
+        <p className="title-refused" role="alert">
+          {refused}
+        </p>
+      ) : null}
+    </div>
   );
 }
 

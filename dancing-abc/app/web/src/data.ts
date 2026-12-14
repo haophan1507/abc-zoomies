@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { FormatWords } from "../../../src/formats/cliTypes";
 import { api } from "./api";
 import { useLiveState } from "./live";
+import type { Rename } from "./ui";
 
 export type Stage = "review" | "ready" | "draft" | "final";
 export type VideoFile = { file: string; at: number };
@@ -99,6 +100,11 @@ export const hasEnded = (s: JobState) => s !== "waiting" && s !== "running";
 // A video id has slashes in it: always one part of a path or a hash.
 export const videoHash = (id: string) => `#/video/${encodeURIComponent(id)}`;
 export const videoPath = (id: string) => `/api/videos/${encodeURIComponent(id)}`;
+// "Đổi tên" in the head of a video's pages: only the name the pages show changes; the script's id and its files stay
+export const renameOf = (video: VideoView, words: FormatWords): Rename => ({
+  label: `Tên ${words.short}`,
+  save: (name) => api.put(`/api/scripts/${encodeURIComponent(video.format)}/${encodeURIComponent(video.script)}/name`, { name }),
+});
 export const reviewHash = (id: string) => `#/review/${encodeURIComponent(id)}`;
 export const mediaUrl = (f: VideoFile) => `/media/${encodeURIComponent(f.file)}?v=${Math.round(f.at)}`;
 

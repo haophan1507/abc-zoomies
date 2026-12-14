@@ -8,6 +8,7 @@ import { capital, type FlagDef, type Flags, type FormatCli } from "../../src/for
 import { resolveScript, root, setIds, setInfos } from "../../scripts/lib/args.mjs";
 import { originalFile as originalOf } from "../../scripts/lib/machine.mjs";
 import { route, UserError } from "./http.ts";
+import { readJson, writeJson } from "./store.ts";
 
 export type Cli = FormatCli<unknown>;
 export type FlagValues = Record<string, string | boolean>;
@@ -35,6 +36,34 @@ export function titleOf(scriptId: string): string {
     .join(" ");
 }
 
+// The name a script is shown by: the one the user gave it (app/data/names.json, "<format>/<id>" -> name,
+// this machine's only), else the one made from its id. Only what the pages and job titles show: the id
+// (its file, its videos, their files) stays, and no video prints it, so a new name leaves every video as it was.
+const NAMES = "names.json";
+let names: Record<string, string> | null = null;
+const namesOf = () => (names ??= readJson<Record<string, string>>(NAMES, {}));
+
+export function scriptName(cli: Cli, scriptId: string): string {
+  return namesOf()[`${cli.id}/${scriptId}`] ?? titleOf(scriptId);
+}
+
+export const NAME_CHARS = 60;
+
+// A name the user typed, trimmed; why it cannot be one, in words. The name made from the id = no name of its own.
+export function setScriptName(cli: Cli, scriptId: string, given: unknown): void {
+  const short = cli.words.short;
+  const name = typeof given === "string" ? given.trim() : "";
+  if (!name) throw new UserError(`Chưa có tên ${short}.`, "Gõ một tên rồi bấm Lưu.");
+  if ([...name].length > NAME_CHARS) throw new UserError(`Tên dài quá: tối đa ${NAME_CHARS} chữ.`, "Gõ một tên ngắn hơn.");
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u001f\u007f]/.test(name)) throw new UserError("Tên chỉ có chữ, số và dấu thường, không xuống dòng.", "Gõ lại tên trên một dòng.");
+  const next = { ...namesOf() };
+  if (name === titleOf(scriptId)) delete next[`${cli.id}/${scriptId}`];
+  else next[`${cli.id}/${scriptId}`] = name;
+  writeJson(NAMES, next);
+  names = next;
+}
+
 export function scriptFile(cli: Cli, scriptId: string): string {
   return path.join(root, cli.scriptsDir, `${scriptId}.json`);
 }
@@ -60,12 +89,12 @@ export function scriptIds(cli: Cli): string[] {
 // A script of the format's own folder, checked by the format's schema; `missing` = there is no such file.
 export function readScript(cli: Cli, scriptId: string): { script: unknown } | { problem: string; missing: boolean } {
   if (!SCRIPT_ID.test(scriptId) || !fs.existsSync(scriptFile(cli, scriptId))) {
-    return { problem: `${capital(cli.words.short)} "${titleOf(scriptId) || scriptId}" không còn trong dự án.`, missing: true };
+    return { problem: `${capital(cli.words.short)} "${scriptName(cli, scriptId) || scriptId}" không còn trong dự án.`, missing: true };
   }
   try {
     return { script: parseScript(cli, resolveScript(cli, scriptId).script) };
   } catch (err) {
-    return { problem: `${capital(cli.words.short)} "${titleOf(scriptId)}" bị lỗi: ${err instanceof Error ? err.message : String(err)}`, missing: false };
+    return { problem: `${capital(cli.words.short)} "${scriptName(cli, scriptId)}" bị lỗi: ${err instanceof Error ? err.message : String(err)}`, missing: false };
   }
 }
 
@@ -155,7 +184,7 @@ function listenOf(cli: Cli, scriptId: string): { listen?: string; seconds?: numb
 
 route("GET", "/api/scripts", (req) => {
   const cli = formatOf(req.query.get("format"));
-  return { json: scriptIds(cli).map((id) => ({ id, title: titleOf(id), ...listenOf(cli, id) })) };
+  return { json: scriptIds(cli).map((id) => ({ id, title: scriptName(cli, id), ...listenOf(cli, id) })) };
 });
 
 // Every set, with the one the format suggests for the script and what does not fit it. A message

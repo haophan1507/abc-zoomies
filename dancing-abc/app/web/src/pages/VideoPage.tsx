@@ -2,7 +2,7 @@
 // video has passed, and every action on it.
 import { useEffect, useState } from "react";
 import { api, asProblem } from "../api";
-import { capital, isActive, mediaUrl, pendingText, reviewHash, reviewText, timeText, useFormats, useQueue, useSetTitles, useVideos, videoPath, wordsOf } from "../data";
+import { capital, isActive, mediaUrl, pendingText, renameOf, reviewHash, reviewText, timeText, useFormats, useQueue, useSetTitles, useVideos, videoPath, wordsOf } from "../data";
 import type { FlagDef, FormatWords, VideoView } from "../data";
 import { askToNotify } from "../notify";
 import { Preview } from "../Preview";
@@ -270,7 +270,7 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
   const hasFiles = Boolean(video.local.draft || video.local.final);
 
   return (
-    <Page title={video.title}>
+    <Page title={video.title} rename={renameOf(video, words)}>
       <p className="page-sub">Bộ chữ {setTitle}</p>
       {problem ? <Problem {...problem} /> : null}
       <div className="video-layout">
