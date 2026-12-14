@@ -6,7 +6,7 @@ import type { ReviewProblem } from "../../cliTypes";
 import type { ReviewProps } from "../../types";
 import type { SongLine, SongMap } from "../types";
 import { confirm, insertAfter, lineEnd, remove, setKind, setLetter, setStart, setText, setWord } from "./edit";
-import { MissingPictures, pictureWord, WordSlot } from "./WordPicture";
+import { MissingPictures, noPictureWhy, pictureWord, WordSlot } from "./WordPicture";
 import "./review.css";
 
 const LETTERS = Array.from({ length: 26 }, (_, k) => String.fromCharCode(65 + k));
@@ -218,7 +218,7 @@ export const SongReview: React.FC<ReviewProps<SongMap>> = ({ script, onChange, p
             </label>
           </div>
         )}
-        {word && pictures ? <WordSlot word={word} pictures={pictures} /> : null}
+        {word && pictures ? <WordSlot word={word} pictures={pictures} /> : pictures && noPictureWhy(l) ? <span className="sr-hint">{noPictureWhy(l)}</span> : null}
 
         <div className="sr-actions">
           <button type="button" className="sr-btn" onClick={() => play(l.start, lineEnd(script, i))}>

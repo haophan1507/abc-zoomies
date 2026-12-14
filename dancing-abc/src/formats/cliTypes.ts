@@ -97,12 +97,18 @@ export type FormatCli<Script = unknown> = {
   assists?: FormatAssist<Script>[];
   /**
    * the files besides the script that a video of it shows (paths from the project root): a video file older than one of
-   * them is marked as made before it changed. A path that does not exist counts from when the app removed that file
-   * (a word picture taken away), or not at all.
+   * them is marked as made before it changed. A word picture counts from its file's time or from when the app last took
+   * it away or brought the project's own back, whichever is later. `wordIndex` = the list of the word pictures
+   * (public/words/index.json: word -> its file under public/words), read once for many scripts.
    */
-  assets?: (script: Script) => string[];
+  assets?: (script: Script, wordIndex: Record<string, string>) => string[];
   /** the text of a script file, as the app writes it after an edit (default: JSON.stringify(script, null, 2) + "\n") */
   stringify?: (script: Script) => string;
+  /**
+   * what the app's new-video page lets the user hear before choosing a script: file = a sound under public/ ("songs/x.mp3"),
+   * seconds = how long it lasts, if known. Absent or null = nothing to hear (no play button).
+   */
+  listen?: (script: Script) => { file: string; seconds?: number } | null;
   /** the set of `--set auto` */
   pickSet: (script: Script, sets: SetInfo[], scriptId: string) => string;
   /**

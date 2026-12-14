@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { bundle } from "@remotion/bundler";
 import { renderStill, selectComposition } from "@remotion/renderer";
+import { writeWordIndex } from "../lib/words.mjs";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const [song, set, choreo, outDir, ...moments] = process.argv.slice(2);
@@ -17,6 +18,8 @@ if (!song || !set || !choreo || !outDir || !moments.length) {
 const map = JSON.parse(fs.readFileSync(path.join(root, "src/formats/song/songs", `${song}.json`), "utf8"));
 const inputProps = { script: map, set, options: { choreo }, debug: false };
 fs.mkdirSync(outDir, { recursive: true });
+// the videos import the list of the word pictures, made on this machine
+writeWordIndex();
 const serveUrl = await bundle({ entryPoint: path.join(root, "src/index.ts"), publicDir: path.join(root, "public") });
 const composition = await selectComposition({ serveUrl, id: "song", inputProps });
 const files = [];

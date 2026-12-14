@@ -4,6 +4,10 @@ import path from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import type { ProxyOptions } from "vite";
+import { writeWordIndex } from "../../scripts/lib/words.mjs";
+
+// The preview imports the list of the word pictures, made on this machine (git ignores it).
+writeWordIndex();
 
 // The app's default port; APP_PORT=4174 (etc.) when it printed another one because 4173 was taken,
 // or the ABC_PORT of a trial instance.

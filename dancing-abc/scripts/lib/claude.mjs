@@ -95,8 +95,18 @@ export function claudeArgs(tools) {
     // anything not allowed without asking is refused (reading outside the working folder is)
     "--permission-mode",
     "dontAsk",
-    // the app's data (the queue, later the YouTube sign-in) is not Claude's to read
-    ...(tools === "read" ? ["--disallowedTools", `Read(${rulePath(dataDir)}/**)`] : []),
+    // the app's data (the queue, later the YouTube sign-in), git's own files (of the project and of the checkout that
+    // holds it) and any .env file are not Claude's to read. (Rules of the user's own settings that would let it read
+    // outside the project stay: the flag that drops them, --restricted, drops the settings that hold the login too.)
+    ...(tools === "read"
+      ? [
+          "--disallowedTools",
+          `Read(${rulePath(dataDir)}/**)`,
+          `Read(${rulePath(root)}/.git/**)`,
+          `Read(${rulePath(path.dirname(root))}/.git/**)`,
+          `Read(${rulePath(root)}/**/.env*)`,
+        ]
+      : []),
     // no CLAUDE.md, skills, plugins, hooks, MCP servers or custom agents of the user; login and model stay
     "--safe-mode",
     "--strict-mcp-config",

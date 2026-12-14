@@ -57,8 +57,10 @@ export type Job = {
   text?: string;
   // Claude's explanation of why this job failed
   explain?: { text: string; at: number };
-  // what came of a Claude job (an assist: the script it gives back)
+  // what came of a Claude job (an assist: the script it gives back); gone once the page took it
   result?: unknown;
+  // when the page that asked took the result (POST /api/jobs/:id/taken): it is not offered again
+  taken?: number;
   createdAt: number;
   startedAt?: number;
   endedAt?: number;
@@ -86,7 +88,8 @@ export type Format = {
   assists: Assist[];
 };
 export type Assist = { id: string; label: string; sends: string; inputLabel: string };
-export type ScriptChoice = { id: string; title: string };
+// listen = a sound of the script to hear before choosing it (a format without sound has none), seconds = its length
+export type ScriptChoice = { id: string; title: string; listen?: string; seconds?: number };
 export type SetKind = "sprite" | "glyph" | "solid";
 export type SetChoice = { id: string; title: string; kind: SetKind; suggested: boolean; mismatches: string[] };
 

@@ -1,7 +1,9 @@
 // The check every word picture passes before it is written (one Claude drew or one the user chose): an SVG is
 // parsed and kept only if all of it is on the allow-list of plain drawing (shapes, paths, gradients, clipping),
 // then written out again from what was parsed, so nothing the list does not know reaches the file. A PNG is
-// only checked to be one. Plain TypeScript without imports: the server and a node one-liner can load it.
+// only checked to be a whole one (its first chunk and its end). Plain TypeScript with only node's own modules: the
+// server and a node one-liner can load it.
+import zlib from "node:zlib";
 
 export const MAX_SVG = 200 * 1024;
 export const MAX_PNG = 2 * 1024 * 1024;
@@ -233,12 +235,28 @@ export function cleanSvg(text: string): { ok: true; svg: string } | { ok: false;
 }
 
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+// the last chunk of every PNG: length 0, "IEND", its CRC
+const PNG_END = Buffer.from([0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82]);
 
-/** a file the user chose: a PNG (checked to be one, kept as it is) or an SVG (cleanSvg) */
+/** why a file that starts like a PNG is not a whole one: its first chunk (IHDR, the size and kind) or its end is wrong */
+function pngProblem(data: Buffer): string | null {
+  if (data.length < 8 + 25 + PNG_END.length) return "PNG ngắn quá";
+  // IHDR: length 13, then width, height, bit depth, colour type, compression, filter, interlace, then its CRC
+  if (data.readUInt32BE(8) !== 13 || data.toString("latin1", 12, 16) !== "IHDR") return "PNG không bắt đầu bằng IHDR";
+  if (zlib.crc32(data.subarray(12, 29)) !== data.readUInt32BE(29)) return "IHDR của PNG hỏng";
+  const [w, h, depth, colour] = [data.readUInt32BE(16), data.readUInt32BE(20), data[24], data[25]];
+  const depths: Record<number, number[]> = { 0: [1, 2, 4, 8, 16], 2: [8, 16], 3: [1, 2, 4, 8], 4: [8, 16], 6: [8, 16] };
+  if (!w || !h || !depths[colour]?.includes(depth) || data[26] !== 0 || data[27] !== 0 || data[28] > 1) return "IHDR của PNG sai";
+  if (!data.subarray(data.length - PNG_END.length).equals(PNG_END)) return "PNG không có IEND ở cuối (file bị cắt?)";
+  return null;
+}
+
+/** a file the user chose: a PNG (checked to be a whole one, kept as it is) or an SVG (cleanSvg) */
 export function checkPicture(data: Buffer): Checked {
   if (data.subarray(0, 8).equals(PNG_MAGIC)) {
     if (data.length > MAX_PNG) return { ok: false, why: "PNG lớn hơn 2 MB" };
-    return { ok: true, data, ext: ".png" };
+    const bad = pngProblem(data);
+    return bad ? { ok: false, why: bad } : { ok: true, data, ext: ".png" };
   }
   if (data.length > MAX_SVG) return { ok: false, why: "lớn hơn 200 KB" };
   const text = new TextDecoder("utf-8", { fatal: false }).decode(data);

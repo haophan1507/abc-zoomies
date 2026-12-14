@@ -10,7 +10,7 @@ import { addClaudeJob, contextOf, onClaudeReply } from "./claude.ts";
 import { capital } from "../../src/formats/cliTypes.ts";
 import { formatOf, originalFile, scriptFile, scriptIds, titleOf, type Cli } from "./catalog.ts";
 import { route, UserError, type Res } from "./http.ts";
-import { listJobs, setResult } from "./jobs.ts";
+import { listJobs, setResult, type Job } from "./jobs.ts";
 import { preparingScript } from "./videos.ts";
 
 const reload = "Tải lại trang rồi thử lại.";
@@ -224,10 +224,21 @@ route("POST", "/api/scripts/:format/:id/assist/:assistId", async (req) => {
     title: `${assist.label}: ${titleOf(id)}`,
     tools: "none",
     items: [{ id: assist.id, label: assist.label, prompt: assist.prompt(b.script, input) }],
-    context: { format: cli.id, script: b.script },
+    context: { format: cli.id, script: b.script, input },
   });
   return { json: job };
 });
+
+// An ended assist job keeps only what was sent (the script and the user's text): its question is made again from it.
+function assistAgain(job: Job, assistId: string): string | null {
+  const context = contextOf(job) as { format?: unknown; script?: unknown; input?: unknown } | undefined;
+  try {
+    const assist = formatOf(context?.format).assists?.find((a) => a.id === assistId);
+    return assist && typeof context?.input === "string" ? assist.prompt(context.script, context.input) : null;
+  } catch {
+    return null;
+  }
+}
 
 // The answer, checked by the format's assist and its schema: the job's result is { sent, script, changed } for the page.
 onClaudeReply("assist", (job, assistId, text) => {
@@ -244,4 +255,4 @@ onClaudeReply("assist", (job, assistId, text) => {
   if ("problem" in done) return done.problem;
   if (refusal(cli, done.script)) return "Câu trả lời của Claude không dùng được. Bấm lại để thử lần nữa.";
   if (!setResult(job.id, { sent: context.script, script: done.script, changed: done.changed ?? [] })) return "Việc này đã bị xoá khỏi danh sách.";
-});
+}, { prompt: assistAgain });

@@ -7,6 +7,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import open from "open";
 import { dataDir, readMachine } from "../../scripts/lib/machine.mjs";
+import { writeWordIndex } from "../../scripts/lib/words.mjs";
 import { route, serve } from "./http.ts";
 import "./bus.ts";
 
@@ -124,6 +125,9 @@ function newest(p: string): number {
 // update). The bundle also takes in the project's src/ (formats, kit, sets, review screens) and
 // its packages. Vite runs as `node vite.js`, so no shell or .cmd shim is needed on Windows.
 const root = path.join(here, "..", "..");
+// the list of the word pictures (git ignores it: a fresh copy or an update has none, or an old one); the page's build
+// and every render import it
+writeWordIndex();
 const built = newest(path.join(dist, "index.html"));
 const source = Math.max(
   newest(path.join(web, "src")),

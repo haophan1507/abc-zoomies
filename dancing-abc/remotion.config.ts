@@ -8,6 +8,10 @@
 import { Config } from "@remotion/cli/config";
 import { RENDER } from "./render.settings.mjs";
 import { readMachine } from "./scripts/lib/machine.mjs";
+import { writeWordIndex } from "./scripts/lib/words.mjs";
+
+// The videos import the list of the word pictures, made on this machine: Studio, a still or a render from the command line.
+writeWordIndex();
 
 Config.setRspack(true);
 Config.setVideoImageFormat(RENDER.imageFormat);

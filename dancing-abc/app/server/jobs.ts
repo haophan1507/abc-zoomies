@@ -43,6 +43,8 @@ export type Job = {
   explain?: { text: string; at: number };
   // what came of a Claude job, for the page that asked (scripts.ts: a format's assist)
   result?: unknown;
+  // when the page that asked took the result (offered once, then dropped)
+  taken?: number;
   createdAt: number;
   startedAt?: number;
   endedAt?: number;
@@ -107,6 +109,7 @@ const running = new Map<string, Running>();
 const paused = new Set<Lane>();
 const endListeners: ((job: Job) => void)[] = [];
 const replyListeners: ((job: Job, id: string, text: string) => string | void)[] = [];
+const retryListeners: ((old: Job) => Retried | void)[] = [];
 // set by an update (system.ts) for its whole pull and install: no job may start meanwhile
 let updating = false;
 
@@ -151,6 +154,8 @@ function finish(job: Job, state: JobState): void {
   job.state = state;
   job.endedAt = Date.now();
   job.etaSec = undefined;
+  // the text it was writing is only shown while it runs
+  job.text = undefined;
   delete pids[job.id];
   running.delete(job.id);
   changed(job);
@@ -422,7 +427,7 @@ function get(id: string): Job {
 
 // --- API ---
 
-export function addJob(j: Pick<Job, "lane" | "title" | "videoIds" | "run" | "kind" | "about">): Job {
+export function addJob(j: Pick<Job, "lane" | "title" | "videoIds" | "run" | "kind" | "about" | "result">): Job {
   if (updating) throw new UserError("Ứng dụng đang cập nhật.", "Đợi cập nhật xong rồi thử lại.");
   const job: Job = {
     id: crypto.randomUUID(),
@@ -437,6 +442,7 @@ export function addJob(j: Pick<Job, "lane" | "title" | "videoIds" | "run" | "kin
     run: { script: j.run.script, args: [...j.run.args], ...(j.run.input !== undefined ? { input: j.run.input } : {}) },
     ...(j.kind !== undefined ? { kind: j.kind } : {}),
     ...(j.about !== undefined ? { about: j.about } : {}),
+    ...(j.result !== undefined ? { result: j.result } : {}),
   };
   jobs.push(job);
   changed(job);
@@ -483,11 +489,30 @@ export function cancelJob(id: string): void {
   r.killTimer = setTimeout(() => killTree(pid), KILL_AFTER_MS);
 }
 
+// What a job run again starts with, from the module that knows its kind (onJobRetry): the run (a job that dropped
+// what it no longer needed when it ended gets it back) and its first result. A UserError says it cannot run again.
+type Retried = { run?: Job["run"]; result?: unknown };
+
 // A new job with the same run, at the end of the queue.
 export function retryJob(id: string): Job {
   const old = get(id);
   if (!ended(old.state)) throw new UserError("Việc này vẫn đang chờ hoặc đang chạy.", "Đợi việc xong rồi mới chạy lại.");
-  return addJob(old);
+  const again: Retried = {};
+  for (const fn of retryListeners) Object.assign(again, fn(old) ?? {});
+  return addJob({ ...old, run: again.run ?? old.run, result: again.result });
+}
+
+export function onJobRetry(fn: (old: Job) => Retried | void): void {
+  retryListeners.push(fn);
+}
+
+// A change to a job made by the module that knows its kind (claude.ts drops what an ended job no longer needs); false when the job is gone.
+export function editJob(id: string, fn: (job: Job) => void): boolean {
+  const job = jobs.find((j) => j.id === id);
+  if (!job) return false;
+  fn(job);
+  changed(job);
+  return true;
 }
 
 export function onJobEnd(fn: (job: Job) => void): void {
@@ -539,6 +564,18 @@ route("POST", "/api/jobs/:id/cancel", (req) => {
 });
 
 route("POST", "/api/jobs/:id/retry", (req) => ({ json: retryJob(req.params.id) }));
+
+// The page that asked has taken the job's result (or the user chose to keep their own): it is not offered again, nor kept.
+route("POST", "/api/jobs/:id/taken", (req) => {
+  const job = get(req.params.id);
+  if (!ended(job.state)) throw new UserError("Việc này vẫn đang chạy.", "Đợi việc xong rồi thử lại.");
+  if (job.taken === undefined) {
+    job.taken = Date.now();
+    job.result = undefined;
+    changed(job);
+  }
+  return { json: job };
+});
 
 route("DELETE", "/api/jobs/:id", (req) => {
   const job = get(req.params.id);

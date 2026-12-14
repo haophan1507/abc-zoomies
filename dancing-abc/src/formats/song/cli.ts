@@ -1,6 +1,5 @@
 // The song format on the command line: checks before a render, the set that suits a song, and the import step of `make`.
-import fs from "node:fs";
-import { WORD_DIR, WORD_INDEX, wordKey } from "../../kit/wordKey.ts";
+import { WORD_DIR, wordKey } from "../../kit/wordKey.ts";
 import type { FormatCli } from "../cliTypes.ts";
 import { CHOREOS } from "./choreo.ts";
 import { ALLOW_MISSING, renderGate, reviewProblems, wordMismatches } from "./import/check.ts";
@@ -22,16 +21,11 @@ export const songIdOf = (name: string) =>
 export const choreoFor = (song: string, set: string) => PAIRING_ROWS.find((p) => p.song === song && p.set === set)?.choreo ?? "mix";
 
 /**
- * the pictures of the words a song sings (public/words). A sung word without one gives the path its .svg would have:
- * it does not exist, and counts from when the app took that picture away, if it did (a video made before still shows it).
+ * the pictures of the words a song sings (public/words, or public/words/local for this machine's). A sung word without
+ * one gives the path its .svg would have: it counts from when the app took that picture away, if it did (a video made
+ * before still shows it).
  */
-const wordAssets = (map: SongMap): string[] => {
-  let index: Record<string, string>;
-  try {
-    index = JSON.parse(fs.readFileSync(new URL(`../../../public/${WORD_INDEX}`, import.meta.url), "utf8"));
-  } catch {
-    return [];
-  }
+const wordAssets = (map: SongMap, index: Record<string, string>): string[] => {
   const files = new Set<string>();
   for (const l of map.lines) {
     const key = l.kind === "letter" && l.word ? wordKey(l.word) : null;
@@ -87,6 +81,7 @@ export const songCli: FormatCli<SongMap> = {
   ],
   assets: wordAssets,
   stringify: stringifySong,
+  listen: (map) => (map.audio ? { file: map.audio, seconds: map.endSec } : null),
   pickSet,
   prepare: {
     script: "scripts/song/import.mjs",

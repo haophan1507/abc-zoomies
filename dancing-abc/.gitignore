@@ -14,3 +14,7 @@ app/data/
 
 # the built page (npm run app builds it when missing or older than its source)
 app/web/dist/
+
+# the word pictures of this machine (drawn, chosen or taken away in the app), and the list made from both folders
+public/words/local/
+public/words/index.json

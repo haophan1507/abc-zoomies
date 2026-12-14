@@ -2,12 +2,18 @@
 // and its buttons), and above the rows the button that has Claude draw every word still without one. The pictures are
 // the app's (ReviewProps.pictures): a change is written at once, not with the song.
 import React, { useRef } from "react";
-import { wordKey } from "../../../kit/wordKey.ts";
+import { isReservedName, wordKey } from "../../../kit/wordKey.ts";
 import type { WordPictures } from "../../types";
 import type { SongLine } from "../types";
 
 /** the picture name of a letter line's word; null = no word, or one that cannot name a picture */
 export const pictureWord = (l: SongLine): string | null => (l.kind === "letter" && l.word ? wordKey(l.word) : null);
+
+/** why a letter line's word can have no picture, when it looks like it could: Windows keeps the name for a device */
+export const noPictureWhy = (l: SongLine): string | null => {
+  const key = l.kind === "letter" && l.word ? l.word.trim().toLowerCase() : "";
+  return isReservedName(key) ? `Từ "${key}" không có hình được: máy Windows không cho đặt tên file như vậy.` : null;
+};
 
 const SENDS = "Gửi cho Claude: chỉ từ cần vẽ (ví dụ apple).";
 

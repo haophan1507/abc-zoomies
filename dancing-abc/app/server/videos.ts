@@ -26,7 +26,7 @@ import {
 import { route, UserError } from "./http.ts";
 import { addJob, linkVideos, listJobs, onJobEnd, type Job } from "./jobs.ts";
 import { readJson, writeJson } from "./store.ts";
-import { removedAt } from "./words.ts";
+import { wordPictures } from "./words.ts";
 
 export type Video = {
   // `${format}/${script}/${set}`
@@ -160,7 +160,7 @@ function madeBy(file: string): Job | null {
 
 const sameValues = (a: FlagValues, b: FlagValues) => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, x]) => b[k] === x);
 
-function view(v: Video, infos: SetInfo[]): VideoView {
+function view(v: Video, infos: SetInfo[], pictures: ReturnType<typeof wordPictures>): VideoView {
   const cli = FORMAT_CLIS.find((c) => c.id === v.format);
   const job = jobOf(v)?.id;
   const problems: string[] = [];
@@ -186,8 +186,10 @@ function view(v: Video, infos: SetInfo[]): VideoView {
   if (cli && read && "script" in read) {
     if (cli.review) review = { pending: cli.review.pending(read.script), problems: cli.review.problems(read.script).length };
     scriptAt = fs.statSync(scriptFile(cli, v.script), { throwIfNoEntry: false })?.mtimeMs ?? 0;
-    // a picture that is gone counts from when the app took it away
-    for (const f of cli.assets?.(read.script) ?? []) assetsAt = Math.max(assetsAt, fs.statSync(path.join(root, f), { throwIfNoEntry: false })?.mtimeMs ?? removedAt(f));
+    // a word picture counts from its file's time, or from when the app took it away or brought the project's back
+    for (const f of cli.assets?.(read.script, pictures.index) ?? []) {
+      assetsAt = Math.max(assetsAt, fs.statSync(path.join(root, f), { throwIfNoEntry: false })?.mtimeMs ?? 0, pictures.changedAt(f));
+    }
   }
   const files = local(v);
   const stale: VideoView["stale"] = {};
@@ -221,7 +223,8 @@ function view(v: Video, infos: SetInfo[]): VideoView {
 
 async function views(list: Video[]): Promise<VideoView[]> {
   const infos = await setInfos();
-  return list.map((v) => view(v, infos));
+  const pictures = wordPictures();
+  return list.map((v) => view(v, infos, pictures));
 }
 
 function get(id: string): Video {

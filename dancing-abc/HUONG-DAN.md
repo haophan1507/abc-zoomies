@@ -171,7 +171,8 @@ Mỗi bộ là một thư mục `src/sets/<bộ>/` có `set.ts` (26 chữ: từ,
 ## Hình của từ
 Một kho hình chung cho mọi dạng và mọi bộ chữ: `public/words/<từ>.svg` hoặc `.png`, mỗi từ một hình (tên là từ viết thường, chỉ `a–z` và `-`, dài 1–24; có cả hai thì `.svg` được dùng). Câu hát có từ mà từ đó có hình thì hình hiện trên một thẻ tròn cạnh nhân vật, vào cùng lúc thẻ từ và đi cùng nó (cảnh rơi, chạy ngang, bật ra: giữa chữ "Aa" và nhân vật, trên thẻ từ; cảnh diễn giữa sân khấu: bên phải nhân vật, ngang thẻ "Aa"). Từ chưa có hình thì video y như trước.
 
-- `public/words/index.json` là danh sách các từ đã có hình. Thêm, thay hay bỏ hình bằng tay xong thì chạy `npm run words` để ghi lại danh sách (file sai luật tên được báo và bỏ qua).
+- Hai lớp: hình của dự án nằm ở `public/words/` (đi theo git, ứng dụng không bao giờ ghi vào); hình vẽ, chọn hay bỏ trong ứng dụng nằm ở `public/words/local/` của từng máy (git bỏ qua) và thắng hình cùng tên của dự án. "Bỏ hình" một hình của dự án chỉ để lại `local/<từ>.none`. Nhờ vậy cập nhật ứng dụng không bao giờ vướng hình của máy.
+- `public/words/index.json` là danh sách các từ đã có hình, gộp hai lớp (hình của máy ghi là `local/<file>`). Git bỏ qua file này: máy chủ ứng dụng, `npm run render`, `npm run song:stills`, Remotion Studio/`npx remotion …`, việc build trang và `npm run lint` tự ghi lại nó trước khi dùng. Thêm, thay hay bỏ hình bằng tay xong thì chạy `npm run words` để ghi lại danh sách (file sai luật tên ở cả hai lớp được báo và bỏ qua).
 - Có sẵn 26 hình vẽ bằng tay cho các từ của `src/sets/basicWords.ts` (khung 512, nét đậm bo tròn, nền trong suốt); thay cái nào không ưng bằng file cùng tên.
 - Video làm trước khi hình của một từ trong bài được đổi (hoặc trước khi một hình được thêm hay bỏ) được trang video đánh dấu "làm trước khi hình của từ được đổi".
 

@@ -233,7 +233,7 @@ function QueueLine({ queue }: { queue?: Queue }) {
 
 // A new track being made with "let the app choose" has no video yet: its job stands in for it,
 // and one that ended badly stays with its problem, "Chạy lại" and "Xoá khỏi danh sách".
-function Coming({ jobs, ended, formats }: { jobs: Job[]; ended: Job[]; formats: Format[] }) {
+function Coming({ jobs, ended, all, formats }: { jobs: Job[]; ended: Job[]; all: Job[]; formats: Format[] }) {
   if (!jobs.length && !ended.length) return null;
   // a job does not say its format: the words of the one format that makes scripts, if there is just one
   const makers = formats.filter((f) => f.prepare);
@@ -257,7 +257,7 @@ function Coming({ jobs, ended, formats }: { jobs: Job[]; ended: Job[]; formats: 
       {ended.length ? (
         <ul className="jobs coming-ended">
           {ended.map((j) => (
-            <JobCard key={j.id} job={j} />
+            <JobCard key={j.id} job={j} explaining={all.find((a) => a.kind === "explain" && a.about === j.id && isActive(a))} />
           ))}
         </ul>
       ) : null}
@@ -291,7 +291,7 @@ export function Board() {
       {formats.error ? <Problem {...asProblem(formats.error)} /> : null}
       {problem ? <Problem {...problem} /> : null}
       <QueueLine queue={queue} />
-      {formats.data ? <Coming jobs={coming} ended={endedHere} formats={formats.data} /> : null}
+      {formats.data ? <Coming jobs={coming} ended={endedHere} all={queue?.jobs ?? []} formats={formats.data} /> : null}
       {several && all?.length ? (
         <div className="segmented format-pick" role="group" aria-label="Dạng video">
           {[{ id: "", title: "Tất cả" }, ...(formats.data ?? [])].map((f) => (

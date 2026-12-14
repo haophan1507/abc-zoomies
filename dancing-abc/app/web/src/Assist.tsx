@@ -1,6 +1,8 @@
 // The review page's buttons that ask Claude to rewrite the script being edited (a format's assists, from /api/formats):
 // the user pastes a text, the server asks Claude in the queue's "claude" lane, and the script Claude gives back comes
 // in as unsaved changes through the page's own edit door, so saving, discarding and the preview work as for any edit.
+// A result is offered once, also when it came while the user was on another page: the newest one of the script not
+// taken yet, as soon as the page can be edited; the server keeps that it was taken (POST /api/jobs/:id/taken).
 import { useEffect, useRef, useState } from "react";
 import { api, asProblem } from "./api";
 import { capital, hasEnded, useClaude, useQueue } from "./data";
@@ -51,10 +53,10 @@ export function Assists({
   // whileDirty = said of changes not saved yet: gone once they are saved or discarded
   const [note, setNote] = useState<{ text: string; whileDirty: boolean } | null>(null);
   // a result that came while the script was edited: the user chooses
-  const [asking, setAsking] = useState<Result | null>(null);
-  // only jobs that end while the page is open are taken; each once
+  const [asking, setAsking] = useState<{ id: string; r: Result } | null>(null);
+  // failed jobs are told of only when they end while the page is open; each job is looked at once
   const mounted = useRef(Date.now());
-  const taken = useRef(new Set<string>());
+  const seen = useRef(new Set<string>());
   const current = useRef(script);
   current.current = script;
   const give = useRef(onResult);
@@ -63,32 +65,40 @@ export function Assists({
   const jobs = (queue.data?.jobs ?? []).filter((j) => j.kind === "assist" && j.about === about);
   const active = jobs.find((j) => !hasEnded(j.state));
 
-  const take = (r: Result) => {
+  // the server forgets the result once it is taken (or the user kept their own edits)
+  const markTaken = (id: string) => void api.post(`/api/jobs/${encodeURIComponent(id)}/taken`).catch(() => {});
+
+  const take = (id: string, r: Result, late: boolean) => {
     setAsking(null);
+    markTaken(id);
+    const away = late ? "Claude đã làm xong lúc bạn ở trang khác. " : "";
     if (same(r.script, r.sent)) {
-      setNote({ text: `Claude không thấy ${words.line ?? "chỗ"} nào cần đổi.`, whileDirty: false });
+      setNote({ text: `${away}Claude không thấy ${words.line ?? "chỗ"} nào cần đổi.`, whileDirty: false });
       return;
     }
     give.current(r.script, r.changed);
     const where = r.changed.length ? ` ở ${r.changed.length} ${words.line ?? "chỗ"}, đánh dấu "${MARK}"` : "";
-    setNote({ text: `Claude đã sửa ${words.short}${where}. Xem lại rồi bấm Lưu, hoặc bấm Bỏ thay đổi để trả về như trước.`, whileDirty: true });
+    setNote({ text: `${away}Claude đã sửa ${words.short}${where}. Xem lại rồi bấm Lưu, hoặc bấm Bỏ thay đổi để trả về như trước.`, whileDirty: true });
   };
 
   useEffect(() => {
-    for (const j of queue.data?.jobs ?? []) {
-      if (j.kind !== "assist" || j.about !== about || !hasEnded(j.state) || taken.current.has(j.id)) continue;
-      if ((j.endedAt ?? 0) < mounted.current) continue;
-      taken.current.add(j.id);
-      const r = j.result as Result | undefined;
-      if (j.state === "done" && r) {
-        if (same(current.current, r.sent)) take(r);
-        else setAsking(r);
-      } else if (j.state === "failed") {
-        setProblem({ what: "Claude chưa làm được việc này.", next: j.problems.join(" ") || "Bấm lại để thử lần nữa." });
-      }
+    // a job that failed while the page was open
+    for (const j of jobs) {
+      if (j.state !== "failed" || seen.current.has(j.id) || (j.endedAt ?? 0) < mounted.current) continue;
+      seen.current.add(j.id);
+      setProblem({ what: "Claude chưa làm được việc này.", next: j.problems.join(" ") || "Bấm lại để thử lần nữa." });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- a job that ends is the only thing to act on
-  }, [queue.data, about]);
+    // the newest result of the script, unless it was taken; it waits while the page cannot be edited (a save, a new import)
+    if (disabled || asking) return;
+    const last = jobs.filter((j) => j.state === "done").sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0))[0];
+    const r = last?.result as Result | undefined;
+    if (!last || last.taken !== undefined || !r || seen.current.has(last.id)) return;
+    seen.current.add(last.id);
+    const late = (last.endedAt ?? 0) < mounted.current;
+    if (same(current.current, r.sent)) take(last.id, r, late);
+    else setAsking({ id: last.id, r });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a job that ends, or the page becoming editable, is what to act on
+  }, [queue.data, about, disabled]);
 
   const send = async (id: string) => {
     setBusy(id);
@@ -183,12 +193,15 @@ export function Assists({
       ) : null}
       {problem ? <Problem {...problem} /> : null}
       <Confirm
-        open={asking !== null}
+        open={asking !== null && !disabled}
         title={`${capital(words.content)} đã được sửa trong lúc chờ. Dùng bản của Claude hay giữ bản đang sửa?`}
         yes="Dùng bản của Claude"
         no="Giữ bản đang sửa"
-        onYes={() => asking && take(asking)}
-        onNo={() => setAsking(null)}
+        onYes={() => asking && take(asking.id, asking.r, false)}
+        onNo={() => {
+          if (asking) markTaken(asking.id);
+          setAsking(null);
+        }}
       >
         <p style={{ margin: 0 }}>Dùng bản của Claude thì những gì bạn vừa sửa trong lúc chờ sẽ mất.</p>
       </Confirm>

@@ -16,6 +16,7 @@ import { expandSets, flagsOf, resolveScript, root, setIds, setInfos } from "./li
 import { emit, jsonMode, say } from "./lib/events.mjs";
 import { isHeld, retryHeld } from "./lib/files.mjs";
 import { readMachine } from "./lib/machine.mjs";
+import { writeWordIndex } from "./lib/words.mjs";
 import { FORMAT_CLIS, cliById, parseScript } from "../src/formats/cli.ts";
 
 // what is running now, for Ctrl+C / SIGTERM: the bundle folder and the render whose .part file must go
@@ -186,6 +187,8 @@ if (todo.length) {
   say(`số luồng: ${concurrency}`);
   // one bundle for every set; rspack as in remotion.config.ts (the Node API does not read that file)
   step("bundle", "đóng gói");
+  // the videos import the list of the word pictures, made on this machine
+  writeWordIndex();
   let serveUrl = null;
   try {
     serveUrl = await bundle({

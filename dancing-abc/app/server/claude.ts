@@ -5,7 +5,7 @@
 import { askClaude, claudeStatus } from "../../scripts/lib/claude.mjs";
 import type { ClaudeTools } from "../../scripts/lib/claude.mjs";
 import { route, UserError } from "./http.ts";
-import { addJob, findJob, listJobs, onJobReply, setExplain } from "./jobs.ts";
+import { addJob, editJob, findJob, listJobs, onJobEnd, onJobReply, onJobRetry, setExplain } from "./jobs.ts";
 import type { Job } from "./jobs.ts";
 
 export { askClaude };
@@ -37,7 +37,28 @@ async function needClaude(): Promise<void> {
 // One question of a Claude job: `id` comes back with its answer, `label` is the step the queue shows.
 export type ClaudeItem = { id: string; label: string; prompt: string };
 type ReplyHandler = (job: Job, id: string, text: string) => string | void;
-const handlers = new Map<string, ReplyHandler>();
+type Kind = {
+  reply: ReplyHandler;
+  /**
+   * the question of the job's item `id`, made again from its context (null = it cannot be any more): a job of a kind
+   * that has this drops its questions once it ended, so the queue keeps only what a run again needs
+   */
+  prompt?: (job: Job, id: string) => string | null;
+  /** the result a job of this kind starts with when it runs again, from the ids of its items */
+  first?: (ids: string[]) => unknown;
+};
+const kinds = new Map<string, Kind>();
+
+// What a Claude job is given on its stdin (scripts/claude/ask.mjs).
+type Input = { tools: ClaudeTools; items: (Omit<ClaudeItem, "prompt"> & { prompt?: string })[]; context?: unknown };
+function inputOf(job: Job): Input | null {
+  try {
+    const v = JSON.parse(job.run.input ?? "") as Input;
+    return Array.isArray(v.items) ? v : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * A job in the "claude" lane: Claude is asked each item's prompt in turn, one step of the bar each,
@@ -76,14 +97,37 @@ export function contextOf(job: Job): unknown {
 }
 
 // Registered when the server starts, so a job waiting from before a restart still finds its handler.
-export function onClaudeReply(kind: string, fn: ReplyHandler): void {
-  handlers.set(kind, fn);
+export function onClaudeReply(kind: string, reply: ReplyHandler, more: Omit<Kind, "reply"> = {}): void {
+  kinds.set(kind, { reply, ...more });
 }
 
 onJobReply((job, id, text) => {
   if (job.lane !== "claude" || !job.kind) return;
-  const fn = handlers.get(job.kind);
-  return fn ? fn(job, id, text) : "Ứng dụng không biết dùng câu trả lời này.";
+  const k = kinds.get(job.kind);
+  return k ? k.reply(job, id, text) : "Ứng dụng không biết dùng câu trả lời này.";
+});
+
+// An ended job whose questions can be made again keeps only their ids and context.
+onJobEnd((job) => {
+  const input = job.lane === "claude" && job.kind && kinds.get(job.kind)?.prompt ? inputOf(job) : null;
+  if (!input?.items.some((i) => i.prompt !== undefined)) return;
+  const items = input.items.map(({ id, label }) => ({ id, label }));
+  editJob(job.id, (j) => {
+    j.run = { ...j.run, input: JSON.stringify({ ...input, items }) };
+  });
+});
+
+// Run again: the questions made again where they were dropped, and the result the kind starts with.
+onJobRetry((old) => {
+  const k = old.lane === "claude" && old.kind ? kinds.get(old.kind) : undefined;
+  const input = k ? inputOf(old) : null;
+  if (!k || !input) return;
+  const items = input.items.map((i) => {
+    const prompt = i.prompt ?? k.prompt?.(old, i.id) ?? null;
+    if (prompt === null) throw new UserError("Việc này không chạy lại được nữa.", "Làm lại từ đầu ở trang đã nhờ Claude.");
+    return { ...i, prompt };
+  });
+  return { run: { ...old.run, input: JSON.stringify({ ...input, items }) }, result: k.first?.(items.map((i) => i.id)) };
 });
 
 route("GET", "/api/claude", async () => {
