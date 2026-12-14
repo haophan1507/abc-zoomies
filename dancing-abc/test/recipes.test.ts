@@ -57,6 +57,10 @@ describe("comparing two videos", () => {
     expect(eight.wordsDiff).toBe(8);
     expect(compare(rec({ words: changed(9) }), rec()).differs.content).toBe(true);
   });
+  test("words typed by hand into the ledger are compared the same way as sung ones", () => {
+    const typed = rec({ words: WORDS.map((w) => ` ${w.toUpperCase()}! `) });
+    expect(compare(rec(), typed).wordsDiff).toBe(0);
+  });
   test("another set, backdrop and choreography alone are not enough", () => {
     const c = compare(rec({ set: "chalk", backdrop: "chalk", choreo: "zoom" }), rec());
     expect(c.count).toBe(3);

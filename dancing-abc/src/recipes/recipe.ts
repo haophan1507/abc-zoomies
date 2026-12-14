@@ -33,8 +33,9 @@ export const recipeOf = (a: { song: string; set: string; choreo: string; map: So
 export type Cmp = { differs: Record<Layer, boolean>; wordsDiff: number; count: number; ok: boolean };
 
 export const compare = (next: Recipe, old: Recipe): Cmp => {
+  // cleaned here too: ledger lines can be typed by hand
   let wordsDiff = 0;
-  for (let i = 0; i < 26; i++) if ((next.words[i] ?? "") !== (old.words[i] ?? "")) wordsDiff++;
+  for (let i = 0; i < 26; i++) if (clean(next.words[i] ?? "") !== clean(old.words[i] ?? "")) wordsDiff++;
   const differs: Record<Layer, boolean> = {
     format: next.format !== old.format,
     content: wordsDiff >= RULE.minWords,
