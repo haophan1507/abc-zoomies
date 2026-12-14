@@ -57,6 +57,7 @@
     "loop": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/song/loop.mjs",
     "song:stills": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/song/stills.mjs",
     "song:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/song/check-import.mjs",
+    "rich-text:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-rich-text.mjs",
     "measure": "node scripts/art/measure-font.mjs",
     "sheets": "node scripts/art/sheets.mjs",
     "cut:set": "node scripts/art/cut-set.mjs",
