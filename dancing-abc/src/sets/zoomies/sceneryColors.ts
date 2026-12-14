@@ -2,8 +2,9 @@
 // Every colour here is paler than the palest character, so the characters stay the brightest thing on screen
 // (test/scenery.test.ts holds that line). `light` is the one small glowing accent of a place.
 import type { TimeOfDay } from "../../engine/song/types";
+import { PLACES } from "./places";
 
-export const PLACES = ["park", "jungle", "road", "stars", "party"] as const;
+export { PLACES };
 export type PlaceName = (typeof PLACES)[number];
 export const isPlace = (s: string): s is PlaceName => (PLACES as readonly string[]).includes(s);
 

@@ -8,7 +8,7 @@ Video chạy theo bài hát: mỗi câu hát là một cảnh. Thiết kế: `..
 npm run make -- <file.mp3> --lyrics <lyrics.txt>
 ```
 - Chạy lần lượt: nhập bài (bước 1 bên dưới, in bảng báo cáo) rồi render bản nháp `out/<songId>-<setId>-draft.mp4`.
-- Thêm `--final` để ra bản 1080p, `--choreo classic` để chỉ dùng kiểu cảnh cũ, `--id <songId>` để đặt tên bài.
+- Thêm `--final` để ra bản 1080p (bị từ chối nếu quá giống video gần đây, xem mục "Sổ công thức"), `--choreo classic` để chỉ dùng kiểu cảnh cũ, `--id <songId>` để đặt tên bài.
 - Chạy lại với bộ chữ khác thì bước nhập dùng lại kết quả cũ (vài giây); bản đồ đã sửa tay được giữ nguyên, trừ khi thêm `--force`.
 - `--set` nhận nhiều bộ cách nhau dấu phẩy (`--set neon,chalk,sticker`) hoặc `--set all`: bài chỉ nhập một lần, rồi render lần lượt từng bộ để chọn. Một bộ lỗi không làm dừng các bộ còn lại. Thêm `--new-only` để bỏ qua những bộ đã có video.
 - Không ghi `--set` thì dự án tự chọn bộ chữ: ưu tiên bộ ảnh có hình vẽ đúng các từ của bài; không có thì lấy một bộ vẽ bằng code (mỗi bài một bộ khác nhau, chạy lại vẫn ra cùng bộ). Bảng báo cáo lúc nhập bài in mục "Bộ chữ hợp với bài" để bạn thấy lựa chọn và tự đổi bằng `--set <tên>`.
@@ -53,6 +53,27 @@ Bài thật sự không hát đủ 26 chữ thì thêm `--allow-missing`.
 - **Thêm kiểu mới:** viết một file cảnh trong `src/engine/scenes/` (nhận `{ shot, t }`), đăng ký một dòng trong `src/engine/scenes/registry.ts`, rồi thêm tên vào một bộ biên đạo. Test sẽ báo nếu quên một trong ba bước.
 
 Bài mẫu: `Song-zoomies-theme-sticker` (lời ở `../sets-src/songs/zoomies-theme/lyrics.txt` là lời dựng lại từ máy nghe, thay bằng lời thật rồi chạy lại với `--force`).
+
+## Sổ công thức (tránh video na ná nhau)
+YouTube hạn chế nội dung làm hàng loạt theo một khuôn. File `recipes.json` ghi lại mỗi bản 1080p đã xuất gồm những gì, và lệnh render so video mới với **5 video gần nhất** trước khi chạy. Thiết kế: `../docs/superpowers/specs/2026-12-14-recipe-ledger-design.md`.
+
+| Lớp | Ghi lại | Coi là khác khi |
+|---|---|---|
+| 1. Dạng video | hiện chỉ có `song-az` (bài hát A→Z) | tên khác |
+| 2. Nội dung | 26 từ hiện trên hình | khác từ 9 từ trở lên |
+| 3. Thế giới | nền của bộ chữ và các nơi chốn có dùng | nền khác, hoặc danh sách nơi chốn khác |
+| 4. Nhân vật | bộ chữ | bộ khác |
+| 5. Biên đạo | bộ biên đạo | bộ khác |
+
+- **Luật:** video mới phải khác từng video trong 5 video gần nhất ở ít nhất 3 lớp, trong đó có lớp 1 hoặc lớp 2. Đổi bộ chữ và biên đạo trên cùng một bài là chưa đủ.
+- Bản nháp chỉ in bảng so sánh và cảnh báo. Bản 1080p (`--final`, hoặc `render:song` không có `--draft`) bị từ chối trước khi render; vẫn muốn xuất thì thêm `--allow-similar`.
+- Bản 1080p render xong thì tự được ghi vào sổ. Xuất lại cùng bài cùng bộ chữ thì dòng cũ được thay.
+- Bài hát không tính là một lớp, nhưng dùng lại bài trong 5 video gần nhất sẽ có một dòng cảnh báo.
+- `npm run recipes`: xem sổ và gợi ý bộ chữ, biên đạo lâu chưa dùng.
+- Video đã render nhưng không đăng: xoá mục của nó trong `recipes.json`. Sổ sửa tay bị hỏng thì bản 1080p dừng lại và báo chỗ sai, file không bị ghi đè.
+- Bốn video dạng cũ (Dancing ABC, Sprout ABC, Vòng tròn chữ cái, Zoom Zoom ABC) không tự vào sổ. Nếu đã đăng, thêm tay mỗi video một mục, `format` đặt tên riêng (ví dụ `"circle"`), `words` đủ 26 từ.
+- Bộ chữ vẽ được nơi chốn thì khai trong `src/sets/<bộ>/places.ts` (xem bộ Zoomies).
+- Ba con số của luật (5 video, 3 lớp, 9 từ) nằm ở `RULE` trong `src/recipes/recipe.ts`.
 
 ## Cấu trúc video (tính theo phách nhạc)
 | Đoạn | Độ dài | Nội dung |

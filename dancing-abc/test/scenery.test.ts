@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { placeAt } from "../src/engine/song/places";
 import { beatOf } from "../src/engine/song/plan";
 import { isPlace, PLACES, sceneryColors } from "../src/sets/zoomies/sceneryColors";
+import { PLACES as PLACE_LIST } from "../src/sets/zoomies/places";
 import { zoomies } from "../src/sets/zoomies/set";
 import { PAIRINGS } from "../src/songs/registry";
 
@@ -32,4 +33,11 @@ describe("Zoomies scenery", () => {
     for (const place of PLACES) for (const time of ["day", "night"] as const) for (const [k, c] of Object.entries(sceneryColors(place, time))) if (k !== "light") expect(vivid(c), `${place} ${time} ${k} ${c}`).toBeLessThan(palest);
   });
   test("the star hill is dark at both times", () => expect(sceneryColors("stars", "day")).toEqual(sceneryColors("stars", "night")));
+});
+
+describe("the list of places the song scripts read", () => {
+  test("is the one list the scenery draws from", () => {
+    expect([...PLACE_LIST]).toEqual(["park", "jungle", "road", "stars", "party"]);
+    expect(PLACES).toBe(PLACE_LIST);
+  });
 });

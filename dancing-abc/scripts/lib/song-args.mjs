@@ -34,12 +34,20 @@ export const expandSets = (arg, ids) => {
   return want;
 };
 
-/** every letter set with the words its pictures were drawn for (null = code-drawn, shows any word) */
+/**
+ * every letter set, for the scripts (which cannot import the app's TSX):
+ * words = the words its pictures were drawn for (null = code-drawn, shows any word);
+ * shown = the 26 words it shows when a song names none; places = the places its backdrop can draw
+ */
 export const setInfos = async () => {
+  const { basicWords } = await import(path.join(root, "src/sets/basicWords.ts"));
   const out = [];
   for (const id of setIds()) {
-    const file = path.join(root, "src/sets", id, "words.ts");
-    out.push({ id, words: fs.existsSync(file) ? (await import(file)).WORDS : null });
+    const wordsFile = path.join(root, "src/sets", id, "words.ts");
+    const placesFile = path.join(root, "src/sets", id, "places.ts");
+    const words = fs.existsSync(wordsFile) ? (await import(wordsFile)).WORDS : null;
+    const places = fs.existsSync(placesFile) ? [...(await import(placesFile)).PLACES] : [];
+    out.push({ id, words, shown: words ?? basicWords.map((w) => w.word), places });
   }
   return out;
 };

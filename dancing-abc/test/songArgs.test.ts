@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 // @ts-expect-error plain .mjs helper shared by the scripts
-import { choreoFor, expandSets, pairingRows, parseArgs, songIdOf } from "../scripts/lib/song-args.mjs";
+import { choreoFor, expandSets, pairingRows, parseArgs, setInfos, songIdOf } from "../scripts/lib/song-args.mjs";
 import { PAIRINGS } from "../src/songs/registry";
 
 const IDS = ["chalk", "neon", "sticker"];
@@ -31,5 +31,17 @@ describe("song script arguments", () => {
     expect(choreoFor("no-such-song", "zoomies")).toBe("mix");
     // the script reads the registry's source; it must see every pairing the app has
     expect(pairingRows()).toEqual(PAIRINGS.map(({ song, set, choreo }) => ({ song, set, choreo })));
+  });
+  test("every set tells the scripts the 26 words it shows and the places it can draw", async () => {
+    const infos = await setInfos();
+    const zoomies = infos.find((s: { id: string }) => s.id === "zoomies");
+    expect(zoomies.shown).toHaveLength(26);
+    expect(zoomies.shown).toEqual(zoomies.words);
+    expect(zoomies.places).toHaveLength(5);
+    const neon = infos.find((s: { id: string }) => s.id === "neon");
+    expect(neon.words).toBeNull();
+    expect(neon.shown).toHaveLength(26);
+    expect(neon.shown[0]).toBe("apple");
+    expect(neon.places).toEqual([]);
   });
 });
