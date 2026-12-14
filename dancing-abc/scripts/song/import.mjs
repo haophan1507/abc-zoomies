@@ -1,18 +1,19 @@
 // Import a song: normalise loudness, find tempo, listen to the words, write the song map.
-//   node scripts/song.mjs <file.mp3> [--lyrics <lyrics.txt>] [--id <songId>] [--force]
+//   node scripts/song/import.mjs <file.mp3> [--lyrics <lyrics.txt>] [--id <songId>] [--force]
 // Writes public/songs/<id>.mp3 and src/formats/song/songs/<id>.json (never overwrites an existing map without --force:
 // the new result goes to src/formats/song/songs/<id>.new.json instead). Needs ffmpeg and Node 24+.
 import { spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { detectBpm } from "./lib/bpm.mjs";
-import { setInfos, songIdOf } from "./lib/song-args.mjs";
-import { buildSongMap, formatReport } from "../src/formats/song/import/build.ts";
-import { formatFits, rankSets } from "../src/formats/song/import/fit.ts";
-import { wordsOf } from "../src/formats/song/import/parse.ts";
+import { detectBpm } from "../lib/bpm.mjs";
+import { setInfos } from "../lib/args.mjs";
+import { songIdOf } from "../../src/formats/song/cli.ts";
+import { buildSongMap, formatReport } from "../../src/formats/song/import/build.ts";
+import { formatFits, rankSets } from "../../src/formats/song/import/fit.ts";
+import { wordsOf } from "../../src/formats/song/import/parse.ts";
 
-const root = path.resolve(import.meta.dirname, "..");
+const root = path.resolve(import.meta.dirname, "../..");
 const args = process.argv.slice(2);
 const opt = (name) => {
   const k = args.indexOf(name);
@@ -21,7 +22,7 @@ const opt = (name) => {
 const valued = new Set(["--lyrics", "--id"]);
 const src = args.find((a, k) => !a.startsWith("--") && !valued.has(args[k - 1]));
 if (!src) {
-  console.error("usage: node scripts/song.mjs <file.mp3> [--lyrics <lyrics.txt>] [--id <songId>] [--force]");
+  console.error("usage: node scripts/song/import.mjs <file.mp3> [--lyrics <lyrics.txt>] [--id <songId>] [--force]");
   process.exit(1);
 }
 const fail = (msg) => {
@@ -29,7 +30,7 @@ const fail = (msg) => {
   process.exit(1);
 };
 if (!fs.existsSync(src)) fail(`không thấy file nhạc: ${src}`);
-const id = songIdOf(src, opt("--id"));
+const id = songIdOf(opt("--id") ?? src);
 if (!id) fail("tên file không có chữ/số Latin: thêm --id <songId>");
 if (args.includes("--lyrics") && (!opt("--lyrics") || opt("--lyrics").startsWith("--"))) fail("--lyrics cần đường dẫn file lời");
 const force = args.includes("--force");
@@ -43,7 +44,7 @@ const ffmpeg = (a) => {
 const audioRel = `songs/${id}.mp3`;
 const audio = path.join(root, "public", audioRel);
 fs.mkdirSync(path.dirname(audio), { recursive: true });
-const srcDir = path.resolve(root, "../sets-src/formats/song/songs", id);
+const srcDir = path.resolve(root, "../sets-src/songs", id);
 fs.mkdirSync(srcDir, { recursive: true });
 const mapFile = path.join(root, "src/formats/song/songs", `${id}.json`);
 // the audio, the transcript and the map belong together: remember which source file they came from

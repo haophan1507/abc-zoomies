@@ -1,5 +1,5 @@
 // Cut Gemini action sheets (3x2 grid of poses) into transparent PNGs + meta.json.
-// Usage: node scripts/cut-actions.mjs
+// Usage: node scripts/art/cut-actions.mjs
 // In:  public/letters/raw/actions/act_<L>.png   (J2 = alternative J)
 // Out: public/letters/actions/<L>_<pose>.png  and public/letters/actions/meta.json
 import { execFileSync } from "node:child_process";

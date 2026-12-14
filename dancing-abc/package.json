@@ -39,13 +39,15 @@
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc",
     "test": "vitest run --passWithNoTests",
-    "stills": "node scripts/stills.mjs",
-    "measure": "node scripts/measure-font.mjs",
-    "sheets": "node scripts/sheets.mjs",
-    "song": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/song.mjs",
-    "render:song": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/render-song.mjs",
-    "loop": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/loop-song.mjs",
-    "make": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/make-song.mjs"
+    "render": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/render.mjs",
+    "make": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/make.mjs",
+    "song": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/song/import.mjs",
+    "loop": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/song/loop.mjs",
+    "song:stills": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/song/stills.mjs",
+    "stills": "node scripts/art/stills.mjs",
+    "measure": "node scripts/art/measure-font.mjs",
+    "sheets": "node scripts/art/sheets.mjs",
+    "cut:set": "node scripts/art/cut-set.mjs"
   },
   "allowScripts": {
     "esbuild": false

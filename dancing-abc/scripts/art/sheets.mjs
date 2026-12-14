@@ -1,4 +1,4 @@
-// Contact sheets into out/sheets/:  node scripts/sheets.mjs <setId> | font:<fontId> | hand:<fontId> ...
+// Contact sheets into out/sheets/:  node scripts/art/sheets.mjs <setId> | font:<fontId> | hand:<fontId> ...
 import fs from "node:fs";
 import path from "node:path";
 import { bundle } from "@remotion/bundler";
@@ -9,7 +9,7 @@ if (args.length === 0) {
   console.error("usage: sheets.mjs <setId> | font:<fontId> | hand:<fontId> ...");
   process.exit(1);
 }
-const root = path.resolve(import.meta.dirname, "..");
+const root = path.resolve(import.meta.dirname, "../..");
 const outDir = path.join(root, "out/sheets");
 fs.mkdirSync(outDir, { recursive: true });
 const serveUrl = await bundle({ entryPoint: path.join(root, "src/tools/index.ts"), publicDir: path.join(root, "public") });

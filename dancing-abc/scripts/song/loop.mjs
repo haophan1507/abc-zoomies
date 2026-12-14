@@ -1,11 +1,11 @@
-// Make the looped long version of a song: node scripts/loop-song.mjs <songId>
+// Make the looped long version of a song: node scripts/song/loop.mjs <songId>
 //   reads  public/songs/<id>.mp3 and src/formats/song/songs/<id>.json (the hand-checked map of the short song)
 //   writes public/songs/<id>-x2.mp3 and src/formats/song/songs/<id>-x2.json (always overwritten: both are derived)
 // The song plays up to the cut, then again from the resume point to its end, so it has one opening and one ending.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { loopMap } from "../src/formats/song/import/loop.ts";
+import { loopMap } from "../../src/formats/song/import/loop.ts";
 
 // Cut points per song, in seconds of public/songs/<id>.mp3. The pad keeps the second pass on the beat grid:
 // cutSec + padSec - resumeSec must be a whole number of beats.
@@ -16,14 +16,14 @@ const CUTS = {
   "zoomies-sing-it": { cutSec: 95.09, resumeSec: 6.52, padSec: 0.031, fadeOut: 0.05, fadeIn: 0.02, second: { time: "night", card: "One more time!" } },
 };
 
-const root = path.resolve(import.meta.dirname, "..");
+const root = path.resolve(import.meta.dirname, "../..");
 const fail = (msg) => {
   console.error(msg);
   process.exit(1);
 };
 const id = process.argv[2];
 const cut = CUTS[id];
-if (!cut) fail(`usage: node scripts/loop-song.mjs <songId>   (có điểm cắt cho: ${Object.keys(CUTS).join(", ")})`);
+if (!cut) fail(`usage: node scripts/song/loop.mjs <songId>   (có điểm cắt cho: ${Object.keys(CUTS).join(", ")})`);
 const src = path.join(root, "public/songs", `${id}.mp3`);
 const mapFile = path.join(root, "src/formats/song/songs", `${id}.json`);
 for (const f of [src, mapFile]) if (!fs.existsSync(f)) fail(`không thấy ${path.relative(root, f)} — nhập bài trước: npm run song -- <file.mp3> --id ${id}`);

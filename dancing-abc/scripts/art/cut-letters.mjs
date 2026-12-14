@@ -1,5 +1,5 @@
 // Cut Gemini letter sheets into 26 transparent PNGs.
-// Usage: node scripts/cut-letters.mjs   (reads public/letters/raw, writes public/letters/A.png ...)
+// Usage: node scripts/art/cut-letters.mjs   (reads public/letters/raw, writes public/letters/A.png ...)
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";

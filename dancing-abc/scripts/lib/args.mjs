@@ -1,12 +1,8 @@
-// Shared by the song scripts: ids, option parsing, what exists.
+// Shared by the scripts: option parsing, the letter sets that exist, finding a script file.
 import fs from "node:fs";
 import path from "node:path";
-import { PAIRING_ROWS } from "../../src/formats/song/songs/pairings.ts";
 
 export const root = path.resolve(import.meta.dirname, "../..");
-
-/** song id from --id or the file name: lower case latin letters, digits and dashes */
-export const songIdOf = (file, id) => (id ?? path.basename(file, path.extname(file))).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 /** letter sets = folders of src/sets */
 export const setIds = () =>
@@ -51,5 +47,30 @@ export const setInfos = async () => {
   return out;
 };
 
-/** the choreography a song is staged by with a set: the one of their pairing, else "mix" */
-export const choreoFor = (song, set) => PAIRING_ROWS.find((p) => p.song === song && p.set === set)?.choreo ?? "mix";
+/** the options typed on the command line, as a format's cli.ts reads them */
+export const flagsOf = (argv, valued) => parseArgs(argv, valued);
+
+/** file name -> script id: lower case latin letters, digits and dashes */
+const idOf = (file) => path.basename(file, path.extname(file)).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/**
+ * The script a render is asked for: a name in the format's own folder, or the path of a JSON file anywhere.
+ * Returns { scriptId, script } with the JSON as it is on disk (the format's schema judges it later).
+ */
+export const resolveScript = (cli, name) => {
+  const inFolder = path.join(root, cli.scriptsDir, `${name}.json`);
+  const file = fs.existsSync(inFolder) ? inFolder : /\.json$/i.test(name) && fs.existsSync(name) ? path.resolve(name) : null;
+  if (!file) {
+    const have = fs.existsSync(path.join(root, cli.scriptsDir))
+      ? fs.readdirSync(path.join(root, cli.scriptsDir)).filter((f) => f.endsWith(".json") && !f.endsWith(".new.json")).map((f) => f.slice(0, -5))
+      : [];
+    throw new Error(`không thấy kịch bản "${name}": không có ${path.join(cli.scriptsDir, `${name}.json`)}, và đó cũng không phải đường dẫn một file .json. Đang có: ${have.join(", ") || "(chưa có gì)"}`);
+  }
+  let script;
+  try {
+    script = JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (e) {
+    throw new Error(`${path.relative(root, file)}: không đọc được JSON (${e.message})`);
+  }
+  return { scriptId: file === inFolder ? name : idOf(file), script };
+};

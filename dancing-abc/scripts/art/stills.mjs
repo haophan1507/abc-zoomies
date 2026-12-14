@@ -1,6 +1,6 @@
 // Reference-still tool for visual regression checks.
-//   node scripts/stills.mjs render <compositionId> <outDir> <frame...>
-//   node scripts/stills.mjs compare <dirA> <dirB> [--min=0.995]
+//   node scripts/art/stills.mjs render <compositionId> <outDir> <frame...>
+//   node scripts/art/stills.mjs compare <dirA> <dirB> [--min=0.995]
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";

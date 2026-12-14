@@ -1,5 +1,5 @@
 // Cut character sheets (3x2 grid: stand, wave, jump, lean, spin, action) into transparent PNGs + meta.json.
-// Usage: node scripts/cut-set.mjs <id> [letters...] [--out=<dir>]
+// Usage: node scripts/art/cut-set.mjs <id> [letters...] [--out=<dir>]
 // In:  ../sets-src/<id>/raw/<id>_<L>.png (zoomies also accepts legacy zm_<L>.png)
 //      ../sets-src/<id>/prompts.json -> optional "cut": { keepHoles: ["Z"], minHole: { T: 400 }, keepLargest: { B: 1 } }
 // Out: public/sets/<id>/<L>_<pose>.png and meta.json (merged when letters are given; --out writes there instead)
@@ -11,7 +11,7 @@ export const POSES = ["stand", "wave", "jump", "lean", "spin", "action"];
 const args = process.argv.slice(2);
 const outArg = args.find((a) => a.startsWith("--out="));
 const [id, ...only] = args.filter((a) => !a.startsWith("--"));
-if (!id) { console.error("Usage: node scripts/cut-set.mjs <id> [letters...] [--out=<dir>]"); process.exit(1); }
+if (!id) { console.error("Usage: node scripts/art/cut-set.mjs <id> [letters...] [--out=<dir>]"); process.exit(1); }
 const SRC = `../sets-src/${id}`;
 const RAW = `${SRC}/raw`;
 const OUT = outArg ? outArg.slice(6) : `public/sets/${id}`;
