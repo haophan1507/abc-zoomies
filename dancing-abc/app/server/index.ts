@@ -2,16 +2,61 @@
 import { spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
+import http from "node:http";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import open from "open";
-import { readMachine } from "../../scripts/lib/machine.mjs";
+import { dataDir, readMachine } from "../../scripts/lib/machine.mjs";
 import { route, serve } from "./http.ts";
 import "./bus.ts";
 
 const here = import.meta.dirname;
 const web = path.join(here, "..", "web");
 const dist = path.join(web, "dist");
+
+// One server per checkout. A second one would take the first one's running render for an orphan
+// (jobs.ts does that clean-up on import) and rewrite the queue, so this check comes before the
+// feature modules are loaded: a live first server gets the browser and this one leaves.
+const lockFile = path.join(dataDir, "server.lock");
+type Lock = { pid: number; port: number; startedAt: number };
+
+function readLock(): Lock | null {
+  try {
+    const lock = JSON.parse(fs.readFileSync(lockFile, "utf8")) as Lock;
+    return Number.isInteger(lock.pid) && Number.isInteger(lock.port) ? lock : null;
+  } catch {
+    return null;
+  }
+}
+
+function pidAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return (err as NodeJS.ErrnoException).code === "EPERM";
+  }
+}
+
+// The server of a lock answers its own session route (a pid alone may have been reused).
+function answers(port: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const req = http.get({ host: "127.0.0.1", port, path: "/api/session", timeout: 2000 }, (res) => {
+      res.resume();
+      resolve(res.statusCode === 200);
+    });
+    req.on("timeout", () => req.destroy());
+    req.on("error", () => resolve(false));
+  });
+}
+
+const lock = readLock();
+if (lock && pidAlive(lock.pid) && (await answers(lock.port))) {
+  const url = `http://127.0.0.1:${lock.port}`;
+  console.log(`Ứng dụng đang chạy rồi: ${url}`);
+  await open(url).catch(() => {});
+  process.exit(0);
+}
 
 // Newest modification time of a file or of any file under a folder; 0 if there is none.
 function newest(p: string): number {
@@ -68,6 +113,16 @@ for (;;) {
     if (!busy || port - first >= 9) throw err;
     port++;
   }
+}
+
+// A stale lock (its server gone) is simply overwritten.
+fs.writeFileSync(lockFile, JSON.stringify({ pid: process.pid, port, startedAt: Date.now() } satisfies Lock) + "\n");
+process.on("exit", () => {
+  if (readLock()?.pid === process.pid) fs.rmSync(lockFile, { force: true });
+});
+// jobs.ts turns SIGINT/SIGTERM into an exit; without it they would end the process with no exit event.
+for (const sig of ["SIGINT", "SIGTERM"] as const) {
+  if (process.listenerCount(sig) === 0) process.once(sig, () => process.exit(sig === "SIGINT" ? 130 : 143));
 }
 
 const url = `http://127.0.0.1:${port}`;

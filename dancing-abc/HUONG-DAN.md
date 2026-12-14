@@ -6,6 +6,25 @@ Dự án làm video chữ cái cho trẻ nhỏ. Mỗi video = một **dạng vid
 - **Kịch bản** (script): một file JSON mô tả một video của dạng đó. Với bài hát, đó là bản đồ bài hát.
 - **Bộ chữ** (set): 26 nhân vật chữ cái cùng nền của chúng. Hiện có 16 bộ.
 
+## Ứng dụng web
+Làm video từ trình duyệt, không cần gõ lệnh. Mở bằng cách bấm đúp một file ở thư mục gốc kho mã (cạnh `dancing-abc/`):
+- macOS: `Mo-ung-dung.command`. Windows: `Mo-ung-dung.bat` (chưa chạy thử trên Windows).
+- File đó kiểm Node (cần bản 24 trở lên; thiếu thì báo "Cần cài Node 24" và dừng), tự chạy `npm install` khi chưa có `node_modules` hoặc `package-lock.json` đã đổi, rồi chạy `npm run app`: trang mở ở `http://127.0.0.1:4173` (cổng bận thì 4174, 4175…).
+- Cửa sổ terminal phải để mở; đóng nó (hoặc Ctrl+C) là tắt ứng dụng. Bấm đúp lần nữa khi ứng dụng đang chạy thì chỉ mở lại trang, không chạy thêm máy chủ thứ hai.
+- Cần ffmpeg như khi dùng lệnh; trang Cài đặt báo nếu thiếu và ghi cách cài.
+
+Bốn trang:
+- **Video**: bảng mọi video (một bài + một bộ chữ) theo chặng: "Cần xem lại", "Sẵn sàng làm nháp", "Có bản nháp", "Có bản đẹp". Mỗi thẻ có nút chính của chặng và thanh tiến độ khi đang làm. Bấm vào một video để xem, làm lại bản nháp, làm bản đẹp (1080p), thêm bộ chữ khác cho bài, hoặc xoá video trên máy.
+- **Làm video mới**: chọn bài mới (kéo thả file nhạc .mp3, .wav, .m4a, dán lời, đặt tên bài) hoặc bài đã có; chọn một hay nhiều bộ chữ, hoặc để ứng dụng chọn; bấm "Làm bản nháp". Tên bài trùng một bài đã có thì trang hỏi nhập lại từ đầu hay đặt tên khác.
+- **Hàng đợi**: các việc nhập bài và render, mỗi lúc chạy một việc; tiến độ, thời gian còn lại, huỷ, chạy lại, nhật ký ("chi tiết"). Tắt ứng dụng giữa lúc đang render thì việc đó thành "bị ngắt"; lần mở sau các việc còn chờ đứng yên cho tới khi bấm "chạy tiếp".
+- **Cài đặt**: kiểm Node, ffmpeg, Claude kèm cách sửa; số luồng render; dung lượng video và nút xoá bản nháp; phiên bản và nút cập nhật (`git pull` rồi `npm install`, chỉ khi không có thay đổi chưa lưu và không có việc đang chạy); nút mở Remotion Studio.
+
+Soát lời ngay trong trang, đăng lên YouTube và nhờ Claude xem lỗi sẽ có ở bản sau (nút đã hiện nhưng tắt). Video ở cột "Cần xem lại" hiện vẫn phải sửa bản đồ bằng tay (xem "Kiểm tra và sửa tay").
+
+Dữ liệu riêng của máy nằm ở `dancing-abc/app/data/` (không vào git): cài đặt (số luồng, cổng), hàng đợi và lịch sử việc, file nhạc vừa kéo thả (`inbox/`), `server.lock` (máy chủ đang chạy). Xoá thư mục này thì mất hàng đợi và cài đặt, không mất video hay bài đã nhập.
+
+Ứng dụng chạy các lệnh `render` và `make` bên dưới với `--json`: mỗi dòng in ra là một JSON (bước, phần trăm, lời báo, file đã xong, dòng `done` cuối cùng; xem `scripts/lib/events.mjs`) thay cho chữ cho người đọc. Không có `--json` thì lệnh in như cũ.
+
 ## Cấu trúc
 ```
 src/
@@ -27,6 +46,12 @@ scripts/
   render.mjs make.mjs  lệnh chung cho mọi dạng
   song/                nhập bài, nối bài, xuất ảnh soát
   art/                 cắt ảnh nhân vật, đo font, bảng xem thử
+  lib/                 đọc tuỳ chọn, cấu hình theo máy, dòng JSON của --json
+app/
+  server/              máy chủ của ứng dụng web (npm run app)
+  web/                 trang (React, build bằng Vite vào web/dist/)
+  data/                dữ liệu riêng của máy, không vào git
+render.settings.mjs    thông số render dùng chung cho Studio và lệnh render
 ```
 
 Hai luật cần giữ: `kit/` và `sets/` không dùng gì của `formats/`; dạng này không dùng code của dạng kia.
@@ -34,9 +59,12 @@ Hai luật cần giữ: `kit/` và `sets/` không dùng gì của `formats/`; d�
 ## Lệnh
 | Lệnh | Việc |
 |---|---|
+| `npm run app` | mở ứng dụng web (như bấm đúp file mở ứng dụng); tự build trang khi chưa có hoặc đã cũ |
+| `npm run app:build` | chỉ build trang (`app/web/dist/`); dùng để xem lỗi build |
+| `npm run app:dev` | trang chạy với Vite, sửa code thấy ngay; cần `npm run app` chạy song song. Máy chủ in cổng khác 4173 thì chạy `APP_PORT=<cổng> npm run app:dev` |
 | `npm run dev` | mở Remotion Studio |
-| `npm run render -- <dạng> <kịch bản> [--set <bộ\|a,b\|all\|auto>] [--draft] [--new-only]` | render; ra `out/<dạng>-<kịch bản>-<bộ>[-draft].mp4` |
-| `npm run make -- song <file.mp3> [--lyrics <lời.txt>] [--set …] [--final]` | nhập bài hát rồi render (bản nháp, trừ khi có `--final`) |
+| `npm run render -- <dạng> <kịch bản> [--set <bộ\|a,b\|all\|auto>] [--draft] [--new-only] [--concurrency <n>] [--json]` | render; ra `out/<dạng>-<kịch bản>-<bộ>[-draft].mp4` |
+| `npm run make -- song <file.mp3> [--lyrics <lời.txt>] [--set …] [--final] [--concurrency <n>] [--json]` | nhập bài hát rồi render (bản nháp, trừ khi có `--final`) |
 | `npm run song -- <file.mp3> [--lyrics …] [--id …] [--force]` | chỉ nhập bài hát |
 | `npm run loop -- <songId>` | nối bài thành bản dài |
 | `npm run song:stills -- <songId> <bộ> <biên đạo> <thư mục> <mốc…>` | xuất ảnh của video bài hát tại vài thời điểm |
@@ -46,6 +74,7 @@ Hai luật cần giữ: `kit/` và `sets/` không dùng gì của `formats/`; d�
 - `<kịch bản>` là tên một file trong thư mục kịch bản của dạng (bài hát: `src/formats/song/songs/`), hoặc đường dẫn tới một file `.json` bất kỳ.
 - `--set` nhận một bộ, nhiều bộ cách nhau dấu phẩy, `all`, hoặc `auto` (mặc định: dự án tự chọn). Một bộ lỗi không làm dừng các bộ còn lại. `--new-only` bỏ qua những bộ đã có video.
 - `--draft`: bản nháp 960×540, nhanh hơn nhiều. Không có `--draft` là bản 1080p để đăng.
+- `--concurrency <n>`: số luồng cho riêng lần render này, thay cho số đã đặt ở trang Cài đặt. `--json`: tiến độ dạng dòng JSON cho ứng dụng (mục "Ứng dụng web").
 - Gõ sai tên dạng, kịch bản, bộ chữ hay tuỳ chọn, gõ thừa một đối số, hoặc kịch bản có trường sai thì lệnh dừng ngay, trước khi render, và nói rõ chỗ sai.
 - Đường dẫn file `.json` nên ghi đầy đủ (tuyệt đối): đường dẫn tương đối được tính từ thư mục `dancing-abc/`.
 
@@ -170,7 +199,9 @@ Một dạng mới (ví dụ đố tìm chữ, id `quiz`) gồm một thư mục
 - `places`, `stageColor`: nơi chốn và màu sân khấu theo thời gian.
 
 ## Render trên máy này
-Cấu hình trong `remotion.config.ts` (đo trên Apple M2, 16 GB): 30 fps, OpenGL `angle`, 6 luồng, JPEG 92, CRF 18. Trên máy khác, thêm `--concurrency=<n>` hoặc sửa file đó. Chỉnh sửa thì xem trong `npm run dev`, không cần render lại mỗi lần.
+- Số luồng render là của từng máy: đặt ở trang Cài đặt (lưu trong `app/data/machine.json`), mặc định `min(6, số nhân − 2)`. Một lần render riêng thì thêm `--concurrency <n>`. Studio (`npm run dev`) cũng dùng số đó. Đo trên Apple M2, 16 GB: 6 luồng là nhanh nhất.
+- Các thông số khác ở `render.settings.mjs`, dùng chung cho Studio và lệnh render: OpenGL `angle`, ảnh JPEG chất lượng 92, CRF 18; bản nháp thu nửa kích thước, CRF 28. Video 30 fps.
+- Chỉnh sửa thì xem trong `npm run dev`, không cần render lại mỗi lần.
 
 ## Đã gỡ ngày 14/12/2026
 Để dự án gọn, những thứ sau đã bị xoá. Lấy lại từ git ở commit `7e2887a` (commit cuối trước khi dọn), ví dụ `git checkout 7e2887a -- dancing-abc/src/circle`.
