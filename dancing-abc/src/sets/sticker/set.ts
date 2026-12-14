@@ -42,5 +42,4 @@ export const sticker: SetDef = {
     outline: "#FFFFFF",
   },
   texts: { goodbye: "Stick with me… bye bye!", introCast: ["S", "T", "K"] },
-  music: { file: null, bpm: 100, firstBeatSec: 0.603 },
 };

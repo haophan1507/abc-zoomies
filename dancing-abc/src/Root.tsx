@@ -1,13 +1,4 @@
-import { CalculateMetadataFunction, Composition, staticFile } from "remotion";
-import { ALL_FORMATS, Input, UrlSource } from "mediabunny";
-import { DancingABC } from "./DancingABC";
-import { Measure } from "./googly/Measure";
-import { circleDurationFrames, circleSchema, defaultCircleProps, LetterCircle } from "./circle/LetterCircle";
-import { defaultSproutProps, SproutABC, sproutDurationFrames, sproutSchema } from "./sprout/SproutABC";
-import { buildTimeline, defaultSongProps, FPS, songSchema, type SongProps } from "./song";
-import { AlphabetVideo, alphabetSchemaFor, cuesOf, defaultAlphabetProps, groupsOf, type AlphabetProps } from "./engine/AlphabetVideo";
-import { musicCutWarning, timedDurationFrames } from "./engine/timeline";
-import type { SetDef } from "./engine/types";
+import { Composition } from "remotion";
 import { SETS } from "./sets/registry";
 import { SongProblems } from "./engine/scenes/SongProblems";
 import { SongVideo, songVideoSchema, type SongVideoProps } from "./engine/SongVideo";
@@ -17,52 +8,11 @@ import { PAIRINGS } from "./songs/registry";
 import { anySongSchema, resolveSong, type AnySongProps } from "./songs/resolve";
 import { wordMismatches } from "./songtools/check";
 
-const getAudioDuration = async (src: string) => {
-  const input = new Input({ formats: ALL_FORMATS, source: new UrlSource(src) });
-  const sec = await input.computeDuration();
-  input.dispose();
-  return sec;
-};
-
-// Duration follows the music file when there is one, otherwise the beat plan.
-const calculateMetadata: CalculateMetadataFunction<SongProps> = async ({ props }) => {
-  const musicSec = props.musicFile ? await getAudioDuration(staticFile(props.musicFile)) : null;
-  return { durationInFrames: buildTimeline(props, FPS, musicSec).totalFrames };
-};
-
-// Alphabet sets: duration follows the music file when there is one, otherwise the cue timeline.
-const alphabetMetadata =
-  (set: SetDef): CalculateMetadataFunction<AlphabetProps> =>
-  async ({ props }) => {
-    const cues = cuesOf(set, props.cues);
-    if (!props.musicFile) return { durationInFrames: timedDurationFrames(cues, props.bpm, props.firstBeatSec, FPS) };
-    const musicSec = await getAudioDuration(staticFile(props.musicFile));
-    const warning = musicCutWarning(cues, props.bpm, props.firstBeatSec, musicSec, groupsOf(set));
-    if (warning) console.warn(warning);
-    return { durationInFrames: Math.floor(musicSec * FPS) };
-  };
+const FPS = 30;
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
-    <Composition id="GooglyMeasure" component={Measure} durationInFrames={1} fps={30} width={1920} height={1080} defaultProps={{ from: 0 }} />
-    {SETS.map((set) => {
-      const defaults = defaultAlphabetProps(set);
-      return (
-        <Composition
-          key={set.id}
-          id={`Set-${set.id}`}
-          component={(p: AlphabetProps) => <AlphabetVideo set={set} {...p} />}
-          durationInFrames={timedDurationFrames(cuesOf(set, null), defaults.bpm, defaults.firstBeatSec, FPS)}
-          fps={FPS}
-          width={1920}
-          height={1080}
-          schema={alphabetSchemaFor(set)}
-          defaultProps={defaults}
-          calculateMetadata={alphabetMetadata(set)}
-        />
-      );
-    })}
     {/* any song with any letter set: `npm run render:song` (and `npm run make`) pass the map, set and choreography as props */}
     <Composition
       id="Song"
@@ -128,39 +78,6 @@ export const RemotionRoot: React.FC = () => {
         />
       );
     })}
-    <Composition
-      id="SproutABC"
-      component={SproutABC}
-      durationInFrames={sproutDurationFrames(defaultSproutProps, FPS)}
-      fps={FPS}
-      width={1920}
-      height={1080}
-      schema={sproutSchema}
-      defaultProps={defaultSproutProps}
-      calculateMetadata={({ props }) => ({ durationInFrames: sproutDurationFrames(props, FPS) })}
-    />
-    <Composition
-      id="LetterCircle"
-      component={LetterCircle}
-      durationInFrames={circleDurationFrames(defaultCircleProps, FPS)}
-      fps={FPS}
-      width={1920}
-      height={1080}
-      schema={circleSchema}
-      defaultProps={defaultCircleProps}
-      calculateMetadata={({ props }) => ({ durationInFrames: circleDurationFrames(props, FPS) })}
-    />
-    <Composition
-      id="DancingABC"
-      component={DancingABC}
-      durationInFrames={600}
-      fps={FPS}
-      width={1920}
-      height={1080}
-      schema={songSchema}
-      defaultProps={defaultSongProps}
-      calculateMetadata={calculateMetadata}
-    />
     </>
   );
 };

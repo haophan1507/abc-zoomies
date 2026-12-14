@@ -42,5 +42,4 @@ export const cloud: SetDef = {
     outline: "#FFFFFF",
   },
   texts: { goodbye: "Float away… bye bye!", introCast: ["P", "U", "F"] },
-  music: { file: null, bpm: 100, firstBeatSec: 0.603 },
 };

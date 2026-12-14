@@ -39,5 +39,4 @@ export const jelly: SetDef = {
     outline: "#FFFFFF",
   },
   texts: { goodbye: "Wobble bye-bye!", introCast: ["J", "E", "L"] },
-  music: { file: null, bpm: 100, firstBeatSec: 0.603 },
 };

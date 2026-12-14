@@ -39,5 +39,4 @@ export const neon: SetDef = {
     outline: "#FFFFFF",
   },
   texts: { goodbye: "Glow you later!", introCast: ["N", "E", "O"] },
-  music: { file: null, bpm: 100, firstBeatSec: 0.603 },
 };

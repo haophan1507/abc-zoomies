@@ -42,5 +42,4 @@ export const chalk: SetDef = {
     outline: "#F4F1E8",
   },
   texts: { goodbye: "Class is over… bye bye!", introCast: ["A", "B", "C"] },
-  music: { file: null, bpm: 100, firstBeatSec: 0.603 },
 };

@@ -32,3 +32,9 @@ describe.each(NEW)("set %s", (id, fontId, body) => {
     expect(new Set(letters.map((l) => l.color.toLowerCase())).size).toBe(26);
   });
 });
+
+describe("sets carry no fields of the removed hand-cue engine", () => {
+  test.each(SETS.map((s) => [s.id, s] as const))("%s", (_id, set) => {
+    for (const key of ["cues", "groups", "music"]) expect(set).not.toHaveProperty(key);
+  });
+});

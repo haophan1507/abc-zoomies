@@ -39,5 +39,4 @@ export const balloon: SetDef = {
     outline: "#FFFFFF",
   },
   texts: { goodbye: "Up, up and away… bye bye!", introCast: ["B", "A", "L"] },
-  music: { file: null, bpm: 100, firstBeatSec: 0.603 },
 };

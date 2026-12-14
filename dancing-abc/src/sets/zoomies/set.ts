@@ -74,5 +74,4 @@ export const zoomies: SetDef = {
     outline: "#5A3A28",
   },
   texts: { goodbye: "See you soon!", introCast: ["A", "O", "X"] },
-  music: { file: null, bpm: 100, firstBeatSec: 0.603 },
 };

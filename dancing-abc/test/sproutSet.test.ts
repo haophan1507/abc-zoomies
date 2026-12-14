@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { POSES } from "../src/engine/poses";
 import { SETS } from "../src/sets/registry";
-import { LETTERS, poseOf } from "../src/sprout/data";
+import { LETTERS, poseOf } from "../src/sets/sprout/data";
 
 describe("set sprout", () => {
   const set = () => {

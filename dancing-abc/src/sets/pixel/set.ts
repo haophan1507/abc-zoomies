@@ -39,5 +39,4 @@ export const pixel: SetDef = {
     outline: "#FFFFFF",
   },
   texts: { goodbye: "Game over… see you next level!", introCast: ["G", "A", "M"] },
-  music: { file: null, bpm: 100, firstBeatSec: 0.603 },
 };

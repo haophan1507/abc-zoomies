@@ -3,7 +3,7 @@
 import { loadFont } from "@remotion/google-fonts/Fredoka";
 import type { PoseName } from "../../engine/poses";
 import type { LetterDef, SetDef, SpriteMeta } from "../../engine/types";
-import { LETTERS, poseOf } from "../../sprout/data";
+import { LETTERS, poseOf } from "./data";
 import { theme } from "../../theme";
 import { Background } from "./Background";
 
@@ -85,5 +85,4 @@ export const sprout: SetDef = {
     outline: "#5A3A28",
   },
   texts: { goodbye: "Bye bye! See you!", introCast: ["A", "O", "Z"] },
-  music: { file: null, bpm: 110, firstBeatSec: 0 },
 };

@@ -68,5 +68,4 @@ export const ocean: SetDef = {
     outline: "#4A2E22",
   },
   texts: { goodbye: "Sea you soon!", introCast: ["O", "J", "W"] },
-  music: { file: null, bpm: 100, firstBeatSec: 0.603 },
 };

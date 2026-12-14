@@ -45,5 +45,4 @@ export const comic: SetDef = {
     outline: "#141414",
   },
   texts: { goodbye: "POW! See you!", introCast: ["P", "O", "W"] },
-  music: { file: null, bpm: 100, firstBeatSec: 0.603 },
 };

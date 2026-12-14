@@ -2,7 +2,6 @@ import type React from "react";
 import type { PoseName } from "./poses";
 import type { MoveDef } from "./moves";
 import type { PlaceNow } from "./song/places";
-import type { Cues } from "./timeline";
 import type { FontMetrics } from "./characters/fontMetrics";
 
 /** move = how the letter acts out its lyric (sets without it just dance) */
@@ -42,7 +41,4 @@ export type SetDef = {
   Background: React.FC<{ beat: number; color: string; place?: PlaceNow | null }>;
   palette: { ink: string; /** face color of glyph characters; defaults to ink (set it on dark-bodied sets) */ faceInk?: string; neutralStage: string; confetti: string[]; goodbye: string; outline: string };
   texts: { goodbye: string; introCast: [string, string, string] };
-  music: { file: string | null; bpm: number; firstBeatSec: number };
-  groups?: number[][];
-  cues?: Cues;
 };

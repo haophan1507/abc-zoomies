@@ -39,5 +39,4 @@ export const rainbow: SetDef = {
     outline: "#FFFFFF",
   },
   texts: { goodbye: "Bye bye, rainbow friends!", introCast: ["R", "A", "Y"] },
-  music: { file: null, bpm: 100, firstBeatSec: 0.603 },
 };

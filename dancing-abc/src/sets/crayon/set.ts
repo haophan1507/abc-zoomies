@@ -39,5 +39,4 @@ export const crayon: SetDef = {
     outline: "#FFFDF4",
   },
   texts: { goodbye: "Color you later!", introCast: ["C", "A", "T"] },
-  music: { file: null, bpm: 100, firstBeatSec: 0.603 },
 };

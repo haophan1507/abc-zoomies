@@ -31,5 +31,4 @@ export const puffy: SetDef = {
     outline: "#FFFFFF",
   },
   texts: { goodbye: "Bounce, bounce… bye bye!", introCast: ["P", "U", "F"] },
-  music: { file: null, bpm: 100, firstBeatSec: 0.603 },
 };

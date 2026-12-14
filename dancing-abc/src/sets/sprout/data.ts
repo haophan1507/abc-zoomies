@@ -1,5 +1,5 @@
-// Per-letter content for the Sprout ABC video: example word, colors, pose images.
-import meta from "../../public/letters/actions/meta.json";
+// Per-letter content of the Sprout set: example word, color, pose images.
+import meta from "../../../public/letters/actions/meta.json";
 
 export const POSES = ["stand", "blink", "wink", "jump", "spin", "wave"] as const;
 export type PoseName = (typeof POSES)[number];
@@ -55,7 +55,3 @@ export const LETTERS: LetterInfo[] = [
 
 export const poseOf = (upper: string, pose: PoseName): PoseInfo =>
   META[SHEET[upper] ?? upper][pose];
-
-/** Scale so the standing pose of every letter has the same height on screen. */
-export const scaleFor = (upper: string, targetHeight: number) =>
-  targetHeight / poseOf(upper, "stand").h;

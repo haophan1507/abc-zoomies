@@ -41,5 +41,4 @@ export const blocks: SetDef = {
     outline: "#FFFFFF",
   },
   texts: { goodbye: "Build you later!", introCast: ["B", "O", "X"] },
-  music: { file: null, bpm: 100, firstBeatSec: 0.603 },
 };

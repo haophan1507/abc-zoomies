@@ -41,5 +41,4 @@ export const bubble: SetDef = {
     outline: "#FFFFFF",
   },
   texts: { goodbye: "Splish splash, bye bye!", introCast: ["B", "U", "B"] },
-  music: { file: null, bpm: 100, firstBeatSec: 0.603 },
 };
