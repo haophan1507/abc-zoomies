@@ -282,8 +282,19 @@ export type ChatInfo = { id: string; title: string; updatedAt: number; turns: nu
 // full = the chat has had as many questions as one may (a new one is needed)
 export type Chat = ChatInfo & { messages: ChatMessage[]; full: boolean };
 // what the server says of the last Claude turn of chat `id` as it goes
-// (from = the length of the text before delta, index = the place of step: what the page already has is dropped)
-type ChatEvent = { id: string; at: number; delta?: string; from?: number; step?: string; index?: number; state?: ChatTurnState; problem?: ChatProblem };
+// (from = the length of the text before delta, index = the place of step: what the page already has is dropped;
+// change = the turn's message now carries that change's card, taken off the earlier one)
+type ChatEvent = {
+  id: string;
+  at: number;
+  delta?: string;
+  from?: number;
+  step?: string;
+  index?: number;
+  state?: ChatTurnState;
+  problem?: ChatProblem;
+  change?: Change;
+};
 
 export const chatPath = (id: string) => `/api/chats/${encodeURIComponent(id)}`;
 export const chatHash = (id: string) => `#/claude/${encodeURIComponent(id)}`;
@@ -319,7 +330,8 @@ function applyChatEvent(chat: Chat, e: ChatEvent): Chat | null {
   }
   if (e.state) next.state = e.state;
   if (e.problem) next.problem = e.problem;
-  const messages = chat.messages.slice();
+  const messages = chat.messages.map((m) => (e.change && m.role === "claude" && m.change?.id === e.change.id ? { ...m, change: undefined } : m));
+  if (e.change) next.change = e.change;
   messages[i] = next;
   return { ...chat, messages, busy: isTurnActive(next.state) };
 }
