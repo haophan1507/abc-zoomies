@@ -2,13 +2,11 @@
 import React, { useMemo } from "react";
 import { Card } from "../../kit/acts/Card";
 import { Goodbye } from "../../kit/acts/Finale";
-import { Problems } from "../../kit/acts/Problems";
 import { TitleBanner } from "../../kit/acts/TitleBanner";
 import { Show, useBeat } from "../../kit/Show";
 import { colorAt } from "../../kit/stageColor";
 import type { SetDef } from "../../kit/types";
 import type { Choreo } from "./choreo";
-import { songProblems } from "./import/check";
 import { placeAt } from "./places";
 import { planShots, shotsAt, type Shot } from "./plan";
 import { sceneFor } from "./scenes/registry";
@@ -19,10 +17,9 @@ import { shotColorKeys } from "./stageColor";
 import { planStrip } from "./strip";
 import type { SongMap } from "./types";
 
-/** What the song puts on the stage of the shared Show: its shots, the letter strip, cards, title, goodbye, and the Studio overlays. */
+/** What the song puts on the stage of the shared Show: its shots, the letter strip, cards, title, goodbye, and the Studio overlay. */
 const SongStage: React.FC<{ map: SongMap; choreo: Choreo; shots: Shot[]; showCues: boolean }> = ({ map, choreo, shots, showCues }) => {
   const { beat, sec } = useBeat();
-  const problems = useMemo(() => songProblems(map), [map]);
   const strip = useMemo(() => planStrip(shots, choreo), [shots, choreo]);
   const active = shotsAt(shots, beat);
   const banner = shots[0]?.titleBanner ? shots[0] : null;
@@ -42,7 +39,6 @@ const SongStage: React.FC<{ map: SongMap; choreo: Choreo; shots: Shot[]; showCue
       {banner ? <TitleBanner b={beat - Math.min(0, banner.start) + 0.5} hold={Math.max(8, (3 * map.bpm) / 60)} /> : null}
       {farewell ? <Goodbye t={beat - farewell.start - (farewell.goodbyeAt ?? 0)} c={beat} top={30} size={120} oneLine /> : null}
       {showCues ? <SongOverlay active={active} beat={beat} sec={sec} /> : null}
-      <Problems title="Bản đồ bài hát có lỗi, sửa trong file .json rồi lưu lại:" problems={problems} />
     </>
   );
 };

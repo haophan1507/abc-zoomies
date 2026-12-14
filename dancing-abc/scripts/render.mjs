@@ -9,7 +9,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { expandSets, flagsOf, resolveScript, root, setIds, setInfos } from "./lib/args.mjs";
-import { FORMAT_CLIS, cliById } from "../src/formats/cli.ts";
+import { FORMAT_CLIS, cliById, parseScript } from "../src/formats/cli.ts";
 
 const fail = (msg) => {
   console.error(msg);
@@ -39,8 +39,12 @@ try {
 const known = new Set(["--set", "--draft", "--new-only", ...cli.flags.map((f) => f.name)]);
 const unknown = argv.slice(1).filter((x) => x.startsWith("--") && !known.has(x));
 if (unknown.length) fail(`không có tuỳ chọn ${unknown.join(", ")}\n${usage(cli)}`);
-const [name] = a.rest;
+const [name, ...stray] = a.rest;
 if (!name) fail(usage(cli));
+// nothing typed is dropped in silence: the letter set goes in --set
+if (stray.length) fail(`không hiểu "${stray.join(" ")}": bộ chữ ghi sau --set, ví dụ --set ${stray[0]}\n${usage(cli)}`);
+const badFlags = cli.checkFlags?.(a) ?? [];
+if (badFlags.length) fail(badFlags.join("\n"));
 const draft = a.flag("--draft");
 
 // everything that can be wrong is checked before the slow steps
@@ -48,6 +52,7 @@ let scriptId, script, sets;
 const setArg = a.opt("--set") ?? "auto";
 try {
   ({ scriptId, script } = resolveScript(cli, name));
+  script = parseScript(cli, script);
   if (setArg !== "auto") sets = expandSets(setArg, setIds());
 } catch (e) {
   fail(e.message);

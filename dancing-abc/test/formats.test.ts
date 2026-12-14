@@ -13,7 +13,6 @@ describe("every video format", () => {
   });
   test.each(FORMATS.map((f) => [f.id, f] as const))("%s: default options are valid, the library is healthy", (_id, f) => {
     expect(f.options.safeParse(f.defaultOptions).success).toBe(true);
-    expect(f.library.length).toBeGreaterThan(0);
     for (const item of f.library) {
       expect(SETS.map((s) => s.id)).toContain(item.set);
       const script = f.schema.parse(item.script);

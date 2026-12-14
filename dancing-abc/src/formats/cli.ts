@@ -12,3 +12,10 @@ export const cliById = (id: string): FormatCli<any> => {
   if (!c) throw new Error(`không có dạng video "${id}". Đang có: ${FORMAT_CLIS.map((x) => x.id).join(", ")}`);
   return c;
 };
+
+/** The script as the format's schema reads it; a bad field is refused here, with its path, before anything else uses the script. */
+export const parseScript = <Script>(cli: FormatCli<Script>, script: unknown): Script => {
+  const r = cli.schema.safeParse(script);
+  if (!r.success) throw new Error(`kịch bản sai: ${r.error.issues.map((i) => `${i.path.join(".") || "(gốc)"}: ${i.message}`).join("; ")}`);
+  return r.data;
+};

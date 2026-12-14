@@ -3,6 +3,7 @@
 // = the format's prepare script (it writes the script file), then scripts/render.mjs. Renders a draft unless --final.
 // The prepare step, its arguments and options come from src/formats/<format>/cli.ts.
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 import { expandSets, flagsOf, root, setIds } from "./lib/args.mjs";
 import { FORMAT_CLIS, cliById } from "../src/formats/cli.ts";
@@ -47,6 +48,10 @@ try {
 } catch (e) {
   fail(e.message);
 }
+const missing = prep.files(a.rest, a).filter((f) => !fs.existsSync(f));
+if (missing.length) fail(missing.map((f) => `không thấy file: ${f}`).join("\n"));
+const badFlags = cli.checkFlags?.(a) ?? [];
+if (badFlags.length) fail(badFlags.join("\n"));
 
 const node = (script, args) => spawnSync(process.execPath, ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", path.join(root, script), ...args], { stdio: "inherit" }).status ?? 1;
 const typed = (flags) => flags.flatMap((f) => (f.valued ? (a.opt(f.name) ? [f.name, a.opt(f.name)] : []) : a.flag(f.name) ? [f.name] : []));

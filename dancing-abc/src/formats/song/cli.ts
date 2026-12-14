@@ -4,7 +4,7 @@ import { CHOREOS } from "./choreo.ts";
 import { renderGate, wordMismatches } from "./import/check.ts";
 import { pickSet } from "./import/fit.ts";
 import { PAIRING_ROWS } from "./songs/pairings.ts";
-import type { SongMap } from "./types.ts";
+import { songMapSchema, type SongMap } from "./types.ts";
 
 /** song id: lower case latin letters, digits and dashes */
 export const songIdOf = (name: string) =>
@@ -18,8 +18,12 @@ export const songIdOf = (name: string) =>
 /** the choreography a song is staged by with a set: the one of their pairing, else "mix" */
 export const choreoFor = (song: string, set: string) => PAIRING_ROWS.find((p) => p.song === song && p.set === set)?.choreo ?? "mix";
 
+const badChoreo = (id: string | undefined) => (id !== undefined && !CHOREOS[id] ? [`không có bộ biên đạo "${id}". Đang có: ${Object.keys(CHOREOS).join(", ")}`] : []);
+
 export const songCli: FormatCli<SongMap> = {
   id: "song",
+  schema: songMapSchema,
+  checkFlags: (flags) => badChoreo(flags.opt("--choreo")),
   scriptsDir: "src/formats/song/songs",
   flags: [
     { name: "--choreo", valued: true, help: `bộ biên đạo: ${Object.keys(CHOREOS).join(", ")} (mặc định: của cặp ghép, không có thì mix)` },
@@ -27,8 +31,8 @@ export const songCli: FormatCli<SongMap> = {
   ],
   defaultOptions: (scriptId, set, flags) => ({ choreo: flags.opt("--choreo") ?? choreoFor(scriptId, set) }),
   gate: ({ script, scriptId, set, draft, flags }) => {
-    const choreo = flags.opt("--choreo") ?? choreoFor(scriptId, set.id);
-    if (!CHOREOS[choreo]) return { ok: false, messages: [`LỖI: không có bộ biên đạo "${choreo}". Đang có: ${Object.keys(CHOREOS).join(", ")}`] };
+    const bad = badChoreo(flags.opt("--choreo") ?? choreoFor(scriptId, set.id));
+    if (bad.length) return { ok: false, messages: bad.map((m) => `LỖI: ${m}`) };
     const gate = renderGate(script, draft, flags.flag("--allow-missing"));
     // a picture set was drawn for fixed words: say where the song sings something else
     const diff = set.words ? wordMismatches(script, set.words) : [];
@@ -44,5 +48,6 @@ export const songCli: FormatCli<SongMap> = {
       { name: "--force", valued: false, help: "ghi đè bản đồ bài hát đã có" },
     ],
     scriptId: (rest, flags) => (rest[0] ? songIdOf(flags.opt("--id") ?? rest[0]) || null : null),
+    files: (rest, flags) => [rest[0], flags.opt("--lyrics")].filter((f): f is string => Boolean(f)),
   },
 };

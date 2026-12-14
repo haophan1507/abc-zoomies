@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Problems } from "./kit/acts/Problems";
 import { FORMATS, FPS, propsSchema, resolveVideo, type AnyFormat, type AnyVideoProps } from "./formats/registry";
 import type { LibraryItem } from "./formats/types";
+import type { SetDef } from "./kit/types";
 import { SETS } from "./sets/registry";
 
 const SIZE = { fps: FPS, width: 1920, height: 1080 };
@@ -16,10 +17,18 @@ const warn = (id: string, f: AnyFormat, script: unknown, setId: string) => {
   for (const w of (set && f.warnings?.(script, set)) || []) console.warn(`${id}: ${w}`);
 };
 
+/** The video of a format with the mistakes of its script on top. The banner is drawn in renders too, on purpose. */
+const Video: React.FC<{ f: AnyFormat; script: unknown; set: SetDef; options: Record<string, unknown>; debug: boolean }> = ({ f, script, set, options, debug }) => (
+  <>
+    <f.Video script={script} set={set} options={options} debug={debug} />
+    <Problems title="Kịch bản có lỗi, sửa trong file .json rồi lưu lại:" problems={f.problems(script)} />
+  </>
+);
+
 /** `<format>`: the script, set and options come in as props */
 const anyVideo = (f: AnyFormat) => {
-  const first = f.library.find((i) => f.schema.safeParse(i.script).success);
-  if (!first) return null;
+  // opens with the first script of the library that can be read; a format with none still gets its composition
+  const first = f.library.find((i) => f.schema.safeParse(i.script).success) ?? { script: f.sample, set: SETS[0].id, options: {} };
   const defaults: AnyVideoProps = { script: first.script, set: first.set, options: { ...f.defaultOptions, ...first.options }, debug: false };
   return (
     <Composition
@@ -27,7 +36,7 @@ const anyVideo = (f: AnyFormat) => {
       id={f.id}
       component={(props: AnyVideoProps) => {
         const { set, options } = resolveVideo(f.id, props);
-        return <f.Video script={props.script} set={set} options={options} debug={props.debug} />;
+        return <Video f={f} script={props.script} set={set} options={options} debug={props.debug} />;
       }}
       durationInFrames={f.durationFrames(first.script, FPS)}
       {...SIZE}
@@ -64,7 +73,7 @@ const libraryVideo = (f: AnyFormat, item: LibraryItem) => {
     <Composition
       key={id}
       id={id}
-      component={({ debug }: { debug: boolean }) => <f.Video script={script} set={set} options={options} debug={debug} />}
+      component={({ debug }: { debug: boolean }) => <Video f={f} script={script} set={set} options={options} debug={debug} />}
       durationInFrames={f.durationFrames(script, FPS)}
       {...SIZE}
       schema={debugSchema}

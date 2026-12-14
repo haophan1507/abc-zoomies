@@ -46,7 +46,8 @@ Hai luật, có test giữ (`test/boundaries.test.ts`): `kit/` và `sets/` khôn
 - `<kịch bản>` là tên một file trong thư mục kịch bản của dạng (bài hát: `src/formats/song/songs/`), hoặc đường dẫn tới một file `.json` bất kỳ.
 - `--set` nhận một bộ, nhiều bộ cách nhau dấu phẩy, `all`, hoặc `auto` (mặc định: dự án tự chọn). Một bộ lỗi không làm dừng các bộ còn lại. `--new-only` bỏ qua những bộ đã có video.
 - `--draft`: bản nháp 960×540, nhanh hơn nhiều. Không có `--draft` là bản 1080p để đăng.
-- Gõ sai tên dạng, kịch bản, bộ chữ hay tuỳ chọn thì lệnh dừng ngay và in ra những gì đang có.
+- Gõ sai tên dạng, kịch bản, bộ chữ hay tuỳ chọn, gõ thừa một đối số, hoặc kịch bản có trường sai thì lệnh dừng ngay, trước khi render, và nói rõ chỗ sai.
+- Đường dẫn file `.json` nên ghi đầy đủ (tuyệt đối): đường dẫn tương đối được tính từ thư mục `dancing-abc/`.
 
 ## Dạng bài hát (`song`)
 Video chạy theo bài hát: mỗi câu hát là một cảnh. Kịch bản là **bản đồ bài hát** (`src/formats/song/songs/<songId>.json`): câu nào được hát lúc nào, thuộc chữ nào, từ nào.
@@ -72,14 +73,14 @@ npm run song -- <file.mp3> --id <songId> --lyrics <lyrics.txt>
 - Lời (`--lyrics`) không cần khớp hoàn toàn: tiếng hát quyết định câu nào được hát và lúc nào, lời chỉ dùng để sửa từ máy nghe sai. Dòng trống và nhãn `[Chorus]` bị bỏ qua; điệp khúc viết một lần là đủ. Không có lời vẫn chạy, nhưng mọi từ bị đánh dấu ĐOÁN.
 - Chạy lại lệnh **không ghi đè** bản đồ đã có (kết quả mới ra `<songId>.new.json`); thêm `--force` để ghi đè. Nếu file nhạc đã đổi mà trùng `--id`, lệnh dừng lại và không đụng vào gì: dùng `--force` để nhập lại từ đầu hoặc `--id` khác.
 
-**2. Kiểm tra và sửa tay:** `npm run dev`, mở composition `song`, đặt `script`, `set` trong bảng props và bật `debug`. Câu máy đoán hiện nền đỏ. Sửa thẳng trong file bản đồ:
+**2. Kiểm tra và sửa tay:** khai một cặp ghép cho bài (bước 3), chạy `npm run dev`, mở `song-<songId>-<bộ>` và bật `debug`. Câu máy đoán hiện nền đỏ. Sửa thẳng trong file bản đồ, Studio tự nạp lại:
 - `start` (giây) của từng câu, `letter`, `word`; sửa xong thì xoá `"status": "guess"`.
 - Máy nhận ra các kiểu câu của chữ: "A is for apple", "A goes…", và "A, A, apple…". Chữ nào máy nghe sai tên thì lời sẽ kéo lại đúng chỗ; bảng báo cáo ghi rõ từng chỗ đã sửa hoặc chèn.
 - 3 loại câu: `recite` (đọc liền A→Z), `letter` (câu của một chữ), `group` (câu chung, ví dụ "Let's all shout…").
 - Sửa sai thì biết ngay: câu sai thứ tự, câu của chữ ngắn hơn 2 phách, hoặc trường viết sai sẽ hiện băng đỏ ngay trên khung hình, ghi rõ chỗ cần sửa. Một bản đồ hỏng không làm mất các composition khác.
 - Ép kiểu cảnh cho một câu: thêm `"scene": "slide"`.
 
-**3. Cho một cặp bài + bộ chữ có tên riêng trong Studio (không bắt buộc):** thêm một dòng vào `src/formats/song/songs/pairings.ts`, và nếu là bài mới thì thêm bản đồ của nó vào `MAPS` trong `songs/registry.ts`. Cặp đó thành composition `song-<songId>-<bộ>`, và lệnh render tự lấy biên đạo của cặp. Render thì không cần khai báo gì.
+**3. Khai một cặp bài + bộ chữ để xem trong Studio:** thêm một dòng vào `src/formats/song/songs/pairings.ts`, và nếu là bài mới thì thêm bản đồ của nó vào `MAPS` trong `songs/registry.ts`. Cặp đó thành composition `song-<songId>-<bộ>`, và lệnh render tự lấy biên đạo của cặp. Render thì không cần khai báo gì. (Composition `song` là cái lệnh render dùng: nó nhận cả bản đồ qua props, không tiện để sửa tay.)
 
 **4. Render:**
 ```
@@ -148,15 +149,16 @@ Mỗi bộ là một thư mục `src/sets/<bộ>/` có `set.ts` (26 chữ: từ,
 Một dạng mới (ví dụ đố tìm chữ, id `quiz`) gồm một thư mục và hai dòng đăng ký. Không sửa gì ở `kit/`, ở dạng khác, hay ở hai lệnh `render` và `make`.
 
 1. **`src/formats/quiz/index.tsx`**: khai một `Format` (xem `src/formats/types.ts`, mẫu là `src/formats/song/index.tsx`):
-   - `schema`: kiểm tra file kịch bản; `problems`: các lỗi người dùng sửa được, hiện thành băng đỏ.
+   - `schema`: kiểm tra file kịch bản; `sample`: kịch bản nhỏ nhất hợp lệ; `problems`: các lỗi người dùng sửa được (`Root.tsx` tự vẽ chúng thành băng đỏ trên video, dạng không phải tự vẽ).
    - `options`, `defaultOptions`: tuỳ chọn riêng của dạng.
    - `durationFrames`: độ dài video theo kịch bản.
    - `Video`: nhận `{ script, set, options, debug }` và vẽ video.
    - `library`: các kịch bản có sẵn, mỗi cái thành composition `quiz-<kịch bản>-<bộ>` trong Studio.
 2. **`src/formats/quiz/cli.ts`**: khai một `FormatCli` (xem `src/formats/cliTypes.ts`, mẫu là `src/formats/song/cli.ts`). File này là TypeScript thuần: không JSX, không import JSON, import tương đối ghi cả đuôi `.ts`.
-   - `scriptsDir`: thư mục kịch bản; `flags`: tuỳ chọn riêng trên dòng lệnh.
+   - `schema`: cùng schema với `index.tsx` (để lệnh kiểm tra kịch bản trước khi làm gì khác); `scriptsDir`: thư mục kịch bản.
+   - `flags`: tuỳ chọn riêng trên dòng lệnh; `checkFlags`: báo giá trị gõ sai trước mọi bước chậm.
    - `gate`: kiểm tra trước khi render; `pickSet`: bộ chữ cho `--set auto`; `defaultOptions`.
-   - `prepare` (không bắt buộc): bước tạo kịch bản từ thứ khác, để dùng được `npm run make`.
+   - `prepare` (không bắt buộc): bước tạo kịch bản từ thứ khác, để dùng được `npm run make`; `files` là những file nó sẽ đọc, lệnh `make` kiểm tra chúng có thật trước khi chạy.
 3. Thêm dạng vào `FORMATS` trong `src/formats/registry.ts` và vào `FORMAT_CLIS` trong `src/formats/cli.ts`.
 
 **Đồ có sẵn trong `kit/` để dựng hình:**

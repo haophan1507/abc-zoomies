@@ -20,7 +20,9 @@ export type Format<Script = unknown, Options extends Record<string, unknown> = R
   /** what a video of this format can be told besides its script and set */
   options: z.ZodType<Options>;
   defaultOptions: Options;
-  /** mistakes in a script the user can fix, in Vietnamese; empty = fine. Shown as a banner over the video. */
+  /** the smallest valid script: what the `<format>` composition opens with when no library script can be read */
+  sample: Script;
+  /** mistakes in a script the user can fix, in Vietnamese; empty = fine. Root draws them as a red banner over the video. */
   problems: (script: Script) => string[];
   /** remarks that need the script and the set together; printed when the composition opens */
   warnings?: (script: Script, set: SetDef) => string[];

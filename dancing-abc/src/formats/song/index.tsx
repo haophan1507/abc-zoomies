@@ -23,6 +23,8 @@ export const song: Format<SongMap, SongOptions> = {
   schema: songMapSchema,
   options: z.object({ choreo: z.string() }),
   defaultOptions: { choreo: "mix" },
+  sample: { audio: "", bpm: 120, firstBeatSec: 0, endSec: 4, lines: [] },
+  // (the sample has no lines, so it opens with the banner "chưa có câu nào": it is a placeholder, not a video)
   problems: songProblems,
   // sprite art is drawn for the set's own words: say where the song sings something else
   warnings: (map, set) => {
