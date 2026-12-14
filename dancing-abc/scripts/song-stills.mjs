@@ -14,11 +14,11 @@ if (!song || !set || !choreo || !outDir || !moments.length) {
   console.error("usage: node scripts/song-stills.mjs <songId> <setId> <choreo> <outDir> <seconds | b<beat>...>");
   process.exit(1);
 }
-const map = JSON.parse(fs.readFileSync(path.join(root, "src/songs", `${song}.json`), "utf8"));
-const inputProps = { map, set, choreo, showCues: false };
+const map = JSON.parse(fs.readFileSync(path.join(root, "src/formats/song/songs", `${song}.json`), "utf8"));
+const inputProps = { script: map, set, options: { choreo }, debug: false };
 fs.mkdirSync(outDir, { recursive: true });
 const serveUrl = await bundle({ entryPoint: path.join(root, "src/index.ts"), publicDir: path.join(root, "public") });
-const composition = await selectComposition({ serveUrl, id: "Song", inputProps });
+const composition = await selectComposition({ serveUrl, id: "song", inputProps });
 const files = [];
 for (const m of moments) {
   const sec = m.startsWith("b") ? map.firstBeatSec + (parseFloat(m.slice(1)) * 60) / map.bpm : parseFloat(m);

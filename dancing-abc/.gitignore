@@ -7,4 +7,4 @@ dist
 out
 
 # song import: a re-run never overwrites a map, it writes this instead
-src/songs/*.new.json
+src/formats/song/songs/*.new.json

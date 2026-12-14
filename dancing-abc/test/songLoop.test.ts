@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { beatOf, validateSong } from "../src/engine/song/plan";
-import type { SongMap } from "../src/engine/song/types";
-import { PAIRINGS } from "../src/songs/registry";
-import { loopMap } from "../src/songtools/loop";
+import { beatOf, validateSong } from "../src/formats/song/plan";
+import type { SongMap } from "../src/formats/song/types";
+import { PAIRINGS } from "../src/formats/song/songs/registry";
+import { loopMap } from "../src/formats/song/import/loop";
 
 const base: SongMap = {
   audio: "a.mp3",

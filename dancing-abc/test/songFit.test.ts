@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
-import type { SongLine, SongMap } from "../src/engine/song/types";
+import type { SongLine, SongMap } from "../src/formats/song/types";
 import { SETS } from "../src/sets/registry";
-import { PAIRINGS } from "../src/songs/registry";
-import { fitOf, pickSet, rankSets, type SetInfo } from "../src/songtools/fit";
+import { PAIRINGS } from "../src/formats/song/songs/registry";
+import { fitOf, pickSet, rankSets, type SetInfo } from "../src/formats/song/import/fit";
 
 const L = (start: number, letter: string, word: string): SongLine => ({ kind: "letter", start, letter, word, text: `${letter} is for ${word}` });
 const mk = (lines: SongLine[]): SongMap => ({ audio: "a.mp3", bpm: 120, firstBeatSec: 0, endSec: 99, lines });

@@ -7,8 +7,8 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { choreoFor, expandSets, parseArgs, root, setIds, setInfos } from "./lib/song-args.mjs";
-import { renderGate } from "../src/songtools/check.ts";
-import { pickSet } from "../src/songtools/fit.ts";
+import { renderGate } from "../src/formats/song/import/check.ts";
+import { pickSet } from "../src/formats/song/import/fit.ts";
 
 const fail = (msg) => {
   console.error(msg);
@@ -29,7 +29,7 @@ try {
 } catch (e) {
   fail(e.message);
 }
-const mapFile = path.join(root, "src/songs", `${song}.json`);
+const mapFile = path.join(root, "src/formats/song/songs", `${song}.json`);
 if (!fs.existsSync(mapFile)) fail(`chưa có bản đồ ${path.relative(root, mapFile)} — chạy: npm run song -- <file.mp3> --id ${song}`);
 const map = JSON.parse(fs.readFileSync(mapFile, "utf8"));
 if (!sets) {
@@ -46,15 +46,15 @@ const done = [];
 const failed = [];
 const skipped = [];
 for (const set of sets) {
-  const out = `out/${song}-${set}${draft ? "-draft" : ""}.mp4`;
+  const out = `out/song-${song}-${set}${draft ? "-draft" : ""}.mp4`;
   if (a.flag("--new-only") && fs.existsSync(path.join(root, out))) {
     skipped.push(out);
     continue;
   }
   if (sets.length > 1) console.log(`\n── bộ chữ "${set}" (${done.length + failed.length + skipped.length + 1}/${sets.length}) ──`);
   const propsFile = path.join(root, "out", `.props-${song}-${set}.json`);
-  fs.writeFileSync(propsFile, JSON.stringify({ map, set, choreo: a.opt("--choreo") ?? choreoFor(song, set), showCues: false }));
-  const r = spawnSync("npx", ["remotion", "render", "Song", out, `--props=${propsFile}`, ...extra], { cwd: root, stdio: "inherit" });
+  fs.writeFileSync(propsFile, JSON.stringify({ script: map, set, options: { choreo: a.opt("--choreo") ?? choreoFor(song, set) }, debug: false }));
+  const r = spawnSync("npx", ["remotion", "render", "song", out, `--props=${propsFile}`, ...extra], { cwd: root, stdio: "inherit" });
   fs.rmSync(propsFile, { force: true });
   // one set failing does not stop the others
   (r.status === 0 ? done : failed).push(out);

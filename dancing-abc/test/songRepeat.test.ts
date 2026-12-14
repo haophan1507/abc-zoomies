@@ -2,11 +2,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
-import { validateSong } from "../src/engine/song/plan";
-import type { LetterLine } from "../src/engine/song/types";
-import { buildSongMap } from "../src/songtools/build";
-import { parseLyrics } from "../src/songtools/lyrics";
-import { splitLines, wordsOf, type Word } from "../src/songtools/parse";
+import { validateSong } from "../src/formats/song/plan";
+import type { LetterLine } from "../src/formats/song/types";
+import { buildSongMap } from "../src/formats/song/import/build";
+import { parseLyrics } from "../src/formats/song/import/lyrics";
+import { splitLines, wordsOf, type Word } from "../src/formats/song/import/parse";
 import fixture from "./fixtures/zoomies-song.transcript.json";
 
 const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";

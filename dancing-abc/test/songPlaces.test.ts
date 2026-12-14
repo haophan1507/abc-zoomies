@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { placeAt } from "../src/engine/song/places";
+import { placeAt } from "../src/formats/song/places";
 
 const map = { audio: "", bpm: 60, firstBeatSec: 0, endSec: 60, lines: [], places: [{ at: 0, place: "park" }, { at: 10, place: "jungle", time: "night" as const }] };
 test("no places -> null", () => expect(placeAt({ ...map, places: undefined }, 5)).toBeNull());

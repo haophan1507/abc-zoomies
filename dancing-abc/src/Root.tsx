@@ -1,83 +1,89 @@
+// The list of videos: for every format, one composition that takes any script with any letter set (`<format>`, what the
+// render command uses), and one per script of the format's library (`<format>-<script>-<set>`, for the Studio).
+import React from "react";
 import { Composition } from "remotion";
-import { SETS } from "./sets/registry";
+import { z } from "zod";
 import { Problems } from "./kit/acts/Problems";
-import { SongVideo, songVideoSchema, type SongVideoProps } from "./engine/SongVideo";
-import { CHOREOS } from "./engine/song/choreo";
-import { songDurationFrames } from "./engine/song/plan";
-import { PAIRINGS } from "./songs/registry";
-import { anySongSchema, resolveSong, type AnySongProps } from "./songs/resolve";
-import { wordMismatches } from "./songtools/check";
+import { FORMATS, FPS, propsSchema, resolveVideo, type AnyFormat, type AnyVideoProps } from "./formats/registry";
+import type { LibraryItem } from "./formats/types";
+import { SETS } from "./sets/registry";
 
-const FPS = 30;
+const SIZE = { fps: FPS, width: 1920, height: 1080 };
+const debugSchema = z.object({ debug: z.boolean() });
 
-export const RemotionRoot: React.FC = () => {
+const warn = (id: string, f: AnyFormat, script: unknown, setId: string) => {
+  const set = SETS.find((s) => s.id === setId);
+  for (const w of (set && f.warnings?.(script, set)) || []) console.warn(`${id}: ${w}`);
+};
+
+/** `<format>`: the script, set and options come in as props */
+const anyVideo = (f: AnyFormat) => {
+  const first = f.library.find((i) => f.schema.safeParse(i.script).success);
+  if (!first) return null;
+  const defaults: AnyVideoProps = { script: first.script, set: first.set, options: { ...f.defaultOptions, ...first.options }, debug: false };
   return (
-    <>
-    {/* any song with any letter set: `npm run render:song` (and `npm run make`) pass the map, set and choreography as props */}
     <Composition
-      id="Song"
-      component={(props: AnySongProps) => {
-        const { set, choreo } = resolveSong(props);
-        return <SongVideo set={set} map={props.map} choreo={choreo} showCues={props.showCues} />;
+      key={f.id}
+      id={f.id}
+      component={(props: AnyVideoProps) => {
+        const { set, options } = resolveVideo(f.id, props);
+        return <f.Video script={props.script} set={set} options={options} debug={props.debug} />;
       }}
-      durationInFrames={songDurationFrames(PAIRINGS[0].map, FPS)}
-      fps={FPS}
-      width={1920}
-      height={1080}
-      schema={anySongSchema}
-      defaultProps={{ map: PAIRINGS[0].map, set: PAIRINGS[0].set, choreo: PAIRINGS[0].choreo, showCues: false }}
+      durationInFrames={f.durationFrames(first.script, FPS)}
+      {...SIZE}
+      schema={propsSchema(f)}
+      defaultProps={defaults}
       calculateMetadata={({ props }) => {
-        const { set } = resolveSong(props);
-        // sprite art is drawn for the set's own words: say where the song sings something else
-        if (set.character.kind === "sprite") {
-          const diff = wordMismatches(props.map, set.letters.map((l) => l.word));
-          if (diff.length) console.warn(`từ trong bài khác hình của bộ chữ ${set.id} — ${diff.join("; ")}`);
-        }
-        return { durationInFrames: songDurationFrames(props.map, FPS) };
+        warn(f.id, f, props.script, props.set);
+        return { durationInFrames: f.durationFrames(props.script, FPS) };
       }}
     />
-    {PAIRINGS.map((p) => {
-      const set = SETS.find((s) => s.id === p.set);
-      const choreo = CHOREOS[p.choreo];
-      if (!set) throw new Error(`songs/registry.ts: no letter set "${p.set}"`);
-      if (!choreo) throw new Error(`songs/registry.ts: no choreography "${p.choreo}"`);
-      if (p.problem) {
-        // the map file has a bad field: keep the composition in the list and say what to fix
-        const problem = p.problem;
-        return (
-          <Composition
-            key={`${p.song}-${p.set}`}
-            id={`Song-${p.song}-${p.set}`}
-            component={() => <Problems solid title="Không đọc được bản đồ bài hát:" problems={[problem]} />}
-            durationInFrames={FPS * 4}
-            fps={FPS}
-            width={1920}
-            height={1080}
-          />
-        );
-      }
-      return (
-        <Composition
-          key={`${p.song}-${p.set}`}
-          id={`Song-${p.song}-${p.set}`}
-          component={(props: SongVideoProps) => <SongVideo set={set} map={p.map} choreo={choreo} {...props} />}
-          durationInFrames={songDurationFrames(p.map, FPS)}
-          fps={FPS}
-          width={1920}
-          height={1080}
-          schema={songVideoSchema}
-          defaultProps={{ showCues: false }}
-          calculateMetadata={() => {
-            // sprite art is drawn for the set's own words: say where the song sings something else
-            if (set.character.kind === "sprite") {
-              const diff = wordMismatches(p.map, set.letters.map((l) => l.word));
-              if (diff.length) console.warn(`Song-${p.song}-${p.set}: từ trong bài khác hình của bộ chữ — ${diff.join("; ")}`);
-            }
-            return {};
-          }}
-        />
-      );
-    })}
-    </>
   );
 };
+
+/** `<format>-<script>-<set>`: one script of the library with the set and options it names */
+const libraryVideo = (f: AnyFormat, item: LibraryItem) => {
+  const id = `${f.id}-${item.id}-${item.set}`;
+  const parsed = f.schema.safeParse(item.script);
+  const set = SETS.find((s) => s.id === item.set);
+  const problems: string[] = [];
+  if (!parsed.success) problems.push(`${item.source ?? item.id}: ${parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`);
+  if (!set) problems.push(`không có bộ chữ "${item.set}". Các bộ đang có: ${SETS.map((s) => s.id).join(", ")}`);
+  const options = { ...f.defaultOptions, ...item.options };
+  try {
+    f.checkOptions?.(options);
+  } catch (e) {
+    problems.push((e as Error).message);
+  }
+  // a script that cannot be read keeps its place in the list and says what to fix; the other compositions are unaffected
+  if (!parsed.success || !set || problems.length) {
+    return <Composition key={id} id={id} component={() => <Problems solid title="Không đọc được kịch bản:" problems={problems} />} durationInFrames={FPS * 4} {...SIZE} />;
+  }
+  const script = parsed.data;
+  return (
+    <Composition
+      key={id}
+      id={id}
+      component={({ debug }: { debug: boolean }) => <f.Video script={script} set={set} options={options} debug={debug} />}
+      durationInFrames={f.durationFrames(script, FPS)}
+      {...SIZE}
+      schema={debugSchema}
+      defaultProps={{ debug: false }}
+      calculateMetadata={() => {
+        warn(id, f, script, set.id);
+        return {};
+      }}
+    />
+  );
+};
+
+export const RemotionRoot: React.FC = () => (
+  <>
+    {FORMATS.map((f) => (
+      <React.Fragment key={f.id}>
+        {anyVideo(f)}
+        {f.library.map((item) => libraryVideo(f, item))}
+      </React.Fragment>
+    ))}
+  </>
+);

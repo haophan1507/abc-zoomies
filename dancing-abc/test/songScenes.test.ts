@@ -1,11 +1,11 @@
 import { describe, expect, test } from "vitest";
-import { SCENES } from "../src/engine/scenes/registry";
-import { CHOREOS, type ShotKind } from "../src/engine/song/choreo";
-import { cardsAt, CHORUS_MARKS, COUNT_CAST, countMarks, partyMarks } from "../src/engine/scenes/zoomMarks";
-import { planShots, songDurationFrames, validateSong } from "../src/engine/song/plan";
-import { planStrip } from "../src/engine/song/strip";
+import { SCENES } from "../src/formats/song/scenes/registry";
+import { CHOREOS, type ShotKind } from "../src/formats/song/choreo";
+import { cardsAt, CHORUS_MARKS, COUNT_CAST, countMarks, partyMarks } from "../src/formats/song/scenes/zoomMarks";
+import { planShots, songDurationFrames, validateSong } from "../src/formats/song/plan";
+import { planStrip } from "../src/formats/song/strip";
 import { SETS } from "../src/sets/registry";
-import { PAIRINGS } from "../src/songs/registry";
+import { PAIRINGS } from "../src/formats/song/songs/registry";
 
 const KINDS: ShotKind[] = ["intro", "recite", "letter", "group", "finale"];
 

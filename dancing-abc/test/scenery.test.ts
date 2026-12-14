@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { placeAt } from "../src/engine/song/places";
-import { beatOf } from "../src/engine/song/plan";
+import { placeAt } from "../src/formats/song/places";
+import { beatOf } from "../src/formats/song/plan";
 import { isPlace, PLACES, sceneryColors } from "../src/sets/zoomies/sceneryColors";
 import { PLACES as PLACE_LIST } from "../src/sets/zoomies/places";
 import { zoomies } from "../src/sets/zoomies/set";
-import { PAIRINGS } from "../src/songs/registry";
+import { PAIRINGS } from "../src/formats/song/songs/registry";
 
 const m = PAIRINGS.find((p) => p.song === "zoomies-sing-it-x2")!.map;
 const at = (sec: number) => placeAt(m, beatOf(m, sec))!;

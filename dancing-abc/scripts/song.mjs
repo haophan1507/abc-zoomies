@@ -1,16 +1,16 @@
 // Import a song: normalise loudness, find tempo, listen to the words, write the song map.
 //   node scripts/song.mjs <file.mp3> [--lyrics <lyrics.txt>] [--id <songId>] [--force]
-// Writes public/songs/<id>.mp3 and src/songs/<id>.json (never overwrites an existing map without --force:
-// the new result goes to src/songs/<id>.new.json instead). Needs ffmpeg and Node 24+.
+// Writes public/songs/<id>.mp3 and src/formats/song/songs/<id>.json (never overwrites an existing map without --force:
+// the new result goes to src/formats/song/songs/<id>.new.json instead). Needs ffmpeg and Node 24+.
 import { spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { detectBpm } from "./lib/bpm.mjs";
 import { setInfos, songIdOf } from "./lib/song-args.mjs";
-import { buildSongMap, formatReport } from "../src/songtools/build.ts";
-import { formatFits, rankSets } from "../src/songtools/fit.ts";
-import { wordsOf } from "../src/songtools/parse.ts";
+import { buildSongMap, formatReport } from "../src/formats/song/import/build.ts";
+import { formatFits, rankSets } from "../src/formats/song/import/fit.ts";
+import { wordsOf } from "../src/formats/song/import/parse.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 const args = process.argv.slice(2);
@@ -43,9 +43,9 @@ const ffmpeg = (a) => {
 const audioRel = `songs/${id}.mp3`;
 const audio = path.join(root, "public", audioRel);
 fs.mkdirSync(path.dirname(audio), { recursive: true });
-const srcDir = path.resolve(root, "../sets-src/songs", id);
+const srcDir = path.resolve(root, "../sets-src/formats/song/songs", id);
 fs.mkdirSync(srcDir, { recursive: true });
-const mapFile = path.join(root, "src/songs", `${id}.json`);
+const mapFile = path.join(root, "src/formats/song/songs", `${id}.json`);
 // the audio, the transcript and the map belong together: remember which source file they came from
 const hashFile = path.join(srcDir, "source.sha1");
 const hash = crypto.createHash("sha1").update(fs.readFileSync(src)).digest("hex");

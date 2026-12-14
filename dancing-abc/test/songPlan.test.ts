@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { CHOREOS, type Choreo } from "../src/engine/song/choreo";
-import { firstDoneBeat, planShots, secOf, shotsAt, songDurationFrames, validateSong } from "../src/engine/song/plan";
-import { PAIRINGS } from "../src/songs/registry";
-import { songMapSchema, type SongLine, type SongMap } from "../src/engine/song/types";
+import { CHOREOS, type Choreo } from "../src/formats/song/choreo";
+import { firstDoneBeat, planShots, secOf, shotsAt, songDurationFrames, validateSong } from "../src/formats/song/plan";
+import { PAIRINGS } from "../src/formats/song/songs/registry";
+import { songMapSchema, type SongLine, type SongMap } from "../src/formats/song/types";
 
 // 120 BPM, first beat at 0: one beat = 0.5 s
 const L = (start: number, letter: string, word = "w"): SongLine => ({ kind: "letter", start, letter, word, text: `${letter} is for ${word}` });

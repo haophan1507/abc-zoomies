@@ -1,6 +1,7 @@
 // Shared by the song scripts: ids, option parsing, what exists.
 import fs from "node:fs";
 import path from "node:path";
+import { PAIRING_ROWS } from "../../src/formats/song/songs/pairings.ts";
 
 export const root = path.resolve(import.meta.dirname, "../..");
 
@@ -50,11 +51,5 @@ export const setInfos = async () => {
   return out;
 };
 
-/** the pairings of src/songs/registry.ts, read from its source (the scripts cannot import the app's TypeScript) */
-export const pairingRows = () => {
-  const src = fs.readFileSync(path.join(root, "src/songs/registry.ts"), "utf8");
-  return [...src.matchAll(/\{\s*song:\s*"([^"]+)"[^}]*?\bset:\s*"([^"]+)"[^}]*?\bchoreo:\s*"([^"]+)"/g)].map(([, song, set, choreo]) => ({ song, set, choreo }));
-};
-
 /** the choreography a song is staged by with a set: the one of their pairing, else "mix" */
-export const choreoFor = (song, set) => pairingRows().find((p) => p.song === song && p.set === set)?.choreo ?? "mix";
+export const choreoFor = (song, set) => PAIRING_ROWS.find((p) => p.song === song && p.set === set)?.choreo ?? "mix";

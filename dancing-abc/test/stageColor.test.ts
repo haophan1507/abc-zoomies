@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { shotColorKeys } from "../src/engine/stageColor";
+import { shotColorKeys } from "../src/formats/song/stageColor";
 import { colorAt } from "../src/kit/stageColor";
-import { CHOREOS } from "../src/engine/song/choreo";
-import { planShots } from "../src/engine/song/plan";
+import { CHOREOS } from "../src/formats/song/choreo";
+import { planShots } from "../src/formats/song/plan";
 
 const N = "#NEUTRAL";
 const stage = Array.from({ length: 26 }, (_, i) => `#L${i}`);

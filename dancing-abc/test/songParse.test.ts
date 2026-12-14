@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import type { GroupLine, LetterLine, ReciteLine } from "../src/engine/song/types";
-import { norm, splitLines, wordsOf, type Word } from "../src/songtools/parse";
+import type { GroupLine, LetterLine, ReciteLine } from "../src/formats/song/types";
+import { norm, splitLines, wordsOf, type Word } from "../src/formats/song/import/parse";
 import fixture from "./fixtures/zoomies-theme.transcript.json";
 
 const words = wordsOf(fixture);

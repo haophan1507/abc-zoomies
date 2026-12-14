@@ -1,11 +1,11 @@
 // Make the looped long version of a song: node scripts/loop-song.mjs <songId>
-//   reads  public/songs/<id>.mp3 and src/songs/<id>.json (the hand-checked map of the short song)
-//   writes public/songs/<id>-x2.mp3 and src/songs/<id>-x2.json (always overwritten: both are derived)
+//   reads  public/songs/<id>.mp3 and src/formats/song/songs/<id>.json (the hand-checked map of the short song)
+//   writes public/songs/<id>-x2.mp3 and src/formats/song/songs/<id>-x2.json (always overwritten: both are derived)
 // The song plays up to the cut, then again from the resume point to its end, so it has one opening and one ending.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { loopMap } from "../src/songtools/loop.ts";
+import { loopMap } from "../src/formats/song/import/loop.ts";
 
 // Cut points per song, in seconds of public/songs/<id>.mp3. The pad keeps the second pass on the beat grid:
 // cutSec + padSec - resumeSec must be a whole number of beats.
@@ -25,7 +25,7 @@ const id = process.argv[2];
 const cut = CUTS[id];
 if (!cut) fail(`usage: node scripts/loop-song.mjs <songId>   (có điểm cắt cho: ${Object.keys(CUTS).join(", ")})`);
 const src = path.join(root, "public/songs", `${id}.mp3`);
-const mapFile = path.join(root, "src/songs", `${id}.json`);
+const mapFile = path.join(root, "src/formats/song/songs", `${id}.json`);
 for (const f of [src, mapFile]) if (!fs.existsSync(f)) fail(`không thấy ${path.relative(root, f)} — nhập bài trước: npm run song -- <file.mp3> --id ${id}`);
 const map = JSON.parse(fs.readFileSync(mapFile, "utf8"));
 const beats = ((cut.cutSec + cut.padSec - cut.resumeSec) * map.bpm) / 60;
@@ -42,5 +42,5 @@ const r = spawnSync("ffmpeg", ["-hide_banner", "-nostdin", "-y", "-i", src, "-fi
 if (r.status !== 0) fail(`ffmpeg lỗi:\n${r.stderr}`);
 
 const long = loopMap(map, cut, `songs/${outId}.mp3`);
-fs.writeFileSync(path.join(root, "src/songs", `${outId}.json`), `${JSON.stringify(long, null, 2)}\n`);
-console.log(`public/songs/${outId}.mp3 + src/songs/${outId}.json: ${long.lines.length} câu, hết tiếng ${long.endSec}s, lượt hai lệch ${Math.round(beats)} phách`);
+fs.writeFileSync(path.join(root, "src/formats/song/songs", `${outId}.json`), `${JSON.stringify(long, null, 2)}\n`);
+console.log(`public/songs/${outId}.mp3 + src/formats/song/songs/${outId}.json: ${long.lines.length} câu, hết tiếng ${long.endSec}s, lượt hai lệch ${Math.round(beats)} phách`);

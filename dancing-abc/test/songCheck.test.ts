@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import type { SongLine, SongMap } from "../src/engine/song/types";
-import { renderGate, wordMismatches } from "../src/songtools/check";
+import type { SongLine, SongMap } from "../src/formats/song/types";
+import { renderGate, wordMismatches } from "../src/formats/song/import/check";
 
 const L = (start: number, letter: string, word = "w"): SongLine => ({ kind: "letter", start, letter, word, text: `${letter} is for ${word}` });
 const G = (start: number): SongLine => ({ kind: "group", start, text: "dance" });

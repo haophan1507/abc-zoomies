@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
-import { validateSong } from "../src/engine/song/plan";
-import { songMapSchema, type LetterLine } from "../src/engine/song/types";
-import { similarity } from "../src/songtools/align";
-import { buildSongMap, formatReport } from "../src/songtools/build";
-import { parseLyrics } from "../src/songtools/lyrics";
-import { norm, wordsOf, type Word } from "../src/songtools/parse";
+import { validateSong } from "../src/formats/song/plan";
+import { songMapSchema, type LetterLine } from "../src/formats/song/types";
+import { similarity } from "../src/formats/song/import/align";
+import { buildSongMap, formatReport } from "../src/formats/song/import/build";
+import { parseLyrics } from "../src/formats/song/import/lyrics";
+import { norm, wordsOf, type Word } from "../src/formats/song/import/parse";
 import fixture from "./fixtures/zoomies-theme.transcript.json";
 
 const words = wordsOf(fixture);
