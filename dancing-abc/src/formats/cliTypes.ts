@@ -29,7 +29,8 @@ export type FormatCli<Script = unknown> = {
   pickSet: (script: Script, sets: SetInfo[], scriptId: string) => string;
   /**
    * `npm run make`: a step that makes the script from something else (a song: from an mp3) before rendering.
-   * script = the node script to run, from the project root; it gets the arguments and the prepare flags as typed.
+   * script = the node script to run, from the project root; it gets the arguments and the prepare flags as typed,
+   * and `--json` from `make --json`: then it prints its progress as JSON lines (scripts/lib/events.mjs), ending in a `done`.
    * scriptId = the id of the script it will write (null = the arguments are not enough; `usage` is shown).
    * files = the files it will read, as typed: `make` refuses a missing one before the step starts.
    */
