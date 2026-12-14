@@ -14,7 +14,7 @@ import { claudeReady } from "./claude.ts";
 import { readJson, writeJson } from "./store.ts";
 import { route, UserError } from "./http.ts";
 import { killTree, listJobs } from "./jobs.ts";
-import { applyUpdate, clearNotes, fetchNew, finishStopped, INSTALL, keepNotes, planUpdate, readNotes } from "./update.ts";
+import { applyUpdate, clearNotes, fetchNew, finishStopped, INSTALL, planUpdate, readNotes } from "./update.ts";
 import { endUpdate, startUpdate } from "./updating.ts";
 
 const root = path.resolve(import.meta.dirname, "..", "..");
@@ -216,6 +216,11 @@ route("POST", "/api/system/update", async (req) => {
     await startUpdate();
     try {
       const plan = await planUpdate(target);
+      // a page opened before this version of the app asks without the list it showed: it cannot be told apart from
+      // a "yes" to another list, so it is sent to load the new page
+      if (plan.ask && body.discard === true && typeof body.seen !== "string") {
+        throw new UserError("Trang đang mở là bản cũ của ứng dụng nên chưa cập nhật được.", "Tải lại trang rồi bấm cập nhật lại.");
+      }
       const agreed = plan.ask !== null && body.discard === true && body.seen === plan.ask.list;
       if (plan.ask && !agreed) return { json: { ask: plan.ask } };
       // Studio reads the files the update replaces
@@ -231,8 +236,6 @@ route("POST", "/api/system/update", async (req) => {
       }
       const changed = readJson<unknown>(INSTALL, false) === true;
       writeJson(INSTALL, false);
-      // an update that ended well: its notes take the place of the older ones
-      keepNotes(done.notes, true);
       return { json: { changed, restart: true, notes: readNotes() } };
     } finally {
       endUpdate();

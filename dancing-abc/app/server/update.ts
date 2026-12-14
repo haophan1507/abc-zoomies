@@ -7,8 +7,10 @@
 //    Then only those files are taken back to the last version, HEAD moves forward (merge --ff-only, no network), and
 //    finish puts back what was kept, one script at a time.
 // 3. pending.json goes. A server stopped anywhere in 2 finds it at its next start (finishStopped) and does the same
-//    put-back, so the user's version is never left only in kept/ without a word.
-// What the user should know comes as plain notes, kept in ABC_DATA until read or until the next update that ends well.
+//    put-back, so the user's version is never left only in kept/ without a word. A put-back writes only over what
+//    the update itself may have left (writeBack), never over a file saved after it, and a kept copy goes only once
+//    the same bytes are back in place.
+// What the user should know comes as plain notes, kept in ABC_DATA until the user has read them ('Đã đọc').
 import { execFile } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -55,10 +57,10 @@ export function readNotes(): string[] {
   return Array.isArray(n) ? n.filter((s): s is string => typeof s === "string") : [];
 }
 
-// fresh = the notes of an update that ended well take the place of the older ones
-export function keepNotes(notes: string[], fresh = false): void {
-  if (!notes.length && !fresh) return;
-  writeJson(NOTES, [...new Set([...(fresh ? [] : readNotes()), ...notes])]);
+// added to those not read yet; they go only when the user has read them
+export function keepNotes(notes: string[]): void {
+  if (!notes.length) return;
+  writeJson(NOTES, [...new Set([...readNotes(), ...notes])]);
 }
 
 export const clearNotes = () => writeJson(NOTES, []);
@@ -98,6 +100,12 @@ const said = {
     `Chưa trả lại được bản bạn đã sửa của ${w.short} “${name}”; bản đó vẫn được cất trong thư mục ${where(dir)}, nhờ Claude chép lại.`,
   notBackFile: (file: string, dir: string) =>
     `Chưa trả lại được file “${path.posix.basename(file)}” của máy này; file đó vẫn được cất trong thư mục ${where(dir)}, nhờ Claude chép lại.`,
+  newer: (w: FormatWords, name: string, dir: string) =>
+    `${capital(w.short)} “${name}” đã được sửa sau khi lần cập nhật bị dừng, nên ứng dụng giữ nguyên bản đang có; bản cất lúc cập nhật vẫn ở thư mục ${where(dir)}.`,
+  newerFile: (file: string, dir: string) =>
+    `File “${path.posix.basename(file)}” của máy này đã đổi sau khi lần cập nhật bị dừng, nên ứng dụng giữ nguyên file đang có; bản cất lúc cập nhật vẫn ở thư mục ${where(dir)}.`,
+  notFinished: (dir: string) =>
+    `Chưa làm nốt được lần cập nhật bị dừng giữa chừng; những gì bạn đã sửa vẫn được cất trong thư mục ${where(dir)}, nhờ Claude xem giúp.`,
   codeDropped: (dir: string) => `Các sửa đổi mã đã bỏ vẫn được cất lại trong thư mục ${where(dir)}; cần lấy lại thì nhờ Claude.`,
   stoppedAfter:
     "Lần cập nhật trước bị dừng giữa chừng, sau khi đã tải bản mới; ứng dụng đã làm nốt phần còn lại. Bấm cập nhật lại một lần để cài cho xong.",
@@ -117,7 +125,7 @@ const NO_UPSTREAM = new UserError("Thư mục dự án không gắn với bản 
 const OWN_COMMITS = new UserError("Máy này có những thay đổi mã riêng đã được lưu lại, nên ứng dụng không tự cập nhật được.", HELPER);
 const REWRITTEN = new UserError("Bản trên mạng đã được làm lại và không còn nối tiếp bản trên máy này, nên ứng dụng không tự cập nhật được.", HELPER);
 const LOCKED = new UserError(
-  "Một chương trình git khác đang làm việc trên thư mục dự án.",
+  "Một chương trình khác đang dùng thư mục dự án.",
   "Đợi vài phút rồi bấm cập nhật lại; nếu vẫn báo vậy, nhờ người cài máy xem.",
 );
 
@@ -141,10 +149,11 @@ function trouble(r: Out, network: boolean): UserError {
 // Is any git program running on this machine? When it cannot tell: yes.
 function gitRunning(): Promise<boolean> {
   return new Promise((resolve) => {
-    const [cmd, args] = win ? ["tasklist", ["/FO", "CSV", "/NH"]] : ["ps", ["-A", "-o", "comm="]];
-    execFile(cmd, args, { windowsHide: true, timeout: 10_000 }, (err, out) =>
-      resolve(err ? true : /(?:^|[\\/"])git(?:\.exe)?"?$/im.test(String(out))),
-    );
+    // tasklist: one line a program, `"git.exe","1234",…`; ps: the program's name or its full path
+    const [cmd, args, named] = win
+      ? (["tasklist", ["/FO", "CSV", "/NH"], /^"git\.exe"/im] as const)
+      : (["ps", ["-A", "-o", "comm="], /(?:^|\/)git$/m] as const);
+    execFile(cmd, [...args], { windowsHide: true, timeout: 10_000 }, (err, out) => resolve(err ? true : named.test(String(out))));
   });
 }
 
@@ -249,10 +258,33 @@ async function keep(dir: string, sub: string, p: string): Promise<Kept> {
   return { path: p, copy };
 }
 
-async function writeBack(dir: string, k: Kept): Promise<void> {
+// The same bytes, or the same text but for line endings (git may write a file with the other ones).
+function same(a: Buffer, b: Buffer): boolean {
+  if (a.equals(b)) return true;
+  const lf = (x: Buffer) => x.toString("latin1").replaceAll("\r\n", "\n");
+  return lf(a) === lf(b);
+}
+
+async function blob(revision: string, p: string): Promise<Buffer | null> {
+  const r = await topGit(["cat-file", "blob", `${revision}:${p}`]);
+  return r.ok ? r.out : null;
+}
+
+// A kept file back where it was. Only over what the update itself may have left there: nothing, the kept bytes, or
+// the file as the last version or the new one has it (git wrote it, or took it back). Anything else was written
+// after the update stopped (the user saved again): it stays as it is, the kept copy too, and false is returned.
+async function writeBack(dir: string, k: Kept, p: Pending): Promise<boolean> {
   const to = await onDisk(k.path);
+  const kept = fs.readFileSync(disk(dir, k.copy));
+  const now = fs.existsSync(to) ? fs.readFileSync(to) : null;
+  if (now && same(now, kept)) return true;
+  if (now) {
+    const git = [await blob(p.before, k.path), await blob(p.target, k.path)];
+    if (!git.some((b) => b && same(now, b))) return false;
+  }
   fs.mkdirSync(path.dirname(to), { recursive: true });
-  writeAtomic(to, fs.readFileSync(disk(dir, k.copy)));
+  writeAtomic(to, kept);
+  return true;
 }
 
 // Moves HEAD to the new version and puts back what was kept. Returns whether HEAD moved and the notes; a failure of
@@ -337,26 +369,23 @@ export async function applyUpdate(plan: Plan, discarded: boolean): Promise<{ cha
 // written back as the user had them, unless the update took the script away. When the update brought a new version
 // of a script the user only edited, the new version becomes its machine version ('Trả về bản …' brings it), and the
 // old machine version stays in the kept folder.
-async function putBack(dir: string, s: KeptScript, before: string, after: string | null): Promise<string[]> {
+async function putBack(dir: string, s: KeptScript, p: Pending, after: string | null): Promise<string[]> {
   const w = wordsOf(s.format);
+  const sub = disk(dir, `${s.format}/${s.id}`);
   const all = async () => {
-    for (const k of s.files) await writeBack(dir, k);
+    let left = false;
+    for (const k of s.files) if (!(await writeBack(dir, k, p))) left = true;
+    return left ? [said.newer(w, s.name, sub)] : [];
   };
-  if (!after) {
-    await all();
-    return [];
-  }
-  const d = await topGit(["diff", "--name-only", "-z", "--no-renames", before, after, "--", ...pathsOf(s)]);
+  if (!after) return all();
+  const d = await topGit(["diff", "--name-only", "-z", "--no-renames", p.before, after, "--", ...pathsOf(s)]);
   if (!d.ok) throw new Error(`git diff: ${d.err.trim()}`);
   const changed = d.out.toString().split("\0").filter(Boolean);
-  if (!changed.length) {
-    await all();
-    return [];
-  }
-  if (!(await inRev(after, s.file))) return [said.gone(w, s.name, disk(dir, `${s.format}/${s.id}`))];
-  await all();
-  if (s.remade) return [said.newRemade(w, s.name)];
-  if (!changed.includes(s.file)) return [];
+  if (!changed.length) return all();
+  if (!(await inRev(after, s.file))) return [said.gone(w, s.name, sub)];
+  const notes = await all();
+  if (s.remade) return [...notes, said.newRemade(w, s.name)];
+  if (!changed.includes(s.file)) return notes;
   // the user's version is back: a failure from here only leaves the new version out of reach of the page
   try {
     const cli = cliById(s.format) as Cli;
@@ -369,25 +398,33 @@ async function putBack(dir: string, s: KeptScript, before: string, after: string
     writeAtomic(original, blob.out);
   } catch (err) {
     console.error(err);
-    return [said.newContentKeptOut(w, s.name)];
+    return [...notes, said.newContentKeptOut(w, s.name)];
   }
-  return [said.newContent(w, s.name)];
+  return [...notes, said.newContent(w, s.name)];
 }
 
-// Files of this machine that were in the update's way: told of once the update came; back in place when it did not.
-async function moveBack(dir: string, m: Moved): Promise<void> {
+// Files of this machine that were in the update's way: told of once the update came; back in place when it did not
+// (over what a merge stopped half-way may have written of the new version). A kept copy goes only once the file in
+// its place has the same bytes; true = all of them are back.
+async function moveBack(dir: string, m: Moved, p: Pending): Promise<boolean> {
+  let back = true;
   for (const k of m.files) {
-    if (!fs.existsSync(await onDisk(k.path))) await writeBack(dir, k);
-    fs.rmSync(disk(dir, k.copy), { force: true });
+    if ((await writeBack(dir, k, p)) && same(fs.readFileSync(await onDisk(k.path)), fs.readFileSync(disk(dir, k.copy)))) {
+      retryHeld(() => fs.rmSync(disk(dir, k.copy), { force: true }));
+    } else back = false;
   }
-  if (m.original && m.format && m.id) {
+  const copy = m.original;
+  if (copy && m.format && m.id) {
     const original = originalFile(cliById(m.format) as Cli, m.id);
+    const kept = fs.readFileSync(disk(dir, copy));
     if (!fs.existsSync(original)) {
       fs.mkdirSync(path.dirname(original), { recursive: true });
-      fs.copyFileSync(disk(dir, m.original), original);
+      writeAtomic(original, kept);
     }
-    fs.rmSync(disk(dir, m.original), { force: true });
+    if (same(fs.readFileSync(original), kept)) retryHeld(() => fs.rmSync(disk(dir, copy), { force: true }));
+    else back = false;
   }
+  return back;
 }
 
 // Each script and file on its own: one that cannot be written (a full disk, a file held open on Windows) becomes a
@@ -398,7 +435,7 @@ async function finish(dir: string, p: Pending): Promise<string[]> {
   const notes: string[] = [];
   for (const s of p.scripts) {
     try {
-      notes.push(...(await putBack(dir, s, p.before, after)));
+      notes.push(...(await putBack(dir, s, p, after)));
     } catch (err) {
       console.error(err);
       notes.push(said.notBack(wordsOf(s.format), s.name, disk(dir, `${s.format}/${s.id}`)));
@@ -407,17 +444,43 @@ async function finish(dir: string, p: Pending): Promise<string[]> {
   for (const m of p.moved) {
     const sub = m.format && m.id ? disk(dir, `${m.format}/${m.id}`) : disk(dir, "files");
     try {
-      if (!after) await moveBack(dir, m);
-      else if (m.format && m.name) notes.push(said.sameName(wordsOf(m.format), m.name, sub));
+      if (!after) {
+        if (!(await moveBack(dir, m, p))) notes.push(m.format && m.name ? said.newer(wordsOf(m.format), m.name, sub) : said.newerFile(m.files[0]?.path ?? "", sub));
+      } else if (m.format && m.name) notes.push(said.sameName(wordsOf(m.format), m.name, sub));
       else notes.push(...m.files.map((k) => said.sameFile(k.path, sub)));
     } catch (err) {
       console.error(err);
       notes.push(m.format && m.name ? said.notBack(wordsOf(m.format), m.name, sub) : said.notBackFile(m.files[0]?.path ?? "", sub));
     }
   }
-  fs.rmSync(path.join(dir, PENDING), { force: true });
-  removeEmpty(dir);
+  done(dir);
   return notes;
+}
+
+// Kept folders whose put-back is done but whose pending.json could not be removed (a file held open on Windows, a
+// folder that cannot be written): their put-back is never done again, over what the user saved since.
+const FINISHED = "update-finished.json";
+
+function finishedDirs(): string[] {
+  const n = readJson<unknown>(FINISHED, []);
+  return Array.isArray(n) ? n.filter((s): s is string => typeof s === "string") : [];
+}
+
+function done(dir: string): void {
+  const name = path.basename(dir);
+  try {
+    retryHeld(() => fs.rmSync(path.join(dir, PENDING), { force: true }));
+  } catch (err) {
+    console.error(err);
+    if (!finishedDirs().includes(name)) writeJson(FINISHED, [...finishedDirs(), name]);
+    return;
+  }
+  if (finishedDirs().includes(name)) writeJson(FINISHED, finishedDirs().filter((n) => n !== name));
+  try {
+    removeEmpty(dir);
+  } catch (err) {
+    console.error(err);
+  }
 }
 
 // The kept folder and its folders, when nothing is left in them.
@@ -435,20 +498,31 @@ export async function finishStopped(): Promise<void> {
   const dirs = fs.existsSync(keptRoot) ? fs.readdirSync(keptRoot).sort() : [];
   for (const name of dirs) {
     const dir = path.join(keptRoot, name);
-    let p: Pending;
-    try {
-      p = JSON.parse(fs.readFileSync(path.join(dir, PENDING), "utf8")) as Pending;
-    } catch {
+    if (!fs.existsSync(path.join(dir, PENDING))) continue;
+    // done already: only its pending.json is left to remove
+    if (finishedDirs().includes(name)) {
+      done(dir);
       continue;
     }
-    const lock = await indexLock();
-    for (let i = 0; i < 40 && fs.existsSync(lock); i++) await new Promise((r) => setTimeout(r, 500));
-    await clearStaleLock(lock).catch(() => false);
-    const head = await rev("HEAD");
-    const moved = head !== null && head !== p.before;
-    const notes = await finish(dir, p);
-    if (moved) writeJson(INSTALL, true);
-    keepNotes([moved ? said.stoppedAfter : said.stoppedBefore, ...notes]);
-    console.log("Lần cập nhật trước bị dừng giữa chừng: đã làm nốt (xem trang Cài đặt).");
+    try {
+      const p = JSON.parse(fs.readFileSync(path.join(dir, PENDING), "utf8")) as Pending;
+      const lock = await indexLock();
+      for (let i = 0; i < 40 && fs.existsSync(lock); i++) await new Promise((r) => setTimeout(r, 500));
+      await clearStaleLock(lock).catch(() => false);
+      const head = await rev("HEAD");
+      const moved = head !== null && head !== p.before;
+      const notes = await finish(dir, p);
+      if (moved) writeJson(INSTALL, true);
+      keepNotes([moved ? said.stoppedAfter : said.stoppedBefore, ...notes]);
+      console.log("Lần cập nhật trước bị dừng giữa chừng: đã làm nốt (xem trang Cài đặt).");
+    } catch (err) {
+      // the other kept folders still get their turn, and the user is told where this one is
+      console.error(err);
+      try {
+        keepNotes([said.notFinished(dir)]);
+      } catch (e) {
+        console.error(e);
+      }
+    }
   }
 }

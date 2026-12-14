@@ -192,14 +192,15 @@ Khối **Dung lượng video** cho biết bản nháp và bản đẹp chiếm b
 2. Ở khối **Phiên bản**, bấm **Cập nhật ứng dụng**. Nút ghi "Đang cập nhật…", có thể mất vài phút. Trong lúc đó đừng đóng cửa sổ đen. Ứng dụng cũng không nhận lưu bài, đổi tên, đổi hình hay thêm việc: trang ghi "Ứng dụng đang cập nhật." kèm "Đợi xong rồi làm lại."
 3. Nếu trang ghi "Đã tải bản mới.", tắt ứng dụng rồi bấm đúp lại file mở ứng dụng. Nếu ghi "Ứng dụng đang là bản mới nhất." thì không cần làm gì.
 
-Những gì bạn làm trong trang (lời bài đã sửa, bài đã thêm hay đã nhập lại) không mất khi cập nhật: hoặc vẫn ở chỗ cũ, hoặc được cất lại trong thư mục `kept` của dữ liệu ứng dụng và trang ghi rõ ở đâu. Khi có điều cần biết, khối **Phiên bản** ghi thành dòng và giữ các dòng đó (cả khi lần cập nhật bị lỗi) tới khi bạn bấm **Đã đọc** hoặc lần cập nhật sau xong:
+Những gì bạn làm trong trang (lời bài đã sửa, bài đã thêm hay đã nhập lại) không mất khi cập nhật: hoặc vẫn ở chỗ cũ, hoặc được cất lại trong thư mục `kept` của dữ liệu ứng dụng và trang ghi rõ ở đâu. Khi có điều cần biết, khối **Phiên bản** ghi thành dòng và giữ các dòng đó (cả khi lần cập nhật bị lỗi) tới khi bạn bấm **Đã đọc** (lần cập nhật sau chỉ thêm dòng, không xoá dòng chưa đọc):
 
 - "Bản cập nhật có lời mới cho bài “…”; ứng dụng vẫn giữ bản bạn đã sửa. Muốn dùng bản mới thì mở bài đó và bấm 'Trả về bản máy nghe'."
 - "Bản cập nhật có bản mới của bài “…”; ứng dụng vẫn giữ bài bạn đã nhập lại trên máy này. Muốn dùng bản mới thì nhờ Claude lấy từ bản cập nhật."
 - "Bản cập nhật có sẵn bài “…”; bài cùng tên trên máy này đã được cất lại trong thư mục …": bài bạn đã thêm trùng tên với một bài mới của dự án. Từ giờ tên đó là bài của dự án; bài của bạn nằm trong thư mục được ghi, cần lấy lại (dưới tên khác) thì nhờ Claude.
 - "Bài “…” đã được gỡ khỏi ứng dụng ở bản mới; bản bạn đã sửa được cất lại trong thư mục …": cần lấy lại thì nhờ Claude.
 - "Lần cập nhật trước bị dừng giữa chừng, …": cửa sổ đen đã bị đóng (hoặc máy tắt) khi đang cập nhật. Ứng dụng đã làm nốt khi mở lại; làm theo phần cuối của dòng đó.
-- "Chưa trả lại được …": nhờ Claude chép lại từ thư mục được ghi.
+- "Chưa trả lại được …" hoặc "Chưa làm nốt được lần cập nhật bị dừng giữa chừng; …": nhờ Claude chép lại từ thư mục được ghi.
+- "Bài “…” đã được sửa sau khi lần cập nhật bị dừng, nên ứng dụng giữ nguyên bản đang có; …": bạn đã lưu bài đó sau lần cập nhật bị dừng, nên bản bạn lưu sau được giữ. Bản cũ hơn vẫn nằm trong thư mục được ghi, thường không cần đến.
 
 Nếu khối **Phiên bản** ghi "Có N file mã đã bị sửa trên máy này.", khi bấm cập nhật trang sẽ hỏi "Bỏ các sửa đổi đó và cập nhật?" kèm tên các file. Không ai nhờ sửa mã trên máy này thì bấm **Bỏ sửa đổi và cập nhật** (các sửa đổi vẫn được cất lại trên máy); không chắc thì bấm **Thôi** và hỏi chủ dự án. Nếu danh sách file đổi khác trong lúc hộp đang mở, trang hỏi lại với danh sách mới.
 
@@ -238,9 +239,10 @@ Khối **Remotion Studio** dành cho người biết code, bạn không cần d�
 | Cập nhật hỏi "Bỏ các sửa đổi đó và cập nhật?" | Xem mục Cập nhật ứng dụng ở trên. Không chắc thì bấm **Thôi** và hỏi chủ dự án. |
 | Cập nhật báo "Không tải được bản mới." | Kiểm tra mạng rồi bấm cập nhật lại. Vẫn lỗi thì nhờ người cài máy xem. |
 | Cập nhật báo "Chưa cập nhật được." | Bấm cập nhật lại. Vẫn lỗi thì bấm **chi tiết**, chép phần đó gửi chủ dự án. |
-| Cập nhật báo "Một chương trình git khác đang làm việc trên thư mục dự án." | Đợi vài phút rồi bấm cập nhật lại (khoá do một lần cập nhật bị ngắt để lại sẽ tự được gỡ sau vài phút). Vẫn báo vậy thì nhờ người cài máy. |
+| Cập nhật báo "Một chương trình khác đang dùng thư mục dự án." | Đợi vài phút rồi bấm cập nhật lại (khoá do một lần cập nhật bị ngắt để lại sẽ tự được gỡ sau vài phút). Vẫn báo vậy thì nhờ người cài máy. |
 | Cập nhật báo "Máy này có những thay đổi mã riêng đã được lưu lại…", "Thư mục dự án đang dừng ở một bản cố định…", "Thư mục dự án không gắn với bản trên mạng…", "Bản trên mạng đã được làm lại…" hoặc "Nơi giữ bản mới không cho máy này tải về." | Máy này cần người cài máy sửa một lần. Nhờ chủ dự án cập nhật giúp. |
 | Cập nhật báo "Thư mục dự án có thay đổi chưa lưu, nên chưa cập nhật được." | Máy đang chạy bản cũ của ứng dụng (trước bản tự cất các bài đã sửa); bản cũ đó không tự cập nhật được khi có bài đã sửa. Nhờ chủ dự án cập nhật giúp một lần; từ bản mới trở đi nút cập nhật tự lo. |
+| Cập nhật báo "Trang đang mở là bản cũ của ứng dụng nên chưa cập nhật được." | Tải lại trang (phím F5) rồi bấm cập nhật lại. |
 | Lưu bài, đổi tên hay đổi hình báo "Ứng dụng đang cập nhật." | Đợi nút **Cập nhật ứng dụng** xong rồi làm lại. |
 
 Khi nhờ chủ dự án, gửi kèm: bạn đã bấm gì, trang ghi gì, phần **chi tiết** của việc trong Hàng đợi, và ảnh chụp cửa sổ đen.

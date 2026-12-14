@@ -20,7 +20,19 @@ export type Out = { ok: boolean; out: Buffer; err: string; timedOut: boolean };
 
 // Changed file modes are not changes, on any system (a project copied from a Mac keeps the Mac's modes). Paths are
 // never patterns. git never waits for a password: with none at hand it fails at once.
-export function git(args: string[], opts: { timeout?: number; input?: string } = {}): Promise<Out> {
+// The app's own reads (git status of the Settings page, open in another tab) never take git's index lock
+// (GIT_OPTIONAL_LOCKS=0), so they cannot make a step of the update fail; a lock another program holds a moment is
+// waited for (up to 10 seconds) and the command runs once more.
+export async function git(args: string[], opts: { timeout?: number; input?: string } = {}): Promise<Out> {
+  const r = await gitOnce(args, opts);
+  const lock = /Unable to create '([^']+\.lock)': File exists/.exec(r.err)?.[1];
+  if (r.ok || !lock) return r;
+  const file = path.resolve(root, lock);
+  for (let i = 0; i < 40 && fs.existsSync(file); i++) await new Promise((w) => setTimeout(w, 250));
+  return fs.existsSync(file) ? r : gitOnce(args, opts);
+}
+
+function gitOnce(args: string[], opts: { timeout?: number; input?: string }): Promise<Out> {
   return new Promise((resolve) => {
     const child = execFile(
       "git",
@@ -31,7 +43,7 @@ export function git(args: string[], opts: { timeout?: number; input?: string } =
         timeout: opts.timeout ?? 30_000,
         windowsHide: true,
         maxBuffer: 256 * 1024 * 1024,
-        env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
+        env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_OPTIONAL_LOCKS: "0" },
       },
       (err, stdout, stderr) =>
         resolve({ ok: !err, out: stdout, err: stderr.toString(), timedOut: Boolean(err && "killed" in err && err.killed) }),
