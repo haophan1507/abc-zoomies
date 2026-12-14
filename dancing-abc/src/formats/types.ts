@@ -4,6 +4,7 @@
 import type React from "react";
 import type { z } from "zod";
 import type { SetDef } from "../kit/types";
+import type { ReviewProblem } from "./cliTypes";
 
 /** a script that ships with the project, shown in the Studio as `<format>-<id>-<set>`; source = its file, for error messages */
 export type LibraryItem = { id: string; script: unknown; set: string; options?: Record<string, unknown>; source?: string };
@@ -31,4 +32,18 @@ export type Format<Script = unknown, Options extends Record<string, unknown> = R
   durationFrames: (script: Script, fps: number) => number;
   Video: React.FC<VideoProps<Script, Options>>;
   library: LibraryItem[];
+};
+
+/**
+ * what the app's review page gives a format's review screen (src/formats/review.ts): the script being edited and its
+ * problems; sec = where the preview is playing; seek/play move it (play pauses by itself at toSec); focus = a line to scroll to
+ */
+export type ReviewProps<Script> = {
+  script: Script;
+  onChange: (next: Script) => void;
+  problems: ReviewProblem[];
+  sec: number;
+  seek: (sec: number) => void;
+  play: (fromSec: number, toSec?: number) => void;
+  focus?: number;
 };

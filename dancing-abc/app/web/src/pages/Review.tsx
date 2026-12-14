@@ -1,0 +1,316 @@
+// Trang soát: the format's own review screen (src/formats/review.ts) beside a live preview of the script being edited.
+// The page is only the frame: it loads and saves the script, asks the server what is wrong with an edit, and hands the
+// screen the preview's time and the ways to move it.
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import type { ReviewProblem } from "../../../../src/formats/cliTypes";
+import type { ReviewProps } from "../../../../src/formats/types";
+import { api, ApiError, asProblem } from "../api";
+import { useLeaveGuard } from "../App";
+import { useVideos, videoHash, videoPath } from "../data";
+import type { VideoView } from "../data";
+import { useTopic } from "../live";
+import { askToNotify } from "../notify";
+import { Preview } from "../Preview";
+import type { PreviewHandle } from "../Preview";
+import { Button, Confirm, Page, Problem } from "../ui";
+
+type Shown = { what: string; next: string; detail?: string };
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- formats differ in their script types
+type Screen = React.FC<ReviewProps<any>>;
+type Saved = { script: unknown; version: number; pending: number; problems: ReviewProblem[]; hasOriginal: boolean; busy: boolean };
+type Check = { pending: number; problems: ReviewProblem[]; valid: boolean; invalid?: string };
+
+// The review screens are loaded with the first review page, not with the page's main bundle.
+let reviews: Promise<Record<string, Screen>> | null = null;
+function loadReviews(): Promise<Record<string, Screen>> {
+  reviews ??= import("../../../../src/formats/review").then((m) => m.REVIEWS);
+  reviews.catch(() => (reviews = null));
+  return reviews;
+}
+
+function Review({ video }: { video: VideoView }) {
+  const path = `/api/scripts/${encodeURIComponent(video.format)}/${encodeURIComponent(video.script)}`;
+  // undefined = still loading; null = this format has no review step
+  const [screen, setScreen] = useState<Screen | null | undefined>(undefined);
+  const [saved, setSaved] = useState<Saved | null>(null);
+  const [unreadable, setUnreadable] = useState<(Shown & { hasOriginal: boolean }) | null>(null);
+  const [script, setScript] = useState<unknown>(null);
+  const [dirty, setDirty] = useState(false);
+  // what the server says of the script being edited (`of`), and the last script it found valid, for the preview
+  const [check, setCheck] = useState<(Check & { of: unknown }) | null>(null);
+  const [lastValid, setLastValid] = useState<unknown>(null);
+  const [problem, setProblem] = useState<Shown | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [asking, setAsking] = useState<"revert" | "changed" | null>(null);
+  const [sec, setSec] = useState(0);
+  const [focus, setFocus] = useState<number | undefined>(undefined);
+  const preview = useRef<PreviewHandle>(null);
+  const checks = useRef(0);
+  const guard = useLeaveGuard(dirty);
+
+  useEffect(() => {
+    loadReviews().then(
+      (r) => setScreen(() => r[video.format] ?? null),
+      (e: unknown) => setProblem(asProblem(e)),
+    );
+  }, [video.format]);
+
+  const take = (s: Saved) => {
+    checks.current++;
+    setSaved(s);
+    setScript(s.script);
+    setLastValid(s.script);
+    setDirty(false);
+    setCheck(null);
+    setUnreadable(null);
+  };
+
+  const load = useCallback(async () => {
+    try {
+      take(await api.get<Saved>(path));
+    } catch (e) {
+      const body = e instanceof ApiError ? (e.body as { unreadable?: unknown; hasOriginal?: unknown } | null) : null;
+      if (body?.unreadable) {
+        setSaved(null);
+        setUnreadable({ ...asProblem(e), hasOriginal: body.hasOriginal === true });
+      } else setProblem(asProblem(e));
+    }
+  }, [path]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  // a script being made again (its format's import step) is read only until that ends
+  useTopic("videos", () => {
+    if (saved?.busy) void load();
+  });
+
+  // An edit is checked by the server once the typing stops; only the answer for the latest edit is kept.
+  useEffect(() => {
+    if (!dirty) return;
+    const n = ++checks.current;
+    const t = setTimeout(() => {
+      api.post<Check>(`${path}/check`, { script }).then(
+        (c) => {
+          if (n !== checks.current) return;
+          // a script the schema refuses has no count of its own: the last one stays
+          setCheck((prev) => ({ ...c, pending: c.valid ? c.pending : (prev?.pending ?? saved?.pending ?? 0), of: script }));
+          if (c.valid) setLastValid(script);
+        },
+        () => {},
+      );
+    }, 400);
+    return () => clearTimeout(t);
+  }, [dirty, script, path, saved?.pending]);
+
+  const act = async (name: string, call: () => Promise<void>) => {
+    setBusy(name);
+    setProblem(null);
+    try {
+      await call();
+    } catch (e) {
+      if (e instanceof ApiError && (e.body as { changed?: unknown } | null)?.changed) setAsking("changed");
+      else setProblem(asProblem(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+  const save = (force: boolean) => {
+    setAsking(null);
+    if (!saved) return;
+    void act("save", async () => {
+      take(await api.put<Saved>(path, { script, version: saved.version, ...(force ? { force: true } : {}) }));
+      setNote("Đã lưu.");
+    });
+  };
+  const revert = () => {
+    setAsking(null);
+    void act("revert", async () => {
+      take(await api.post<Saved>(`${path}/revert`));
+      setNote("Đã trả về bản máy nghe.");
+    });
+  };
+  const discard = () => {
+    if (!saved) return;
+    take(saved);
+    setProblem(null);
+  };
+  const reload = () => {
+    setAsking(null);
+    setNote(null);
+    void act("reload", load);
+  };
+  const redraft = () => {
+    askToNotify();
+    void act("draft", async () => {
+      await api.post(`${videoPath(video.id)}/render`, { quality: "draft" });
+      location.hash = videoHash(video.id);
+    });
+  };
+
+  const seek = useCallback((s: number) => preview.current?.seek(s), []);
+  const play = useCallback((from: number, to?: number) => preview.current?.play(from, to), []);
+  const onTime = useCallback((s: number) => setSec(Math.floor(s * 10) / 10), []);
+  const show = (line: number) => {
+    // the same line twice still scrolls: the screen sees the focus change
+    setFocus(undefined);
+    requestAnimationFrame(() => setFocus(line));
+  };
+
+  const back = (
+    <a className="btn btn-plain" href={videoHash(video.id)}>
+      Về trang video
+    </a>
+  );
+  const revertButton = saved?.hasOriginal || unreadable?.hasOriginal ? (
+    <Button busy={busy === "revert"} disabled={busy !== null || saved?.busy} onClick={() => setAsking("revert")}>
+      Trả về bản máy nghe
+    </Button>
+  ) : null;
+  const dialogs = (
+    <>
+      <Confirm
+        open={asking === "revert"}
+        title="Trả bài về bản máy nghe?"
+        yes="Trả về bản máy nghe"
+        onYes={revert}
+        onNo={() => setAsking(null)}
+      >
+        <p style={{ margin: 0 }}>Bài sẽ về đúng như lúc máy nghe xong. Mọi sửa đổi trên bài này, cả những lần đã lưu, sẽ mất và không lấy lại được.</p>
+      </Confirm>
+      <Confirm open={asking === "changed"} title="Bài đã bị sửa ở chỗ khác. Ghi đè hay tải lại?" yes="Ghi đè" onYes={() => save(true)} onNo={() => setAsking(null)}>
+        <p style={{ marginTop: 0 }}>Ghi đè: bản bạn đang sửa thay bản kia. Tải lại: bỏ các sửa đổi của bạn để xem bản kia.</p>
+        <Button onClick={reload}>Tải lại</Button>
+      </Confirm>
+      <Confirm open={guard.leaving !== null} title="Còn thay đổi chưa lưu" yes="Rời trang, bỏ thay đổi" no="Ở lại" onYes={guard.leave} onNo={guard.stay}>
+        <p style={{ margin: 0 }}>Những gì bạn sửa trên bài này chưa được lưu. Rời trang thì chúng sẽ mất.</p>
+      </Confirm>
+    </>
+  );
+
+  if (screen === null) {
+    return (
+      <Page title={video.title}>
+        <Problem what="Dạng video này không có bước soát." next="Quay lại trang video để làm tiếp." action={back} />
+      </Page>
+    );
+  }
+  if (unreadable) {
+    return (
+      <Page title={video.title}>
+        {problem ? <Problem {...problem} /> : null}
+        <Problem what={unreadable.what} next={unreadable.next} action={revertButton ?? back} />
+        {dialogs}
+      </Page>
+    );
+  }
+  if (!saved || screen === undefined) {
+    return <Page title={video.title}>{problem ? <Problem {...problem} /> : <p className="page-sub">Đang mở bài…</p>}</Page>;
+  }
+
+  const Screen = screen;
+  const current = dirty && check ? check : saved;
+  const readOnly = saved.busy || busy !== null;
+  // a script the server found invalid is not played: the preview keeps the last valid one
+  const played = check && check.of === script && !check.valid ? lastValid : script;
+
+  return (
+    <Page
+      title={video.title}
+      actions={
+        <>
+          {revertButton}
+          <Button disabled={!dirty || readOnly} onClick={discard}>
+            Bỏ thay đổi
+          </Button>
+          <Button kind="primary" busy={busy === "save"} disabled={!dirty || readOnly} onClick={() => save(false)}>
+            Lưu
+          </Button>
+        </>
+      }
+    >
+      <div className="review-status">
+        <span className={current.pending ? "review-pending" : "note-ok"}>{current.pending ? `còn ${current.pending} câu cần xem` : "không còn câu nào cần xem"}</span>
+        {note && !dirty ? (
+          <>
+            <span className="note-ok">{note}</span>
+            {video.local.draft ? (
+              <Button busy={busy === "draft"} disabled={busy !== null || Boolean(video.job)} onClick={redraft}>
+                Làm lại bản nháp
+              </Button>
+            ) : null}
+          </>
+        ) : null}
+      </div>
+      {saved.busy ? <div className="notes review-busy">Bài này đang được nhập lại, đợi xong rồi soát.</div> : null}
+      {problem ? <Problem {...problem} /> : null}
+      <div className="review-layout">
+        <div className="review-screen">
+          <fieldset className="review-fieldset" disabled={readOnly}>
+            <Screen
+              script={script}
+              onChange={(next: unknown) => {
+                if (readOnly) return;
+                setScript(next);
+                setDirty(true);
+                setNote(null);
+              }}
+              problems={current.problems}
+              sec={sec}
+              seek={seek}
+              play={play}
+              focus={focus}
+            />
+          </fieldset>
+        </div>
+        <aside className="review-side">
+          <Preview ref={preview} format={video.format} script={played} set={video.set} options={{}} onTime={onTime} />
+          <div className="card side-card review-problems">
+            <h2 className="side-title">{current.problems.length ? `Chỗ cần sửa (${current.problems.length})` : "Không có chỗ nào cần sửa"}</h2>
+            {current.problems.length ? (
+              <ul>
+                {current.problems.map((p, i) => (
+                  <li key={i}>
+                    {p.line === undefined ? (
+                      p.text
+                    ) : (
+                      <button type="button" className="review-problem" onClick={() => show(p.line as number)}>
+                        {p.text}
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        </aside>
+      </div>
+      {dialogs}
+    </Page>
+  );
+}
+
+export function ReviewPage({ id }: { id: string }) {
+  const { data, error } = useVideos();
+  const video = data?.find((v) => v.id === id);
+  if (error && !data) return <Page title="Soát lời">{<Problem {...asProblem(error)} />}</Page>;
+  if (!data) return null;
+  if (!video) {
+    return (
+      <Page title="Soát lời">
+        <Problem
+          what="Không tìm thấy video này."
+          next="Có thể nó vừa bị xoá. Quay về bảng video để chọn video khác."
+          action={
+            <a className="btn btn-plain" href="#/">
+              Về bảng video
+            </a>
+          }
+        />
+      </Page>
+    );
+  }
+  return <Review video={video} />;
+}

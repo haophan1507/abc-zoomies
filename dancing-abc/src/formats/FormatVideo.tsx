@@ -5,7 +5,8 @@ import React from "react";
 import { Problems } from "../kit/acts/Problems";
 import { resolveVideo, type AnyVideoProps } from "./registry";
 
-export const FormatVideo: React.FC<AnyVideoProps & { format: string }> = ({ format: id, ...props }) => {
+// banner = draw the script's mistakes over the video (default); the app's review page lists them itself.
+export const FormatVideo: React.FC<AnyVideoProps & { format: string; banner?: boolean }> = ({ format: id, banner = true, ...props }) => {
   let resolved: ReturnType<typeof resolveVideo>;
   try {
     resolved = resolveVideo(id, props);
@@ -17,7 +18,7 @@ export const FormatVideo: React.FC<AnyVideoProps & { format: string }> = ({ form
   return (
     <>
       <f.Video script={props.script} set={set} options={options} debug={props.debug} />
-      <Problems title="Kịch bản có lỗi, sửa trong file .json rồi lưu lại:" problems={f.problems(props.script)} />
+      {banner ? <Problems title="Kịch bản có lỗi, sửa trong file .json rồi lưu lại:" problems={f.problems(props.script)} /> : null}
     </>
   );
 };

@@ -1,5 +1,5 @@
 // The page frame: top bar, the "app has stopped" band, and routing by location.hash.
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { isActive, useQueue, videoHash } from "./data";
 import type { Job } from "./data";
 import { useConnected, useTopic } from "./live";
@@ -7,12 +7,14 @@ import { notify } from "./notify";
 import { Board } from "./pages/Board";
 import { NewVideo } from "./pages/NewVideo";
 import { Queue } from "./pages/Queue";
+import { ReviewPage } from "./pages/Review";
 import { loadSystem, Settings } from "./pages/Settings";
 import { VideoPage } from "./pages/VideoPage";
 
 type Route =
   | { name: "home" }
   | { name: "video"; id: string }
+  | { name: "review"; id: string }
   | { name: "new"; format?: string; script?: string }
   | { name: "queue" }
   | { name: "settings" };
@@ -30,27 +32,67 @@ function parse(hash: string): Route {
         return p;
       }
     });
-  if (parts[0] === "video" && parts[1]) return { name: "video", id: parts[1] };
+  if ((parts[0] === "video" || parts[0] === "review") && parts[1]) return { name: parts[0], id: parts[1] };
   if (parts[0] === "new") return { name: "new", format: parts[1], script: parts[2] };
   if (parts[0] === "queue" || parts[0] === "settings") return { name: parts[0] };
   return { name: "home" };
 }
 
+// The page with unsaved changes, if one is open: any change of the hash (a link, Back, a typed address) asks it first.
+type Guard = { hash: string; ask: (to: string) => void };
+let guard: Guard | null = null;
+
 function useHash(): string {
   return useSyncExternalStore(
     (cb) => {
-      window.addEventListener("hashchange", cb);
-      return () => window.removeEventListener("hashchange", cb);
+      const changed = () => {
+        if (guard && location.hash !== guard.hash) {
+          const to = location.hash;
+          // back on the guarded page without a hashchange; the page asks, and goes on to `to` if told to
+          history.pushState(null, "", guard.hash);
+          guard.ask(to);
+          return;
+        }
+        cb();
+      };
+      window.addEventListener("hashchange", changed);
+      return () => window.removeEventListener("hashchange", changed);
     },
     () => location.hash,
   );
+}
+
+// While `dirty`, leaving the page waits for an answer: `leaving` = where to, then leave() or stay().
+// Closing the tab or reloading gets the browser's own question.
+export function useLeaveGuard(dirty: boolean): { leaving: string | null; leave: () => void; stay: () => void } {
+  const [leaving, setLeaving] = useState<string | null>(null);
+  useEffect(() => {
+    if (!dirty) return;
+    const g: Guard = { hash: location.hash, ask: setLeaving };
+    guard = g;
+    const unload = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", unload);
+    return () => {
+      if (guard === g) guard = null;
+      window.removeEventListener("beforeunload", unload);
+    };
+  }, [dirty]);
+  return {
+    leaving,
+    leave: () => {
+      guard = null;
+      setLeaving(null);
+      if (leaving !== null) location.hash = leaving;
+    },
+    stay: () => setLeaving(null),
+  };
 }
 
 function TopBar({ route }: { route: Route }) {
   const connected = useConnected();
   const { data: queue } = useQueue();
   const active = queue?.jobs.filter(isActive).length ?? 0;
-  const videos = route.name === "home" || route.name === "video" || route.name === "new";
+  const videos = route.name === "home" || route.name === "video" || route.name === "review" || route.name === "new";
   const current = (on: boolean) => (on ? ("page" as const) : undefined);
   return (
     <header className="topbar">
@@ -109,6 +151,8 @@ function Body({ route }: { route: Route }) {
       return <Board />;
     case "video":
       return <VideoPage id={route.id} />;
+    case "review":
+      return <ReviewPage id={route.id} />;
     case "new":
       return <NewVideo format={route.format} script={route.script} />;
     case "queue":

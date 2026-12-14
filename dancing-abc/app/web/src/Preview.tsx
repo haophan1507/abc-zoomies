@@ -1,6 +1,7 @@
 // A live preview of a video in the page: the format's own video component (FormatVideo) in Remotion's
 // Player, so a change shows at once without a render. The Player, the formats and the letter sets are
-// loaded only when a preview is first shown, so the page's main bundle stays small.
+// loaded only when a preview is first shown, so the page's main bundle stays small. The page lists the script's
+// mistakes itself: the banner FormatVideo draws over renders is left out here.
 import React, { Suspense, useEffect, useImperativeHandle, useMemo, useRef } from "react";
 
 export type PreviewHandle = {
@@ -35,7 +36,7 @@ const Live = React.lazy(async () => {
     onTimeRef.current = onTime;
 
     const f = formatById(format);
-    const inputProps = useMemo(() => ({ format, script, set, options: { ...f.defaultOptions, ...options }, debug: false }), [f, format, script, set, options]);
+    const inputProps = useMemo(() => ({ format, script, set, options: { ...f.defaultOptions, ...options }, debug: false, banner: false }), [f, format, script, set, options]);
     // a script the format cannot time (mid-edit) still gets a player; FormatVideo shows what is wrong with it
     const durationInFrames = useMemo(() => {
       try {

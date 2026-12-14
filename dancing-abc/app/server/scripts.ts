@@ -98,6 +98,15 @@ function issueText(issue: Issue): string {
   return `${where[0].toUpperCase()}${where.slice(1)} ${what}.`;
 }
 
+// Why the schema refuses a script, in the page's words; null = it reads it. Each issue with the line it is about.
+function refusal(cli: Cli, script: unknown): { text: string; issues: { text: string; line?: number }[] } | null {
+  const checked = cli.schema.safeParse(script);
+  if (checked.success) return null;
+  const issues = (checked.error.issues as Issue[]).map((i) => ({ text: issueText(i), line: typeof i.path[1] === "number" ? i.path[1] : undefined }));
+  const texts = [...new Set(issues.map((i) => i.text))];
+  return { text: `Chưa lưu được: ${texts.slice(0, 3).join(" ")}`, issues };
+}
+
 function write(cli: Cli, file: string, script: unknown): void {
   writeAtomic(file, cli.stringify ? cli.stringify(script) : JSON.stringify(script, null, 2) + "\n");
 }
@@ -111,11 +120,8 @@ route("PUT", "/api/scripts/:format/:id", async (req) => {
   const file = scriptOf(cli, id);
   const b = await req.json<{ script?: unknown; version?: unknown; force?: unknown }>();
   notBusy(cli, id);
-  const checked = cli.schema.safeParse(b.script);
-  if (!checked.success) {
-    const texts = [...new Set((checked.error.issues as Issue[]).map(issueText))];
-    throw new UserError(`Chưa lưu được: ${texts.slice(0, 3).join(" ")}`, "Sửa chỗ đó rồi lưu lại.");
-  }
+  const refused = refusal(cli, b.script);
+  if (refused) throw new UserError(refused.text, "Sửa chỗ đó rồi lưu lại.");
   if (b.force !== true && b.version !== fs.statSync(file).mtimeMs) {
     return {
       status: 409,
@@ -131,6 +137,20 @@ route("PUT", "/api/scripts/:format/:id", async (req) => {
   write(cli, file, b.script);
   publish("videos", null);
   return state(cli, id);
+});
+
+// A script being edited, judged as a save would judge it; nothing is written.
+// A script the schema refuses: valid false, the save's words in `invalid`, its issues as the problems.
+route("POST", "/api/scripts/:format/:id/check", async (req) => {
+  const cli = formatOf(req.params.format);
+  scriptOf(cli, req.params.id);
+  const { script } = await req.json<{ script?: unknown }>();
+  const refused = refusal(cli, script);
+  if (refused) {
+    const problems = [...new Map(refused.issues.map((i) => [`${i.line}:${i.text}`, i])).values()];
+    return { json: { pending: 0, problems, valid: false, invalid: refused.text } };
+  }
+  return { json: { pending: cli.review?.pending(script) ?? 0, problems: cli.review?.problems(script) ?? [], valid: true } };
 });
 
 // The machine's version back, byte for byte.
