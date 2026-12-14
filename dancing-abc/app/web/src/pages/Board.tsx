@@ -1,11 +1,13 @@
 // Bảng video: every video of this machine in the column of its stage, the videos of one track
 // on one row. Each card has one main button, the next thing to do with that video.
 import { useState } from "react";
+import type { ReactNode } from "react";
+import { Badge, Button, Card, EmptyState, Skeleton, cn } from "@/ui";
 import { api, asProblem } from "../api";
 import { capital, isActive, orList, reviewHash, reviewText, useFormats, useQueue, useSetTitles, useVideos, videoHash, videoPath, wordsOf } from "../data";
 import type { Format, FormatWords, Job, Queue, Stage, VideoView } from "../data";
 import { askToNotify } from "../notify";
-import { Button, Page, Problem } from "../ui";
+import { Page, Problem } from "../ui";
 import { JobCard, JobProgress } from "./Queue";
 
 type Shown = { what: string; next: string; detail?: string };
@@ -71,7 +73,35 @@ function endedComing(jobs: Job[]): Job[] {
   );
 }
 
-function Card({
+// A link in a line of text (the kit's preflight leaves links in the text's colour).
+const LINK =
+  "rounded-sm text-accent-foreground underline underline-offset-3 outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/35";
+
+// The stage's colour: a card's top edge, a column's dot.
+const EDGE: Record<Stage, string> = {
+  review: "border-t-stage-review",
+  ready: "border-t-stage-ready",
+  draft: "border-t-stage-draft",
+  final: "border-t-stage-final",
+};
+const DOT: Record<Stage, string> = {
+  review: "bg-stage-review",
+  ready: "bg-stage-ready",
+  draft: "bg-stage-draft",
+  final: "bg-stage-final",
+};
+
+// A card on the board (a video, or a job standing in for one): the kit's card look, smaller, the stage's colour on top.
+function BoardCard({ edge, children }: { edge: string; children: ReactNode }) {
+  return <article className={cn("flex min-w-0 flex-col gap-3 rounded-md border border-t-4 border-border bg-card p-4 shadow-card", edge)}>{children}</article>;
+}
+
+// "Đang chờ tới lượt…" as the queue's own job lines say it.
+function Waiting() {
+  return <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-sm text-muted-foreground">Đang chờ tới lượt…</div>;
+}
+
+function VideoCard({
   video,
   setTitle,
   words,
@@ -94,9 +124,9 @@ function Card({
   const done = !video.job && queue ? doneWithReview(video, queue.jobs) : undefined;
   const step = capital(words.review ?? "");
   const reviewButton = (
-    <a className="btn btn-primary" href={reviewHash(video.id)}>
-      {step}
-    </a>
+    <Button asChild className="flex-auto">
+      <a href={reviewHash(video.id)}>{step}</a>
+    </Button>
   );
 
   const draft = async () => {
@@ -114,72 +144,83 @@ function Card({
   };
 
   let main = null;
-  if (video.job) main = job && isActive(job) ? <JobProgress job={job} /> : <div className="job-step">Đang chờ tới lượt…</div>;
+  if (video.job) main = <div className="w-full">{job && isActive(job) ? <JobProgress job={job} /> : <Waiting />}</div>;
   else if (video.stage === "review") main = video.review ? reviewButton : null;
   else if (done)
     main = (
-      <div className="vcard-pair">
-        <a className="btn btn-plain" href={videoHash(video.id)}>
-          Xem bản nháp
-        </a>
+      <>
+        <Button asChild variant="outline" className="flex-auto">
+          <a href={videoHash(video.id)}>Xem bản nháp</a>
+        </Button>
         {reviewButton}
-      </div>
+      </>
     );
   else if (video.stage === "ready")
     main = (
-      <Button kind="primary" busy={busy} onClick={draft}>
+      <Button className="flex-auto" busy={busy} onClick={draft}>
         Làm bản nháp
       </Button>
     );
   else if (video.stage === "draft")
     main = (
-      <a className="btn btn-primary" href={videoHash(video.id)}>
-        Xem bản nháp
-      </a>
+      <Button asChild className="flex-auto">
+        <a href={videoHash(video.id)}>Xem bản nháp</a>
+      </Button>
     );
   else if (video.stage === "final")
     main = (
-      <a className="btn btn-primary" href={videoHash(video.id)}>
-        Xem video
-      </a>
+      <Button asChild className="flex-auto">
+        <a href={videoHash(video.id)}>Xem video</a>
+      </Button>
     );
 
   return (
-    <article className={`vcard vcard-${video.stage}`}>
-      <a className="vcard-link" href={videoHash(video.id)}>
-        <span className="vcard-set">{setTitle}</span>
-        <span className="vcard-sub">{video.title}</span>
-        {showFormat ? <span className="tag vcard-format">{video.formatTitle}</span> : null}
+    <BoardCard edge={EDGE[video.stage]}>
+      <a className="group/title -m-1 flex flex-col gap-0.5 rounded-sm p-1 text-foreground no-underline outline-none focus-visible:ring-3 focus-visible:ring-ring/35" href={videoHash(video.id)}>
+        <span className="font-bold [overflow-wrap:anywhere] group-hover/title:text-accent-foreground group-hover/title:underline group-hover/title:underline-offset-3">
+          {setTitle}
+        </span>
+        <span className="text-sm text-muted-foreground">{video.title}</span>
+        {showFormat ? (
+          <Badge variant="secondary" className="mt-1 text-muted-foreground">
+            {video.formatTitle}
+          </Badge>
+        ) : null}
       </a>
       {video.stage === "review" && !video.job ? (
-        <div className="vcard-problems">
-          <ul>
+        <div className="text-sm">
+          <ul className="mb-1.5 list-disc pl-4.5 text-destructive">
             {video.problems.map((p, i) => (
               <li key={i}>{p}</li>
             ))}
           </ul>
-          {video.review ? null : <p>Nhờ chủ dự án sửa {words.short} này.</p>}
+          {video.review ? null : <p className="text-muted-foreground">Nhờ chủ dự án sửa {words.short} này.</p>}
         </div>
       ) : null}
       {toReview ? (
-        <p className="vcard-todo">
+        <p className="text-sm text-destructive">
           {done ? `Bản nháp xong; ${toReview}.` : `${toReview[0].toUpperCase()}${toReview.slice(1)}.`}
           {/* in the review column the main button already leads there */}
           {done || video.stage === "review" ? null : (
             <>
               {" "}
-              <a href={reviewHash(video.id)}>{step} →</a>
+              <a className={LINK} href={reviewHash(video.id)}>
+                {step} →
+              </a>
             </>
           )}
         </p>
       ) : null}
       {failed ? (
-        <p className="vcard-failed">
-          Lần làm trước {failed.state === "failed" ? "bị lỗi" : "bị ngắt"}. <a href="#/queue">Xem trong hàng đợi</a>
+        <p className="text-sm text-destructive">
+          Lần làm trước {failed.state === "failed" ? "bị lỗi" : "bị ngắt"}.{" "}
+          <a className={LINK} href="#/queue">
+            Xem trong hàng đợi
+          </a>
         </p>
       ) : null}
-      {main ? <div className="vcard-main">{main}</div> : null}
-    </article>
+      {main ? <div className="mt-auto flex flex-wrap gap-2">{main}</div> : null}
+    </BoardCard>
   );
 }
 
@@ -204,9 +245,14 @@ function QueueLine({ queue }: { queue?: Queue }) {
   };
   return (
     <>
-      <div className={`queue-line ${held ? "queue-line-held" : ""}`}>
+      <div
+        className={cn(
+          "flex min-h-13 flex-wrap items-center gap-x-5 gap-y-1.5 rounded-md border px-4.5 py-2",
+          held ? "border-[#f7cfb4] bg-accent" : "border-border bg-card",
+        )}
+      >
         {running ? (
-          <span>
+          <span className="min-w-0">
             Đang làm: <strong>{running.title}</strong>
           </span>
         ) : null}
@@ -215,15 +261,17 @@ function QueueLine({ queue }: { queue?: Queue }) {
             <strong>{waiting.length} việc đang chờ.</strong> Hàng đợi đang dừng từ lúc ứng dụng mở lại.
           </span>
         ) : waiting.length ? (
-          <span>{waiting.length} việc đang chờ</span>
+          <span className="text-muted-foreground">{waiting.length} việc đang chờ</span>
         ) : null}
-        <span className="queue-line-go">
+        <span className="ml-auto flex items-center gap-4">
           {held ? (
-            <Button kind="primary" busy={busy} onClick={resume}>
+            <Button busy={busy} onClick={resume}>
               Chạy tiếp
             </Button>
           ) : null}
-          <a href="#/queue">Mở hàng đợi →</a>
+          <a className={cn(LINK, "inline-flex min-h-9 items-center px-1 font-semibold no-underline hover:underline")} href="#/queue">
+            Mở hàng đợi →
+          </a>
         </span>
       </div>
       {problem ? <Problem {...problem} /> : null}
@@ -242,20 +290,20 @@ function Coming({ jobs, ended, all, formats }: { jobs: Job[]; ended: Job[]; all:
   return (
     <>
       {jobs.length ? (
-        <div className="coming">
+        <div className="grid grid-cols-2 gap-3.5">
           {jobs.map((j) => (
-            <article key={j.id} className="vcard coming-card">
-              <span className="vcard-set">{j.title}</span>
-              <span className="vcard-sub">Video sẽ hiện trên bảng {when} và chọn được bộ chữ.</span>
-              <div className="vcard-main">
+            <BoardCard key={j.id} edge={EDGE.draft}>
+              <span className="font-bold [overflow-wrap:anywhere]">{j.title}</span>
+              <span className="text-sm text-muted-foreground">Video sẽ hiện trên bảng {when} và chọn được bộ chữ.</span>
+              <div className="mt-auto">
                 <JobProgress job={j} />
               </div>
-            </article>
+            </BoardCard>
           ))}
         </div>
       ) : null}
       {ended.length ? (
-        <ul className="jobs coming-ended">
+        <ul className="flex flex-col gap-3.5">
           {ended.map((j) => (
             <JobCard key={j.id} job={j} explaining={all.find((a) => a.kind === "explain" && a.about === j.id && isActive(a))} />
           ))}
@@ -276,9 +324,9 @@ export function Board() {
   const several = (formats.data?.length ?? 0) > 1;
 
   const add = (
-    <a className="btn btn-primary" href="#/new">
-      Làm video mới
-    </a>
+    <Button asChild>
+      <a href="#/new">Làm video mới</a>
+    </Button>
   );
   // the cards wait for the formats: their words come from them
   const all = formats.data ? videos.data : undefined;
@@ -287,71 +335,80 @@ export function Board() {
   const endedHere = queue ? endedComing(queue.jobs) : [];
   return (
     <Page title="Video" actions={all?.length ? add : undefined}>
-      {videos.error ? <Problem {...asProblem(videos.error)} /> : null}
-      {formats.error ? <Problem {...asProblem(formats.error)} /> : null}
-      {problem ? <Problem {...problem} /> : null}
-      <QueueLine queue={queue} />
-      {formats.data ? <Coming jobs={coming} ended={endedHere} all={queue?.jobs ?? []} formats={formats.data} /> : null}
-      {several && all?.length ? (
-        <div className="segmented format-pick" role="group" aria-label="Dạng video">
-          {[{ id: "", title: "Tất cả" }, ...(formats.data ?? [])].map((f) => (
-            <button key={f.id} type="button" aria-pressed={only === f.id} onClick={() => setOnly(f.id)}>
-              {f.title}
-            </button>
-          ))}
-        </div>
-      ) : null}
-      {all && !all.length && !coming.length && !endedHere.length ? (
-        <div className="card empty empty-big">
-          <div className="empty-mark" aria-hidden>
-            ♪
-          </div>
-          <p className="empty-title">Chưa có video nào trên máy này.</p>
-          <p className="hint">Chọn một {orList((formats.data ?? []).map((f) => f.words.script))} và một vài bộ chữ, ứng dụng sẽ làm bản nháp để bạn xem trước.</p>
-          {add}
-        </div>
-      ) : null}
-      {list?.length ? (
-        <div className="board">
-          <div className="board-head">
-            {COLUMNS.map((c) => (
-              <div key={c.stage} className={`board-col-title stage-${c.stage}`}>
-                {c.title}
-                <span className="board-count">{list.filter((v) => v.stage === c.stage).length}</span>
-              </div>
+      <div data-ui className="flex flex-col gap-5">
+        {videos.error ? <Problem {...asProblem(videos.error)} /> : null}
+        {formats.error ? <Problem {...asProblem(formats.error)} /> : null}
+        {problem ? <Problem {...problem} /> : null}
+        <QueueLine queue={queue} />
+        {formats.data ? <Coming jobs={coming} ended={endedHere} all={queue?.jobs ?? []} formats={formats.data} /> : null}
+        {several && all?.length ? (
+          <div className="inline-flex w-fit gap-1 rounded-lg bg-muted p-1" role="group" aria-label="Dạng video">
+            {[{ id: "", title: "Tất cả" }, ...(formats.data ?? [])].map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={only === f.id}
+                onClick={() => setOnly(f.id)}
+                className="min-h-10 cursor-pointer rounded-md px-4.5 font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/35 aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-[0_1px_3px_rgba(42,40,51,0.12)]"
+              >
+                {f.title}
+              </button>
             ))}
           </div>
-          {rows(list).map((r) => (
-            <section key={r.key} className="board-row">
-              <h2 className="board-row-title">
-                {r.title}
-                <span className="board-row-sub">
-                  {r.videos.length} video
-                </span>
-              </h2>
-              <div className="board-cells">
-                {COLUMNS.map((c) => (
-                  <div key={c.stage} className="board-cell">
-                    {r.videos
-                      .filter((v) => v.stage === c.stage)
-                      .map((v) => (
-                        <Card
-                          key={v.id}
-                          video={v}
-                          setTitle={title(v.format, v.set)}
-                          words={wordsOf(formats.data, v.format)}
-                          showFormat={several}
-                          queue={queue}
-                          onProblem={setProblem}
-                        />
-                      ))}
-                  </div>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-      ) : null}
+        ) : null}
+        {/* while the videos and their formats load: where the board will be */}
+        {!all && !videos.error && !formats.error ? <Skeleton className="h-60 w-full" aria-hidden /> : null}
+        {all && !all.length && !coming.length && !endedHere.length ? (
+          <Card className="py-0">
+            <EmptyState big mark="♪" title="Chưa có video nào trên máy này." action={add}>
+              <p>Chọn một {orList((formats.data ?? []).map((f) => f.words.script))} và một vài bộ chữ, ứng dụng sẽ làm bản nháp để bạn xem trước.</p>
+            </EmptyState>
+          </Card>
+        ) : null}
+        {list?.length ? (
+          <div>
+            {/* the columns' names stay in view under the top bar */}
+            <div className="sticky top-[59px] z-5 grid grid-cols-4 gap-3.5 border-b border-border bg-background py-2.5">
+              {COLUMNS.map((c) => (
+                <div key={c.stage} className="flex items-center gap-2 text-[15px] font-bold text-muted-foreground">
+                  <span className={cn("size-2.5 flex-none rounded-full", DOT[c.stage])} aria-hidden />
+                  {c.title}
+                  <Badge variant="secondary" className="min-w-6 px-1.75 text-muted-foreground tabular-nums">
+                    {list.filter((v) => v.stage === c.stage).length}
+                  </Badge>
+                </div>
+              ))}
+            </div>
+            {rows(list).map((r) => (
+              <section key={r.key} className="border-b border-border pt-4.5 pb-5.5">
+                <h2 className="mb-3 flex items-baseline gap-2.5 text-xl font-bold">
+                  {r.title}
+                  <span className="text-[15px] font-medium text-muted-foreground">{r.videos.length} video</span>
+                </h2>
+                <div className="grid grid-cols-4 gap-3.5">
+                  {COLUMNS.map((c) => (
+                    <div key={c.stage} className="flex min-h-6 min-w-0 flex-col gap-3 rounded-md empty:border empty:border-dashed empty:border-border">
+                      {r.videos
+                        .filter((v) => v.stage === c.stage)
+                        .map((v) => (
+                          <VideoCard
+                            key={v.id}
+                            video={v}
+                            setTitle={title(v.format, v.set)}
+                            words={wordsOf(formats.data, v.format)}
+                            showFormat={several}
+                            queue={queue}
+                            onProblem={setProblem}
+                          />
+                        ))}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        ) : null}
+      </div>
     </Page>
   );
 }
