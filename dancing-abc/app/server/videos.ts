@@ -26,6 +26,7 @@ import {
 import { route, UserError } from "./http.ts";
 import { addJob, linkVideos, listJobs, onJobEnd, type Job } from "./jobs.ts";
 import { readJson, writeJson } from "./store.ts";
+import { removedAt } from "./words.ts";
 
 export type Video = {
   // `${format}/${script}/${set}`
@@ -185,7 +186,8 @@ function view(v: Video, infos: SetInfo[]): VideoView {
   if (cli && read && "script" in read) {
     if (cli.review) review = { pending: cli.review.pending(read.script), problems: cli.review.problems(read.script).length };
     scriptAt = fs.statSync(scriptFile(cli, v.script), { throwIfNoEntry: false })?.mtimeMs ?? 0;
-    for (const f of cli.assets?.(read.script) ?? []) assetsAt = Math.max(assetsAt, fs.statSync(path.join(root, f), { throwIfNoEntry: false })?.mtimeMs ?? 0);
+    // a picture that is gone counts from when the app took it away
+    for (const f of cli.assets?.(read.script) ?? []) assetsAt = Math.max(assetsAt, fs.statSync(path.join(root, f), { throwIfNoEntry: false })?.mtimeMs ?? removedAt(f));
   }
   const files = local(v);
   const stale: VideoView["stale"] = {};

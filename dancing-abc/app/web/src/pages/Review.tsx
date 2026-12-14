@@ -14,6 +14,7 @@ import { askToNotify } from "../notify";
 import { Preview } from "../Preview";
 import type { PreviewHandle } from "../Preview";
 import { Button, Confirm, Page, Problem } from "../ui";
+import { useWordPictures } from "../WordPictures";
 
 type Shown = { what: string; next: string; detail?: string };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- formats differ in their script types
@@ -52,6 +53,8 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
   const preview = useRef<PreviewHandle>(null);
   const checks = useRef(0);
   const guard = useLeaveGuard(dirty);
+  // the word pictures change apart from the script: at once, with no Lưu
+  const art = useWordPictures();
 
   useEffect(() => {
     loadReviews().then(
@@ -267,6 +270,7 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
               script={script}
               onChange={change}
               marked={marked}
+              pictures={art.pictures}
               problems={current.problems}
               sec={sec}
               seek={seek}
@@ -276,7 +280,7 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
           </fieldset>
         </div>
         <aside className="review-side">
-          <Preview ref={preview} format={video.format} script={lastValid} set={video.set} options={video.options} onTime={onTime} />
+          <Preview ref={preview} format={video.format} script={lastValid} set={video.set} options={video.options} stamp={art.stamp} onTime={onTime} />
           {behind ? <p className="hint" style={{ margin: 0 }}>Khung xem thử đang hiện bản trước khi có chỗ sai.</p> : null}
           <Assists
             assists={assists}

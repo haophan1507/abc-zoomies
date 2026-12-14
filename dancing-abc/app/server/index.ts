@@ -145,7 +145,7 @@ const token = crypto.randomBytes(32).toString("hex");
 route("GET", "/api/session", () => ({ json: { token } }));
 
 // Feature modules register their own routes on import. Each is loaded only once it exists.
-for (const name of ["jobs", "claude", "videos", "catalog", "media", "system", "scripts"]) {
+for (const name of ["jobs", "claude", "words", "videos", "catalog", "media", "system", "scripts"]) {
   const file = path.join(here, `${name}.ts`);
   if (fs.existsSync(file)) await import(pathToFileURL(file).href);
 }
@@ -169,7 +169,9 @@ route("GET", "/*", (req) => {
   const file = fileIn(dist, req.path);
   if (file) return { file };
   const shared = req.path.startsWith("/media/") ? null : fileIn(publicDir, req.path);
-  if (shared) return { file: shared, headers: { "cache-control": "no-cache" } };
+  // a word picture someone opens on its own runs nothing, whatever it holds
+  const guard: Record<string, string> = req.path.startsWith("/words/") ? { "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'" } : {};
+  if (shared) return { file: shared, headers: { "cache-control": "no-cache", ...guard } };
   return { file: index, headers: { "cache-control": "no-cache" } };
 });
 

@@ -96,8 +96,9 @@ export type FormatCli<Script = unknown> = {
   /** what the review page can ask Claude to do with the script being edited */
   assists?: FormatAssist<Script>[];
   /**
-   * the files besides the script that a video of it shows (paths from the project root, existing ones only): a video file
-   * older than one of them is marked as made before it changed
+   * the files besides the script that a video of it shows (paths from the project root): a video file older than one of
+   * them is marked as made before it changed. A path that does not exist counts from when the app removed that file
+   * (a word picture taken away), or not at all.
    */
   assets?: (script: Script) => string[];
   /** the text of a script file, as the app writes it after an edit (default: JSON.stringify(script, null, 2) + "\n") */

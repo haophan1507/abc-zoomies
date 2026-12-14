@@ -6,6 +6,7 @@ import type { ReviewProblem } from "../../cliTypes";
 import type { ReviewProps } from "../../types";
 import type { SongLine, SongMap } from "../types";
 import { confirm, insertAfter, lineEnd, remove, setKind, setLetter, setStart, setText, setWord } from "./edit";
+import { MissingPictures, pictureWord, WordSlot } from "./WordPicture";
 import "./review.css";
 
 const LETTERS = Array.from({ length: 26 }, (_, k) => String.fromCharCode(65 + k));
@@ -78,7 +79,7 @@ const TimeField: React.FC<{ value: number; onSet: (sec: number) => void }> = ({ 
   );
 };
 
-export const SongReview: React.FC<ReviewProps<SongMap>> = ({ script, onChange, problems, sec, seek, play, focus, marked }) => {
+export const SongReview: React.FC<ReviewProps<SongMap>> = ({ script, onChange, problems, sec, seek, play, focus, marked, pictures }) => {
   const lines = script.lines;
   const [only, setOnly] = useState(false);
   const [deleting, setDeleting] = useState<number | null>(null);
@@ -145,6 +146,7 @@ export const SongReview: React.FC<ReviewProps<SongMap>> = ({ script, onChange, p
   };
 
   const row = (l: SongLine, i: number) => {
+    const word = pictures ? pictureWord(l) : null;
     const mine: ReviewProblem[] = problems.filter((p) => p.line === i);
     const classes = ["sr-row", isGuess(l) ? "sr-guess" : "", i === active ? "sr-active" : "", mine.length ? "sr-bad" : "", flash === i ? "sr-flash" : ""];
     return (
@@ -216,6 +218,7 @@ export const SongReview: React.FC<ReviewProps<SongMap>> = ({ script, onChange, p
             </label>
           </div>
         )}
+        {word && pictures ? <WordSlot word={word} pictures={pictures} /> : null}
 
         <div className="sr-actions">
           <button type="button" className="sr-btn" onClick={() => play(l.start, lineEnd(script, i))}>
@@ -259,6 +262,7 @@ export const SongReview: React.FC<ReviewProps<SongMap>> = ({ script, onChange, p
 
   return (
     <div className="sr">
+      {pictures ? <MissingPictures lines={lines} pictures={pictures} /> : null}
       <div className="sr-top" ref={top}>
         <div className="sr-filter" role="group" aria-label="Lọc câu">
           <button type="button" className={`sr-btn ${only ? "" : "sr-on"}`} onClick={() => setOnly(false)}>

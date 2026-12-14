@@ -51,4 +51,31 @@ export type ReviewProps<Script> = {
    * came, and the tag to show on them. Edits after that move lines around: the screen follows the lines, not the numbers.
    */
   marked?: { lines: number[]; tag: string };
+  /** the pictures of words (public/words) for a screen that shows them; absent = the page has none to give */
+  pictures?: WordPictures;
+};
+
+/**
+ * the word pictures as the app's page has them, and what a review screen can do with them. They are not part of the
+ * script: a change is written at once (no Lưu) and shows in the preview at once. Words are picture names (wordKey).
+ */
+export type WordPictures = {
+  /** the address of the word's picture for a thumbnail; null = it has none */
+  src: (word: string) => string | null;
+  /** a picture the last change replaced or took away is kept: restore brings it back */
+  hasPrevious: (word: string) => boolean;
+  /** Claude and the word: waiting its turn, drawing it now, or its last drawing was refused ("failed"); null = none of these */
+  claude: (word: string) => "waiting" | "drawing" | "failed" | null;
+  /** a file action of the word's is under way */
+  busy: (word: string) => boolean;
+  /** several words being drawn: the one now, as k of n, and the way to stop (what is drawn stays); null = none */
+  batch: { word: string; k: number; n: number; stop: () => void } | null;
+  /** why Claude cannot draw on this machine now, with the way to fix it (the page's words and link); null = it can */
+  claudeOff: React.ReactNode | null;
+  /** what the last drawing job or file action could not do (word = the picture it was for); null = nothing */
+  problem: { what: string; next: string; word?: string } | null;
+  draw: (words: string[]) => void;
+  choose: (word: string, file: File) => void;
+  restore: (word: string) => void;
+  remove: (word: string) => void;
 };

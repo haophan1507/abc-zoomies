@@ -17,6 +17,8 @@ type Props = {
   set: string;
   options: Record<string, unknown>;
   onTime?: (sec: number) => void;
+  /** a new value draws the video again (the word pictures changed) */
+  stamp?: number;
   ref?: React.Ref<PreviewHandle>;
 };
 
@@ -54,13 +56,15 @@ const Live = React.lazy(async () => {
 
   // The Player catches a throw of its video itself and never recovers; caught here instead, it is told to the
   // preview, which swaps the Player for a plain box until the script changes.
-  const GuardedVideo: React.FC<VideoProps & { onBroken: (script: unknown) => void }> = ({ onBroken, ...props }) => (
+  // stamp only makes the props new, so the Player draws the frame again
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- stamp is left out of what the video gets
+  const GuardedVideo: React.FC<VideoProps & { onBroken: (script: unknown) => void; stamp?: number }> = ({ onBroken, stamp, ...props }) => (
     <Guard resetKey={props.script} fallback={null} onError={() => onBroken(props.script)}>
       <FormatVideo {...props} />
     </Guard>
   );
 
-  const LivePreview: React.FC<Props> = ({ format, script, set, options, onTime, ref }) => {
+  const LivePreview: React.FC<Props> = ({ format, script, set, options, onTime, stamp, ref }) => {
     const player = useRef<PlayerRef>(null);
     // the frame a play(from, to) pauses at; null while playing on freely
     const stopAt = useRef<number | null>(null);
@@ -71,7 +75,7 @@ const Live = React.lazy(async () => {
     const isBroken = broken !== null && broken.script === script;
 
     const f = formatById(format);
-    const inputProps = useMemo(() => ({ format, script, set, options: { ...f.defaultOptions, ...options }, debug: false, banner: false, onBroken: (s: unknown) => setBroken({ script: s }) }), [f, format, script, set, options]);
+    const inputProps = useMemo(() => ({ format, script, set, options: { ...f.defaultOptions, ...options }, debug: false, banner: false, stamp, onBroken: (s: unknown) => setBroken({ script: s }) }), [f, format, script, set, options, stamp]);
     // a script the format cannot time (mid-edit) still gets a player; FormatVideo shows what is wrong with it
     const durationInFrames = useMemo(() => {
       try {

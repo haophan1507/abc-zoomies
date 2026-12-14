@@ -21,21 +21,23 @@ export const songIdOf = (name: string) =>
 /** the choreography a song is staged by with a set: the one of their pairing, else "mix" */
 export const choreoFor = (song: string, set: string) => PAIRING_ROWS.find((p) => p.song === song && p.set === set)?.choreo ?? "mix";
 
-/** the pictures of the words a song sings (public/words), and the list of words that have one, which changes when one comes or goes */
+/**
+ * the pictures of the words a song sings (public/words). A sung word without one gives the path its .svg would have:
+ * it does not exist, and counts from when the app took that picture away, if it did (a video made before still shows it).
+ */
 const wordAssets = (map: SongMap): string[] => {
-  const list = `public/${WORD_INDEX}`;
   let index: Record<string, string>;
   try {
-    index = JSON.parse(fs.readFileSync(new URL(`../../../${list}`, import.meta.url), "utf8"));
+    index = JSON.parse(fs.readFileSync(new URL(`../../../public/${WORD_INDEX}`, import.meta.url), "utf8"));
   } catch {
     return [];
   }
   const files = new Set<string>();
   for (const l of map.lines) {
     const key = l.kind === "letter" && l.word ? wordKey(l.word) : null;
-    if (key && Object.hasOwn(index, key)) files.add(`public/${WORD_DIR}/${index[key].split("?")[0]}`);
+    if (key) files.add(`public/${WORD_DIR}/${Object.hasOwn(index, key) ? index[key].split("?")[0] : `${key}.svg`}`);
   }
-  return [list, ...files];
+  return [...files];
 };
 
 const badChoreo = (id: string | undefined) => (id !== undefined && !CHOREOS[id] ? [`không có bộ biên đạo "${id}". Đang có: ${Object.keys(CHOREOS).join(", ")}`] : []);
