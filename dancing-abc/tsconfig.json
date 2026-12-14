@@ -14,7 +14,11 @@
     "forceConsistentCasingInFileNames": true,
     "noUnusedLocals": true,
     "resolveJsonModule": true,
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@/ui": ["./src/ui/index.ts"],
+      "@/ui/*": ["./src/ui/*"]
+    }
   },
   "exclude": [
     "remotion.config.ts"

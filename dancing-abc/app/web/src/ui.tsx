@@ -1,7 +1,22 @@
-// The small pieces every page is built from.
+// The small pieces every page is built from: the kit's components (src/ui) under the names and props the pages
+// have always used.
 import { useEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  Button as KitButton,
+  Input,
+  Progress as KitProgress,
+} from "@/ui";
 import { asProblem } from "./api";
+
+export { Details, Problem } from "@/ui";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   kind?: "primary" | "plain" | "danger";
@@ -9,84 +24,40 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   busy?: boolean;
 };
 
-export function Button({ kind = "plain", busy = false, className, disabled, children, type = "button", ...rest }: ButtonProps) {
-  return (
-    <button {...rest} type={type} className={`btn btn-${kind} ${className ?? ""}`} disabled={disabled || busy} aria-busy={busy || undefined}>
-      {busy ? <span className="spinner" aria-hidden /> : null}
-      {children}
-    </button>
-  );
+const VARIANT = { primary: "default", plain: "outline", danger: "destructive-outline" } as const;
+
+export function Button({ kind = "plain", ...rest }: ButtonProps) {
+  return <KitButton variant={VARIANT[kind]} {...rest} />;
 }
 
 // pct is 0..1; without it the bar runs with no figure.
 export function Progress({ pct, label }: { pct?: number; label?: string }) {
   const known = typeof pct === "number" && Number.isFinite(pct);
-  const value = known ? Math.min(1, Math.max(0, pct)) : 0;
-  return (
-    <div
-      className={`progress ${known ? "" : "progress-indeterminate"}`}
-      role="progressbar"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={known ? Math.round(value * 100) : undefined}
-    >
-      <div className="progress-bar" style={known ? { width: `${value * 100}%` } : undefined} />
-    </div>
-  );
-}
-
-// "chi tiết": a log or error text, hidden until asked for.
-export function Details({ text }: { text: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div>
-      <button type="button" className="btn btn-link" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {open ? "ẩn chi tiết" : "chi tiết"}
-      </button>
-      {open ? <pre className="log">{text}</pre> : null}
-    </div>
-  );
-}
-
-// Every problem shown to the user: what happened, and what to do next.
-export function Problem({ what, next, detail, action }: { what: string; next: string; detail?: string; action?: ReactNode }) {
-  return (
-    <div className="problem" role="alert">
-      <span className="problem-icon" aria-hidden>
-        !
-      </span>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div className="problem-what">{what}</div>
-        <p className="problem-next">{next}</p>
-        {action || detail ? (
-          <div className="problem-tools">
-            {action}
-            {detail ? <Details text={detail} /> : null}
-          </div>
-        ) : null}
-      </div>
-    </div>
-  );
+  return <KitProgress value={known ? Math.min(1, Math.max(0, pct)) * 100 : null} aria-label={label} />;
 }
 
 // rename = the title can be changed in place: label = the box's name ("Tên bài"), save = sends the new one
 // (a refusal is shown under the box, in the server's words).
 export type Rename = { label: string; save: (name: string) => Promise<unknown> };
 
+// data-page and data-page-head: what theme.css still places by (the review page's head that stays in view).
 export function Page({ title, actions, rename, children }: { title: string; actions?: ReactNode; rename?: Rename; children: ReactNode }) {
   useEffect(() => {
     document.title = `${title} · Xưởng video ABC`;
   }, [title]);
   return (
-    <main className="page">
-      <div className="page-head">
-        {rename ? <TitleEdit title={title} rename={rename} /> : <h1>{title}</h1>}
-        {actions ? <div className="actions">{actions}</div> : null}
+    <main data-page className="mx-auto max-w-[1160px] px-8 pt-9 pb-20">
+      <div data-page-head className="mb-6 flex items-center gap-4">
+        {rename ? <TitleEdit title={title} rename={rename} /> : <PageTitle>{title}</PageTitle>}
+        {actions ? <div className="ml-auto flex gap-2.5">{actions}</div> : null}
       </div>
       {children}
     </main>
   );
+}
+
+function PageTitle({ children }: { children: string }) {
+  return <h1 className="m-0 text-[30px] leading-tight font-bold tracking-[-0.3px]">{children}</h1>;
 }
 
 // The title with "Đổi tên" beside it; Enter or Lưu sends the new name, Esc or Huỷ leaves it as it was.
@@ -123,25 +94,25 @@ function TitleEdit({ title, rename }: { title: string; rename: Rename }) {
   };
   if (text === null) {
     return (
-      <div className="title-edit">
-        <h1>{title}</h1>
-        <button ref={edit} type="button" className="btn btn-link title-rename" onClick={() => setText(title)}>
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+        <PageTitle>{title}</PageTitle>
+        <KitButton ref={edit} variant="link" size="inline" onClick={() => setText(title)}>
           Đổi tên
-        </button>
+        </KitButton>
       </div>
     );
   }
   return (
-    <div className="title-edit">
+    <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
       <form
-        className="title-form"
+        className="flex items-center gap-2"
         onSubmit={(e) => {
           e.preventDefault();
           void save();
         }}
       >
-        <input
-          className="text title-input"
+        <Input
+          className="h-auto min-h-11 py-2.5"
           aria-label={rename.label}
           value={text}
           maxLength={NAME_CHARS + 20}
@@ -166,7 +137,7 @@ function TitleEdit({ title, rename }: { title: string; rename: Rename }) {
         </Button>
       </form>
       {refused ? (
-        <p className="title-refused" role="alert">
+        <p className="m-0 basis-full text-[15px] text-destructive" role="alert">
           {refused}
         </p>
       ) : null}
@@ -174,7 +145,8 @@ function TitleEdit({ title, rename }: { title: string; rename: Rename }) {
   );
 }
 
-// Asks once more before something that cannot be undone. Shown while `open` is true.
+// Asks once more before something that cannot be undone. Shown while `open` is true; Esc or `no` = onNo. The focus
+// starts on `no` and goes back, after, to where it was before the question.
 export function Confirm({
   open,
   title,
@@ -192,25 +164,42 @@ export function Confirm({
   onYes: () => void;
   onNo: () => void;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) d.showModal();
-    if (!open && d.open) d.close();
-  }, [open]);
+  const back = useRef<HTMLElement | null>(null);
   return (
-    <dialog ref={ref} className="dialog" onCancel={onNo}>
-      <h2>{title}</h2>
-      {children}
-      <div className="dialog-actions">
-        <Button onClick={onNo} autoFocus>
-          {no}
-        </Button>
-        <Button kind="danger" className="btn-solid" onClick={onYes}>
-          {yes}
-        </Button>
-      </div>
-    </dialog>
+    <AlertDialog
+      open={open}
+      onOpenChange={(o) => {
+        if (!o) onNo();
+      }}
+    >
+      <AlertDialogContent
+        // as wide as its text (up to 480px), as the question always was
+        className="w-auto"
+        // without a text under the title there is nothing to describe the question by
+        {...(children ? {} : { "aria-describedby": undefined })}
+        onOpenAutoFocus={() => {
+          back.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        }}
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+          back.current?.focus();
+        }}
+      >
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          {children ? (
+            <AlertDialogDescription asChild>
+              <div className="flex flex-col items-start gap-3">{children}</div>
+            </AlertDialogDescription>
+          ) : null}
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{no}</AlertDialogCancel>
+          <KitButton variant="destructive" onClick={onYes}>
+            {yes}
+          </KitButton>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

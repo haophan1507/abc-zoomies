@@ -1,0 +1,18 @@
+/* The page's styles: Tailwind with the kit's theme (src/ui), beside the stylesheet of the pages not yet moved to the
+   kit (theme.css, and a format's review.css). The old one sits in its own layer, "legacy", after Tailwind's reset
+   and before its utilities: a page on theme.css looks as it did, and a utility class always wins over an old rule.
+   The reset (preflight) touches only the kit's elements until every page is moved (see src/ui/preflight.css). */
+@layer theme, base, legacy, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "../../../src/ui/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "tw-animate-css";
+@import "../../../src/ui/shadcn.css";
+@import "../../../src/ui/theme.css";
+@import "./theme.css" layer(legacy);
+
+/* where class names are read from: the page, the kit and the formats' review screens (not the video code) */
+@source "./";
+@source "../../../src/ui";
+@source "../../../src/formats/*/review";

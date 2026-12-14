@@ -1,5 +1,8 @@
 /* Light, calm, large: the people using this page make videos, not code. System fonts only, so the
-   page works with no network. One accent colour; green and red mean only "ok" and "problem". */
+   page works with no network. One accent colour; green and red mean only "ok" and "problem".
+   In the page's "legacy" layer (app/web/src/index.css) until every page is on the kit (src/ui). The kit names its
+   colours --primary, --accent, --muted…, so the orange here is --orange* and the grey text --muted-text; --radius
+   is the same 14px in both. */
 
 :root {
   --bg: #faf7f2;
@@ -7,10 +10,10 @@
   --sunken: #f3efe8;
   --line: #e7e1d7;
   --text: #2a2833;
-  --muted: #6c6877;
-  --accent: #e8590c;
-  --accent-strong: #c94a06;
-  --accent-soft: #fff0e6;
+  --muted-text: #6c6877;
+  --orange: #e8590c;
+  --orange-strong: #c94a06;
+  --orange-soft: #fff0e6;
   --ok: #2b8a3e;
   --ok-soft: #e9f7ec;
   --bad: #c92a2a;
@@ -54,7 +57,7 @@ h3 {
 }
 
 a {
-  color: var(--accent-strong);
+  color: var(--orange-strong);
 }
 
 :focus-visible {
@@ -62,156 +65,8 @@ a {
   box-shadow: var(--focus);
 }
 
-/* ---------- top bar ---------- */
-
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: rgba(250, 247, 242, 0.92);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--line);
-}
-
-.topbar-inner {
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 10px 32px;
-  display: flex;
-  align-items: center;
-  gap: 28px;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 700;
-  font-size: 19px;
-  color: var(--text);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.brand-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  background: var(--accent);
-  color: #fff;
-  font-size: 15px;
-  letter-spacing: 0.5px;
-}
-
-.nav {
-  display: flex;
-  gap: 6px;
-  margin-left: auto;
-}
-
-.nav a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: 999px;
-  color: var(--muted);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.nav a:hover {
-  color: var(--text);
-  background: var(--sunken);
-}
-
-.nav a[aria-current="page"] {
-  color: var(--accent-strong);
-  background: var(--accent-soft);
-}
-
-.count {
-  min-width: 26px;
-  height: 26px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: #fff;
-  font-size: 14px;
-  line-height: 26px;
-  text-align: center;
-}
-
-/* ---------- "the app has stopped" band ---------- */
-
-.offline {
-  background: var(--bad);
-  color: #fff;
-  text-align: center;
-  padding: 12px 24px;
-  font-weight: 600;
-}
-
-/* ---------- page ---------- */
-
-.page {
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 36px 32px 80px;
-}
-
-.page-head {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.page-head h1 {
-  font-size: 30px;
-  letter-spacing: -0.3px;
-}
-
-/* a title that can be renamed in place (ui.tsx TitleEdit) */
-.title-edit {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-  min-width: 0;
-}
-
-.title-rename {
-  font-size: 15px;
-}
-
-.title-form {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.title-input {
-  font-size: 22px;
-  font-weight: 700;
-  width: min(32em, 60vw);
-}
-
-.title-refused {
-  flex-basis: 100%;
-  margin: 0;
-  color: var(--bad);
-  font-size: 15px;
-}
-
-.page-head .actions {
-  margin-left: auto;
-  display: flex;
-  gap: 10px;
-}
+/* (the top bar, the "app has stopped" band, the page's frame and title, the buttons' other kinds, the progress
+   bar, the problem box of ui.tsx and the confirm dialog are the kit's now: src/ui and app/web/src/ui.tsx) */
 
 .card {
   background: var(--surface);
@@ -241,7 +96,7 @@ a {
 }
 
 .hint {
-  color: var(--muted);
+  color: var(--muted-text);
   margin: 0 0 18px;
 }
 
@@ -263,7 +118,7 @@ a {
 .placeholder {
   text-align: center;
   padding: 72px 28px;
-  color: var(--muted);
+  color: var(--muted-text);
   font-size: 19px;
 }
 
@@ -306,94 +161,17 @@ a {
 }
 
 .btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--orange);
+  border-color: var(--orange);
   color: #fff;
 }
 
 .btn-primary:hover {
-  background: var(--accent-strong);
-  border-color: var(--accent-strong);
+  background: var(--orange-strong);
+  border-color: var(--orange-strong);
 }
 
-.btn-danger {
-  color: var(--bad);
-  border-color: #f0c4c4;
-}
-
-.btn-danger:hover {
-  background: var(--bad-soft);
-}
-
-.btn-danger.btn-solid {
-  background: var(--bad);
-  border-color: var(--bad);
-  color: #fff;
-}
-
-.btn-link {
-  min-height: 32px;
-  padding: 0 4px;
-  border: none;
-  background: none;
-  color: var(--muted);
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.btn-link:hover {
-  background: none;
-  color: var(--text);
-}
-
-.spinner {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* ---------- progress ---------- */
-
-.progress {
-  position: relative;
-  height: 12px;
-  border-radius: 999px;
-  background: var(--sunken);
-  overflow: hidden;
-}
-
-.progress-bar {
-  height: 100%;
-  border-radius: inherit;
-  background: var(--accent);
-  transition: width 0.4s ease;
-}
-
-.progress-indeterminate .progress-bar {
-  width: 35%;
-  animation: slide 1.3s ease-in-out infinite;
-}
-
-@keyframes slide {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(300%);
-  }
-}
-
-/* ---------- problem box ---------- */
+/* ---------- problem box (the video page's own; ui.tsx's Problem is the kit's) ---------- */
 
 .problem {
   display: flex;
@@ -422,53 +200,6 @@ a {
 
 .problem-next {
   margin: 2px 0 0;
-}
-
-.problem-tools {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 10px;
-}
-
-.log {
-  margin: 10px 0 0;
-  max-height: 320px;
-  overflow: auto;
-  padding: 12px 14px;
-  border-radius: 8px;
-  background: #2a2833;
-  color: #f1eee8;
-  font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-/* ---------- confirm dialog ---------- */
-
-.dialog {
-  border: none;
-  border-radius: var(--radius);
-  padding: 28px;
-  max-width: 480px;
-  box-shadow: 0 20px 60px rgba(42, 40, 51, 0.25);
-  color: var(--text);
-}
-
-.dialog::backdrop {
-  background: rgba(42, 40, 51, 0.35);
-}
-
-.dialog h2 {
-  font-size: 21px;
-  margin-bottom: 8px;
-}
-
-.dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 24px;
 }
 
 /* ---------- settings: checks ---------- */
@@ -514,7 +245,7 @@ a {
 
 .mark-wait {
   background: var(--sunken);
-  color: var(--muted);
+  color: var(--muted-text);
 }
 
 .check-name {
@@ -522,7 +253,7 @@ a {
 }
 
 .check-found {
-  color: var(--muted);
+  color: var(--muted-text);
   font-size: 15px;
 }
 
@@ -563,8 +294,8 @@ a {
 }
 
 .choice[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--orange);
+  background: var(--orange-soft);
 }
 
 .choice-name {
@@ -572,7 +303,7 @@ a {
 }
 
 .choice-sub {
-  color: var(--muted);
+  color: var(--muted-text);
   font-size: 15px;
 }
 
@@ -616,13 +347,13 @@ a {
 }
 
 .figure-label {
-  color: var(--muted);
+  color: var(--muted-text);
   font-size: 15px;
 }
 
 .note {
   margin-top: 14px;
-  color: var(--muted);
+  color: var(--muted-text);
   font-size: 15px;
 }
 
@@ -635,7 +366,7 @@ a {
 
 .page-sub {
   margin: -16px 0 24px;
-  color: var(--muted);
+  color: var(--muted-text);
   font-size: 19px;
 }
 
@@ -653,7 +384,7 @@ a {
   border: none;
   border-radius: 9px;
   background: none;
-  color: var(--muted);
+  color: var(--muted-text);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -673,7 +404,7 @@ a {
 }
 
 .later-note {
-  color: var(--muted);
+  color: var(--muted-text);
   font-size: 14px;
   font-style: italic;
 }
@@ -708,8 +439,8 @@ a {
   height: 64px;
   margin-bottom: 14px;
   border-radius: 20px;
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--orange-soft);
+  color: var(--orange);
   font-size: 32px;
 }
 
@@ -736,7 +467,7 @@ a {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
-  color: var(--muted);
+  color: var(--muted-text);
   font-size: 15px;
 }
 
@@ -757,12 +488,12 @@ a {
   font-size: 14px;
   font-weight: 700;
   background: var(--sunken);
-  color: var(--muted);
+  color: var(--muted-text);
 }
 
 .badge-running {
-  background: var(--accent-soft);
-  color: var(--accent-strong);
+  background: var(--orange-soft);
+  color: var(--orange-strong);
 }
 
 .badge-done {
@@ -825,7 +556,7 @@ a {
 }
 
 .job-when {
-  color: var(--muted);
+  color: var(--muted-text);
   font-size: 15px;
 }
 
@@ -854,11 +585,11 @@ a {
   text-align: right;
 }
 
-.job-details .log {
+.job-details [data-slot="details-text"] {
   text-align: left;
 }
 
-.job-tools:has(.log) .job-details {
+.job-tools:has([data-slot="details-text"]) .job-details {
   flex-basis: 100%;
   margin-left: 0;
   text-align: left;
@@ -881,7 +612,7 @@ a {
 .explain-note {
   flex: 1;
   min-width: 240px;
-  color: var(--muted);
+  color: var(--muted-text);
   font-size: 14px;
 }
 
@@ -889,7 +620,7 @@ a {
   padding: 12px 16px;
   border-radius: var(--radius-small);
   background: var(--sunken);
-  border-left: 4px solid var(--accent);
+  border-left: 4px solid var(--orange);
 }
 
 .claude-said-head {
@@ -897,15 +628,15 @@ a {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 10px;
-  color: var(--muted);
+  color: var(--muted-text);
   font-size: 14px;
 }
 
 .claude-label {
   padding: 1px 9px;
   border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent-strong);
+  background: var(--orange-soft);
+  color: var(--orange-strong);
   font-size: 13px;
   font-weight: 700;
 }
@@ -933,7 +664,7 @@ a {
   margin-bottom: 14px;
   padding: 16px 20px;
   border-radius: var(--radius-small);
-  background: var(--accent-soft);
+  background: var(--orange-soft);
   border: 1px solid #f7cfb4;
 }
 
@@ -942,7 +673,7 @@ a {
   min-width: 260px;
 }
 
-.band .problem {
+.band [data-slot="problem"] {
   flex-basis: 100%;
 }
 
@@ -962,7 +693,7 @@ a {
 }
 
 .queue-line-held {
-  background: var(--accent-soft);
+  background: var(--orange-soft);
   border-color: #f7cfb4;
 }
 
@@ -975,7 +706,7 @@ a {
 }
 
 .queue-line-go a {
-  color: var(--accent-strong);
+  color: var(--orange-strong);
   text-decoration: none;
 }
 
@@ -1005,7 +736,7 @@ a {
   gap: 8px;
   font-weight: 700;
   font-size: 15px;
-  color: var(--muted);
+  color: var(--muted-text);
 }
 
 .board-col-title::before {
@@ -1025,7 +756,7 @@ a {
 }
 
 .stage-draft::before {
-  background: var(--accent);
+  background: var(--orange);
 }
 
 .stage-final::before {
@@ -1056,7 +787,7 @@ a {
 }
 
 .board-row-sub {
-  color: var(--muted);
+  color: var(--muted-text);
   font-size: 15px;
   font-weight: 500;
 }
@@ -1095,7 +826,7 @@ a {
 }
 
 .vcard-draft {
-  border-top-color: var(--accent);
+  border-top-color: var(--orange);
 }
 
 .vcard-final {
@@ -1111,7 +842,7 @@ a {
 }
 
 .vcard-link:hover .vcard-set {
-  color: var(--accent-strong);
+  color: var(--orange-strong);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -1123,7 +854,7 @@ a {
 }
 
 .vcard-sub {
-  color: var(--muted);
+  color: var(--muted-text);
   font-size: 14px;
 }
 
@@ -1131,7 +862,7 @@ a {
   align-self: flex-start;
   margin-top: 4px;
   background: var(--sunken);
-  color: var(--muted);
+  color: var(--muted-text);
 }
 
 .vcard-problems {
@@ -1147,7 +878,7 @@ a {
 .vcard-problems p,
 .vcard-failed {
   margin: 0;
-  color: var(--muted);
+  color: var(--muted-text);
 }
 
 .vcard-failed {
@@ -1155,7 +886,7 @@ a {
   color: var(--bad);
 }
 
-.vcard-main .btn {
+.vcard-main :is(.btn, [data-slot="button"]) {
   width: 100%;
 }
 
@@ -1165,7 +896,7 @@ a {
   gap: 8px;
 }
 
-.vcard-pair .btn {
+.vcard-pair :is(.btn, [data-slot="button"]) {
   flex: 1 1 auto;
   width: auto;
 }
@@ -1188,7 +919,7 @@ a {
 }
 
 .coming-card {
-  border-top-color: var(--accent);
+  border-top-color: var(--orange);
 }
 
 .coming-ended {
@@ -1245,7 +976,7 @@ a {
 
 .player-when {
   margin-left: auto;
-  color: var(--muted);
+  color: var(--muted-text);
   font-size: 15px;
 }
 
@@ -1274,7 +1005,7 @@ a {
   margin-top: 16px;
   padding: 12px 16px;
   border-radius: var(--radius-small);
-  background: var(--accent-soft);
+  background: var(--orange-soft);
 }
 
 .stale > span {
@@ -1319,7 +1050,7 @@ a {
   gap: 10px;
 }
 
-.side-actions > .btn {
+.side-actions > :is(.btn, [data-slot="button"]) {
   width: 100%;
 }
 
@@ -1329,7 +1060,7 @@ a {
   gap: 8px;
 }
 
-.side-file > .btn {
+.side-file > :is(.btn, [data-slot="button"]) {
   width: 100%;
 }
 
@@ -1343,7 +1074,7 @@ a {
 
 .side-why {
   margin: -4px 0 0;
-  color: var(--muted);
+  color: var(--muted-text);
   font-size: 14px;
 }
 
@@ -1359,7 +1090,7 @@ a {
   width: 18px;
   height: 18px;
   margin: 2px 0 0;
-  accent-color: var(--accent);
+  accent-color: var(--orange);
 }
 
 .problem-list {
@@ -1379,7 +1110,7 @@ a {
   column-gap: 10px;
   align-items: center;
   padding: 5px 0;
-  color: var(--muted);
+  color: var(--muted-text);
 }
 
 .stage-dot {
@@ -1406,7 +1137,7 @@ a {
 .stage-note {
   grid-column: 2;
   font-size: 14px;
-  color: var(--muted);
+  color: var(--muted-text);
 }
 
 a.stage-name {
@@ -1416,7 +1147,7 @@ a.stage-name {
 }
 
 a.stage-name:hover {
-  color: var(--accent-strong);
+  color: var(--orange-strong);
 }
 
 /* ---------- new video ---------- */
@@ -1441,7 +1172,7 @@ a.stage-name:hover {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--orange);
   color: #fff;
   font-weight: 700;
 }
@@ -1457,11 +1188,11 @@ a.stage-name:hover {
 
 .step-closed .step-n {
   background: var(--sunken);
-  color: var(--muted);
+  color: var(--muted-text);
 }
 
 .step-closed h2 {
-  color: var(--muted);
+  color: var(--muted-text);
 }
 
 .step-body {
@@ -1469,7 +1200,7 @@ a.stage-name:hover {
   padding-left: 48px;
 }
 
-.step-body > .problem {
+.step-body > [data-slot="problem"] {
   margin-top: 16px;
 }
 
@@ -1504,8 +1235,8 @@ a.stage-name:hover {
 }
 
 .drop-over {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--orange);
+  background: var(--orange-soft);
 }
 
 .drop-done {
@@ -1544,8 +1275,8 @@ a.stage-name:hover {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--orange-soft);
+  color: var(--orange);
   font-size: 22px;
 }
 
@@ -1565,7 +1296,7 @@ a.stage-name:hover {
 }
 
 .field-hint {
-  color: var(--muted);
+  color: var(--muted-text);
   font-size: 14px;
 }
 
@@ -1655,12 +1386,12 @@ a.stage-name:hover {
 }
 
 .listen:hover {
-  border-color: var(--accent);
+  border-color: var(--orange);
 }
 
 .listen[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--orange);
+  background: var(--orange-soft);
 }
 
 /* ---------- review page ---------- */
@@ -1683,8 +1414,8 @@ a.stage-name:hover {
   margin: 0 0 20px;
 }
 
-.review-status + .problem,
-.review-busy + .problem {
+.review-status + [data-slot="problem"],
+.review-busy + [data-slot="problem"] {
   margin-bottom: 20px;
 }
 
@@ -1771,7 +1502,7 @@ a.stage-name:hover {
 /* narrow review page (one column): the save buttons stay in view under the top bar, and the format's list scrolls
    in its own box, so following the preview never scrolls the page */
 @media (max-width: 1100px) {
-  .page:has(.review-layout) .page-head {
+  [data-page]:has(.review-layout) [data-page-head] {
     position: sticky;
     top: 65px;
     z-index: 5;
@@ -1780,7 +1511,7 @@ a.stage-name:hover {
     background: var(--bg);
   }
 
-  .page .review-screen {
+  [data-page] .review-screen {
     max-height: calc(100vh - 220px);
     overflow: auto;
   }

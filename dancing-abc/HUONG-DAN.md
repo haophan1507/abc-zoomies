@@ -34,6 +34,7 @@ src/
     cliTypes.ts cli.ts hợp đồng và danh sách các dạng (phần dòng lệnh)
     song/              dạng bài hát A→Z
   tools/               đo font, bảng xem thử
+  ui/                  các thành phần của trang (shadcn/ui), dùng chung cho app/web và màn hình soát của dạng
   Root.tsx             tự sinh danh sách video từ formats/registry
 scripts/
   render.mjs make.mjs  lệnh chung cho mọi dạng
@@ -48,6 +49,8 @@ render.settings.mjs    thông số render dùng chung cho Studio và lệnh rend
 ```
 
 Hai luật cần giữ: `kit/` và `sets/` không dùng gì của `formats/`; dạng này không dùng code của dạng kia.
+
+Giao diện của trang (cho người viết code): các thành phần nằm ở `src/ui/` (shadcn/ui trên Radix, kiểu bằng Tailwind CSS, màu và phông của ứng dụng ở `src/ui/theme.css`), import bằng `import { Button, Card, Problem } from "@/ui"` từ `app/web/src` lẫn `src/formats/<dạng>/review`; danh sách và cách dùng ở đầu `src/ui/index.ts`, trang mẫu bày mọi thành phần ở `#/ui` khi chạy `npm run app:dev` (không có trong bản build). `src/ui/` không import gì từ `app/` hay `src/formats/`, và video (`src/Root.tsx` cùng những gì nó dùng) không import `src/ui/` hay Tailwind; CSS của Tailwind chỉ vào từ `app/web/src/main.tsx` (`index.css`). Thêm một thành phần: `npx shadcn@4.24.1 add <tên>` ở `dancing-abc/` (theo `components.json`, file vào `src/ui/components/`), rồi chỉnh cho hợp màu và cỡ của ứng dụng, bỏ lớp `dark:`, chữ tiếng Việt, và xuất nó từ `src/ui/index.ts`. Khi còn trang dùng `app/web/src/theme.css`: CSS cũ nằm ở lớp `legacy`, lớp tiện ích của Tailwind luôn thắng nó; phần đặt lại kiểu của Tailwind (preflight) chỉ áp vào thành phần của bộ (`[data-slot]`) và phần có `data-ui`, nên một phần trang đã chuyển sang bộ mới đặt `data-ui` ở phần tử gốc của nó.
 
 ## Lệnh
 | Lệnh | Việc |

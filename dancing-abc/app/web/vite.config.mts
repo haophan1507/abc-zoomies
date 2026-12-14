@@ -1,6 +1,7 @@
 // The page's build (`npm run app:build`) and its dev server (`npm run app:dev`), which hands /api
 // and /media to the app's local server running beside it (`npm run app`).
 import path from "node:path";
+import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import type { ProxyOptions } from "vite";
@@ -35,7 +36,9 @@ const toServer: ProxyOptions = {
 };
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
+  // the kit (src/ui), for the page and the formats' review screens alike; the same alias is in tsconfig.json
+  resolve: { alias: { "@/ui": path.resolve(import.meta.dirname, "..", "..", "src", "ui") } },
   // The video's pictures, fonts and songs: served from the project's public/ by the dev server, and
   // by the app's server after a build (not copied into dist/, it is tens of MB).
   publicDir: "../../public",

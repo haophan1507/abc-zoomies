@@ -1,5 +1,6 @@
 // The page frame: top bar, the "app has stopped" band, and routing by location.hash.
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Toaster, TooltipProvider } from "@/ui";
 import { isActive, useQueue, videoHash } from "./data";
 import type { Job } from "./data";
 import { useConnected, useTopic } from "./live";
@@ -11,13 +12,17 @@ import { ReviewPage } from "./pages/Review";
 import { loadSystem, Settings } from "./pages/Settings";
 import { VideoPage } from "./pages/VideoPage";
 
+// The kit's sample page (#/ui), for whoever builds a page: only under `npm run app:dev`, not in the built page.
+const UiSample = import.meta.env.DEV ? lazy(() => import("./UiSample")) : null;
+
 type Route =
   | { name: "home" }
   | { name: "video"; id: string }
   | { name: "review"; id: string }
   | { name: "new"; format?: string; script?: string }
   | { name: "queue" }
-  | { name: "settings" };
+  | { name: "settings" }
+  | { name: "ui" };
 
 // Each part of the hash is encoded on its own: a video id has slashes in it.
 function parse(hash: string): Route {
@@ -35,6 +40,7 @@ function parse(hash: string): Route {
   if ((parts[0] === "video" || parts[0] === "review") && parts[1]) return { name: parts[0], id: parts[1] };
   if (parts[0] === "new") return { name: "new", format: parts[1], script: parts[2] };
   if (parts[0] === "queue" || parts[0] === "settings") return { name: parts[0] };
+  if (UiSample && parts[0] === "ui") return { name: "ui" };
   return { name: "home" };
 }
 
@@ -88,6 +94,10 @@ export function useLeaveGuard(dirty: boolean): { leaving: string | null; leave: 
   };
 }
 
+// The nav's links: the one for the page that is open is marked.
+const NAV_LINK =
+  "inline-flex min-h-11 items-center gap-2 rounded-full px-4.5 font-semibold text-muted-foreground no-underline hover:bg-muted hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:text-primary-strong";
+
 function TopBar({ route }: { route: Route }) {
   const connected = useConnected();
   const { data: queue } = useQueue();
@@ -95,33 +105,36 @@ function TopBar({ route }: { route: Route }) {
   const videos = route.name === "home" || route.name === "video" || route.name === "review" || route.name === "new";
   const current = (on: boolean) => (on ? ("page" as const) : undefined);
   return (
-    <header className="topbar">
-      <div className="topbar-inner">
-        <a className="brand" href="#/">
-          <span className="brand-mark" aria-hidden>
+    <header data-ui className="sticky top-0 z-10 border-b border-border bg-background/92 backdrop-blur-[8px]">
+      <div className="mx-auto flex max-w-[1160px] items-center gap-7 px-8 py-2.5">
+        <a className="flex items-center gap-2.5 text-[19px] font-bold whitespace-nowrap text-foreground no-underline" href="#/">
+          <span className="inline-grid size-[38px] place-items-center rounded-[11px] bg-primary text-[15px] tracking-[0.5px] text-primary-foreground" aria-hidden>
             ABC
           </span>
           Xưởng video ABC
         </a>
-        <nav className="nav">
-          <a href="#/" aria-current={current(videos)}>
+        <nav className="ml-auto flex gap-1.5">
+          <a className={NAV_LINK} href="#/" aria-current={current(videos)}>
             Video
           </a>
-          <a href="#/queue" aria-current={current(route.name === "queue")}>
+          <a className={NAV_LINK} href="#/queue" aria-current={current(route.name === "queue")}>
             Hàng đợi
             {active > 0 ? (
-              <span className="count" aria-label={`${active} việc đang chạy hoặc chờ`}>
+              <span
+                className="h-6.5 min-w-6.5 rounded-full bg-primary px-2 text-center text-[14px] leading-6.5 text-primary-foreground"
+                aria-label={`${active} việc đang chạy hoặc chờ`}
+              >
                 {active}
               </span>
             ) : null}
           </a>
-          <a href="#/settings" aria-current={current(route.name === "settings")}>
+          <a className={NAV_LINK} href="#/settings" aria-current={current(route.name === "settings")}>
             Cài đặt
           </a>
         </nav>
       </div>
       {connected ? null : (
-        <div className="offline" role="alert">
+        <div className="bg-destructive px-6 py-3 text-center font-semibold text-white" role="alert">
           Ứng dụng đã tắt. Bấm đúp lại file mở ứng dụng.
         </div>
       )}
@@ -159,6 +172,12 @@ function Body({ route }: { route: Route }) {
       return <Queue />;
     case "settings":
       return <Settings />;
+    case "ui":
+      return UiSample ? (
+        <Suspense fallback={null}>
+          <UiSample />
+        </Suspense>
+      ) : null;
   }
 }
 
@@ -179,9 +198,10 @@ export function App() {
   }, []);
 
   return (
-    <>
+    <TooltipProvider>
       <TopBar route={route} />
       <Body key={hash} route={route} />
-    </>
+      <Toaster />
+    </TooltipProvider>
   );
 }
