@@ -7,25 +7,12 @@ Dự án làm video chữ cái cho trẻ nhỏ. Mỗi video = một **dạng vid
 - **Bộ chữ** (set): 26 nhân vật chữ cái cùng nền của chúng. Hiện có 16 bộ.
 
 ## Ứng dụng web
-Làm video từ trình duyệt, không cần gõ lệnh. Mở bằng cách bấm đúp một file ở thư mục gốc kho mã (cạnh `dancing-abc/`):
-- macOS: `Mo-ung-dung.command`. Windows: `Mo-ung-dung.bat` (chưa chạy thử trên Windows).
-- File đó kiểm Node (cần bản 24 trở lên; thiếu thì báo "Cần cài Node 24" và dừng), tự chạy `npm install` khi chưa có `node_modules` hoặc `package-lock.json` đã đổi, rồi chạy `npm run app`: trang mở ở `http://127.0.0.1:4173` (cổng bận thì 4174, 4175…).
-- Cửa sổ terminal phải để mở; đóng nó (hoặc Ctrl+C) là tắt ứng dụng. Bấm đúp lần nữa khi ứng dụng đang chạy thì chỉ mở lại trang, không chạy thêm máy chủ thứ hai.
-- Cần ffmpeg như khi dùng lệnh; trang Cài đặt báo nếu thiếu và ghi cách cài.
+Làm video từ trình duyệt, không cần gõ lệnh. Cách cài, mở và dùng từng trang cho người không biết code: [`../HUONG-DAN-SU-DUNG.md`](../HUONG-DAN-SU-DUNG.md) (ở gốc kho mã, cạnh hai file bấm đúp). Danh sách chạy thử lần đầu trên Windows: [`app/NGHIEM-THU-WINDOWS.md`](app/NGHIEM-THU-WINDOWS.md).
 
-Bốn trang:
-- **Video**: bảng mọi video (một bài + một bộ chữ) theo chặng: "Cần xem lại", "Sẵn sàng làm nháp", "Có bản nháp", "Có bản đẹp". Mỗi thẻ có nút chính của chặng và thanh tiến độ khi đang làm. Bấm vào một video để xem, làm lại bản nháp, làm bản đẹp (1080p), thêm bộ chữ khác cho bài, hoặc xoá video trên máy.
-- **Làm video mới**: chọn bài mới (kéo thả file nhạc .mp3, .wav, .m4a, dán lời, đặt tên bài) hoặc bài đã có; chọn một hay nhiều bộ chữ, hoặc để ứng dụng chọn; bấm "Làm bản nháp". Tên bài trùng một bài đã có thì trang hỏi nhập lại từ đầu hay đặt tên khác.
-- **Hàng đợi**: các việc nhập bài và render, mỗi lúc chạy một việc; tiến độ, thời gian còn lại, huỷ, chạy lại, nhật ký ("chi tiết"). Tắt ứng dụng giữa lúc đang render thì việc đó thành "bị ngắt"; lần mở sau các việc còn chờ đứng yên cho tới khi bấm "chạy tiếp".
-- **Cài đặt**: kiểm Node, ffmpeg, Claude kèm cách sửa; số luồng render; dung lượng video và nút xoá bản nháp; phiên bản và nút cập nhật (`git pull` rồi `npm install`, chỉ khi không có thay đổi chưa lưu và không có việc đang chạy); nút mở Remotion Studio.
-
-**Soát lời.** Máy nghe bài không phải lúc nào cũng đúng: câu nào máy còn đoán thì thẻ trên bảng ghi "còn N câu cần xem", bài có chỗ sai (thiếu chữ, câu sai) thì ghi "bài có N chỗ sai".
-- Ở cột "Cần xem lại", nút chính của thẻ là **Soát lời**; ở các cột khác là dòng nhỏ "Soát lời →". Trang video cũng có nút "Soát lời" (trong "Làm tiếp") và chặng "Soát lời" (trong "Các chặng"), bấm vào là tới.
-- Trong trang soát: câu máy đoán tô đỏ; sửa câu thuộc chữ nào, từ gì, bắt đầu lúc nào; nghe đúng đoạn đó; video chạy thử ngay bên cạnh, không cần đợi render. Xong bấm "Lưu"; lỡ tay thì trả về bản máy nghe lúc nhập bài.
-- Lưu xong, bản nháp làm trước đó ghi "Bản nháp này làm trước khi lời được sửa." kèm nút làm lại: bấm để có bản nháp theo lời mới.
-- Bài không hát đủ 26 chữ thì chưa làm được bản đẹp; nếu vẫn muốn làm, đánh dấu "Cho làm bản đẹp dù bài không hát đủ 26 chữ" ở khối "Tuỳ chọn" của trang video.
-
-Đăng lên YouTube và nhờ Claude xem lỗi sẽ có ở bản sau (nút đã hiện nhưng tắt).
+Cho người sửa code:
+- `Mo-ung-dung.command` (macOS) và `Mo-ung-dung.bat` (Windows, lưu UTF-8 không BOM, CRLF) kiểm Node (cần bản 24 trở lên; thiếu thì báo "Cần cài Node 24" và dừng), tự chạy `npm install` khi chưa có `node_modules` hoặc `package-lock.json` đã đổi (mỗi lúc một cửa sổ cài, giữ khoá `app/data/install.lock`; khoá quá 15 phút coi là bỏ dở), rồi chạy `npm run app`: trang mở ở `http://127.0.0.1:4173` (cổng bận thì 4174, 4175…).
+- Bấm đúp lần nữa khi ứng dụng đang chạy thì chỉ mở lại trang, không chạy thêm máy chủ thứ hai.
+- Cập nhật trong trang Cài đặt = `git pull --ff-only` rồi `npm install`, chỉ khi không có thay đổi chưa lưu (file đã theo dõi) và không có việc đang chạy hoặc chờ.
 
 Dữ liệu riêng của máy nằm ở `dancing-abc/app/data/` (không vào git): cài đặt (số luồng, cổng), hàng đợi và lịch sử việc, file nhạc vừa kéo thả (`inbox/`), `server.lock` (máy chủ đang chạy). Xoá thư mục này thì mất hàng đợi và cài đặt, không mất video hay bài đã nhập.
 
