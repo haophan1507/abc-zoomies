@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { publish } from "./bus.ts";
+import { capital } from "../../src/formats/cliTypes.ts";
 import { formatOf, originalFile, scriptFile, scriptIds, titleOf, type Cli } from "./catalog.ts";
 import { route, UserError, type Res } from "./http.ts";
 import { preparingScript } from "./videos.ts";
@@ -40,16 +41,18 @@ function writeAtomic(file: string, text: string): void {
 }
 
 function scriptOf(cli: Cli, id: string): string {
-  if (!scriptIds(cli).includes(id)) throw new UserError(`Bài "${titleOf(id) || id}" không còn trong dự án.`, reload);
+  if (!scriptIds(cli).includes(id)) throw new UserError(`${capital(cli.words.short)} "${titleOf(id) || id}" không còn trong dự án.`, reload);
   return scriptFile(cli, id);
 }
 
 function notBusy(cli: Cli, id: string): void {
-  if (preparingScript(cli, id)) throw new UserError("Bài này đang được nhập lại.", "Đợi việc 'Thêm bài' của bài này xong rồi sửa tiếp.");
+  const { short } = cli.words;
+  if (preparingScript(cli, id)) throw new UserError(`${capital(short)} này đang được nhập lại.`, `Đợi việc 'Thêm ${short}' của ${short} này xong rồi sửa tiếp.`);
 }
 
 // The script with what the page shows about it; an unreadable file says so, and whether the machine's version can come back.
 function state(cli: Cli, id: string): Res {
+  const { short, machine } = cli.words;
   const file = scriptOf(cli, id);
   const hasOriginal = fs.existsSync(originalFile(cli, id));
   const read = readFile(cli, file);
@@ -58,8 +61,10 @@ function state(cli: Cli, id: string): Res {
       status: 400,
       json: {
         error: {
-          what: `Không đọc được bài "${titleOf(id)}": file của bài bị sửa hỏng.`,
-          next: hasOriginal ? "Bấm 'Trả về bản máy nghe' để lấy lại bài như lúc nhập." : "Nhờ Claude sửa file của bài, hoặc thêm lại bài từ file nhạc.",
+          what: `Không đọc được ${short} "${titleOf(id)}": file của ${short} bị sửa hỏng.`,
+          next: hasOriginal
+            ? `Bấm 'Trả về bản ${machine}' để lấy lại ${short} như lúc nhập.`
+            : `Nhờ Claude sửa file của ${short}${cli.prepare ? `, hoặc thêm lại ${short} từ ${cli.prepare.source.label}` : ""}.`,
         },
         unreadable: true,
         hasOriginal,
@@ -81,8 +86,8 @@ function state(cli: Cli, id: string): Res {
 type Issue = { code: string; path: PropertyKey[]; input?: unknown; origin?: string };
 
 // A schema issue in the page's words: which line (the index after the first key), and what kind of mistake.
-function issueText(issue: Issue): string {
-  const where = typeof issue.path[1] === "number" ? `câu thứ ${issue.path[1] + 1}` : "bài";
+function issueText(cli: Cli, issue: Issue): string {
+  const where = typeof issue.path[1] === "number" ? `${cli.words.line ?? "mục"} thứ ${issue.path[1] + 1}` : cli.words.short;
   const what =
     issue.code === "invalid_type" && issue.input === undefined
       ? "thiếu một mục cần có"
@@ -95,14 +100,14 @@ function issueText(issue: Issue): string {
           : issue.code === "invalid_format"
             ? "có một chữ không đúng dạng"
             : "có một chỗ sai";
-  return `${where[0].toUpperCase()}${where.slice(1)} ${what}.`;
+  return `${capital(where)} ${what}.`;
 }
 
 // Why the schema refuses a script, in the page's words; null = it reads it. Each issue with the line it is about.
 function refusal(cli: Cli, script: unknown): { text: string; issues: { text: string; line?: number }[] } | null {
   const checked = cli.schema.safeParse(script);
   if (checked.success) return null;
-  const issues = (checked.error.issues as Issue[]).map((i) => ({ text: issueText(i), line: typeof i.path[1] === "number" ? i.path[1] : undefined }));
+  const issues = (checked.error.issues as Issue[]).map((i) => ({ text: issueText(cli, i), line: typeof i.path[1] === "number" ? i.path[1] : undefined }));
   const texts = [...new Set(issues.map((i) => i.text))];
   return { text: `Chưa lưu được: ${texts.slice(0, 3).join(" ")}`, issues };
 }
@@ -126,7 +131,10 @@ route("PUT", "/api/scripts/:format/:id", async (req) => {
     return {
       status: 409,
       json: {
-        error: { what: "Bài này vừa được sửa ở chỗ khác sau khi trang mở nó.", next: "Tải lại bài để xem bản mới, hoặc lưu đè lên bản đó." },
+        error: {
+          what: `${capital(cli.words.short)} này vừa được sửa ở chỗ khác sau khi trang mở nó.`,
+          next: `Tải lại ${cli.words.short} để xem bản mới, hoặc lưu đè lên bản đó.`,
+        },
         changed: true,
       },
     };
@@ -160,9 +168,15 @@ route("POST", "/api/scripts/:format/:id/revert", (req) => {
   const file = scriptOf(cli, id);
   notBusy(cli, id);
   const original = originalFile(cli, id);
-  if (!fs.existsSync(original)) throw new UserError("Bài này chưa có bản máy nghe để trả về.", "Không cần làm gì: bài chưa được lưu lần nào trong trang này.");
+  const { short, machine } = cli.words;
+  if (!fs.existsSync(original)) {
+    throw new UserError(`${capital(short)} này chưa có bản ${machine} để trả về.`, `Không cần làm gì: ${short} chưa được lưu lần nào trong trang này.`);
+  }
   const text = fs.readFileSync(original, "utf8");
-  if (!parse(cli, text).ok) throw new UserError("Bản máy nghe của bài này không đọc được.", "Thêm lại bài từ file nhạc để máy nghe lại.");
+  if (!parse(cli, text).ok) {
+    const again = cli.prepare ? `Thêm lại ${short} từ ${cli.prepare.source.label} để ${machine} lại.` : `Nhờ Claude sửa file của ${short}.`;
+    throw new UserError(`Bản ${machine} của ${short} này không đọc được.`, again);
+  }
   writeAtomic(file, text);
   publish("videos", null);
   return state(cli, id);

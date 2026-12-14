@@ -1,6 +1,7 @@
 // What the pages read from the server: videos, jobs, formats, tracks and letter sets, the hooks
 // that keep them current, and the few ways of saying them in words.
 import { useEffect, useState } from "react";
+import type { FormatWords } from "../../../src/formats/cliTypes";
 import { api } from "./api";
 import { useLiveState } from "./live";
 
@@ -14,6 +15,8 @@ export type VideoView = {
   flags: Record<string, string | boolean>;
   createdAt: number;
   title: string;
+  // the format's name, for a project with several formats
+  formatTitle: string;
   local: { draft?: VideoFile; final?: VideoFile };
   stage: Stage;
   // a format with a review step: places the machine still guessed, and how many mistakes the script has
@@ -54,7 +57,22 @@ export type Queue = { jobs: Job[]; paused: Lane[] };
 // valued = takes a value; otherwise a switch, on or off. A valued option is shown only with its choices.
 export type FlagChoice = { value: string; label: string; hint?: string };
 export type FlagDef = { name: string; valued: boolean; help: string; label?: string; choices?: FlagChoice[] };
-export type Format = { id: string; flags: FlagDef[]; prepare: { usage: string } | null };
+export type { FormatWords };
+// Everything a page says about a format comes from here (src/formats/cliTypes.ts): its words, the file and text its
+// prepare step takes (none = only the scripts it has are offered), whether it has a review step.
+export type Format = {
+  id: string;
+  title: string;
+  words: FormatWords;
+  hasReview: boolean;
+  flags: FlagDef[];
+  prepare: {
+    usage: string;
+    source: { accept: string[]; label: string; hint?: string };
+    text: { flag: string; label: string; hint?: string; placeholder?: string } | null;
+    steps: string;
+  } | null;
+};
 export type ScriptChoice = { id: string; title: string };
 export type SetKind = "sprite" | "glyph" | "solid";
 export type SetChoice = { id: string; title: string; kind: SetKind; suggested: boolean; mismatches: string[] };
@@ -68,18 +86,15 @@ export const videoPath = (id: string) => `/api/videos/${encodeURIComponent(id)}`
 export const reviewHash = (id: string) => `#/review/${encodeURIComponent(id)}`;
 export const mediaUrl = (f: VideoFile) => `/media/${encodeURIComponent(f.file)}?v=${Math.round(f.at)}`;
 
-// The words for a format's review step and its script, all here: a later change takes them from the format.
-export const REVIEW_WORDS = {
-  step: "Soát lời",
-  pending: (n: number) => `còn ${n} câu cần xem`,
-  problems: (n: number) => `bài có ${n} chỗ sai`,
-  edited: "lời được sửa",
-};
+export { capital, orList } from "../../../src/formats/cliTypes";
+
+// "còn 3 câu cần xem": places of a script the machine still guessed, in its format's words
+export const pendingText = (w: FormatWords, n: number) => `còn ${n} ${w.line ?? "chỗ"} cần xem`;
 
 // "còn 3 câu cần xem, bài có 1 chỗ sai"; null when there is nothing left to review.
-export function reviewText(r?: VideoView["review"]): string | null {
+export function reviewText(w: FormatWords, r?: VideoView["review"]): string | null {
   if (!r) return null;
-  const parts = [r.pending > 0 ? REVIEW_WORDS.pending(r.pending) : null, r.problems > 0 ? REVIEW_WORDS.problems(r.problems) : null];
+  const parts = [r.pending > 0 ? pendingText(w, r.pending) : null, r.problems > 0 ? `${w.short} có ${r.problems} chỗ sai` : null];
   return parts.filter(Boolean).join(", ") || null;
 }
 
@@ -110,6 +125,22 @@ export function loadFormats(): Promise<Format[]> {
   formats.catch(() => (formats = null));
   return formats;
 }
+
+// The formats once they are read (data undefined until then).
+export function useFormats(): { data?: Format[]; error?: unknown } {
+  const [state, setState] = useState<{ data?: Format[]; error?: unknown }>({});
+  useEffect(() => {
+    loadFormats().then(
+      (data) => setState({ data }),
+      (error: unknown) => setState({ error }),
+    );
+  }, []);
+  return state;
+}
+
+// The words of a format no longer in the project (its videos stay on the board with a problem).
+const GONE: FormatWords = { script: "nội dung", short: "nội dung", newScript: "chuẩn bị nội dung", content: "nội dung", machine: "máy làm" };
+export const wordsOf = (formats: Format[] | undefined, id: string): FormatWords => formats?.find((f) => f.id === id)?.words ?? GONE;
 
 const sets = new Map<string, Promise<SetChoice[]>>();
 // Every set of a format; with a track, which one fits it and what does not.

@@ -196,6 +196,14 @@ Một dạng mới (ví dụ đố tìm chữ, id `quiz`) gồm một thư mục
    - `prepare` (không bắt buộc): bước tạo kịch bản từ thứ khác, để dùng được `npm run make`; `files` là những file nó sẽ đọc, lệnh `make` kiểm tra chúng có thật trước khi chạy.
 3. Thêm dạng vào `FORMATS` trong `src/formats/registry.ts` và vào `FORMAT_CLIS` trong `src/formats/cli.ts`.
 
+**Để dạng mới hiện trong ứng dụng** (`npm run app`): ứng dụng không viết sẵn chữ nào về một dạng, mọi chữ nó hiện về dạng đều lấy từ `cli.ts` của dạng đó.
+- `title`: tên dạng trên trang ("Bài hát A→Z"). Khi dự án có từ hai dạng, trang làm video mới cho chọn dạng theo tên này, mỗi thẻ trên bảng video ghi tên dạng và đầu bảng có bộ lọc theo dạng.
+- `words`: các từ trang dùng để nói về kịch bản của dạng, viết thường (trang tự viết hoa chữ đầu câu): `script` ("bài hát"), `short` ("bài", dùng trong câu: "Bài mới", "Tên bài", "Thêm bài: …"), `newScript` ("thêm bài hát", chặng đầu trên trang video), `content` ("lời": "lời được sửa", "hình khác lời ở"), `machine` ("máy nghe": "Trả về bản máy nghe"). Dạng có bước soát khai thêm `review` ("soát lời") và `line` ("câu": "còn 3 câu cần xem"). Ý nghĩa từng mục ghi ở `FormatWords` trong `src/formats/cliTypes.ts`.
+- `prepare.source`: file người dùng đưa vào (đuôi file nhận, tên gọi như "file nhạc", lời khuyên khi file quá lớn); máy chủ từ chối file có đuôi khác. `prepare.text` (không bắt buộc): ô dán chữ đi kèm, ghi thành file cho tuỳ chọn `flag` (bài hát: lời, vào `--lyrics`). `prepare.steps`: máy làm gì ở bước này ("nghe bài, dò nhịp"). Dạng không có `prepare` thì trang chỉ cho chọn kịch bản đã có trong `scriptsDir`.
+- `review` (không bắt buộc): `pending` và `problems` cho bảng video và trang soát. Màn hình soát (React) đăng ký trong `REVIEWS` ở `src/formats/review.ts`, không ở `registry.ts`, để gói render không kéo theo nó. Dạng không có `review` thì không có nút và chặng soát.
+- Nhãn tuỳ chọn trên trang video: `label` và `choices` của mỗi mục trong `flags`; công tắc (`valued: false`) hiện bằng dòng `help` của nó.
+- Thử: chạy `npm run app`, vào "Làm video mới", chọn dạng mới, chọn một kịch bản của nó và làm một bản nháp; xem thẻ trên bảng, trang video và "Xem thử". Rồi chạy `npm run lint`.
+
 **Đồ có sẵn trong `kit/` để dựng hình:**
 - `Show` bọc ngoài cùng: nhận bộ chữ, BPM, phách đầu, file tiếng, màu sân khấu và nơi chốn theo phách. Bên trong, `useBeat()` cho phách và giây hiện tại, `useSet()` cho bộ chữ.
 - `characters/Character` (`Actor`): vẽ một nhân vật chữ ở một tư thế, dùng được với cả ba kiểu nhân vật.

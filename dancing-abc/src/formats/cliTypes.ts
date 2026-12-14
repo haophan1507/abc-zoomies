@@ -18,9 +18,40 @@ export type FlagDef = { name: string; valued: boolean; help: string; label?: str
 /** something to fix in a script, in words for the app's review page; line = index in the script's list of lines (none = about the whole script) */
 export type ReviewProblem = { text: string; line?: number };
 
+/**
+ * How the app's pages and server speak of a format's scripts (src/formats/<id>/cli.ts): every word a page shows about one
+ * format comes from here, none is written in app/. Stored lower case, as said inside a sentence; capital() starts one.
+ * The pages put them into sentences of their own ("Thêm bộ chữ khác cho <short> này", "Trả về bản <machine>").
+ */
+export type FormatWords = {
+  /** a script, by its full name: "bài hát" (the first step of a new video, "<script> vẫn còn") */
+  script: string;
+  /** a script, as running text names it: "bài" ("<short> mới", "<short> đã có", "Tên <short>", "Thêm <short>: …" as a job) */
+  short: string;
+  /** the stage that made the script, first on the video page: "thêm bài hát" */
+  newScript: string;
+  /** the review step, on its buttons and stage (a format with `review`): "soát lời" */
+  review?: string;
+  /** what `review.pending` counts and `ReviewProblem.line` points at (a format with `review`): "câu" ("còn 3 <line> cần xem") */
+  line?: string;
+  /** what an edit of the script changes and the set's pictures must match: "lời" ("<content> được sửa", "hình khác <content> ở") */
+  content: string;
+  /** the machine making a script, subject and verb: "máy nghe" ("bản <machine>", "lúc <machine> xong", "để <machine> lại") */
+  machine: string;
+};
+
+/** "bài hát" -> "Bài hát": a word of FormatWords at the start of a sentence or a label */
+export const capital = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+/** [".mp3", ".wav", ".m4a"] -> ".mp3, .wav hoặc .m4a" */
+export const orList = (items: string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} hoặc ${items[items.length - 1]}`);
+
 export type FormatCli<Script = unknown> = {
   /** the id of the format in src/formats/registry.ts */
   id: string;
+  /** the format's name for the app's pages: "Bài hát A→Z" */
+  title: string;
+  /** how the app speaks of its scripts */
+  words: FormatWords;
   /** the format's script schema (the same one as in its index): a script is checked before anything else reads it */
   schema: z.ZodType<Script>;
   /** folder of the scripts that ship with the project, from the project root; `npm run render -- <id> <name>` looks here */
@@ -52,6 +83,21 @@ export type FormatCli<Script = unknown> = {
    * and `--json` from `make --json`: then it prints its progress as JSON lines (scripts/lib/events.mjs), ending in a `done`.
    * scriptId = the id of the script it will write (null = the arguments are not enough; `usage` is shown).
    * files = the files it will read, as typed: `make` refuses a missing one before the step starts.
+   * For the app's page (a format without `prepare` only offers the scripts it has):
+   * source = the file the user gives: accept = its extensions (".mp3"), label = its name ("file nhạc"),
+   * hint = what to do with one too big to take (default "Chọn một file nhỏ hơn.");
+   * text = a box of pasted text that goes along, written to a file for the valued option `flag` (a song's lyrics, `--lyrics`):
+   * label = its name, hint = a line under it, placeholder = what the empty box says;
+   * steps = what the machine does in the step, after "Máy sẽ ": "nghe bài, dò nhịp".
    */
-  prepare?: { script: string; usage: string; flags: FlagDef[]; scriptId: (rest: string[], flags: Flags) => string | null; files: (rest: string[], flags: Flags) => string[] };
+  prepare?: {
+    script: string;
+    usage: string;
+    flags: FlagDef[];
+    scriptId: (rest: string[], flags: Flags) => string | null;
+    files: (rest: string[], flags: Flags) => string[];
+    source: { accept: string[]; label: string; hint?: string };
+    text?: { flag: string; label: string; hint?: string; placeholder?: string };
+    steps: string;
+  };
 };

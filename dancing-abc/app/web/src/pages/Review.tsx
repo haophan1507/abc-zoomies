@@ -6,8 +6,8 @@ import type { ReviewProblem } from "../../../../src/formats/cliTypes";
 import type { ReviewProps } from "../../../../src/formats/types";
 import { api, ApiError, asProblem } from "../api";
 import { useLeaveGuard } from "../App";
-import { useVideos, videoHash, videoPath } from "../data";
-import type { VideoView } from "../data";
+import { capital, pendingText, useFormats, useVideos, videoHash, videoPath, wordsOf } from "../data";
+import type { FormatWords, VideoView } from "../data";
 import { useTopic } from "../live";
 import { askToNotify } from "../notify";
 import { Preview } from "../Preview";
@@ -28,7 +28,8 @@ function loadReviews(): Promise<Record<string, Screen>> {
   return reviews;
 }
 
-function Review({ video }: { video: VideoView }) {
+function Review({ video, words }: { video: VideoView; words: FormatWords }) {
+  const { short, machine } = words;
   const path = `/api/scripts/${encodeURIComponent(video.format)}/${encodeURIComponent(video.script)}`;
   // undefined = still loading; null = this format has no review step
   const [screen, setScreen] = useState<Screen | null | undefined>(undefined);
@@ -129,7 +130,7 @@ function Review({ video }: { video: VideoView }) {
     setAsking(null);
     void act("revert", async () => {
       take(await api.post<Saved>(`${path}/revert`));
-      setNote("Đã trả về bản máy nghe.");
+      setNote(`Đã trả về bản ${machine}.`);
     });
   };
   const discard = () => {
@@ -166,26 +167,28 @@ function Review({ video }: { video: VideoView }) {
   );
   const revertButton = saved?.hasOriginal || unreadable?.hasOriginal ? (
     <Button busy={busy === "revert"} disabled={busy !== null || saved?.busy} onClick={() => setAsking("revert")}>
-      Trả về bản máy nghe
+      Trả về bản {machine}
     </Button>
   ) : null;
   const dialogs = (
     <>
       <Confirm
         open={asking === "revert"}
-        title="Trả bài về bản máy nghe?"
-        yes="Trả về bản máy nghe"
+        title={`Trả ${short} về bản ${machine}?`}
+        yes={`Trả về bản ${machine}`}
         onYes={revert}
         onNo={() => setAsking(null)}
       >
-        <p style={{ margin: 0 }}>Bài sẽ về đúng như lúc máy nghe xong. Mọi sửa đổi trên bài này, cả những lần đã lưu, sẽ mất và không lấy lại được.</p>
+        <p style={{ margin: 0 }}>
+          {capital(short)} sẽ về đúng như lúc {machine} xong. Mọi sửa đổi trên {short} này, cả những lần đã lưu, sẽ mất và không lấy lại được.
+        </p>
       </Confirm>
-      <Confirm open={asking === "changed"} title="Bài đã bị sửa ở chỗ khác. Ghi đè hay tải lại?" yes="Ghi đè" onYes={() => save(true)} onNo={() => setAsking(null)}>
+      <Confirm open={asking === "changed"} title={`${capital(short)} đã bị sửa ở chỗ khác. Ghi đè hay tải lại?`} yes="Ghi đè" onYes={() => save(true)} onNo={() => setAsking(null)}>
         <p style={{ marginTop: 0 }}>Ghi đè: bản bạn đang sửa thay bản kia. Tải lại: bỏ các sửa đổi của bạn để xem bản kia.</p>
         <Button onClick={reload}>Tải lại</Button>
       </Confirm>
       <Confirm open={guard.leaving !== null} title="Còn thay đổi chưa lưu" yes="Rời trang, bỏ thay đổi" no="Ở lại" onYes={guard.leave} onNo={guard.stay}>
-        <p style={{ margin: 0 }}>Những gì bạn sửa trên bài này chưa được lưu. Rời trang thì chúng sẽ mất.</p>
+        <p style={{ margin: 0 }}>Những gì bạn sửa trên {short} này chưa được lưu. Rời trang thì chúng sẽ mất.</p>
       </Confirm>
     </>
   );
@@ -207,7 +210,7 @@ function Review({ video }: { video: VideoView }) {
     );
   }
   if (!saved || screen === undefined) {
-    return <Page title={video.title}>{problem ? <Problem {...problem} /> : <p className="page-sub">Đang mở bài…</p>}</Page>;
+    return <Page title={video.title}>{problem ? <Problem {...problem} /> : <p className="page-sub">Đang mở {short}…</p>}</Page>;
   }
 
   const Screen = screen;
@@ -232,7 +235,7 @@ function Review({ video }: { video: VideoView }) {
       }
     >
       <div className="review-status">
-        <span className={current.pending ? "review-pending" : "note-ok"}>{current.pending ? `còn ${current.pending} câu cần xem` : "không còn câu nào cần xem"}</span>
+        <span className={current.pending ? "review-pending" : "note-ok"}>{current.pending ? pendingText(words, current.pending) : `không còn ${words.line ?? "chỗ"} nào cần xem`}</span>
         {note && !dirty ? (
           <>
             <span className="note-ok">{note}</span>
@@ -244,7 +247,7 @@ function Review({ video }: { video: VideoView }) {
           </>
         ) : null}
       </div>
-      {saved.busy ? <div className="notes review-busy">Bài này đang được nhập lại, đợi xong rồi soát.</div> : null}
+      {saved.busy ? <div className="notes review-busy">{capital(short)} này đang được nhập lại, đợi xong rồi soát.</div> : null}
       {problem ? <Problem {...problem} /> : null}
       <div className="review-layout">
         <div className="review-screen">
@@ -295,12 +298,17 @@ function Review({ video }: { video: VideoView }) {
 
 export function ReviewPage({ id }: { id: string }) {
   const { data, error } = useVideos();
+  const formats = useFormats();
   const video = data?.find((v) => v.id === id);
-  if (error && !data) return <Page title="Soát lời">{<Problem {...asProblem(error)} />}</Page>;
-  if (!data) return null;
+  // with no video to say whose, the name of the review step when the formats that have one agree on it
+  const steps = [...new Set((formats.data ?? []).filter((f) => f.hasReview).map((f) => f.words.review ?? ""))];
+  const title = steps.length === 1 && steps[0] ? capital(steps[0]) : "Trang soát";
+  const failed = error ?? formats.error;
+  if (failed && (!data || !formats.data)) return <Page title={title}>{<Problem {...asProblem(failed)} />}</Page>;
+  if (!data || !formats.data) return null;
   if (!video) {
     return (
-      <Page title="Soát lời">
+      <Page title={title}>
         <Problem
           what="Không tìm thấy video này."
           next="Có thể nó vừa bị xoá. Quay về bảng video để chọn video khác."
@@ -313,5 +321,5 @@ export function ReviewPage({ id }: { id: string }) {
       </Page>
     );
   }
-  return <Review video={video} />;
+  return <Review video={video} words={wordsOf(formats.data, video.format)} />;
 }

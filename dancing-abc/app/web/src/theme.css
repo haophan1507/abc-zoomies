@@ -1034,6 +1034,13 @@ a {
   font-size: 14px;
 }
 
+.vcard-format {
+  align-self: flex-start;
+  margin-top: 4px;
+  background: var(--sunken);
+  color: var(--muted);
+}
+
 .vcard-problems {
   font-size: 14px;
 }
@@ -1462,7 +1469,7 @@ a.stage-name:hover {
   font: inherit;
 }
 
-.lyrics {
+.pasted {
   resize: vertical;
   line-height: 1.45;
 }

@@ -1,7 +1,10 @@
 // Checks before rendering a song video.
-import type { ReviewProblem } from "../../cliTypes.ts";
+import { capital, type ReviewProblem } from "../../cliTypes.ts";
 import { EPS, MIN_LETTER, validateSong } from "../plan.ts";
 import type { SongMap } from "../types.ts";
+
+/** the --allow-missing switch, as its line in `render`'s usage and its label on the app's video page */
+export const ALLOW_MISSING = "cho làm bản đẹp dù bài không hát đủ 26 chữ";
 
 const missingText = (missing: string[]) => `Bài chưa có câu cho chữ ${missing.join(", ")}.`;
 
@@ -43,7 +46,7 @@ export const renderGate = (map: SongMap, draft: boolean, allowMissing: boolean, 
   if (v.missing.length) {
     const blocked = !draft && !allowMissing;
     // (a map with no line at all has said so already)
-    if (plain && map.lines.length) messages.push(`${missingText(v.missing)}${blocked ? " Nếu bài thật sự không hát các chữ này, bật 'cho làm bản đẹp dù thiếu chữ' ở trang video." : ""}`);
+    if (plain && map.lines.length) messages.push(`${missingText(v.missing)}${blocked ? ` Nếu bài thật sự không hát các chữ này, bật "${capital(ALLOW_MISSING)}" ở trang video.` : ""}`);
     else if (!plain) messages.push(`${blocked ? "LỖI" : "Cảnh báo"}: bản đồ chưa có câu cho chữ ${v.missing.join(", ")}${blocked ? " (thêm --allow-missing nếu bài hát thật sự không hát các chữ này)" : ""}`);
     if (blocked) ok = false;
   }

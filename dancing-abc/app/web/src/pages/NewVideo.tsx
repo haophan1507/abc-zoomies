@@ -1,22 +1,22 @@
 // Làm video mới: three steps on one page, each opening once the one before is done: the track
-// (a new one from a music file, or one the project has), the letter sets, then the drafts.
+// (a new one from the format's source file, or one the project has), the letter sets, then the drafts.
+// Every word about the format (its scripts, its file, its text box) comes from the format (data.ts Format).
 import { useEffect, useRef, useState } from "react";
 import type { DragEvent, ReactNode, RefObject } from "react";
 import { api, ApiError, asProblem } from "../api";
-import { KIND, loadFormats, loadSets, videoPath } from "../data";
-import type { Format, ScriptChoice, SetChoice, VideoView } from "../data";
+import { capital, KIND, loadFormats, loadSets, orList, videoPath } from "../data";
+import type { Format, FormatWords, ScriptChoice, SetChoice, VideoView } from "../data";
 import { askToNotify } from "../notify";
 import { Button, Confirm, Page, Problem } from "../ui";
 import { ChoiceField } from "./VideoPage";
 
 type Shown = { what: string; next: string; detail?: string };
 
-const MUSIC = [".mp3", ".wav", ".m4a"];
 const AUTO = "auto";
 
 const extOf = (name: string) => (name.match(/\.[^.]*$/)?.[0] ?? "").toLowerCase();
 const baseOf = (name: string) => name.replace(/\.[^.]*$/, "");
-// A track's name is kept in latin letters: "Bài mới của tôi" -> "Bai moi cua toi".
+// A track's name is kept in latin letters: "Đàn gà của tôi" -> "Dan ga cua toi".
 const latin = (s: string) =>
   s
     .normalize("NFD")
@@ -24,8 +24,6 @@ const latin = (s: string) =>
     .replace(/đ/g, "d")
     .replace(/Đ/g, "D")
     .trim();
-// "my-format" -> "My Format": only shown when the project has several kinds of video
-const nameOf = (id: string) => id.replace(/(^|-)(\w)/g, (_, dash: string, c: string) => (dash ? " " : "") + c.toUpperCase());
 
 const sizeText = (n: number) =>
   n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} MB`;
@@ -54,24 +52,29 @@ function Step({ n, title, open, done, children }: { n: number; title: string; op
 }
 
 type Upload = { file: File; path?: string; busy: boolean };
+type Prepare = NonNullable<Format["prepare"]>;
 
 function NewTrack({
+  words,
+  prepare,
   upload,
   onFile,
   name,
   onName,
-  lyrics,
-  onLyrics,
+  text,
+  onText,
   nameRef,
   problem,
 }: {
+  words: FormatWords;
+  prepare: Prepare;
   problem: Shown | null;
   upload: Upload | null;
   onFile: (f: File) => void;
   name: string;
   onName: (s: string) => void;
-  lyrics: string;
-  onLyrics: (s: string) => void;
+  text: string;
+  onText: (s: string) => void;
   nameRef: RefObject<HTMLInputElement | null>;
 }) {
   const [over, setOver] = useState(false);
@@ -108,18 +111,18 @@ function NewTrack({
           </div>
         ) : (
           <>
-            <div className="drop-title">Kéo file nhạc thả vào đây</div>
+            <div className="drop-title">Kéo {prepare.source.label} thả vào đây</div>
             <div className="hint">hoặc</div>
             <Button kind="primary" onClick={() => input.current?.click()}>
-              Chọn file nhạc
+              Chọn {prepare.source.label}
             </Button>
-            <div className="hint drop-types">File .mp3, .wav hoặc .m4a</div>
+            <div className="hint drop-types">File {orList(prepare.source.accept)}</div>
           </>
         )}
         <input
           ref={input}
           type="file"
-          accept={`${MUSIC.join(",")},audio/*`}
+          accept={prepare.source.accept.join(",")}
           hidden
           onChange={(e) => {
             const f = e.target.files?.[0];
@@ -131,23 +134,44 @@ function NewTrack({
       {problem ? <Problem {...problem} /> : null}
 
       <label className="field">
-        <span className="field-label">Tên bài</span>
-        <input ref={nameRef} className="text" value={name} onChange={(e) => onName(e.target.value)} placeholder="Ví dụ: Bai hat ABC" />
+        <span className="field-label">Tên {words.short}</span>
+        <input ref={nameRef} className="text" value={name} onChange={(e) => onName(e.target.value)} placeholder={`Ví dụ: ${latin(capital(words.script))} ABC`} />
         <span className="field-hint">Tên hiện trên bảng video. Dấu tiếng Việt sẽ được bỏ đi.</span>
       </label>
 
-      <label className="field">
-        <span className="field-label">Lời bài hát</span>
-        <textarea className="text lyrics" value={lyrics} onChange={(e) => onLyrics(e.target.value)} rows={8} placeholder="Dán lời bài hát vào đây, mỗi câu một dòng." />
-        <span className="field-hint">Có lời thì máy nghe đúng hơn. Lần đầu thêm bài, máy phải tải bộ nghe khoảng 590 MB nên sẽ lâu hơn.</span>
-      </label>
+      {prepare.text ? (
+        <label className="field">
+          <span className="field-label">{prepare.text.label}</span>
+          <textarea className="text pasted" value={text} onChange={(e) => onText(e.target.value)} rows={8} placeholder={prepare.text.placeholder} />
+          {prepare.text.hint ? <span className="field-hint">{prepare.text.hint}</span> : null}
+        </label>
+      ) : null}
     </div>
   );
 }
 
-function TrackList({ scripts, chosen, onChoose }: { scripts?: ScriptChoice[]; chosen: string | null; onChoose: (id: string) => void }) {
-  if (!scripts) return <p className="hint">Đang đọc danh sách bài…</p>;
-  if (!scripts.length) return <p className="hint">Dự án chưa có bài nào. Chọn "Bài mới" để thêm bài đầu tiên.</p>;
+function TrackList({
+  words,
+  canAdd,
+  scripts,
+  chosen,
+  onChoose,
+}: {
+  words: FormatWords;
+  canAdd: boolean;
+  scripts?: ScriptChoice[];
+  chosen: string | null;
+  onChoose: (id: string) => void;
+}) {
+  const { short } = words;
+  if (!scripts) return <p className="hint">Đang đọc danh sách {short}…</p>;
+  if (!scripts.length) {
+    return (
+      <p className="hint">
+        Dự án chưa có {short} nào.{canAdd ? ` Chọn "${capital(short)} mới" để thêm ${short} đầu tiên.` : ""}
+      </p>
+    );
+  }
   return (
     <div className="tiles">
       {scripts.map((s) => (
@@ -160,11 +184,13 @@ function TrackList({ scripts, chosen, onChoose }: { scripts?: ScriptChoice[]; ch
 }
 
 function SetGrid({
+  words,
   sets,
   chosen,
   onToggle,
   fresh,
 }: {
+  words: FormatWords;
   sets?: SetChoice[];
   chosen: Set<string>;
   onToggle: (id: string) => void;
@@ -176,23 +202,23 @@ function SetGrid({
     <>
       <p className="hint">
         Chọn một hay nhiều bộ: mỗi bộ thành một video.
-        {fresh ? " Bộ hợp với bài mới sẽ biết được sau khi máy nghe xong bài." : ""}
+        {fresh ? ` Bộ hợp với ${words.short} mới sẽ biết được sau khi ${words.machine} xong ${words.short}.` : ""}
       </p>
       <div className="tiles">
         <button type="button" className="choice tile tile-auto" aria-pressed={chosen.has(AUTO)} onClick={() => onToggle(AUTO)}>
           <span className="choice-name">Để ứng dụng chọn</span>
-          <span className="choice-sub">một bộ hợp với bài nhất</span>
+          <span className="choice-sub">một bộ hợp với {words.short} nhất</span>
         </button>
         {ordered.map((s) => (
           <button key={s.id} type="button" className="choice tile" aria-pressed={chosen.has(s.id)} onClick={() => onToggle(s.id)}>
             <span className="tile-top">
               <span className="choice-name">{s.title}</span>
-              {s.suggested ? <span className="tag tag-good">hợp với bài</span> : null}
+              {s.suggested ? <span className="tag tag-good">hợp với {words.short}</span> : null}
             </span>
             <span className="choice-sub">{KIND[s.kind] ?? ""}</span>
             {s.mismatches.length ? (
               <span className="tile-warn" title={s.mismatches.join("\n")}>
-                hình khác lời ở: {mismatchText(s.mismatches)}
+                hình khác {words.content} ở: {mismatchText(s.mismatches)}
               </span>
             ) : null}
           </button>
@@ -210,7 +236,7 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   const [script, setScript] = useState<string | null>(askedScript ?? null);
   const [upload, setUpload] = useState<Upload | null>(null);
   const [name, setName] = useState("");
-  const [lyrics, setLyrics] = useState("");
+  const [text, setText] = useState("");
   const [sets, setSets] = useState<SetChoice[]>();
   const [chosen, setChosen] = useState<Set<string>>(new Set());
   const [problem, setProblem] = useState<Shown | null>(null);
@@ -231,6 +257,22 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
     );
   }, [askedFormat]);
   const format = formats?.find((f) => f.id === formatId);
+  // a format with no prepare step only offers the scripts it has
+  useEffect(() => {
+    if (format && !format.prepare) setMode("old");
+  }, [format]);
+  const pickFormat = (id: string) => {
+    if (id === formatId) return;
+    setFormatId(id);
+    setMode(null);
+    setScript(null);
+    setUpload(null);
+    setName("");
+    setText("");
+    setPicked({});
+    setFileProblem(null);
+    setProblem(null);
+  };
   const choiceDefs = format?.flags.filter((f) => f.valued && f.choices?.length) ?? [];
   // the options sent with the videos: the values chosen, over `base` (the options a video has already)
   const withPicked = (base: Record<string, string | boolean>) => {
@@ -260,14 +302,16 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
 
   const chooseFile = async (file: File) => {
     setFileProblem(null);
-    if (!MUSIC.includes(extOf(file.name))) {
-      setFileProblem({ what: `"${file.name}" không phải file nhạc.`, next: "Ứng dụng nhận file nhạc .mp3, .wav, .m4a." });
+    const source = format?.prepare?.source;
+    if (!format || !source) return;
+    if (!source.accept.includes(extOf(file.name))) {
+      setFileProblem({ what: `"${file.name}" không phải ${source.label}.`, next: `Ứng dụng nhận ${source.label} ${source.accept.join(", ")}.` });
       return;
     }
     setUpload({ file, busy: true });
     setName(baseOf(file.name));
     try {
-      const r = await api.upload<{ path: string }>(`/api/sources?name=${encodeURIComponent(file.name)}`, file);
+      const r = await api.upload<{ path: string }>(`/api/sources?format=${encodeURIComponent(format.id)}&name=${encodeURIComponent(file.name)}`, file);
       setUpload({ file, path: r.path, busy: false });
     } catch (e) {
       setUpload(null);
@@ -325,7 +369,7 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
       await api.post("/api/prepare", {
         format: format.id,
         source: upload.path,
-        text: lyrics.trim() ? lyrics : undefined,
+        text: format.prepare?.text && text.trim() ? text : undefined,
         id: latin(name),
         force,
         sets: auto ? "auto" : sets?.filter((s) => chosen.has(s.id)).map((s) => s.id),
@@ -364,46 +408,74 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
     }, 50);
   };
 
+  const words = format?.words;
+  const prepare = format?.prepare;
   return (
     <Page title="Làm video mới">
       {formats && formats.length > 1 ? (
-        <div className="segmented format-pick" role="group" aria-label="Kiểu video">
+        <div className="segmented format-pick" role="group" aria-label="Dạng video">
           {formats.map((f) => (
-            <button key={f.id} type="button" aria-pressed={f.id === formatId} onClick={() => setFormatId(f.id)}>
-              {nameOf(f.id)}
+            <button key={f.id} type="button" aria-pressed={f.id === formatId} onClick={() => pickFormat(f.id)}>
+              {f.title}
             </button>
           ))}
         </div>
       ) : null}
 
-      <Step n={1} title="Bài hát" open={Boolean(format)} done={pickedDone}>
-        <div className="segmented" role="group" aria-label="Bài hát">
-          {format?.prepare ? (
-            <button type="button" aria-pressed={mode === "new"} onClick={() => setMode("new")}>
-              Bài mới
-            </button>
-          ) : null}
-          <button type="button" aria-pressed={mode === "old"} onClick={() => setMode("old")}>
-            Bài đã có
-          </button>
-        </div>
-        {mode === null ? <p className="hint step-ask">Thêm một bài hát mới từ file nhạc, hay làm thêm video cho một bài đã có?</p> : null}
-        {mode === "new" ? (
-          <NewTrack upload={upload} onFile={chooseFile} name={name} onName={setName} lyrics={lyrics} onLyrics={setLyrics} nameRef={nameRef} problem={fileProblem} />
+      <Step n={1} title={capital(words?.script ?? "")} open={Boolean(format)} done={pickedDone}>
+        {words ? (
+          <>
+            {/* a format with no prepare step has only the scripts it has: nothing to choose between */}
+            {prepare ? (
+              <div className="segmented" role="group" aria-label={capital(words.script)}>
+                <button type="button" aria-pressed={mode === "new"} onClick={() => setMode("new")}>
+                  {capital(words.short)} mới
+                </button>
+                <button type="button" aria-pressed={mode === "old"} onClick={() => setMode("old")}>
+                  {capital(words.short)} đã có
+                </button>
+              </div>
+            ) : null}
+            {mode === null && prepare ? (
+              <p className="hint step-ask">
+                Thêm một {words.script} mới từ {prepare.source.label}, hay làm thêm video cho một {words.short} đã có?
+              </p>
+            ) : null}
+            {mode === "new" && prepare ? (
+              <NewTrack
+                words={words}
+                prepare={prepare}
+                upload={upload}
+                onFile={chooseFile}
+                name={name}
+                onName={setName}
+                text={text}
+                onText={setText}
+                nameRef={nameRef}
+                problem={fileProblem}
+              />
+            ) : null}
+            {mode === "old" ? <TrackList words={words} canAdd={Boolean(prepare)} scripts={scripts} chosen={script} onChoose={setScript} /> : null}
+          </>
         ) : null}
-        {mode === "old" ? <TrackList scripts={scripts} chosen={script} onChoose={setScript} /> : null}
       </Step>
 
       <Step n={2} title="Bộ chữ" open={pickedDone} done={pickedDone && count > 0}>
-        <SetGrid sets={sets} chosen={chosen} onToggle={toggle} fresh={mode === "new"} />
+        {words ? <SetGrid words={words} sets={sets} chosen={chosen} onToggle={toggle} fresh={mode === "new"} /> : null}
       </Step>
 
       <Step n={3} title="Bản nháp" open={pickedDone && count > 0} done={false}>
         {choiceDefs.map((d) => (
-          <ChoiceField key={d.name} def={d} value={picked[d.name] ?? ""} onChange={(v) => setPicked((p) => ({ ...p, [d.name]: v }))} />
+          <ChoiceField
+            key={d.name}
+            def={d}
+            short={words?.short ?? ""}
+            value={picked[d.name] ?? ""}
+            onChange={(v) => setPicked((p) => ({ ...p, [d.name]: v }))}
+          />
         ))}
         <p className="hint">
-          {mode === "new" ? "Máy sẽ nghe bài, dò nhịp rồi làm " : "Máy sẽ làm "}
+          {mode === "new" && prepare ? `Máy sẽ ${prepare.steps} rồi làm ` : "Máy sẽ làm "}
           {auto ? "bản nháp với bộ chữ hợp nhất" : `${count} bản nháp`}. Mỗi bản nháp mất vài phút; bạn có thể đóng trang này, việc vẫn chạy.
         </p>
         <Button kind="primary" busy={busy} onClick={() => make()}>
@@ -413,7 +485,7 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
 
       {problem ? <Problem {...problem} /> : null}
 
-      <Confirm open={exists} title={`Bài '${name.trim()}' đã có.`} yes="Nhập lại từ đầu" no="Đặt tên khác" onYes={() => make(true)} onNo={otherName}>
+      <Confirm open={exists} title={`${capital(words?.short ?? "")} '${name.trim()}' đã có.`} yes="Nhập lại từ đầu" no="Đặt tên khác" onYes={() => make(true)} onNo={otherName}>
         <p style={{ margin: 0 }}>Nhập lại từ đầu (mất những gì đã sửa) hay đặt tên khác?</p>
       </Confirm>
     </Page>

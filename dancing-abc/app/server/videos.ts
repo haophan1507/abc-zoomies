@@ -38,6 +38,8 @@ export type Video = {
 export type VideoView = Video & {
   // the script's name to show: "zoomies-sing-it" -> "Zoomies Sing It"
   title: string;
+  // the format's name (FormatCli.title); its id when the format is gone
+  formatTitle: string;
   local: { draft?: { file: string; at: number }; final?: { file: string; at: number } };
   // review = nothing rendered yet, and the script cannot make a full-quality video or still has guesses
   stage: "review" | "ready" | "draft" | "final";
@@ -189,6 +191,7 @@ function view(v: Video, infos: SetInfo[]): VideoView {
   return {
     ...v,
     title: titleOf(v.script),
+    formatTitle: cli?.title ?? v.format,
     local: files,
     stage: files.final ? "final" : files.draft ? "draft" : ok && !review?.pending ? "ready" : "review",
     ...(review ? { review } : {}),
@@ -286,7 +289,7 @@ route("GET", "/api/videos", async () => {
 route("POST", "/api/videos", async (req) => {
   const b = await req.json<NewVideos>();
   const cli = formatOf(b.format);
-  if (typeof b.script !== "string") throw new UserError("Chưa chọn bài.", reload);
+  if (typeof b.script !== "string") throw new UserError(`Chưa chọn ${cli.words.short}.`, reload);
   const read = readScript(cli, b.script);
   if ("problem" in read) throw new UserError(read.problem, reload);
   const sets = setsOf(b.sets);
@@ -362,7 +365,8 @@ route("POST", "/api/prepare", async (req) => {
   const b = await req.json<Prepare>();
   const cli = formatOf(b.format);
   const prep = cli.prepare;
-  if (!prep) throw new UserError("Dạng video này không có bước thêm bài.", reload);
+  const { script: noun, short } = cli.words;
+  if (!prep) throw new UserError(`Dạng video này không có bước thêm ${short}.`, reload);
 
   const source = typeof b.source === "string" ? path.resolve(b.source) : "";
   const rel = path.relative(inbox, source);
@@ -377,25 +381,25 @@ route("POST", "/api/prepare", async (req) => {
     values[name] = v;
   };
   if (typeof b.id === "string" && b.id.trim()) {
-    if (b.id.trim().startsWith("--")) throw new UserError(`Tên bài "${b.id}" không dùng được.`, "Đặt tên khác cho bài.");
-    into("--id", true, b.id.trim(), "tên bài");
+    if (b.id.trim().startsWith("--")) throw new UserError(`Tên ${short} "${b.id}" không dùng được.`, `Đặt tên khác cho ${short}.`);
+    into("--id", true, b.id.trim(), `tên ${short}`);
   }
   if (b.force === true) into("--force", false, true, "nhập lại từ đầu");
-  // pasted lyrics: a file for the first valued option of the prepare step about lyrics
+  // pasted text: a file for the valued option the format names for it (prepare.text.flag)
   const text = typeof b.text === "string" && b.text.trim() ? b.text : null;
-  const lyricsFlag = prep.flags.find((f) => f.valued && f.name.includes("lyrics"));
-  if (text && !lyricsFlag) throw new UserError("Dạng video này không nhận lời dán vào.", reload);
+  const textFlag = prep.text && prep.flags.some((f) => f.valued && f.name === prep.text?.flag) ? prep.text.flag : null;
+  if (text && !textFlag) throw new UserError("Dạng video này không nhận chữ dán vào.", reload);
 
   const checked = optionsOf(values, [...prep.flags, ...cli.flags]);
   const scriptId = prep.scriptId([source], checked.flags);
-  if (!scriptId) throw new UserError("Tên file không có chữ cái Latin nào.", "Hãy đặt tên cho bài hát ở ô 'Tên bài'.");
+  if (!scriptId) throw new UserError("Tên file không có chữ cái Latin nào.", `Hãy đặt tên cho ${noun} ở ô 'Tên ${short}'.`);
   // a script that is there, or that a waiting or running prepare job is making
   const making = preparingScript(cli, scriptId);
   if ((fs.existsSync(scriptFile(cli, scriptId)) || making) && !checked.flags.flag("--force")) {
     return {
       status: 409,
       json: {
-        error: { what: `Đã có bài "${titleOf(scriptId)}".`, next: "Chọn 'nhập lại từ đầu' để thay bài cũ, hoặc đặt tên khác cho bài." },
+        error: { what: `Đã có ${short} "${titleOf(scriptId)}".`, next: `Chọn 'nhập lại từ đầu' để thay ${short} cũ, hoặc đặt tên khác cho ${short}.` },
         exists: true,
       },
     };
@@ -403,21 +407,21 @@ route("POST", "/api/prepare", async (req) => {
   const sets = b.sets === "auto" ? "auto" : setsOf(b.sets);
   checkOptions(cli, checked.flags);
 
-  if (text && lyricsFlag) {
-    const file = path.join(path.dirname(source), `${scriptId}.lyrics.txt`);
+  if (text && textFlag) {
+    const file = path.join(path.dirname(source), `${scriptId}.pasted.txt`);
     fs.writeFileSync(file, text);
-    values[lyricsFlag.name] = file;
+    values[textFlag] = file;
   }
   const prepOpts = optionsOf(values, prep.flags);
   const missing = prep.files([source], prepOpts.flags).filter((f) => !fs.existsSync(f));
-  if (missing.length) throw new UserError("Thiếu file cần cho bước thêm bài.", "Tải file lên lại rồi thử lại.");
+  if (missing.length) throw new UserError(`Thiếu file cần cho bước thêm ${short}.`, "Tải file lên lại rồi thử lại.");
 
   const render = optionsOf(Object.fromEntries(Object.entries(values).filter(([k]) => cli.flags.some((f) => f.name === k))), cli.flags);
   const made = sets === "auto" ? [] : sets.map((set) => add(cli.id, scriptId, set, render.values));
   if (made.length) save();
   const job = addJob({
     lane: "machine",
-    title: `Thêm bài: ${titleOf(scriptId)}`,
+    title: `Thêm ${short}: ${titleOf(scriptId)}`,
     videoIds: made.map((v) => v.id),
     run: { script: "scripts/make.mjs", args: [cli.id, source, ...prepOpts.argv, ...render.argv, "--set", sets === "auto" ? "auto" : sets.join(",")] },
   });

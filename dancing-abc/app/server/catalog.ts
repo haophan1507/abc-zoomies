@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { FORMAT_CLIS, cliById, parseScript } from "../../src/formats/cli.ts";
-import type { FlagDef, Flags, FormatCli } from "../../src/formats/cliTypes.ts";
+import { capital, type FlagDef, type Flags, type FormatCli } from "../../src/formats/cliTypes.ts";
 import { resolveScript, root, setIds, setInfos } from "../../scripts/lib/args.mjs";
 import { dataDir } from "../../scripts/lib/machine.mjs";
 import { route, UserError } from "./http.ts";
@@ -60,12 +60,12 @@ export function scriptIds(cli: Cli): string[] {
 // A script of the format's own folder, checked by the format's schema; `missing` = there is no such file.
 export function readScript(cli: Cli, scriptId: string): { script: unknown } | { problem: string; missing: boolean } {
   if (!SCRIPT_ID.test(scriptId) || !fs.existsSync(scriptFile(cli, scriptId))) {
-    return { problem: `Bài "${titleOf(scriptId) || scriptId}" không còn trong dự án.`, missing: true };
+    return { problem: `${capital(cli.words.short)} "${titleOf(scriptId) || scriptId}" không còn trong dự án.`, missing: true };
   }
   try {
     return { script: parseScript(cli, resolveScript(cli, scriptId).script) };
   } catch (err) {
-    return { problem: `Bài "${titleOf(scriptId)}" bị lỗi: ${err instanceof Error ? err.message : String(err)}`, missing: false };
+    return { problem: `${capital(cli.words.short)} "${titleOf(scriptId)}" bị lỗi: ${err instanceof Error ? err.message : String(err)}`, missing: false };
   }
 }
 
@@ -122,8 +122,14 @@ export function setsOf(given: unknown): string[] {
 route("GET", "/api/formats", () => ({
   json: FORMAT_CLIS.map((c) => ({
     id: c.id,
+    title: c.title,
+    words: c.words,
+    // the review screens are React (src/formats/review.ts): the server knows a format has one by its FormatCli
+    hasReview: Boolean(c.review),
     flags: c.flags,
-    prepare: c.prepare ? { usage: c.prepare.usage, flags: c.prepare.flags } : null,
+    prepare: c.prepare
+      ? { usage: c.prepare.usage, flags: c.prepare.flags, source: c.prepare.source, text: c.prepare.text ?? null, steps: c.prepare.steps }
+      : null,
   })),
 }));
 

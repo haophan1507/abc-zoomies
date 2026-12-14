@@ -2,7 +2,7 @@
 // After the app was closed with jobs waiting, a band asks before they run on.
 import { useState } from "react";
 import { api, asProblem } from "../api";
-import { etaText, hasEnded, lengthText, STATE, timeText, useQueue, useStepFigure, videoHash } from "../data";
+import { etaText, hasEnded, lengthText, STATE, timeText, useFormats, useQueue, useStepFigure, videoHash } from "../data";
 import type { Job, Lane } from "../data";
 import { Button, Confirm, Details, Page, Problem, Progress } from "../ui";
 
@@ -165,6 +165,9 @@ function Paused({ count }: { count: number }) {
 
 export function Queue() {
   const { data, error } = useQueue();
+  const formats = useFormats();
+  // the kinds of job there are: drafts, final versions, and the prepare step of each format that has one
+  const kinds = ["làm bản nháp", "bản đẹp", ...new Set((formats.data ?? []).filter((f) => f.prepare).map((f) => `thêm ${f.words.short}`))];
   return (
     <Page title="Hàng đợi">
       {error ? <Problem {...asProblem(error)} /> : null}
@@ -186,7 +189,7 @@ export function Queue() {
                 ) : (
                   <div className="card empty">
                     <p className="empty-title">Máy đang rảnh.</p>
-                    <p className="hint">Việc làm bản nháp, bản đẹp hay thêm bài sẽ hiện ở đây kèm tiến độ.</p>
+                    <p className="hint">Việc {kinds.slice(0, -1).join(", ")} hay {kinds[kinds.length - 1]} sẽ hiện ở đây kèm tiến độ.</p>
                     <a className="btn btn-primary" href="#/new">
                       Làm video mới
                     </a>

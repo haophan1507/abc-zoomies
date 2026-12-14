@@ -5,6 +5,8 @@ import type { ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { FORMAT_CLIS } from "../../src/formats/cli.ts";
+import { orList } from "../../src/formats/cliTypes.ts";
 import { defaultConcurrency, readMachine, writeMachine } from "../../scripts/lib/machine.mjs";
 import { remotionBin } from "../../scripts/lib/run.mjs";
 import { route, UserError } from "./http.ts";
@@ -171,7 +173,9 @@ route("POST", "/api/system/update", async () => {
       throw new UserError("Thư mục dự án có thay đổi chưa lưu, nên chưa cập nhật được.", "Nhờ Claude lưu hoặc bỏ các thay đổi đó, rồi bấm cập nhật lại.");
     }
     if (busy()) {
-      throw new UserError("Đang có việc render hoặc nhập bài trong hàng đợi.", "Đợi các việc đó xong (hoặc huỷ chúng) rồi bấm cập nhật lại.");
+      // renders, and the prepare step of each format that has one, in its words
+      const kinds = ["render", ...new Set(FORMAT_CLIS.filter((c) => c.prepare).map((c) => `nhập ${c.words.short}`))];
+      throw new UserError(`Đang có việc ${orList(kinds)} trong hàng đợi.`, "Đợi các việc đó xong (hoặc huỷ chúng) rồi bấm cập nhật lại.");
     }
     // jobs too wait for the update: none may be added between this check and the end of the install
     setUpdating(true);

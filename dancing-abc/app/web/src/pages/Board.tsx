@@ -2,8 +2,8 @@
 // on one row. Each card has one main button, the next thing to do with that video.
 import { useState } from "react";
 import { api, asProblem } from "../api";
-import { isActive, REVIEW_WORDS, reviewHash, reviewText, useQueue, useSetTitles, useVideos, videoHash, videoPath } from "../data";
-import type { Job, Queue, Stage, VideoView } from "../data";
+import { capital, isActive, orList, reviewHash, reviewText, useFormats, useQueue, useSetTitles, useVideos, videoHash, videoPath, wordsOf } from "../data";
+import type { Format, FormatWords, Job, Queue, Stage, VideoView } from "../data";
 import { askToNotify } from "../notify";
 import { Button, Page, Problem } from "../ui";
 import { JobCard, JobProgress } from "./Queue";
@@ -74,22 +74,28 @@ function endedComing(jobs: Job[]): Job[] {
 function Card({
   video,
   setTitle,
+  words,
+  showFormat,
   queue,
   onProblem,
 }: {
   video: VideoView;
   setTitle: string;
+  words: FormatWords;
+  // the project has several formats: the card names its own
+  showFormat: boolean;
   queue?: Queue;
   onProblem: (p: Shown | null) => void;
 }) {
   const [busy, setBusy] = useState(false);
   const job = video.job ? queue?.jobs.find((j) => j.id === video.job) : undefined;
   const failed = !video.job && queue ? lastFailure(video, queue.jobs) : undefined;
-  const toReview = reviewText(video.review);
+  const toReview = reviewText(words, video.review);
   const done = !video.job && queue ? doneWithReview(video, queue.jobs) : undefined;
+  const step = capital(words.review ?? "");
   const reviewButton = (
     <a className="btn btn-primary" href={reviewHash(video.id)}>
-      {REVIEW_WORDS.step}
+      {step}
     </a>
   );
 
@@ -143,6 +149,7 @@ function Card({
       <a className="vcard-link" href={videoHash(video.id)}>
         <span className="vcard-set">{setTitle}</span>
         <span className="vcard-sub">{video.title}</span>
+        {showFormat ? <span className="tag vcard-format">{video.formatTitle}</span> : null}
       </a>
       {video.stage === "review" && !video.job ? (
         <div className="vcard-problems">
@@ -151,7 +158,7 @@ function Card({
               <li key={i}>{p}</li>
             ))}
           </ul>
-          {video.review ? null : <p>Nhờ chủ dự án sửa bài này.</p>}
+          {video.review ? null : <p>Nhờ chủ dự án sửa {words.short} này.</p>}
         </div>
       ) : null}
       {toReview ? (
@@ -161,7 +168,7 @@ function Card({
           {done || video.stage === "review" ? null : (
             <>
               {" "}
-              <a href={reviewHash(video.id)}>{REVIEW_WORDS.step} →</a>
+              <a href={reviewHash(video.id)}>{step} →</a>
             </>
           )}
         </p>
@@ -226,8 +233,12 @@ function QueueLine({ queue }: { queue?: Queue }) {
 
 // A new track being made with "let the app choose" has no video yet: its job stands in for it,
 // and one that ended badly stays with its problem, "Chạy lại" and "Xoá khỏi danh sách".
-function Coming({ jobs, ended }: { jobs: Job[]; ended: Job[] }) {
+function Coming({ jobs, ended, formats }: { jobs: Job[]; ended: Job[]; formats: Format[] }) {
   if (!jobs.length && !ended.length) return null;
+  // a job does not say its format: the words of the one format that makes scripts, if there is just one
+  const makers = formats.filter((f) => f.prepare);
+  const w = makers.length === 1 ? makers[0].words : null;
+  const when = w ? `khi ${w.machine} xong ${w.short}` : "khi việc này xong";
   return (
     <>
       {jobs.length ? (
@@ -235,7 +246,7 @@ function Coming({ jobs, ended }: { jobs: Job[]; ended: Job[] }) {
           {jobs.map((j) => (
             <article key={j.id} className="vcard coming-card">
               <span className="vcard-set">{j.title}</span>
-              <span className="vcard-sub">Video sẽ hiện trên bảng khi máy nghe xong bài và chọn được bộ chữ.</span>
+              <span className="vcard-sub">Video sẽ hiện trên bảng {when} và chọn được bộ chữ.</span>
               <div className="vcard-main">
                 <JobProgress job={j} />
               </div>
@@ -256,31 +267,47 @@ function Coming({ jobs, ended }: { jobs: Job[]; ended: Job[] }) {
 
 export function Board() {
   const videos = useVideos();
+  const formats = useFormats();
   const { data: queue } = useQueue();
   const title = useSetTitles((videos.data ?? []).map((v) => v.format));
   const [problem, setProblem] = useState<Shown | null>(null);
+  // "" = every format; the choice is offered only when the project has several
+  const [only, setOnly] = useState("");
+  const several = (formats.data?.length ?? 0) > 1;
 
   const add = (
     <a className="btn btn-primary" href="#/new">
       Làm video mới
     </a>
   );
-  const list = videos.data;
+  // the cards wait for the formats: their words come from them
+  const all = formats.data ? videos.data : undefined;
+  const list = all?.filter((v) => !several || !only || v.format === only);
   const coming = queue?.jobs.filter((j) => isActive(j) && !j.videoIds.length) ?? [];
   const endedHere = queue ? endedComing(queue.jobs) : [];
   return (
-    <Page title="Video" actions={list?.length ? add : undefined}>
+    <Page title="Video" actions={all?.length ? add : undefined}>
       {videos.error ? <Problem {...asProblem(videos.error)} /> : null}
+      {formats.error ? <Problem {...asProblem(formats.error)} /> : null}
       {problem ? <Problem {...problem} /> : null}
       <QueueLine queue={queue} />
-      <Coming jobs={coming} ended={endedHere} />
-      {list && !list.length && !coming.length && !endedHere.length ? (
+      {formats.data ? <Coming jobs={coming} ended={endedHere} formats={formats.data} /> : null}
+      {several && all?.length ? (
+        <div className="segmented format-pick" role="group" aria-label="Dạng video">
+          {[{ id: "", title: "Tất cả" }, ...(formats.data ?? [])].map((f) => (
+            <button key={f.id} type="button" aria-pressed={only === f.id} onClick={() => setOnly(f.id)}>
+              {f.title}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {all && !all.length && !coming.length && !endedHere.length ? (
         <div className="card empty empty-big">
           <div className="empty-mark" aria-hidden>
             ♪
           </div>
           <p className="empty-title">Chưa có video nào trên máy này.</p>
-          <p className="hint">Chọn một bài hát và một vài bộ chữ, ứng dụng sẽ làm bản nháp để bạn xem trước.</p>
+          <p className="hint">Chọn một {orList((formats.data ?? []).map((f) => f.words.script))} và một vài bộ chữ, ứng dụng sẽ làm bản nháp để bạn xem trước.</p>
           {add}
         </div>
       ) : null}
@@ -308,7 +335,15 @@ export function Board() {
                     {r.videos
                       .filter((v) => v.stage === c.stage)
                       .map((v) => (
-                        <Card key={v.id} video={v} setTitle={title(v.format, v.set)} queue={queue} onProblem={setProblem} />
+                        <Card
+                          key={v.id}
+                          video={v}
+                          setTitle={title(v.format, v.set)}
+                          words={wordsOf(formats.data, v.format)}
+                          showFormat={several}
+                          queue={queue}
+                          onProblem={setProblem}
+                        />
                       ))}
                   </div>
                 ))}

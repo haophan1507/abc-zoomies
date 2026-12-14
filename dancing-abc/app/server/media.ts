@@ -4,19 +4,18 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import type { IncomingMessage } from "node:http";
 import path from "node:path";
+import { orList } from "../../src/formats/cliTypes.ts";
 import { root } from "../../scripts/lib/args.mjs";
 import { dataDir } from "../../scripts/lib/machine.mjs";
+import { formatOf } from "./catalog.ts";
 import { route, UserError } from "./http.ts";
 
 const outDir = path.join(root, "out");
 const inbox = path.join(dataDir, "inbox");
 const MAX_SOURCE = 200 * 1024 * 1024;
-const SOURCE_TYPES = [".mp3", ".wav", ".m4a", ".txt"];
-
-const tooBig = () => new UserError("File lớn hơn 200 MB.", "Chọn một file nhỏ hơn, ví dụ bản mp3 của bài.");
 
 // The request body straight to `file`; past MAX_SOURCE bytes the upload is cut off and the file removed.
-function receive(raw: IncomingMessage, file: string): Promise<number> {
+function receive(raw: IncomingMessage, file: string, tooBig: () => UserError): Promise<number> {
   return new Promise((resolve, reject) => {
     const out = fs.createWriteStream(file);
     let size = 0;
@@ -54,20 +53,22 @@ function receive(raw: IncomingMessage, file: string): Promise<number> {
 }
 
 // Each upload in a folder of its own, under the name it was sent with (the prepare step names
-// the script after it).
+// the script after it). Only a file of the kinds the format's prepare step takes (`format`).
 route("PUT", "/api/sources", async (req) => {
+  const cli = formatOf(req.query.get("format"));
+  if (!cli.prepare) throw new UserError("Dạng video này không nhận file tải lên.", "Tải lại trang rồi thử lại.");
+  const { accept, label, hint } = cli.prepare.source;
+  const tooBig = () => new UserError("File lớn hơn 200 MB.", hint ?? "Chọn một file nhỏ hơn.");
   const name = (req.query.get("name") ?? "").trim();
   if (!name || name === "." || name === ".." || /[\\/\0]/.test(name)) throw new UserError("Tên file không hợp lệ.", "Đổi tên file rồi tải lên lại.");
-  if (!SOURCE_TYPES.includes(path.extname(name).toLowerCase())) {
-    throw new UserError("Chỉ nhận file nhạc .mp3, .wav, .m4a hoặc file lời .txt.", "Chọn một file có đuôi như vậy.");
-  }
+  if (!accept.includes(path.extname(name).toLowerCase())) throw new UserError(`Chỉ nhận ${label} ${orList(accept)}.`, "Chọn một file có đuôi như vậy.");
   if (Number(req.raw.headers["content-length"] ?? 0) > MAX_SOURCE) throw tooBig();
   const dir = path.join(inbox, crypto.randomUUID());
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, name);
   const part = `${file}.part`;
   try {
-    const size = await receive(req.raw, part);
+    const size = await receive(req.raw, part, tooBig);
     if (!size) throw new UserError("File gửi lên rỗng.", "Chọn lại file rồi tải lên lại.");
     fs.renameSync(part, file);
   } catch (err) {

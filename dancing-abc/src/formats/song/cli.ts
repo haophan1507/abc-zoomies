@@ -1,7 +1,7 @@
 // The song format on the command line: checks before a render, the set that suits a song, and the import step of `make`.
 import type { FormatCli } from "../cliTypes.ts";
 import { CHOREOS } from "./choreo.ts";
-import { renderGate, reviewProblems, wordMismatches } from "./import/check.ts";
+import { ALLOW_MISSING, renderGate, reviewProblems, wordMismatches } from "./import/check.ts";
 import { pickSet } from "./import/fit.ts";
 import { PAIRING_ROWS } from "./songs/pairings.ts";
 import { songMapSchema, type SongMap } from "./types.ts";
@@ -26,6 +26,8 @@ export const stringifySong = (map: SongMap) =>
 
 export const songCli: FormatCli<SongMap> = {
   id: "song",
+  title: "Bài hát A→Z",
+  words: { script: "bài hát", short: "bài", newScript: "thêm bài hát", review: "soát lời", line: "câu", content: "lời", machine: "máy nghe" },
   schema: songMapSchema,
   checkFlags: (flags) => badChoreo(flags.opt("--choreo")),
   scriptsDir: "src/formats/song/songs",
@@ -37,7 +39,7 @@ export const songCli: FormatCli<SongMap> = {
       label: "Kiểu dàn cảnh",
       choices: Object.values(CHOREOS).map((c) => ({ value: c.id, label: c.label, hint: c.hint })),
     },
-    { name: "--allow-missing", valued: false, help: "cho làm bản đẹp dù bài không hát đủ 26 chữ" },
+    { name: "--allow-missing", valued: false, help: ALLOW_MISSING },
   ],
   defaultOptions: (scriptId, set, flags) => ({ choreo: flags.opt("--choreo") ?? choreoFor(scriptId, set) }),
   gate: ({ script, scriptId, set, draft, flags, plain }) => {
@@ -62,5 +64,13 @@ export const songCli: FormatCli<SongMap> = {
     ],
     scriptId: (rest, flags) => (rest[0] ? songIdOf(flags.opt("--id") ?? rest[0]) || null : null),
     files: (rest, flags) => [rest[0], flags.opt("--lyrics")].filter((f): f is string => Boolean(f)),
+    source: { accept: [".mp3", ".wav", ".m4a"], label: "file nhạc", hint: "Chọn một file nhỏ hơn, ví dụ bản mp3 của bài." },
+    text: {
+      flag: "--lyrics",
+      label: "Lời bài hát",
+      hint: "Có lời thì máy nghe đúng hơn. Lần đầu thêm bài, máy phải tải bộ nghe khoảng 590 MB nên sẽ lâu hơn.",
+      placeholder: "Dán lời bài hát vào đây, mỗi câu một dòng.",
+    },
+    steps: "nghe bài, dò nhịp",
   },
 };
