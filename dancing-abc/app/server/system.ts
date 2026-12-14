@@ -11,6 +11,7 @@ import { defaultConcurrency, readMachine, writeMachine } from "../../scripts/lib
 import { remotionBin } from "../../scripts/lib/run.mjs";
 import { localChanges } from "./changes.ts";
 import { claudeReady } from "./claude.ts";
+import { pendingChange, refuseWhilePending } from "./edits.ts";
 import { readJson, writeJson } from "./store.ts";
 import { route, UserError } from "./http.ts";
 import { killTree, listJobs } from "./jobs.ts";
@@ -128,10 +129,21 @@ function sizeOf(files: string[]): { count: number; bytes: number } {
 // Only code changed on this machine counts (changes.ts): scripts changed in the app and files made again are dealt
 // with by the update itself (update.ts), and so are scripts added through the app where the update adds its own.
 // No git, no changes to tell of. notes = what the last updates had to say, until the user has read it.
-async function version(): Promise<{ commit: string; date: string; code: number; merging: boolean; notes: string[] }> {
+// The files of Claude's change waiting for a decision are not code changed by hand: they are named as Claude's (claude).
+async function version(): Promise<{ commit: string; date: string; code: number; merging: boolean; notes: string[]; claude?: { chatId: string; files: number } }> {
   const [log, changes] = await Promise.all([run("git", ["log", "-1", "--format=%h%n%cI"]), localChanges()]);
   const [commit = "", date = ""] = log.stdout.trim().split(/\r?\n/);
-  return { commit, date, code: changes?.code.length ?? 0, merging: changes?.merging ?? false, notes: readNotes() };
+  const pending = pendingChange();
+  const mine = new Set(pending?.paths ?? []);
+  const code = changes?.code.filter((p) => !mine.has(p)).length ?? 0;
+  return {
+    commit,
+    date,
+    code,
+    merging: changes?.merging ?? false,
+    notes: readNotes(),
+    ...(pending ? { claude: { chatId: pending.chatId, files: pending.paths.length } } : {}),
+  };
 }
 
 function machine() {
@@ -201,6 +213,8 @@ let updating = false;
 route("POST", "/api/system/update", async (req) => {
   const body = await req.json<{ discard?: unknown; seen?: unknown }>();
   if (updating) throw new UserError("Đang cập nhật rồi.", "Đợi lần cập nhật này xong.");
+  // a change of Claude's is kept or dropped first, never taken for code changed by hand
+  refuseWhilePending();
   updating = true;
   try {
     if (!(await run("git", ["--version"])).ok) {

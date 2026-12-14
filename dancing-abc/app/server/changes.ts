@@ -55,6 +55,11 @@ function gitOnce(args: string[], opts: { timeout?: number; input?: string }): Pr
 
 const text = (r: Out) => r.out.toString().trim();
 
+// What git prints when the network failed, and when the server refused this machine (fetch, pull, push).
+export const GIT_NETWORK =
+  /Could not resolve|unable to access|Failed to connect|Couldn't connect|Connection (?:timed out|refused|reset|closed)|Operation timed out|timed out|Network is unreachable|No route to host|early EOF|unexpected disconnect|the remote end hung up|SSL|TLS|proxy/i;
+export const GIT_DENIED = /Authentication failed|Permission denied|could not read Username|could not read Password|terminal prompts disabled|Repository not found|returned error: 40[13]/i;
+
 let topDir: string | null = null;
 export async function top(): Promise<string> {
   if (topDir) return topDir;
@@ -216,7 +221,8 @@ export type Incoming = { changed: Set<string>; added: string[]; all: Material[] 
 
 // The files the commits from HEAD to `target` change (each path on its own: no renames), and the scripts of both.
 export async function incoming(target: string): Promise<Incoming> {
-  const r = await topGit(["diff", "--name-status", "-z", "--no-renames", "HEAD", target]);
+  // from where HEAD and target meet: HEAD itself, unless the app's own commits for Claude are on top of it
+  const r = await topGit(["diff", "--name-status", "-z", "--no-renames", `HEAD...${target}`]);
   if (!r.ok) throw new Error(`git diff: ${r.err.trim()}`);
   const parts = r.out.toString().split("\0");
   const changed = new Set<string>();

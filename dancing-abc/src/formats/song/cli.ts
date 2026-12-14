@@ -84,6 +84,19 @@ export const songCli: FormatCli<SongMap> = {
   assets: wordAssets,
   stringify: stringifySong,
   listen: (map) => (map.audio ? { file: map.audio, seconds: map.endSec } : null),
+  claude: {
+    hints: {
+      script: ["Làm bài này nhanh hơn", "Hát hai lượt", "Ghép hai bài"],
+      draft: ["Thêm một kiểu dàn cảnh mới", "Cho chữ … một hoạt cảnh riêng"],
+    },
+    map: [
+      "Dạng bài hát (song): một bài trên đĩa là bản đồ src/formats/song/songs/<id>.json (câu nào hát lúc nào, chữ nào, từ nào; kiểu ở src/formats/song/types.ts), tiếng public/songs/<id>.mp3 và lời, bản nghe ở ../sets-src/songs/<id>/. Ứng dụng tự liệt kê mọi bản đồ trong thư mục songs/ (trừ *.new.json): một bản đồ mới có tiếng của nó là một bài mới ở bước chọn bài. Bài đi kèm dự án còn được khai trong songs/registry.ts (MAPS) và một cặp ghép trong songs/pairings.ts để xem trong Studio.",
+      "Nhập bài từ file nhạc: scripts/song/import.mjs (npm run song -- <file.mp3> --id <id> --lyrics <file lời>); phần nghe, dò nhịp và dò lời ở src/formats/song/import/.",
+      "Biến thể của một bài (hát hai lượt, nhanh hơn, ghép hai bài) là một bài mới với id mới, làm từ bài cũ bằng lệnh npm run loop -- <id> (scripts/song/loop.mjs): lệnh đó hiện chỉ làm bản hát hai lượt (ghi <id>-x2.mp3 và <id>-x2.json; điểm cắt của từng bài nằm trong CUTS, bài chưa có thì phải nghe/đo rồi thêm; cách nối bản đồ ở src/formats/song/import/loop.ts). Muốn nhanh hơn hay ghép bài thì thêm vào chính lệnh đó (ffmpeg atempo để đổi tốc độ, concat để nối) và đổi mọi mốc giây của bản đồ theo (start, at, cues, places, firstBeatSec, endSec; bpm nhân theo tốc độ; bài sau của một lần ghép cộng thêm độ dài bài trước), rồi chạy nó: không thêm được lệnh npm mới vì package.json không sửa được.",
+      "Kiểu dàn cảnh (bộ biên đạo) ở src/formats/song/choreo.ts: mỗi mục của CHOREOS có id, label và hint (trang hiện hai chữ này) và các kiểu cảnh cho từng loại câu (intro, recite, letter, group, finale). Kiểu cảnh là các file trong src/formats/song/scenes/ (mỗi file một component nhận { shot, t }), đăng ký trong scenes/registry.ts. Thêm kiểu dàn cảnh = một mục mới trong CHOREOS (dùng kiểu cảnh có sẵn, hoặc cảnh mới đã đăng ký); trang tự có thêm lựa chọn đó.",
+      "Hoạt cảnh riêng cho một chữ: động tác theo lời là `move` của chữ đó trong set.ts của bộ chữ (xem src/sets/zoomies/set.ts) và các cảnh act* (scenes/ActLetter.tsx); một câu của bản đồ có thể ép kiểu cảnh bằng \"scene\".",
+    ],
+  },
   pickSet,
   prepare: {
     script: "scripts/song/import.mjs",

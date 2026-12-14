@@ -84,9 +84,17 @@ if needs_install; then
   trap - EXIT INT TERM HUP
 fi
 
-# Ctrl+C or a stop signal (130, 143) is a normal way to close the app.
-npm run app
-code=$?
+# ABC_DEV=1: the page comes through Vite inside the server, so a change to it shows at once. The server exits with
+# 75 to be started again (Claude changed the code it runs). Ctrl+C or a stop signal (130, 143) is a normal way to
+# close the app.
+export ABC_DEV=1
+while :; do
+  npm run app
+  code=$?
+  [ $code -eq 75 ] || break
+  echo
+  echo "Đang khởi động lại ứng dụng…"
+done
 if [ $code -ne 0 ] && [ $code -ne 130 ] && [ $code -ne 143 ]; then
   stop "Ứng dụng đã dừng vì lỗi. Xem dòng lỗi ở trên."
 fi

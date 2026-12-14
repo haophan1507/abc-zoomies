@@ -569,6 +569,12 @@ export function findJob(id: string): Job | undefined {
 
 const pausedLanes = () => LANES.filter((l) => paused.has(l));
 
+// No waiting job starts until the user resumes (or adds one to its lane): the server is about to restart (edits.ts).
+export function pauseLanes(): void {
+  for (const lane of LANES) paused.add(lane);
+  publish("jobs", null);
+}
+
 route("GET", "/api/jobs", () => ({ json: { jobs, paused: pausedLanes() } }));
 
 route("POST", "/api/jobs/resume", () => {

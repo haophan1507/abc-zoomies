@@ -93,16 +93,26 @@ if errorlevel 1 (
 :unlock
 rmdir "app\data\install.lock" 2>nul
 
+rem ABC_DEV=1: the page comes through Vite inside the server, so a change to it shows at once.
+set "ABC_DEV=1"
+
 :run
 rem cmd reads a batch file a line at a time from where it left off, and an update from the
 rem Settings page may replace this file while the app runs: what comes after the app is read
 rem now, as one block, where !CODE! is read when its line runs.
+rem 75: the server asks to be started again, as Claude changed the code it runs; goto finds
+rem the label by its name, in this file as it is now.
 rem A normal stop: 130 (Ctrl+C) and 143 (stop signal) from the server, and Windows' own code for
 rem Ctrl+C or a closed window, 0xC000013A (-1073741510, or 3221225786 read unsigned).
 setlocal EnableDelayedExpansion
 (
   call npm run app
   set "CODE=!errorlevel!"
+  if "!CODE!"=="75" (
+    echo Đang khởi động lại ứng dụng…
+    endlocal
+    goto :run
+  )
   if "!CODE!"=="0" exit /b 0
   if "!CODE!"=="130" exit /b 0
   if "!CODE!"=="143" exit /b 0

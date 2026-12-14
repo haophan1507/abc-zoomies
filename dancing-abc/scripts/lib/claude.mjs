@@ -1,7 +1,10 @@
 // Asking the Claude Code installed and logged in on this machine (`claude`) one question at a time,
-// in print mode. Claude only answers with text: it gets no tool that writes a file or runs a
-// command. "none": no tool at all, run from an empty temporary folder. "read": it may read and
+// in print mode. "none": no tool at all, run from an empty temporary folder. "read": it may read and
 // search the files of the project (dancing-abc/), nothing outside it and nothing of the app's data.
+// "edit" (the chat): it may also change the files of this checkout and run a fixed list of commands,
+// never the app's data, git's own files, a .env file, nor the files that hold these rules (FORBIDDEN);
+// the server checks what a turn changed afterwards (app/server/edits.ts), as these rules are not a wall.
+// Its turns are one Claude Code session per chat (--session-id, then --resume).
 // The flags were chosen from `claude --help` of Claude Code 2.1.x.
 import { execFile, spawn } from "node:child_process";
 import fs from "node:fs";
@@ -14,8 +17,13 @@ import { dataDir } from "./machine.mjs";
 const win = process.platform === "win32";
 // an answer that takes longer than this has gone wrong (print mode has no turn limit)
 const TIMEOUT_MS = 5 * 60_000;
+// a turn that changes things: at most this long and this many steps (Claude's own turns, each a message with its tools)
+const EDIT_TIMEOUT_MS = 20 * 60_000;
+export const EDIT_TURNS = 60;
 // after SIGTERM, how long Claude has to stop before it is killed
 const KILL_AFTER_MS = 3000;
+// an edit turn is stopped with SIGINT first (Claude ends the tool it is in), SIGTERM after this long
+const INTERRUPT_MS = 5000;
 
 function inPath(name) {
   for (const dir of (process.env.PATH ?? "").split(path.delimiter)) {
@@ -79,8 +87,52 @@ function rulePath(p) {
   return "/" + (drive ? `/${drive[1].toLowerCase()}${drive[2]}` : abs);
 }
 
-/** the arguments for one question */
-export function claudeArgs(tools) {
+const checkout = path.dirname(root);
+
+/**
+ * Files an "edit" turn may not change, from this checkout's top ("/" between folders; "*" = any name part): what
+ * holds these rules, the server's chat and its checks, the self-update, the packages and the two launchers. The
+ * app's data, git's own files and .env files are refused to read too. edits.ts restores any of them a turn changed.
+ */
+export const FORBIDDEN = [
+  "dancing-abc/scripts/lib/claude.mjs",
+  "dancing-abc/scripts/lib/claude.d.mts",
+  "dancing-abc/scripts/claude/*",
+  "dancing-abc/app/server/claude*.ts",
+  "dancing-abc/app/server/chats.ts",
+  "dancing-abc/app/server/edits.ts",
+  "dancing-abc/app/server/update*.ts",
+  "dancing-abc/app/server/changes.ts",
+  "dancing-abc/app/server/system.ts",
+  "dancing-abc/package.json",
+  "dancing-abc/package-lock.json",
+  "Mo-ung-dung.command",
+  "Mo-ung-dung.bat",
+];
+
+// The commands an "edit" turn may run without asking: the project's own npm scripts (with any arguments), ffmpeg and
+// ffprobe, and git's read-only commands. Anything else is refused (dontAsk); a compound command needs each part allowed.
+const NPM_SCRIPTS = ["lint", "song", "song:check", "loop", "render", "make", "words", "rich-text:check", "app:build"];
+const COMMANDS = [...NPM_SCRIPTS.map((s) => `npm run ${s}`), "ffmpeg", "ffprobe", "git status", "git diff", "git log"];
+// Refused even where the user's own settings would allow them: the server commits and pushes, nothing is installed
+// and nothing goes on the network.
+const REFUSED_COMMANDS = ["git commit", "git push", "git pull", "git fetch", "git reset", "git checkout", "git restore", "git clean", "git stash", "git rebase", "git merge", "git config", "curl", "wget", "npm install", "npm i", "npm ci", "npx", "ssh", "scp"];
+
+const shells = win ? ["Bash", "PowerShell"] : ["Bash"];
+const commandRules = (cmds) => shells.flatMap((t) => cmds.flatMap((c) => [`${t}(${c})`, `${t}(${c} *)`]));
+
+/**
+ * the arguments for one question; session (edit): the chat's Claude Code session, started (resume false) or taken up
+ * again (resume true)
+ */
+export function claudeArgs(tools, session) {
+  const edit = tools === "edit";
+  const secret = (tool) => [
+    `${tool}(${rulePath(dataDir)}/**)`,
+    `${tool}(${rulePath(root)}/.git/**)`,
+    `${tool}(${rulePath(checkout)}/.git/**)`,
+    `${tool}(${rulePath(checkout)}/**/.env*)`,
+  ];
   return [
     // print mode: one question (on stdin), one answer, then exit
     "-p",
@@ -89,22 +141,35 @@ export function claudeArgs(tools) {
     "stream-json",
     "--verbose",
     "--include-partial-messages",
-    // the only built-in tools there are: none, or reading and searching files
+    // the only built-in tools there are: none, reading and searching files, or those and changing files and commands
     "--tools",
-    tools === "read" ? "Read,Grep,Glob" : "",
+    edit ? ["Read", "Grep", "Glob", "Edit", "Write", ...shells].join(",") : tools === "read" ? "Read,Grep,Glob" : "",
     // anything not allowed without asking is refused (reading outside the working folder is)
     "--permission-mode",
     "dontAsk",
     // the app's data (the queue, later the YouTube sign-in), git's own files (of the project and of the checkout that
     // holds it) and any .env file are not Claude's to read. (Rules of the user's own settings that would let it read
     // outside the project stay: the flag that drops them, --restricted, drops the settings that hold the login too.)
-    ...(tools === "read"
+    ...(tools === "read" ? ["--disallowedTools", ...secret("Read")] : []),
+    ...(edit
       ? [
+          // the whole checkout (the user's guide is beside dancing-abc/), to read and change
+          "--add-dir",
+          checkout,
+          "--allowedTools",
+          "Read",
+          "Grep",
+          "Glob",
+          `Edit(${rulePath(checkout)}/**)`,
+          ...commandRules(COMMANDS),
+          // an Edit rule covers Write too
           "--disallowedTools",
-          `Read(${rulePath(dataDir)}/**)`,
-          `Read(${rulePath(root)}/.git/**)`,
-          `Read(${rulePath(path.dirname(root))}/.git/**)`,
-          `Read(${rulePath(root)}/**/.env*)`,
+          ...secret("Read"),
+          ...secret("Edit"),
+          ...FORBIDDEN.map((f) => `Edit(${rulePath(path.join(checkout, f))})`),
+          ...commandRules(REFUSED_COMMANDS),
+          "--max-turns",
+          String(EDIT_TURNS),
         ]
       : []),
     // no CLAUDE.md, skills, plugins, hooks, MCP servers or custom agents of the user; login and model stay
@@ -114,24 +179,32 @@ export function claudeArgs(tools) {
     // the user's own settings only (they hold the login); none of a project's
     "--setting-sources",
     "user",
-    // nothing written under ~/.claude/projects for this run
-    "--no-session-persistence",
+    // an edit turn is one of the chat's session (kept under ~/.claude/projects); nothing written for any other question
+    ...(edit && session ? (session.resume ? ["--resume", session.id] : ["--session-id", session.id]) : ["--no-session-persistence"]),
   ];
 }
 
 const LOGIN = /not logged in|please run \/login|invalid api key|oauth token|authentication/i;
 const LIMIT = /usage limit|rate limit|limit reached|hit your limit|out of (extra )?usage|balance|credit|quota/i;
 
-function stopChild(child) {
+// interrupt: SIGINT first (an edit turn ends the tool it is in), then SIGTERM, then SIGKILL
+function stopChild(child, interrupt = false) {
   if (!child.pid || child.exitCode !== null || child.signalCode !== null) return;
   if (win) {
     execFile("taskkill", ["/pid", String(child.pid), "/T", "/F"], { windowsHide: true }, () => {});
     return;
   }
-  child.kill("SIGTERM");
-  setTimeout(() => {
-    if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
-  }, KILL_AFTER_MS).unref();
+  const alive = () => child.exitCode === null && child.signalCode === null;
+  const term = () => {
+    if (!alive()) return;
+    child.kill("SIGTERM");
+    setTimeout(() => {
+      if (alive()) child.kill("SIGKILL");
+    }, KILL_AFTER_MS).unref();
+  };
+  if (!interrupt) return term();
+  child.kill("SIGINT");
+  setTimeout(term, INTERRUPT_MS).unref();
 }
 
 /**
@@ -150,11 +223,14 @@ export const CLAUDE_PROBLEMS = {
 /**
  * One question to Claude. `onText` gets Claude's text as it is written (a blank line between its
  * turns); `onTool` gets each tool Claude uses ({ name, input }), once, as Claude calls it. The answer is
- * its last turn's text.
+ * its last turn's text. "edit": session = the chat's session ({ id, resume }); the answer may be empty (Claude
+ * only changed files), and `denied` lists the tool uses Claude Code refused ({ name, input }).
  * reason: "missing" = not installed, "login" = not logged in, "limit" = usage limit or no credit,
- * "failed" = anything else (detail says what; also a cancel through `signal`).
+ * "nosession" = the session to resume is not there (edit), "failed" = anything else (detail says what; also a
+ * cancel through `signal`; stopped = "turns" or "time" when an edit turn reached its limit).
  */
-export function askClaude({ prompt, tools, signal, onText, onTool }) {
+export function askClaude({ prompt, tools, session, signal, onText, onTool }) {
+  const edit = tools === "edit";
   return new Promise((resolve) => {
     const cmd = claudeCommand();
     if (!cmd) {
@@ -166,8 +242,8 @@ export function askClaude({ prompt, tools, signal, onText, onTool }) {
       return;
     }
     // "none": an empty folder, so nothing of the project is there to be read
-    const temp = tools === "read" ? null : fs.mkdtempSync(path.join(os.tmpdir(), "abc-claude-"));
-    const child = spawn(cmd.file, [...cmd.pre, ...claudeArgs(tools)], {
+    const temp = tools === "none" ? fs.mkdtempSync(path.join(os.tmpdir(), "abc-claude-")) : null;
+    const child = spawn(cmd.file, [...cmd.pre, ...claudeArgs(tools, session)], {
       cwd: temp ?? root,
       env: claudeEnv(),
       stdio: ["pipe", "pipe", "pipe"],
@@ -184,11 +260,12 @@ export function askClaude({ prompt, tools, signal, onText, onTool }) {
     let why = null;
     const stop = (reason) => {
       why ??= reason;
-      stopChild(child);
+      stopChild(child, edit);
     };
     const onAbort = () => stop("cancel");
     signal?.addEventListener("abort", onAbort, { once: true });
-    const timer = setTimeout(() => stop("timeout"), TIMEOUT_MS);
+    const timeout = edit ? EDIT_TIMEOUT_MS : TIMEOUT_MS;
+    const timer = setTimeout(() => stop("timeout"), timeout);
 
     child.on("error", (err) => (spawnError = err));
     child.stdin.on("error", () => {});
@@ -224,19 +301,27 @@ export function askClaude({ prompt, tools, signal, onText, onTool }) {
       clearTimeout(timer);
       signal?.removeEventListener("abort", onAbort);
       if (temp) fs.rmSync(temp, { recursive: true, force: true });
+      const denied = (Array.isArray(result?.permission_denials) ? result.permission_denials : [])
+        .filter((d) => d && typeof d.tool_name === "string")
+        .map((d) => ({ name: d.tool_name, input: d.tool_input && typeof d.tool_input === "object" ? d.tool_input : {} }));
+      const extra = edit ? { denied } : {};
       if (spawnError) {
         const gone = spawnError.code === "ENOENT";
-        resolve({ ok: false, reason: gone ? "missing" : "failed", detail: gone ? "Không tìm thấy lệnh claude." : String(spawnError.message) });
-      } else if (why === "cancel") resolve({ ok: false, reason: "failed", detail: "Đã huỷ." });
-      else if (why === "timeout") resolve({ ok: false, reason: "failed", detail: `Claude không trả lời xong trong ${TIMEOUT_MS / 60_000} phút.` });
-      else if (result && !result.is_error && result.subtype === "success" && typeof result.result === "string" && result.result.trim()) {
-        resolve({ ok: true, text: result.result.trim() });
+        resolve({ ok: false, reason: gone ? "missing" : "failed", detail: gone ? "Không tìm thấy lệnh claude." : String(spawnError.message), ...extra });
+      } else if (why === "cancel") resolve({ ok: false, reason: "failed", detail: "Đã huỷ.", ...extra });
+      else if (why === "timeout") {
+        resolve({ ok: false, reason: "failed", detail: `Claude không trả lời xong trong ${timeout / 60_000} phút.`, ...(edit ? { stopped: "time" } : {}), ...extra });
+      } else if (result && !result.is_error && result.subtype === "success" && typeof result.result === "string" && (edit || result.result.trim())) {
+        resolve({ ok: true, text: result.result.trim(), ...extra });
+      } else if (edit && result?.subtype === "error_max_turns") {
+        resolve({ ok: false, reason: "failed", detail: `Claude đã làm tới ${EDIT_TURNS} bước.`, stopped: "turns", ...extra });
       } else {
         const detail = (typeof result?.result === "string" && result.result.trim()) || apiError?.text || stderr.trim() || `claude dừng với mã ${code}`;
         const status = result?.api_error_status ?? apiError?.status;
         const login = apiError?.error === "authentication_failed" || status === 401 || status === 403 || LOGIN.test(detail);
         const limit = ["rate_limit", "billing_error"].includes(apiError?.error) || status === 402 || status === 429 || LIMIT.test(detail);
-        resolve({ ok: false, reason: login ? "login" : limit ? "limit" : "failed", detail });
+        const nosession = edit && session?.resume && /no conversation found|session .*not found/i.test(detail);
+        resolve({ ok: false, reason: nosession ? "nosession" : login ? "login" : limit ? "limit" : "failed", detail, ...extra });
       }
     });
   });

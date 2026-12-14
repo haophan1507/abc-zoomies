@@ -25,6 +25,8 @@ import {
   endMerge,
   filesOf,
   git,
+  GIT_DENIED,
+  GIT_NETWORK,
   incoming,
   inRev,
   inTheWay,
@@ -42,6 +44,7 @@ import {
   type Incoming,
   type Out,
 } from "./changes.ts";
+import { followRebase, onlyClaudeCommits, unsentCommits } from "./edits.ts";
 import { UserError } from "./http.ts";
 import { readJson, writeJson } from "./store.ts";
 
@@ -129,9 +132,6 @@ const LOCKED = new UserError(
   "Đợi vài phút rồi bấm cập nhật lại; nếu vẫn báo vậy, nhờ người cài máy xem.",
 );
 
-const NETWORK =
-  /Could not resolve|unable to access|Failed to connect|Couldn't connect|Connection (?:timed out|refused|reset|closed)|Operation timed out|timed out|Network is unreachable|No route to host|early EOF|unexpected disconnect|the remote end hung up|SSL|TLS|proxy/i;
-const DENIED = /Authentication failed|Permission denied|could not read Username|could not read Password|terminal prompts disabled|Repository not found|returned error: 40[13]/i;
 const LOCK_FILE = /Unable to create '([^']+\.lock)': File exists|Another git process/i;
 
 // The last lines a command printed, for the "chi tiết" button.
@@ -139,8 +139,8 @@ const tail = (r: Out) => (r.err.trim() || r.out.toString().trim()).split(/\r?\n/
 
 function trouble(r: Out, network: boolean): UserError {
   if (LOCK_FILE.test(r.err)) return new UserError(LOCKED.what, LOCKED.next, tail(r));
-  if (network && DENIED.test(r.err)) return new UserError("Nơi giữ bản mới không cho máy này tải về.", "Nhờ người cài máy xem lại quyền tải bản mới.", tail(r));
-  if (network && (r.timedOut || NETWORK.test(r.err))) {
+  if (network && GIT_DENIED.test(r.err)) return new UserError("Nơi giữ bản mới không cho máy này tải về.", "Nhờ người cài máy xem lại quyền tải bản mới.", tail(r));
+  if (network && (r.timedOut || GIT_NETWORK.test(r.err))) {
     return new UserError("Không tải được bản mới.", "Kiểm tra mạng rồi bấm cập nhật lại; nếu vẫn lỗi, nhờ người cài máy xem.", tail(r));
   }
   return new UserError("Chưa cập nhật được.", "Bấm cập nhật lại; nếu vẫn lỗi, bấm 'chi tiết' rồi nhờ người cài máy xem.", tail(r));
@@ -210,6 +210,9 @@ export async function fetchNew(): Promise<string> {
   }
   const target = await rev("@{u}");
   if (!target) throw NO_UPSTREAM;
+  // commits the app made for Claude and could not send up yet go along on top of the new version (applyUpdate)
+  const own = await git(["rev-list", `${target}..HEAD`]);
+  if (own.ok && onlyClaudeCommits(own.out.toString().split("\n").filter(Boolean))) return target;
   if (!(await git(["merge-base", "--is-ancestor", "HEAD", target])).ok) {
     // this version was once on the server (its reflog of the upstream says so): the server's was made again
     const seen = await git(["log", "-g", "--format=%H", "-n", "200", upstream]);
@@ -350,7 +353,7 @@ export async function applyUpdate(plan: Plan, discarded: boolean): Promise<{ cha
       ...now.remade.filter((p) => inc.changed.has(p)),
       ...now.scripts.filter((s) => keptIds.has(`${s.cli.id}/${s.id}`)).flatMap((s) => s.changed),
     ]);
-    merged = await withLock(["merge", "--ff-only", "--no-edit", target], 120_000);
+    merged = await moveTo(target);
   } finally {
     // the user's files come back whatever happened above, and the notes stay until read
     notes.push(...(await finish(dir, pending)));
@@ -358,9 +361,30 @@ export async function applyUpdate(plan: Plan, discarded: boolean): Promise<{ cha
   }
   if (!merged?.ok) {
     console.error(merged?.err);
+    if (merged && "rebased" in merged) throw new UserError(CLAUDE_CONFLICT.what, CLAUDE_CONFLICT.next, tail(merged));
     throw merged ? trouble(merged, false) : new Error("git merge did not run");
   }
   return { changed: target !== before, notes };
+}
+
+const CLAUDE_CONFLICT = new UserError(
+  "Thay đổi của Claude đã giữ trên máy này (chưa gửi lên được) đụng vào cùng chỗ với bản mới, nên chưa cập nhật được.",
+  HELPER,
+);
+
+// HEAD to the new version: forward when this version is part of it, else (only Claude's commits not sent up yet are
+// on top, fetchNew checked) those commits made again on top of it. A rebase that stops goes back to how it was.
+async function moveTo(target: string): Promise<Out | (Out & { rebased: true })> {
+  if ((await git(["merge-base", "--is-ancestor", "HEAD", target])).ok) return withLock(["merge", "--ff-only", "--no-edit", target], 120_000);
+  const before = await unsentCommits();
+  const ident = ["-c", "user.name=Claude (ứng dụng ABC)", "-c", "user.email=claude-in-app@abc.invalid", "-c", "rebase.autoStash=true"];
+  const r = await withLock([...ident, "rebase", target], 120_000);
+  if (!r.ok) {
+    await git(["rebase", "--abort"]);
+    return { ...r, rebased: true };
+  }
+  await followRebase(before);
+  return r;
 }
 
 // --- 3. putting back ---

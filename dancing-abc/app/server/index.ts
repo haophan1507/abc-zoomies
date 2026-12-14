@@ -1,4 +1,8 @@
 // The app's local server: `npm run app`. Serves the page from app/web/dist/ and the API under /api/.
+// ABC_DEV=1 (the launchers set it): the page comes from Vite's dev server inside this one instead, on the same port,
+// so a change to a page file shows at once (HMR) without a build.
+// the code this server loads is noted from here on (edits.ts restarts the server when Claude changed some of it)
+import "./loaded.ts";
 import { spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -8,7 +12,8 @@ import { pathToFileURL } from "node:url";
 import open from "open";
 import { dataDir, readMachine } from "../../scripts/lib/machine.mjs";
 import { writeWordIndex } from "../../scripts/lib/words.mjs";
-import { route, serve } from "./http.ts";
+import { route, serve, type Req, type Res } from "./http.ts";
+import type { Server } from "node:http";
 import "./bus.ts";
 
 const here = import.meta.dirname;
@@ -22,6 +27,9 @@ if (fixedPort !== null && !(Number.isInteger(fixedPort) && fixedPort >= 1 && fix
   process.exit(1);
 }
 const publicDir = path.join(here, "..", "..", "public");
+const dev = process.env.ABC_DEV === "1";
+// written by a server that restarts itself (edits.ts RESTART_MARK): the page is open already, no new tab
+const restartMark = path.join(dataDir, "restarting.json");
 
 // One server per checkout. A second one would take the first one's running render for an orphan
 // (jobs.ts does that clean-up on import) and rewrite the queue, so this check comes before the
@@ -136,7 +144,7 @@ const source = Math.max(
   newest(path.join(root, "src")),
   newest(path.join(root, "package-lock.json")),
 );
-if (built < source) {
+if (!dev && built < source) {
   console.log("Đang build trang…");
   const vite = path.join(here, "..", "..", "node_modules", "vite", "bin", "vite.js");
   const r = spawnSync(process.execPath, [vite, "build", web], { stdio: "inherit", windowsHide: true });
@@ -162,28 +170,56 @@ function fileIn(dir: string, reqPath: string): string | null {
   return inside && fs.statSync(file, { throwIfNoEntry: false })?.isFile() ? file : null;
 }
 
-// The page: a file of dist/ when there is one, then a file of public/ (the pictures, fonts and music
-// the preview's video loads: `staticFile("x")` asks for "/x"), and index.html for every other path.
-route("GET", "/*", (req) => {
-  if (req.path === "/api" || req.path.startsWith("/api/")) {
+// Vite's dev server (ABC_DEV=1), started once this server listens: its HMR socket shares the port. Its cache of
+// prepared packages lives with this machine's data.
+type Vite = { middlewares: (req: Req["raw"], res: Parameters<NonNullable<Res["stream"]>>[0], next: () => void) => void };
+let vite: Promise<Vite> | null = null;
+async function startVite(server: Server): Promise<Vite> {
+  const { createServer } = await import("vite");
+  return createServer({
+    configFile: path.join(web, "vite.config.mts"),
+    root: web,
+    cacheDir: path.join(dataDir, "vite"),
+    appType: "spa",
+    clearScreen: false,
+    server: { middlewareMode: true, ws: { server } },
+  });
+}
+
+// The page: a file of dist/ when there is one (or Vite's answer, ABC_DEV), then a file of public/ (the pictures, fonts
+// and music the preview's video loads: `staticFile("x")` asks for "/x"), and index.html for every other path.
+route("GET", "/*", async (req) => {
+  if (req.path === "/api" || req.path.startsWith("/api/") || (dev && req.path.startsWith("/media/"))) {
     return { status: 404, json: { error: { what: "Không có chức năng này.", next: "Tải lại trang rồi thử lại." } } };
+  }
+  const shared = req.path.startsWith("/media/") ? null : fileIn(publicDir, req.path);
+  // a word picture someone opens on its own runs nothing, whatever it holds
+  const guard: Record<string, string> = req.path.startsWith("/words/") ? { "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'" } : {};
+  if (vite) {
+    if (shared) return { file: shared, headers: { "cache-control": "no-cache", ...guard } };
+    const v = await vite;
+    return {
+      stream(res) {
+        v.middlewares(req.raw, res, () => {
+          res.writeHead(404, { "content-type": "text/plain; charset=utf-8" }).end("Không tìm thấy.");
+        });
+      },
+    };
   }
   const index = path.join(dist, "index.html");
   if (!fs.existsSync(index)) return { text: "Trang chưa được build. Chạy: npm run app:build" };
   const file = fileIn(dist, req.path);
   if (file) return { file };
-  const shared = req.path.startsWith("/media/") ? null : fileIn(publicDir, req.path);
-  // a word picture someone opens on its own runs nothing, whatever it holds
-  const guard: Record<string, string> = req.path.startsWith("/words/") ? { "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'" } : {};
   if (shared) return { file: shared, headers: { "cache-control": "no-cache", ...guard } };
   return { file: index, headers: { "cache-control": "no-cache" } };
 });
 
 const first = fixedPort ?? readMachine().port;
 let port = first;
+let server: Server;
 for (;;) {
   try {
-    await serve(port, token);
+    server = await serve(port, token);
     break;
   } catch (err) {
     const busy = (err as NodeJS.ErrnoException).code === "EADDRINUSE";
@@ -196,6 +232,14 @@ for (;;) {
   }
 }
 
+if (dev) {
+  vite = startVite(server);
+  vite.catch((err: unknown) => {
+    console.error(err);
+    console.error("Không mở được trang ở chế độ xem ngay (Vite). Tắt cửa sổ này rồi mở lại ứng dụng.");
+  });
+}
+
 // Our own lock, now with the port a second start opens.
 fs.writeFileSync(lockFile, JSON.stringify({ pid: process.pid, port, startedAt: Date.now() } satisfies Lock) + "\n");
 // jobs.ts turns SIGINT/SIGTERM/SIGHUP into an exit; without it they would end the process with no exit event.
@@ -206,7 +250,15 @@ for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
 
 const url = `http://127.0.0.1:${port}`;
 console.log(`Mở ${url}`);
-if (fixedPort === null) {
+// a restart the server asked for itself (Claude changed its code): the page is open and finds it again
+let restarted = false;
+try {
+  restarted = Date.now() - (JSON.parse(fs.readFileSync(restartMark, "utf8")) as { at: number }).at < 5 * 60_000;
+} catch {
+  // no restart
+}
+fs.rmSync(restartMark, { force: true });
+if (fixedPort === null && !restarted) {
   open(url).then(
     (child) => child.on("error", () => {}),
     () => {},

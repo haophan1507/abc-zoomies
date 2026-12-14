@@ -116,6 +116,13 @@ export type FormatCli<Script = unknown> = {
    * seconds = how long it lasts, if known. Absent or null = nothing to hear (no play button).
    */
   listen?: (script: Script) => { file: string; seconds?: number } | null;
+  /**
+   * For the app's Claude chat. hints = what the empty chat offers to ask on the new-video page, at the step of choosing
+   * the script (script) and at the step of the drafts' options (draft), in Vietnamese. map = lines Claude is given on
+   * where this format's things live and how the changes people ask for most are made (a variant of a script, a new
+   * style), from the project folder, in Vietnamese.
+   */
+  claude?: { hints?: { script?: string[]; draft?: string[] }; map?: string[] };
   /** the set of `--set auto` */
   pickSet: (script: Script, sets: SetInfo[], scriptId: string) => string;
   /**

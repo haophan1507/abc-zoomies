@@ -2,6 +2,7 @@
 // queue's "claude" lane (scripts/claude/ask.mjs asks, this module receives the answers), and the
 // first use of it: Claude explains in plain words why a job failed. Claude only answers with text
 // (scripts/lib/claude.mjs): whatever is written from an answer, the server writes after checking it.
+// The one exception is the chat (chats.ts, "edit"), whose changes edits.ts follows.
 import { askClaude, claudeStatus } from "../../scripts/lib/claude.mjs";
 import type { ClaudeTools } from "../../scripts/lib/claude.mjs";
 import { route, UserError } from "./http.ts";
@@ -35,7 +36,10 @@ async function needClaude(): Promise<void> {
 }
 
 // One question of a Claude job: `id` comes back with its answer, `label` is the step the queue shows.
-export type ClaudeItem = { id: string; label: string; prompt: string };
+// fallback ("edit"): the question to ask in a new session when the chat's session cannot be taken up again.
+export type ClaudeItem = { id: string; label: string; prompt: string; fallback?: string };
+// "edit": the chat's Claude Code session, started or taken up again; fresh = the id of a new one if it cannot be.
+export type ClaudeJobSession = { id: string; resume: boolean; fresh?: string };
 type ReplyHandler = (job: Job, id: string, text: string) => string | void;
 type Kind = {
   reply: ReplyHandler;
@@ -50,7 +54,7 @@ type Kind = {
 const kinds = new Map<string, Kind>();
 
 // What a Claude job is given on its stdin (scripts/claude/ask.mjs).
-type Input = { tools: ClaudeTools; items: (Omit<ClaudeItem, "prompt"> & { prompt?: string })[]; context?: unknown };
+type Input = { tools: ClaudeTools; session?: ClaudeJobSession; items: (Omit<ClaudeItem, "prompt"> & { prompt?: string })[]; context?: unknown };
 function inputOf(job: Job): Input | null {
   try {
     const v = JSON.parse(job.run.input ?? "") as Input;
@@ -70,6 +74,7 @@ export async function addClaudeJob(o: {
   kind: string;
   title: string;
   tools: ClaudeTools;
+  session?: ClaudeJobSession;
   items: ClaudeItem[];
   videoIds?: string[];
   about?: string;
@@ -83,7 +88,11 @@ export async function addClaudeJob(o: {
     kind: o.kind,
     about: o.about,
     // context goes along with the questions (ask.mjs ignores it), so a retried job or one waiting across a restart still has it
-    run: { script: "scripts/claude/ask.mjs", args: [], input: JSON.stringify({ tools: o.tools, items: o.items, ...(o.context !== undefined && { context: o.context }) }) },
+    run: {
+      script: "scripts/claude/ask.mjs",
+      args: [],
+      input: JSON.stringify({ tools: o.tools, ...(o.session && { session: o.session }), items: o.items, ...(o.context !== undefined && { context: o.context }) }),
+    },
   });
 }
 
