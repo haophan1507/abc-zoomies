@@ -30,7 +30,11 @@ const toServer: ProxyOptions = {
 
 export default defineConfig({
   plugins: [react()],
-  build: { outDir: "dist", emptyOutDir: true },
+  // The video's pictures, fonts and songs: served from the project's public/ by the dev server, and
+  // by the app's server after a build (not copied into dist/, it is tens of MB).
+  publicDir: "../../public",
+  // The preview's chunk (the formats, letter sets and three.js) is large but loaded only when a preview opens.
+  build: { outDir: "dist", emptyOutDir: true, copyPublicDir: false, chunkSizeWarningLimit: 2500 },
   server: {
     host: "127.0.0.1",
     proxy: { "/api": toServer, "/media": toServer },

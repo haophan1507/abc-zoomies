@@ -13,6 +13,7 @@ import "./bus.ts";
 const here = import.meta.dirname;
 const web = path.join(here, "..", "web");
 const dist = path.join(web, "dist");
+const publicDir = path.join(here, "..", "..", "public");
 
 // One server per checkout. A second one would take the first one's running render for an orphan
 // (jobs.ts does that clean-up on import) and rewrite the queue, so this check comes before the
@@ -134,17 +135,26 @@ for (const name of ["jobs", "videos", "catalog", "media", "system"]) {
   if (fs.existsSync(file)) await import(pathToFileURL(file).href);
 }
 
-// The page: a file of dist/ when there is one, index.html for every other path.
+// A file under `dir` for a request path, or null when there is none (or the path leaves `dir`).
+function fileIn(dir: string, reqPath: string): string | null {
+  const file = path.resolve(dir, "." + reqPath);
+  const rel = path.relative(dir, file);
+  const inside = rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel) && !file.includes("\0");
+  return inside && fs.statSync(file, { throwIfNoEntry: false })?.isFile() ? file : null;
+}
+
+// The page: a file of dist/ when there is one, then a file of public/ (the pictures, fonts and music
+// the preview's video loads: `staticFile("x")` asks for "/x"), and index.html for every other path.
 route("GET", "/*", (req) => {
   if (req.path === "/api" || req.path.startsWith("/api/")) {
     return { status: 404, json: { error: { what: "Không có chức năng này.", next: "Tải lại trang rồi thử lại." } } };
   }
   const index = path.join(dist, "index.html");
   if (!fs.existsSync(index)) return { text: "Trang chưa được build. Chạy: npm run app:build" };
-  const file = path.resolve(dist, "." + req.path);
-  const rel = path.relative(dist, file);
-  const inside = rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel) && !file.includes("\0");
-  if (inside && fs.statSync(file, { throwIfNoEntry: false })?.isFile()) return { file };
+  const file = fileIn(dist, req.path);
+  if (file) return { file };
+  const shared = req.path.startsWith("/media/") ? null : fileIn(publicDir, req.path);
+  if (shared) return { file: shared, headers: { "cache-control": "no-cache" } };
   return { file: index, headers: { "cache-control": "no-cache" } };
 });
 

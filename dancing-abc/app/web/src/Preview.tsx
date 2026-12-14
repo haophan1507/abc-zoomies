@@ -1,0 +1,124 @@
+// A live preview of a video in the page: the format's own video component (FormatVideo) in Remotion's
+// Player, so a change shows at once without a render. The Player, the formats and the letter sets are
+// loaded only when a preview is first shown, so the page's main bundle stays small.
+import React, { Suspense, useEffect, useImperativeHandle, useMemo, useRef } from "react";
+
+export type PreviewHandle = {
+  seek(sec: number): void;
+  /** plays from `fromSec`; with `toSec`, pauses there by itself */
+  play(fromSec: number, toSec?: number): void;
+  pause(): void;
+};
+
+type Props = {
+  format: string;
+  script: unknown;
+  set: string;
+  options: Record<string, unknown>;
+  onTime?: (sec: number) => void;
+  ref?: React.Ref<PreviewHandle>;
+};
+
+const Live = React.lazy(async () => {
+  const [{ Player }, { FormatVideo }, { FPS, formatById }] = await Promise.all([
+    import("@remotion/player"),
+    import("../../../src/formats/FormatVideo"),
+    import("../../../src/formats/registry"),
+  ]);
+  type PlayerRef = import("@remotion/player").PlayerRef;
+
+  const LivePreview: React.FC<Props> = ({ format, script, set, options, onTime, ref }) => {
+    const player = useRef<PlayerRef>(null);
+    // the frame a play(from, to) pauses at; null while playing on freely
+    const stopAt = useRef<number | null>(null);
+    const onTimeRef = useRef(onTime);
+    onTimeRef.current = onTime;
+
+    const f = formatById(format);
+    const inputProps = useMemo(() => ({ format, script, set, options: { ...f.defaultOptions, ...options }, debug: false }), [f, format, script, set, options]);
+    // a script the format cannot time (mid-edit) still gets a player; FormatVideo shows what is wrong with it
+    const durationInFrames = useMemo(() => {
+      try {
+        return Math.max(1, Math.round(f.durationFrames(script, FPS)));
+      } catch {
+        return FPS;
+      }
+    }, [f, script]);
+
+    useImperativeHandle(
+      ref,
+      () => ({
+        seek(sec) {
+          stopAt.current = null;
+          player.current?.seekTo(Math.round(sec * FPS));
+        },
+        play(fromSec, toSec) {
+          const p = player.current;
+          if (!p) return;
+          stopAt.current = null;
+          p.seekTo(Math.round(fromSec * FPS));
+          // set after the seek: a seek clears it (below), so the user's own seeks end a ranged play
+          stopAt.current = toSec === undefined ? null : Math.round(toSec * FPS);
+          p.play();
+        },
+        pause() {
+          stopAt.current = null;
+          player.current?.pause();
+        },
+      }),
+      [],
+    );
+
+    useEffect(() => {
+      const p = player.current;
+      if (!p) return;
+      const onFrame = ({ detail }: { detail: { frame: number } }) => {
+        onTimeRef.current?.(detail.frame / FPS);
+        const stop = stopAt.current;
+        if (stop !== null && detail.frame >= stop) {
+          stopAt.current = null;
+          p.pause();
+          p.seekTo(stop);
+        }
+      };
+      const clear = () => {
+        stopAt.current = null;
+      };
+      p.addEventListener("frameupdate", onFrame);
+      p.addEventListener("seeked", clear);
+      p.addEventListener("pause", clear);
+      return () => {
+        p.removeEventListener("frameupdate", onFrame);
+        p.removeEventListener("seeked", clear);
+        p.removeEventListener("pause", clear);
+      };
+    }, []);
+
+    return (
+      <Player
+        ref={player}
+        component={FormatVideo}
+        inputProps={inputProps}
+        durationInFrames={durationInFrames}
+        fps={FPS}
+        compositionWidth={1920}
+        compositionHeight={1080}
+        controls
+        style={{ width: "100%", borderRadius: "var(--radius)", overflow: "hidden" }}
+      />
+    );
+  };
+  return { default: LivePreview };
+});
+
+export const Preview: React.FC<Props> = (props) => (
+  <Suspense
+    fallback={
+      <div className="player player-empty">
+        <p>Đang mở video xem thử…</p>
+      </div>
+    }
+  >
+    <Live {...props} />
+  </Suspense>
+);
