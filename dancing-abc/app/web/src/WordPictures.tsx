@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { WordPictures } from "../../../src/formats/types";
 import { api, asProblem } from "./api";
+import { SETTINGS_LINK } from "./Assist";
 import { hasEnded, useClaude, useQueue } from "./data";
 import type { Job } from "./data";
 import { useLiveState } from "./live";
@@ -107,7 +108,11 @@ export function useWordPictures(): { pictures: WordPictures; stamp: number } {
     claudeOff:
       claude && !claude.ready ? (
         <>
-          {claude.reason === "login" ? "Claude Code trên máy này chưa đăng nhập" : "Máy này chưa có Claude Code"}: xem cách sửa ở <a href="#/settings">Cài đặt</a>.
+          {claude.reason === "login" ? "Claude Code trên máy này chưa đăng nhập" : "Máy này chưa có Claude Code"}: xem cách sửa ở{" "}
+          <a className={SETTINGS_LINK} href="#/settings">
+            Cài đặt
+          </a>
+          .
         </>
       ) : null,
     problem: problem ?? (jobProblem.length ? { what: "Claude chưa vẽ được.", next: jobProblem.join(" ") } : null),

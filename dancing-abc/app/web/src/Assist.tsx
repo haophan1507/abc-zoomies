@@ -8,10 +8,14 @@ import { api, asProblem } from "./api";
 import { capital, hasEnded, useClaude, useQueue } from "./data";
 import type { Assist, FormatWords } from "./data";
 import { Button, Confirm, Problem, Progress } from "./ui";
+import { Card, Textarea } from "@/ui";
 
 type Shown = { what: string; next: string; detail?: string };
 // the job's result (app/server/scripts.ts): the script it was sent, the script back, the lines that changed in it
 type Result = { sent: unknown; script: unknown; changed: number[] };
+
+/** the link to Cài đặt in a line of grey text */
+export const SETTINGS_LINK = "font-semibold text-primary-strong underline underline-offset-3 hover:no-underline";
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -131,22 +135,26 @@ export function Assists({
     claude && !ready ? (
       <>
         {" "}
-        {claude.reason === "login" ? "Claude Code trên máy này chưa đăng nhập" : "Máy này chưa có Claude Code"}: xem cách sửa ở <a href="#/settings">Cài đặt</a>.
+        {claude.reason === "login" ? "Claude Code trên máy này chưa đăng nhập" : "Máy này chưa có Claude Code"}: xem cách sửa ở{" "}
+        <a className={SETTINGS_LINK} href="#/settings">
+          Cài đặt
+        </a>
+        .
       </>
     ) : null;
 
   return (
-    <div className="card side-card assist">
+    <Card data-ui className="gap-3.5 px-5 py-4.5">
       {assists.map((a) => (
-        <div key={a.id} className="assist-one">
-          <h2 className="side-title">{a.label}</h2>
+        <div key={a.id} className="flex flex-col gap-2.5">
+          <h2 className="m-0 text-[17px] font-bold">{a.label}</h2>
           {open === a.id ? (
-            <label className="field">
-              <span className="field-label">{a.inputLabel}</span>
-              <textarea className="text pasted" rows={8} value={text} onChange={(e) => setText(e.target.value)} />
+            <label className="flex flex-col gap-1.5">
+              <span className="font-bold">{a.inputLabel}</span>
+              <Textarea className="resize-y leading-[1.45] field-sizing-fixed" rows={8} value={text} onChange={(e) => setText(e.target.value)} />
             </label>
           ) : null}
-          <div className="explain-ask">
+          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
             {open === a.id ? (
               <>
                 <Button kind="primary" busy={busy === a.id} disabled={!ready || disabled || !text.trim()} onClick={() => void send(a.id)}>
@@ -166,7 +174,7 @@ export function Assists({
                 {a.label}
               </Button>
             )}
-            <span className="explain-note">
+            <span className="min-w-[200px] flex-1 text-sm text-muted-foreground">
               {a.sends}
               {notReady}
             </span>
@@ -174,10 +182,10 @@ export function Assists({
         </div>
       ))}
       {active ? (
-        <div className="assist-running">
+        <div className="flex flex-col gap-2.5">
           <Progress label="Claude đang làm" />
-          <div className="explain-ask">
-            <span className="explain-note">
+          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
+            <span className="min-w-[200px] flex-1 text-sm text-muted-foreground" role="status">
               {active.state === "waiting" ? "Đang chờ tới lượt Claude…" : `Claude đang viết… (${active.text?.length ?? 0} ký tự)`}
             </span>
             <Button kind="danger" busy={busy === "cancel"} onClick={() => void cancel()}>
@@ -186,11 +194,7 @@ export function Assists({
           </div>
         </div>
       ) : null}
-      {note && (dirty || !note.whileDirty) ? (
-        <p className="note-ok" style={{ margin: 0 }}>
-          {note.text}
-        </p>
-      ) : null}
+      {note && (dirty || !note.whileDirty) ? <p className="m-0 font-semibold text-success">{note.text}</p> : null}
       {problem ? <Problem {...problem} /> : null}
       <Confirm
         open={asking !== null && !disabled}
@@ -203,8 +207,8 @@ export function Assists({
           setAsking(null);
         }}
       >
-        <p style={{ margin: 0 }}>Dùng bản của Claude thì những gì bạn vừa sửa trong lúc chờ sẽ mất.</p>
+        <p className="m-0">Dùng bản của Claude thì những gì bạn vừa sửa trong lúc chờ sẽ mất.</p>
       </Confirm>
-    </div>
+    </Card>
   );
 }

@@ -1,7 +1,7 @@
 // Trang soát: the format's own review screen (src/formats/review.ts) beside a live preview of the script being edited.
 // The page is only the frame: it loads and saves the script, asks the server what is wrong with an edit, and hands the
 // screen the preview's time and the ways to move it.
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import type { ReviewProblem } from "../../../../src/formats/cliTypes";
 import type { ReviewProps } from "../../../../src/formats/types";
 import { api, ApiError, asProblem } from "../api";
@@ -14,6 +14,7 @@ import { askToNotify } from "../notify";
 import { Preview } from "../Preview";
 import type { PreviewHandle } from "../Preview";
 import { Button, Confirm, Page, Problem } from "../ui";
+import { buttonVariants, Card, cn, Skeleton } from "@/ui";
 import { useWordPictures } from "../WordPictures";
 
 type Shown = { what: string; next: string; detail?: string };
@@ -29,6 +30,16 @@ function loadReviews(): Promise<Record<string, Screen>> {
   reviews.catch(() => (reviews = null));
   return reviews;
 }
+
+// the preview draws the video again only when what it plays changes, not with each key typed in the list
+const LivePreview = memo(Preview);
+
+// the two columns: the format's screen, and the preview with what helps it; one column under 1100px, the preview on top
+const LAYOUT = "grid grid-cols-[minmax(0,1fr)_minmax(0,480px)] items-start gap-6 max-[1100px]:grid-cols-1";
+// The page's head (title, Lưu) stays in view under the top bar (65px) while the window scrolls: set from here, on the
+// head of the Page that holds this page's content ([data-page]:has(this) [data-page-head]).
+const STICKY_HEAD =
+  "[[data-page]:has(&)_[data-page-head]]:sticky [[data-page]:has(&)_[data-page-head]]:top-[65px] [[data-page]:has(&)_[data-page-head]]:z-5 [[data-page]:has(&)_[data-page-head]]:-mx-8 [[data-page]:has(&)_[data-page-head]]:mb-6 [[data-page]:has(&)_[data-page-head]]:bg-background [[data-page]:has(&)_[data-page-head]]:px-8 [[data-page]:has(&)_[data-page-head]]:py-2";
 
 function Review({ video, words, assists }: { video: VideoView; words: FormatWords; assists: Assist[] }) {
   const { short, machine } = words;
@@ -168,7 +179,7 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
   };
 
   const back = (
-    <a className="btn btn-plain" href={videoHash(video.id)}>
+    <a className={buttonVariants({ variant: "outline" })} href={videoHash(video.id)}>
       Về trang video
     </a>
   );
@@ -186,16 +197,16 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
         onYes={revert}
         onNo={() => setAsking(null)}
       >
-        <p style={{ margin: 0 }}>
+        <p className="m-0">
           {capital(short)} sẽ về đúng như lúc {machine} xong. Mọi sửa đổi trên {short} này, cả những lần đã lưu, sẽ mất và không lấy lại được.
         </p>
       </Confirm>
       <Confirm open={asking === "changed"} title={`${capital(short)} đã bị sửa ở chỗ khác. Ghi đè hay tải lại?`} yes="Ghi đè" onYes={() => save(true)} onNo={() => setAsking(null)}>
-        <p style={{ marginTop: 0 }}>Ghi đè: bản bạn đang sửa thay bản kia. Tải lại: bỏ các sửa đổi của bạn để xem bản kia.</p>
+        <p className="m-0">Ghi đè: bản bạn đang sửa thay bản kia. Tải lại: bỏ các sửa đổi của bạn để xem bản kia.</p>
         <Button onClick={reload}>Tải lại</Button>
       </Confirm>
       <Confirm open={guard.leaving !== null} title="Còn thay đổi chưa lưu" yes="Rời trang, bỏ thay đổi" no="Ở lại" onYes={guard.leave} onNo={guard.stay}>
-        <p style={{ margin: 0 }}>Những gì bạn sửa trên {short} này chưa được lưu. Rời trang thì chúng sẽ mất.</p>
+        <p className="m-0">Những gì bạn sửa trên {short} này chưa được lưu. Rời trang thì chúng sẽ mất.</p>
       </Confirm>
     </>
   );
@@ -210,14 +221,30 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
   if (unreadable) {
     return (
       <Page title={video.title}>
-        {problem ? <Problem {...problem} /> : null}
-        <Problem what={unreadable.what} next={unreadable.next} action={revertButton ?? back} />
+        <div data-ui className="flex flex-col gap-5">
+          {problem ? <Problem {...problem} /> : null}
+          <Problem what={unreadable.what} next={unreadable.next} action={revertButton ?? back} />
+        </div>
         {dialogs}
       </Page>
     );
   }
   if (!saved || screen === undefined) {
-    return <Page title={video.title}>{problem ? <Problem {...problem} /> : <p className="page-sub">Đang mở {short}…</p>}</Page>;
+    return (
+      <Page title={video.title}>
+        {problem ? (
+          <Problem {...problem} />
+        ) : (
+          <div data-ui className="flex flex-col gap-5" aria-busy>
+            <p className="m-0 -mt-3 text-[15px] text-muted-foreground">Đang mở {short}…</p>
+            <div className={LAYOUT}>
+              <Skeleton className="h-[60vh]" />
+              <Skeleton className="aspect-video" />
+            </div>
+          </div>
+        )}
+      </Page>
+    );
   }
 
   const Screen = screen;
@@ -249,73 +276,82 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
         </>
       }
     >
-      <div className="review-status">
-        <span className={current.pending ? "review-pending" : "note-ok"}>{current.pending ? pendingText(words, current.pending) : `không còn ${words.line ?? "chỗ"} nào cần xem`}</span>
-        {note && !dirty ? (
-          <>
-            <span className="note-ok">{note}</span>
-            {video.local.draft ? (
-              <Button busy={busy === "draft"} disabled={busy !== null || Boolean(video.job)} onClick={redraft}>
-                Làm lại bản nháp
-              </Button>
-            ) : null}
-          </>
-        ) : null}
-      </div>
-      {saved.busy ? <div className="notes review-busy">{capital(short)} này đang được nhập lại, đợi xong rồi soát.</div> : null}
-      {problem ? <Problem {...problem} /> : null}
-      <div className="review-layout">
-        <div className="review-screen">
-          <fieldset className="review-fieldset" disabled={readOnly}>
-            <Screen
-              script={script}
-              onChange={change}
-              marked={marked}
-              pictures={art.pictures}
-              problems={current.problems}
-              sec={sec}
-              seek={seek}
-              play={play}
-              focus={focus}
-            />
-          </fieldset>
+      <div data-ui className={cn(STICKY_HEAD, "flex flex-col gap-5")}>
+        <div className="-mt-5 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2">
+          <span className={current.pending ? "font-bold text-destructive" : "font-semibold text-success"}>
+            {current.pending ? pendingText(words, current.pending) : `không còn ${words.line ?? "chỗ"} nào cần xem`}
+          </span>
+          {note && !dirty ? (
+            <>
+              <span className="font-semibold text-success">{note}</span>
+              {video.local.draft ? (
+                <Button busy={busy === "draft"} disabled={busy !== null || Boolean(video.job)} onClick={redraft}>
+                  Làm lại bản nháp
+                </Button>
+              ) : null}
+            </>
+          ) : null}
         </div>
-        <aside className="review-side">
-          <Preview ref={preview} format={video.format} script={lastValid} set={video.set} options={video.options} stamp={art.stamp} onTime={onTime} />
-          {behind ? <p className="hint" style={{ margin: 0 }}>Khung xem thử đang hiện bản trước khi có chỗ sai.</p> : null}
-          <Assists
-            assists={assists}
-            path={path}
-            about={`${video.format}/${video.script}`}
-            script={script}
-            words={words}
-            dirty={dirty}
-            disabled={readOnly}
-            onResult={(next, lines) => {
-              if (readOnly) return;
-              change(next);
-              setMarked({ lines, tag: MARK });
-            }}
-          />
-          <div className="card side-card review-problems">
-            <h2 className="side-title">{current.problems.length ? `Chỗ cần sửa (${current.problems.length})` : "Không có chỗ nào cần sửa"}</h2>
-            {current.problems.length ? (
-              <ul>
-                {current.problems.map((p, i) => (
-                  <li key={i}>
-                    {p.line === undefined ? (
-                      p.text
-                    ) : (
-                      <button type="button" className="review-problem" onClick={() => show(p.line as number)}>
-                        {p.text}
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+        {saved.busy ? <div className="rounded-md bg-muted px-4.5 py-3.5">{capital(short)} này đang được nhập lại, đợi xong rồi soát.</div> : null}
+        {problem ? <Problem {...problem} /> : null}
+        <div className={LAYOUT}>
+          {/* the format's screen scrolls in its own box: following the preview never moves the page */}
+          <div className="max-h-[calc(100vh-210px)] min-w-0 overflow-auto overscroll-contain pr-1">
+            <fieldset className="m-0 min-w-0 border-0 p-0" disabled={readOnly}>
+              <Screen
+                script={script}
+                onChange={change}
+                marked={marked}
+                pictures={art.pictures}
+                problems={current.problems}
+                sec={sec}
+                seek={seek}
+                play={play}
+                focus={focus}
+              />
+            </fieldset>
           </div>
-        </aside>
+          <aside className="sticky top-[150px] flex min-w-0 flex-col gap-4 max-[1100px]:static max-[1100px]:order-first">
+            <LivePreview ref={preview} format={video.format} script={lastValid} set={video.set} options={video.options} stamp={art.stamp} onTime={onTime} />
+            {behind ? <p className="m-0 text-[15px] text-muted-foreground">Khung xem thử đang hiện bản trước khi có chỗ sai.</p> : null}
+            <Assists
+              assists={assists}
+              path={path}
+              about={`${video.format}/${video.script}`}
+              script={script}
+              words={words}
+              dirty={dirty}
+              disabled={readOnly}
+              onResult={(next, lines) => {
+                if (readOnly) return;
+                change(next);
+                setMarked({ lines, tag: MARK });
+              }}
+            />
+            <Card className="gap-3 px-5 py-4.5">
+              <h2 className="m-0 text-[17px] font-bold">{current.problems.length ? `Chỗ cần sửa (${current.problems.length})` : "Không có chỗ nào cần sửa"}</h2>
+              {current.problems.length ? (
+                <ul className="m-0 list-disc space-y-1.5 pl-5 text-destructive">
+                  {current.problems.map((p, i) => (
+                    <li key={i}>
+                      {p.line === undefined ? (
+                        <span className="text-foreground">{p.text}</span>
+                      ) : (
+                        <button
+                          type="button"
+                          className="block cursor-pointer rounded-sm text-left text-destructive underline underline-offset-3 outline-none hover:no-underline focus-visible:ring-3 focus-visible:ring-ring/35"
+                          onClick={() => show(p.line as number)}
+                        >
+                          {p.text}
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </Card>
+          </aside>
+        </div>
       </div>
       {dialogs}
     </Page>
@@ -339,7 +375,7 @@ export function ReviewPage({ id }: { id: string }) {
           what="Không tìm thấy video này."
           next="Có thể nó vừa bị xoá. Quay về bảng video để chọn video khác."
           action={
-            <a className="btn btn-plain" href="#/">
+            <a className={buttonVariants({ variant: "outline" })} href="#/">
               Về bảng video
             </a>
           }

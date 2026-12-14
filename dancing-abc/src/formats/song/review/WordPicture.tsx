@@ -2,6 +2,8 @@
 // and its buttons), and above the rows the button that has Claude draw every word still without one. The pictures are
 // the app's (ReviewProps.pictures): a change is written at once, not with the song.
 import React, { useRef } from "react";
+import { Loader2Icon } from "lucide-react";
+import { Button, cn } from "@/ui";
 import { isReservedName, wordKey } from "../../../kit/wordKey.ts";
 import type { WordPictures } from "../../types";
 import type { SongLine } from "../types";
@@ -17,32 +19,62 @@ export const noPictureWhy = (l: SongLine): string | null => {
 
 const SENDS = "Gửi cho Claude: chỉ từ cần vẽ (ví dụ apple).";
 
-export const WordSlot: React.FC<{ word: string; pictures: WordPictures }> = ({ word, pictures: p }) => {
+/** what a slot's buttons do (one word each); the same object for the screen's whole life */
+export type SlotActions = {
+  draw: (word: string) => void;
+  restore: (word: string) => void;
+  choose: (word: string, file: File) => void;
+  remove: (word: string) => void;
+};
+
+/**
+ * The word's picture in its row, from plain values (so the row around it can be memoised): src = its address or null,
+ * claude = Claude and the word, busy = a file action under way, previous = one can be brought back, problem = what the
+ * last action on it could not do, claudeOff = Claude cannot draw on this machine now.
+ */
+export const WordSlot: React.FC<{
+  word: string;
+  src: string | null;
+  claude: ReturnType<WordPictures["claude"]>;
+  busy: boolean;
+  previous: boolean;
+  problem: string | null;
+  claudeOff: boolean;
+  act: SlotActions;
+}> = ({ word, src, claude, busy, previous, problem, claudeOff, act }) => {
   const file = useRef<HTMLInputElement>(null);
-  const src = p.src(word);
-  const claude = p.claude(word);
   const working = claude === "waiting" || claude === "drawing";
-  const off = working || p.busy(word);
-  const problem = p.problem?.word === word ? p.problem : null;
+  const off = working || busy;
   return (
-    <div className="sr-pic">
-      <div className={`sr-pic-thumb ${src ? "" : "sr-pic-none"}`}>
-        {/* eslint-disable-next-line @remotion/warn-native-media-tag -- a page thumbnail, never part of a video */}
-        {working ? <span className="sr-spin" aria-label="Claude đang vẽ" /> : src ? <img src={src} alt={`hình ${word}`} /> : <span>chưa có hình</span>}
+    <div className="flex items-start gap-3">
+      <div
+        className={cn(
+          "grid size-[72px] flex-none place-items-center rounded-md border bg-white",
+          src ? "border-border" : "border-dashed border-border bg-muted text-center text-xs text-muted-foreground",
+        )}
+      >
+        {working ? (
+          <Loader2Icon className="size-6 animate-spin text-primary" role="img" aria-label="Claude đang vẽ" />
+        ) : src ? (
+          // eslint-disable-next-line @remotion/warn-native-media-tag -- a page thumbnail, never part of a video
+          <img className="size-16 object-contain" src={src} alt={`hình ${word}`} />
+        ) : (
+          <span>chưa có hình</span>
+        )}
       </div>
-      <div className="sr-pic-side">
-        <div className="sr-pic-btns">
-          <button type="button" className="sr-btn sr-small" disabled={off || p.claudeOff !== null} title={SENDS} onClick={() => p.draw([word])}>
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" disabled={off || claudeOff} title={SENDS} onClick={() => act.draw(word)}>
             {src ? "Vẽ lại" : "Vẽ bằng Claude"}
-          </button>
-          {p.hasPrevious(word) ? (
-            <button type="button" className="sr-btn sr-small" disabled={off} onClick={() => p.restore(word)}>
+          </Button>
+          {previous ? (
+            <Button variant="outline" size="sm" disabled={off} onClick={() => act.restore(word)}>
               Lấy lại hình trước
-            </button>
+            </Button>
           ) : null}
-          <button type="button" className="sr-btn sr-small" disabled={off} onClick={() => file.current?.click()}>
+          <Button variant="outline" size="sm" disabled={off} onClick={() => file.current?.click()}>
             Chọn file hình
-          </button>
+          </Button>
           <input
             ref={file}
             type="file"
@@ -51,24 +83,20 @@ export const WordSlot: React.FC<{ word: string; pictures: WordPictures }> = ({ w
             onChange={(e) => {
               const f = e.target.files?.[0];
               e.target.value = "";
-              if (f) p.choose(word, f);
+              if (f) act.choose(word, f);
             }}
           />
           {src ? (
-            <button type="button" className="sr-btn sr-small sr-danger" disabled={off} onClick={() => p.remove(word)}>
+            <Button variant="destructive-outline" size="sm" disabled={off} onClick={() => act.remove(word)}>
               Bỏ hình
-            </button>
+            </Button>
           ) : null}
         </div>
-        <span className="sr-hint">
+        <span className="text-sm text-muted-foreground">
           {claude === "drawing" ? "Claude đang vẽ…" : claude === "waiting" ? "Đang chờ tới lượt Claude…" : `Hình của từ "${word}"`}
         </span>
-        {claude === "failed" ? <span className="sr-pic-bad">Claude vẽ chưa đạt, thử lại.</span> : null}
-        {problem ? (
-          <span className="sr-pic-bad">
-            {problem.what} {problem.next}
-          </span>
-        ) : null}
+        {claude === "failed" ? <span className="text-sm font-semibold text-destructive">Claude vẽ chưa đạt, thử lại.</span> : null}
+        {problem ? <span className="text-sm font-semibold text-destructive">{problem}</span> : null}
       </div>
     </div>
   );
@@ -80,31 +108,31 @@ export const MissingPictures: React.FC<{ lines: SongLine[]; pictures: WordPictur
   const missing = words.filter((w) => !p.src(w) && p.claude(w) !== "waiting" && p.claude(w) !== "drawing");
   const problem = p.problem && !p.problem.word ? p.problem : null;
   return (
-    <div className="sr-pics">
-      <div className="sr-pics-row">
+    <div className="flex flex-col gap-1.5 rounded-lg border border-border bg-card px-4 py-3">
+      <div className="flex min-h-9 flex-wrap items-center gap-2">
         <strong>Hình của từ</strong>
         {p.batch ? (
           <>
-            <span className="sr-spin" aria-hidden />
-            <span>
+            <Loader2Icon className="size-5 animate-spin text-primary" aria-hidden />
+            <span role="status">
               đang vẽ {p.batch.word} ({p.batch.k}/{p.batch.n})
             </span>
-            <button type="button" className="sr-btn sr-small sr-danger" onClick={p.batch.stop}>
+            <Button variant="destructive-outline" size="sm" onClick={p.batch.stop}>
               Dừng vẽ
-            </button>
+            </Button>
           </>
         ) : missing.length ? (
-          <button type="button" className="sr-btn sr-small" disabled={p.claudeOff !== null} onClick={() => p.draw(missing)}>
+          <Button variant="outline" size="sm" disabled={p.claudeOff !== null} onClick={() => p.draw(missing)}>
             Vẽ hình cho {missing.length} từ còn thiếu
-          </button>
+          </Button>
         ) : null}
       </div>
-      <span className="sr-hint">
+      <span className="text-sm text-muted-foreground">
         {SENDS} Hình được lưu ngay, không cần bấm Lưu, và dùng chung cho mọi bài: các câu cùng một từ có chung một hình.
         {p.claudeOff ? <> {p.claudeOff}</> : null}
       </span>
       {problem ? (
-        <span className="sr-pic-bad">
+        <span className="text-sm font-semibold text-destructive">
           {problem.what} {problem.next}
         </span>
       ) : null}
