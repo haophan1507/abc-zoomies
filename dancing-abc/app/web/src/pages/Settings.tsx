@@ -14,8 +14,9 @@ export type System = {
   checks: Check[];
   machine: Machine;
   disk: { drafts: Size; finals: Size };
-  // code = files of code changed on this machine; merging = a merge left unfinished (app/server/changes.ts)
-  version: { commit: string; date: string; code: number; merging: boolean };
+  // code = files of code changed on this machine; merging = a merge left unfinished (app/server/changes.ts);
+  // notes = what the last updates had to say, kept until read (app/server/update.ts)
+  version: { commit: string; date: string; code: number; merging: boolean; notes: string[] };
 };
 type Shown = { what: string; next: string; detail?: string };
 
@@ -167,7 +168,8 @@ function Threads({ machine }: { machine: Machine }) {
             setNote(null);
           }}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && valid && n !== saved) void save(n);
+            // a save under way is not sent twice
+            if (e.key === "Enter" && !busy && valid && n !== saved) void save(n);
           }}
         />
         {n !== saved ? (
@@ -234,7 +236,8 @@ function Disk({ disk, onChanged }: { disk: System["disk"]; onChanged: () => void
   );
 }
 
-type Ask = { count: number; names: string[]; merging: boolean };
+// list = the fingerprint of the files shown: the "yes" is sent with it, and a list changed since is asked about again
+type Ask = { count: number; names: string[]; merging: boolean; list: string };
 
 // "a.ts, b.tsx và 3 file khác"
 const fileList = (a: Ask) => `${a.names.join(", ")}${a.count > a.names.length ? ` và ${a.count - a.names.length} file khác` : ""}`;
@@ -242,19 +245,25 @@ const fileList = (a: Ask) => `${a.names.join(", ")}${a.count > a.names.length ? 
 function Version({ version }: { version: System["version"] }) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  const [notes, setNotes] = useState<string[]>([]);
+  // what the updates had to say stays (on the server) until the user has read it, also after a failed update
+  const [notes, setNotes] = useState<string[]>(version.notes);
   const [ask, setAsk] = useState<Ask | null>(null);
   const [problem, setProblem] = useState<Shown | null>(null);
 
-  // discard = the user agreed to drop the code changed on this machine (the server keeps a patch of it first)
-  const update = async (discard: boolean) => {
+  const reloadNotes = () =>
+    api.get<{ notes: string[] }>("/api/system/notes").then(
+      (r) => setNotes(r.notes),
+      () => {},
+    );
+
+  // seen = the list the user agreed to drop (the server keeps a patch of it first); none = only ask
+  const update = async (seen: string | null) => {
     setAsk(null);
     setBusy(true);
     setNote(null);
-    setNotes([]);
     setProblem(null);
     try {
-      const r = await api.post<{ changed?: boolean; notes?: string[]; ask?: Ask }>("/api/system/update", { discard });
+      const r = await api.post<{ changed?: boolean; notes?: string[]; ask?: Ask }>("/api/system/update", seen ? { discard: true, seen } : {});
       if (r.ask) {
         setAsk(r.ask);
         return;
@@ -262,13 +271,19 @@ function Version({ version }: { version: System["version"] }) {
       setNote(
         r.changed ? "Đã tải bản mới. Tắt ứng dụng rồi bấm đúp lại file mở ứng dụng để dùng bản mới." : "Ứng dụng đang là bản mới nhất.",
       );
-      setNotes(r.notes ?? []);
     } catch (e) {
       setProblem(asProblem(e));
     } finally {
       setBusy(false);
+      void reloadNotes();
     }
   };
+
+  const read = () =>
+    api.post<{ notes: string[] }>("/api/system/notes/clear").then(
+      (r) => setNotes(r.notes),
+      (e: unknown) => setProblem(asProblem(e)),
+    );
 
   const date = version.date ? new Date(version.date).toLocaleDateString("vi-VN", { day: "numeric", month: "long", year: "numeric" }) : "";
   return (
@@ -283,7 +298,7 @@ function Version({ version }: { version: System["version"] }) {
             : ""}
       </Hint>
       <div>
-        <Button busy={busy} onClick={() => update(false)}>
+        <Button busy={busy} onClick={() => update(null)}>
           {busy ? "Đang cập nhật…" : "Cập nhật ứng dụng"}
         </Button>
       </div>
@@ -291,12 +306,17 @@ function Version({ version }: { version: System["version"] }) {
       {notes.map((n) => (
         <Note key={n}>{n}</Note>
       ))}
+      {notes.length ? (
+        <div>
+          <Button onClick={() => void read()}>Đã đọc</Button>
+        </div>
+      ) : null}
       {problem ? <Problem {...problem} /> : null}
       <Confirm
         open={ask !== null}
         title={ask?.merging ? "Bỏ lần gộp dở đó và cập nhật?" : "Bỏ các sửa đổi đó và cập nhật?"}
         yes="Bỏ sửa đổi và cập nhật"
-        onYes={() => void update(true)}
+        onYes={() => void update(ask?.list ?? null)}
         onNo={() => setAsk(null)}
       >
         {ask ? (
