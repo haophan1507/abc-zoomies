@@ -9,10 +9,13 @@ import { FORMAT_CLIS } from "../../src/formats/cli.ts";
 import { orList } from "../../src/formats/cliTypes.ts";
 import { defaultConcurrency, readMachine, writeMachine } from "../../scripts/lib/machine.mjs";
 import { remotionBin } from "../../scripts/lib/run.mjs";
-import { codeNames, endMerge, keptDir, localChanges, ownCommits, putBack, restore, savePatch, setAside } from "./changes.ts";
+import { localChanges } from "./changes.ts";
 import { claudeReady } from "./claude.ts";
+import { readJson, writeJson } from "./store.ts";
 import { route, UserError } from "./http.ts";
-import { killTree, listJobs, setUpdating } from "./jobs.ts";
+import { killTree, listJobs } from "./jobs.ts";
+import { applyUpdate, clearNotes, fetchNew, finishStopped, INSTALL, keepNotes, planUpdate, readNotes } from "./update.ts";
+import { endUpdate, startUpdate } from "./updating.ts";
 
 const root = path.resolve(import.meta.dirname, "..", "..");
 const outDir = path.join(root, "out");
@@ -33,10 +36,6 @@ function run(cmd: string, args: string[], opts: { timeout?: number; shell?: bool
     );
   });
 }
-
-// A project copied from a Mac keeps the Mac's file modes in .git/config: on Windows every file would
-// look changed and the app could never update. Changed modes are not changes here, on any system.
-const git = (args: string[], opts: { timeout?: number } = {}) => run("git", ["-c", "core.filemode=false", ...args], opts);
 
 const firstLine = (s: string) => s.trim().split(/\r?\n/)[0] ?? "";
 
@@ -126,13 +125,13 @@ function sizeOf(files: string[]): { count: number; bytes: number } {
   return { count: files.length, bytes };
 }
 
-// Only code changed on this machine counts (changes.ts): scripts edited in the app and files made again are dealt
-// with by the update itself. Scripts added through the app are untracked files, and `git pull --ff-only` refuses by
-// itself when an incoming file would overwrite one. No git, no changes to tell of.
-async function version(): Promise<{ commit: string; date: string; code: number; merging: boolean }> {
+// Only code changed on this machine counts (changes.ts): scripts changed in the app and files made again are dealt
+// with by the update itself (update.ts), and so are scripts added through the app where the update adds its own.
+// No git, no changes to tell of. notes = what the last updates had to say, until the user has read it.
+async function version(): Promise<{ commit: string; date: string; code: number; merging: boolean; notes: string[] }> {
   const [log, changes] = await Promise.all([run("git", ["log", "-1", "--format=%h%n%cI"]), localChanges()]);
   const [commit = "", date = ""] = log.stdout.trim().split(/\r?\n/);
-  return { commit, date, code: changes?.code.length ?? 0, merging: changes?.merging ?? false };
+  return { commit, date, code: changes?.code.length ?? 0, merging: changes?.merging ?? false, notes: readNotes() };
 }
 
 function machine() {
@@ -190,78 +189,64 @@ function npm(): { cmd: string; pre: string[]; shell: boolean } {
   return { cmd: "npm.cmd", pre: [], shell: true };
 }
 
+// An update stopped half-way by a closed window is finished before any request comes (update.ts).
+await finishStopped().catch((err: unknown) => console.error(err));
+
 let updating = false;
 
-const OWN_COMMITS = new UserError(
-  "Máy này có những thay đổi mã riêng đã được lưu lại, nên ứng dụng không tự cập nhật được.",
-  "Nhờ người cài máy cập nhật giúp.",
-);
-
-// discard = the page asked the user and they agreed to drop the code changed on this machine (a patch of it is kept).
-// Without it, code changes only make the update ask (json.ask). Edited scripts and files made again never ask (changes.ts).
+// The steps are in update.ts. discard = the page asked the user and they agreed to drop the code changed on this
+// machine (a patch of it is kept); seen = the fingerprint of the list they were shown: if the list changed since,
+// they are asked again. Without them, code changes only make the update ask (json.ask). Scripts the user changed and
+// files made again never ask.
 route("POST", "/api/system/update", async (req) => {
-  const body = await req.json<{ discard?: unknown }>().catch(() => ({ discard: undefined }));
+  const body = await req.json<{ discard?: unknown; seen?: unknown }>();
   if (updating) throw new UserError("Đang cập nhật rồi.", "Đợi lần cập nhật này xong.");
   updating = true;
   try {
     if (!(await run("git", ["--version"])).ok) {
       throw new UserError("Máy chưa có git nên chưa cập nhật được.", "Xem dòng git ở mục 'Máy này đã có đủ chưa' để biết cách cài, rồi bấm cập nhật lại.");
     }
-    let changes = await localChanges();
-    if (!(await run("git", ["rev-parse", "--git-dir"])).ok || !changes) {
-      throw new UserError("Thư mục dự án không được lấy về bằng git nên không tự cập nhật được.", "Nhờ người cài máy lấy lại dự án bằng git, rồi bấm cập nhật lại.");
-    }
-    if ((await ownCommits()) > 0) throw OWN_COMMITS;
+    const target = await fetchNew();
     if (busy()) {
       // renders, and the prepare step of each format that has one, in its words
       const kinds = ["render", ...new Set(FORMAT_CLIS.filter((c) => c.prepare).map((c) => `nhập ${c.words.short}`))];
       throw new UserError(`Đang có việc ${orList(kinds)} trong hàng đợi.`, "Đợi các việc đó xong (hoặc huỷ chúng) rồi bấm cập nhật lại.");
     }
-    const dropCode = changes.code.length > 0 || changes.merging;
-    if (dropCode && body.discard !== true) {
-      return { json: { ask: { count: changes.code.length, names: codeNames(changes.code), merging: changes.merging } } };
-    }
-    // jobs too wait for the update: none may be added between this check and the end of the install
-    setUpdating(true);
-    // Studio reads the files the update replaces
-    stopStudio();
-    const kept = keptDir();
-    const notes: string[] = [];
-    if (dropCode) {
-      await savePatch(kept, changes.code);
-      await endMerge(changes);
-      changes = (await localChanges()) ?? changes;
-      notes.push("Các sửa đổi mã đã bỏ vẫn được cất lại trên máy (thư mục kept trong dữ liệu của ứng dụng); cần lấy lại thì nhờ Claude.");
-    }
-    const aside = await setAside(kept, changes.scripts);
-    const before = (await run("git", ["rev-parse", "HEAD"])).stdout.trim();
-    let pull: Ran = { ok: false, stdout: "", stderr: "" };
-    let after: string | null = null;
+    // no job and no write of a script may start from here (set before any await) to the end of the install
+    await startUpdate();
     try {
-      await restore([...changes.remade, ...changes.code, ...aside.map((s) => s.path)]);
-      pull = await git(["pull", "--ff-only"], { timeout: 120_000 });
-      if (pull.ok) after = (await run("git", ["rev-parse", "HEAD"])).stdout.trim();
+      const plan = await planUpdate(target);
+      const agreed = plan.ask !== null && body.discard === true && body.seen === plan.ask.list;
+      if (plan.ask && !agreed) return { json: { ask: plan.ask } };
+      // Studio reads the files the update replaces
+      stopStudio();
+      const done = await applyUpdate(plan, agreed);
+      // a new version whose install failed is still new to the app that runs: the next update that ends well says so
+      if (done.changed) writeJson(INSTALL, true);
+      const n = npm();
+      const install = await run(n.cmd, [...n.pre, "install"], { timeout: 600_000, shell: n.shell });
+      if (!install.ok) {
+        console.error(install.stderr);
+        throw new UserError("Đã tải bản mới nhưng cài thư viện bị lỗi.", "Kiểm tra mạng rồi bấm cập nhật lại; nếu vẫn lỗi, nhờ Claude xem.", tail(install));
+      }
+      const changed = readJson<unknown>(INSTALL, false) === true;
+      writeJson(INSTALL, false);
+      // an update that ended well: its notes take the place of the older ones
+      keepNotes(done.notes, true);
+      return { json: { changed, restart: true, notes: readNotes() } };
     } finally {
-      // the user's scripts come back whatever happened to the pull
-      notes.push(...(await putBack(kept, aside, before, after)));
-      if (!fs.readdirSync(kept).length) fs.rmdirSync(kept);
+      endUpdate();
     }
-    if (!pull.ok) {
-      console.error(pull.stderr);
-      if ((await ownCommits()) > 0) throw OWN_COMMITS;
-      throw new UserError("Không tải được bản mới.", "Kiểm tra mạng rồi bấm cập nhật lại; nếu vẫn lỗi, nhờ Claude xem.", tail(pull));
-    }
-    const n = npm();
-    const install = await run(n.cmd, [...n.pre, "install"], { timeout: 600_000, shell: n.shell });
-    if (!install.ok) {
-      console.error(install.stderr);
-      throw new UserError("Đã tải bản mới nhưng cài thư viện bị lỗi.", "Kiểm tra mạng rồi bấm cập nhật lại; nếu vẫn lỗi, nhờ Claude xem.", tail(install));
-    }
-    return { json: { changed: before !== after, restart: true, notes } };
   } finally {
     updating = false;
-    setUpdating(false);
   }
+});
+
+// What the last updates had to say; gone once the user has read it.
+route("GET", "/api/system/notes", () => ({ json: { notes: readNotes() } }));
+route("POST", "/api/system/notes/clear", () => {
+  clearNotes();
+  return { json: { notes: [] } };
 });
 
 let studio: ChildProcess | null = null;

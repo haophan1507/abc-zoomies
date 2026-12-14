@@ -27,6 +27,7 @@ import {
 import { route, UserError } from "./http.ts";
 import { addJob, linkVideos, listJobs, onJobEnd, type Job } from "./jobs.ts";
 import { readJson, writeJson } from "./store.ts";
+import { writing } from "./updating.ts";
 import { wordPictures } from "./words.ts";
 
 export type Video = {
@@ -421,7 +422,8 @@ type Prepare = { format?: unknown; source?: unknown; text?: unknown; id?: unknow
 
 // A source file (uploaded to app/data/inbox/) becomes a script, then a draft of each set:
 // `scripts/make.mjs`. With sets "auto" the format picks one set once the script exists.
-route("POST", "/api/prepare", async (req) => {
+// Refused while the app updates (updating.ts), before any video is added for it.
+route("POST", "/api/prepare", (req) => writing(async () => {
   const b = await req.json<Prepare>();
   const cli = formatOf(b.format);
   const prep = cli.prepare;
@@ -487,4 +489,4 @@ route("POST", "/api/prepare", async (req) => {
   });
   publish("videos", null);
   return { json: { job, videos: await views(made) } };
-});
+}));

@@ -14,7 +14,7 @@ export type Cli = FormatCli<unknown>;
 export type FlagValues = Record<string, string | boolean>;
 
 // A script id as the scripts make them: lower case latin letters, digits and dashes.
-const SCRIPT_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const SCRIPT_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const reload = "Tải lại trang rồi thử lại.";
 

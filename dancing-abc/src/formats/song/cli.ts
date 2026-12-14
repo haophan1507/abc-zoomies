@@ -47,6 +47,8 @@ export const songCli: FormatCli<SongMap> = {
   schema: songMapSchema,
   checkFlags: (flags) => badChoreo(flags.opt("--choreo")),
   scriptsDir: "src/formats/song/songs",
+  // what scripts/song/import.mjs writes with a map
+  scriptFiles: (id) => [`public/songs/${id}.mp3`, `../sets-src/songs/${id}/`],
   flags: [
     {
       name: "--choreo",

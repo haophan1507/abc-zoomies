@@ -1,49 +1,150 @@
 // What differs, in the files git tracks, from the version the app was last updated to, sorted by what an update
-// does with it (system.ts):
-// - scripts of a format's own folder that the user edited in the app: kept aside, put back after the update;
+// does with it (update.ts):
+// - scripts of a format the user changed in the app (the script file, and the files a format says belong to it:
+//   FormatCli.scriptFiles, a song's sound and lyrics): kept aside and put back together when the update touches them;
 // - files that are made again anyway (package-lock.json, rewritten by `npm install` on another system) and files that
-//   differ only in line endings: brought back as they were, without asking;
+//   differ only in line endings: brought back as they were, without asking, when the update touches them;
 // - everything else ("code"): the update asks before dropping it, and keeps a patch of it first.
-// Paths are from the top of the repository, as git prints them; git is always called with an array of arguments.
+// Paths are from the top of the repository, as git prints them; git is always called with an array of arguments, and
+// long lists of paths go through its standard input.
 import { execFile } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { FORMAT_CLIS } from "../../src/formats/cli.ts";
 import { dataDir } from "../../scripts/lib/machine.mjs";
-import { originalFile, scriptIds, scriptName, type Cli } from "./catalog.ts";
+import { SCRIPT_ID, scriptFile, scriptIds, type Cli } from "./catalog.ts";
 
 const root = path.resolve(import.meta.dirname, "..", "..");
 
-type Out = { ok: boolean; out: Buffer; err: string };
+export type Out = { ok: boolean; out: Buffer; err: string; timedOut: boolean };
 
-// Changed file modes are not changes, on any system (a project copied from a Mac keeps the Mac's modes).
-function git(args: string[], timeout = 30_000): Promise<Out> {
+// Changed file modes are not changes, on any system (a project copied from a Mac keeps the Mac's modes). Paths are
+// never patterns. git never waits for a password: with none at hand it fails at once.
+export function git(args: string[], opts: { timeout?: number; input?: string } = {}): Promise<Out> {
   return new Promise((resolve) => {
-    execFile(
+    const child = execFile(
       "git",
-      ["-c", "core.filemode=false", ...args],
-      { cwd: root, encoding: "buffer", timeout, windowsHide: true, maxBuffer: 256 * 1024 * 1024 },
-      (err, stdout, stderr) => resolve({ ok: !err, out: stdout, err: stderr.toString() }),
+      ["--literal-pathspecs", "-c", "core.filemode=false", ...args],
+      {
+        cwd: root,
+        encoding: "buffer",
+        timeout: opts.timeout ?? 30_000,
+        windowsHide: true,
+        maxBuffer: 256 * 1024 * 1024,
+        env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
+      },
+      (err, stdout, stderr) =>
+        resolve({ ok: !err, out: stdout, err: stderr.toString(), timedOut: Boolean(err && "killed" in err && err.killed) }),
     );
+    child.stdin?.on("error", () => {});
+    child.stdin?.end(opts.input ?? "");
   });
 }
 
-// git from the top of the repository, so the paths it prints can be given back to it.
-async function topGit(args: string[], timeout?: number): Promise<Out> {
-  return git(["-C", await top(), ...args], timeout);
-}
+const text = (r: Out) => r.out.toString().trim();
 
 let topDir: string | null = null;
-async function top(): Promise<string> {
+export async function top(): Promise<string> {
   if (topDir) return topDir;
   const r = await git(["rev-parse", "--show-toplevel"]);
   if (!r.ok) throw new Error(r.err);
-  return (topDir = r.out.toString().trim());
+  return (topDir = text(r));
 }
 
-const fromTop = async (file: string) => path.relative(await top(), file).split(path.sep).join("/");
+// git from the top of the repository, so the paths it prints can be given back to it.
+export async function topGit(args: string[], opts?: { timeout?: number; input?: string }): Promise<Out> {
+  return git(["-C", await top(), ...args], opts);
+}
 
-export type Script = { cli: Cli; id: string; path: string };
+export const fromTop = async (file: string) => path.relative(await top(), file).split(path.sep).join("/");
+export const onDisk = async (p: string) => path.join(await top(), ...p.split("/"));
+
+// A list of paths for `--pathspec-from-file=- --pathspec-file-nul`: no command line gets too long (Windows has a limit).
+const nul = (paths: string[]) => paths.join("\0");
+
+export async function rev(name: string): Promise<string | null> {
+  const r = await git(["rev-parse", "-q", "--verify", `${name}^{commit}`]);
+  return r.ok ? text(r) : null;
+}
+
+export async function inRev(revision: string, p: string): Promise<boolean> {
+  return (await topGit(["cat-file", "-e", `${revision}:${p}`])).ok;
+}
+
+// The file on disk is the one in the last version but for its line endings.
+async function onlyLineEndings(p: string): Promise<boolean> {
+  const head = await topGit(["cat-file", "blob", `HEAD:${p}`]);
+  if (!head.ok) return false;
+  let disk: Buffer;
+  try {
+    disk = fs.readFileSync(await onDisk(p));
+  } catch {
+    return false;
+  }
+  const plain = (b: Buffer) => b.toString("latin1").replace(/\r\n/g, "\n");
+  return plain(disk) === plain(head.out);
+}
+
+// --- what belongs to a script ---
+
+// A script's files from the top: the script file, and its other files and folders (a folder ends in "/").
+export type Material = { cli: Cli; id: string; file: string; parts: string[] };
+
+async function materialOf(cli: Cli, id: string): Promise<Material> {
+  const parts = await Promise.all(
+    (cli.scriptFiles?.(id) ?? []).map(async (p) => (await fromTop(path.join(root, p))) + (/[\\/]$/.test(p) ? "/" : "")),
+  );
+  return { cli, id, file: await fromTop(scriptFile(cli, id)), parts };
+}
+
+export const pathsOf = (m: Pick<Material, "file" | "parts">) => [m.file, ...m.parts.map((p) => p.replace(/\/$/, ""))];
+const holds = (m: Material, p: string) => p === m.file || m.parts.some((part) => (part.endsWith("/") ? p.startsWith(part) : p === part));
+
+// The ids of a format's scripts in a version (a commit), as its folder there lists them.
+async function idsIn(cli: Cli, revision: string): Promise<string[]> {
+  const dir = await fromTop(path.join(root, cli.scriptsDir));
+  const r = await topGit(["ls-tree", "-z", "--name-only", revision, "--", `${dir}/`]);
+  if (!r.ok) return [];
+  return r.out
+    .toString()
+    .split("\0")
+    .map((p) => path.posix.basename(p))
+    .filter((f) => f.endsWith(".json") && !f.endsWith(".new.json"))
+    .map((f) => f.slice(0, -5))
+    .filter((id) => SCRIPT_ID.test(id));
+}
+
+// Every script on disk or in one of the versions given, with its files.
+async function materials(revisions: string[]): Promise<Material[]> {
+  const out: Material[] = [];
+  for (const cli of FORMAT_CLIS as Cli[]) {
+    const ids = new Set(scriptIds(cli));
+    for (const r of revisions) for (const id of await idsIn(cli, r)) ids.add(id);
+    for (const id of [...ids].sort()) out.push(await materialOf(cli, id));
+  }
+  return out;
+}
+
+export const ownerOf = (all: Material[], p: string) => all.find((m) => holds(m, p)) ?? null;
+
+// The files of a script on disk now (the folders walked), from the top.
+export async function filesOf(m: Material): Promise<string[]> {
+  const out: string[] = [];
+  const walk = async (p: string) => {
+    const st = fs.statSync(await onDisk(p), { throwIfNoEntry: false });
+    if (!st) return;
+    if (!st.isDirectory()) out.push(p);
+    else for (const n of fs.readdirSync(await onDisk(p)).sort()) await walk(`${p}/${n}`);
+  };
+  for (const p of pathsOf(m)) await walk(p);
+  return out;
+}
+
+// --- the changes on this machine ---
+
+// A script the user changed: `changed` = its files that differ from the last version. A change of any file but the
+// script file (a song taken in again from a new sound) = the script was made again on this machine.
+export type Script = Material & { changed: string[]; remade: boolean };
 
 export type Changes = {
   scripts: Script[];
@@ -56,41 +157,14 @@ export type Changes = {
 // the states git status gives a file left unmerged
 const UNMERGED = new Set(["DD", "AU", "UD", "UA", "DU", "AA", "UU"]);
 
-async function inHead(p: string): Promise<boolean> {
-  return (await topGit(["cat-file", "-e", `HEAD:${p}`])).ok;
-}
-
-// The file on disk is the one in the last version but for its line endings.
-async function onlyLineEndings(p: string): Promise<boolean> {
-  const head = await topGit(["cat-file", "blob", `HEAD:${p}`]);
-  if (!head.ok) return false;
-  let disk: Buffer;
-  try {
-    disk = fs.readFileSync(path.join(await top(), p));
-  } catch {
-    return false;
-  }
-  const plain = (b: Buffer) => b.toString("latin1").replace(/\r\n/g, "\n");
-  return plain(disk) === plain(head.out);
-}
-
-// The script of a format's own folder at this path, if it is one that ships with the project.
-async function scriptAt(p: string): Promise<Script | null> {
-  for (const cli of FORMAT_CLIS as Cli[]) {
-    const dir = await fromTop(path.join(root, cli.scriptsDir));
-    if (path.posix.dirname(p) !== dir || !p.endsWith(".json")) continue;
-    const id = path.posix.basename(p, ".json");
-    if (scriptIds(cli).includes(id) && (await inHead(p))) return { cli, id, path: p };
-  }
-  return null;
-}
-
 // null = no git here, or not a folder git made.
 export async function localChanges(): Promise<Changes | null> {
   const status = await topGit(["status", "--porcelain=v1", "-z", "--untracked-files=no"]).catch(() => null);
   if (!status?.ok) return null;
   const lock = await fromTop(path.join(root, "package-lock.json"));
-  const changes: Changes = { scripts: [], remade: [], code: [], merging: (await topGit(["rev-parse", "-q", "--verify", "MERGE_HEAD"])).ok };
+  const changes: Changes = { scripts: [], remade: [], code: [], merging: (await rev("MERGE_HEAD")) !== null };
+  const all = await materials(["HEAD"]);
+  const scripts = new Map<Material, string[]>();
   const parts = status.out.toString().split("\0");
   for (let i = 0; i < parts.length; i++) {
     if (parts[i].length < 4) continue;
@@ -102,31 +176,56 @@ export async function localChanges(): Promise<Changes | null> {
     if (UNMERGED.has(xy)) {
       changes.code.push(p);
       changes.merging = true;
-    } else if (p === lock && !from) changes.remade.push(p);
-    else {
-      const script = xy.includes("D") || from ? null : await scriptAt(p);
-      if (script) changes.scripts.push(script);
-      else if (!xy.includes("D") && !from && (await onlyLineEndings(p))) changes.remade.push(p);
-      else changes.code.push(p);
+      continue;
     }
+    if (p === lock && !from) {
+      changes.remade.push(p);
+      continue;
+    }
+    // only a file of the last version that is still there: one the app wrote, never one added or taken away by hand
+    const owner = xy.includes("D") || xy.includes("A") || from ? null : ownerOf(all, p);
+    if (owner && (await inRev("HEAD", p))) scripts.set(owner, [...(scripts.get(owner) ?? []), p]);
+    else if (!xy.includes("D") && !from && (await onlyLineEndings(p))) changes.remade.push(p);
+    else changes.code.push(p);
   }
+  changes.scripts = [...scripts].map(([m, changed]) => ({ ...m, changed, remade: changed.some((p) => p !== m.file) }));
   changes.code = [...new Set(changes.code)];
   return changes;
 }
-
-// "lời bài Zoomies Theme"
-export const scriptLabel = (s: Script) => `${s.cli.words.content} ${s.cli.words.short} ${scriptName(s.cli, s.id)}`;
 
 // Up to five file names (not their folders) of code that was changed, for a sentence.
 export function codeNames(code: string[]): string[] {
   return [...new Set(code.map((p) => path.posix.basename(p)))].slice(0, 5);
 }
 
-// Commits of this machine that the remote does not have (as far as the last fetch knows); 0 when there is no remote.
-export async function ownCommits(): Promise<number> {
-  const r = await git(["rev-list", "--count", "@{u}..HEAD"]);
-  return r.ok ? Number(r.out.toString().trim()) || 0 : 0;
+// --- what an update brings ---
+
+export type Incoming = { changed: Set<string>; added: string[]; all: Material[] };
+
+// The files the commits from HEAD to `target` change (each path on its own: no renames), and the scripts of both.
+export async function incoming(target: string): Promise<Incoming> {
+  const r = await topGit(["diff", "--name-status", "-z", "--no-renames", "HEAD", target]);
+  if (!r.ok) throw new Error(`git diff: ${r.err.trim()}`);
+  const parts = r.out.toString().split("\0");
+  const changed = new Set<string>();
+  const added: string[] = [];
+  for (let i = 0; i + 1 < parts.length; i += 2) {
+    changed.add(parts[i + 1]);
+    if (parts[i] === "A") added.push(parts[i + 1]);
+  }
+  return { changed, added, all: await materials(["HEAD", target]) };
 }
+
+export const touches = (m: Material, changed: Set<string>) => [...changed].some((p) => holds(m, p));
+
+// Files on disk that git does not track where the update adds a file of its own: the update would stop on them.
+export async function inTheWay(inc: Incoming): Promise<string[]> {
+  const out: string[] = [];
+  for (const p of inc.added) if (fs.statSync(await onDisk(p), { throwIfNoEntry: false })?.isFile()) out.push(p);
+  return out;
+}
+
+// --- dropping and keeping ---
 
 // A new folder for what one update keeps aside: ABC_DATA/kept/<time>/.
 export function keptDir(): string {
@@ -139,9 +238,9 @@ function fail(what: string, r: Out): never {
   throw new Error(`${what}: ${r.err.trim()}`);
 }
 
-// A patch of the code changes (staged or not, against the last version), so dropping them loses nothing.
-export async function savePatch(dir: string, code: string[]): Promise<string> {
-  const r = await topGit(["diff", "HEAD", "--binary", "--", ...code]);
+// A patch of every change against the last version (staged or not, scripts included), so dropping loses nothing.
+export async function savePatch(dir: string): Promise<string> {
+  const r = await topGit(["diff", "HEAD", "--binary"]);
   if (!r.ok) fail("git diff", r);
   const file = path.join(dir, "changes.patch");
   fs.writeFileSync(file, r.out);
@@ -151,9 +250,8 @@ export async function savePatch(dir: string, code: string[]): Promise<string> {
 // Ends a merge that was started and not finished: the files go back to how they were before it (merge --abort).
 // Files left unmerged with no merge going on (a cherry-pick or a stash that did not apply cleanly) are brought back
 // by reset --merge, which also drops the half-done cherry-pick.
-export async function endMerge(changes: Changes): Promise<void> {
-  if (!changes.merging) return;
-  const merge = (await topGit(["rev-parse", "-q", "--verify", "MERGE_HEAD"])).ok;
+export async function endMerge(): Promise<void> {
+  const merge = (await rev("MERGE_HEAD")) !== null;
   const r = await topGit(merge ? ["merge", "--abort"] : ["reset", "-q", "--merge"]);
   if (!r.ok) fail(merge ? "git merge --abort" : "git reset --merge", r);
 }
@@ -163,54 +261,14 @@ export async function endMerge(changes: Changes): Promise<void> {
 export async function restore(paths: string[]): Promise<void> {
   const known: string[] = [];
   const added: string[] = [];
-  for (const p of new Set(paths)) ((await inHead(p)) ? known : added).push(p);
+  for (const p of new Set(paths)) ((await inRev("HEAD", p)) ? known : added).push(p);
+  const from = ["--pathspec-from-file=-", "--pathspec-file-nul"];
   if (known.length) {
-    const r = await topGit(["checkout", "HEAD", "--", ...known]);
+    const r = await topGit(["checkout", "HEAD", ...from], { input: nul(known) });
     if (!r.ok) fail("git checkout", r);
   }
   if (added.length) {
-    const r = await topGit(["reset", "-q", "--", ...added]);
+    const r = await topGit(["reset", "-q", ...from], { input: nul(added) });
     if (!r.ok) fail("git reset", r);
   }
-}
-
-export type Aside = Script & { bytes: Buffer };
-
-// The user's edited scripts, copied into the kept folder and kept in memory to be put back.
-export async function setAside(dir: string, scripts: Script[]): Promise<Aside[]> {
-  const t = await top();
-  return scripts.map((s) => {
-    const bytes = fs.readFileSync(path.join(t, s.path));
-    const copy = path.join(dir, s.cli.id, `${s.id}.json`);
-    fs.mkdirSync(path.dirname(copy), { recursive: true });
-    fs.writeFileSync(copy, bytes);
-    return { ...s, bytes };
-  });
-}
-
-// Puts the user's scripts back after the update (`before`..`after` = what it brought; no `after` = nothing came).
-// A script the update did not change gets the user's version back as it was. One the update changed keeps the
-// user's version too, and the update's version becomes the machine copy that 'Trả về bản <machine>' brings back
-// (the old machine copy stays in the kept folder): nothing the user did is lost, and the new version is one click
-// away. Returns one plain line per script the update changed.
-export async function putBack(dir: string, aside: Aside[], before: string, after: string | null): Promise<string[]> {
-  const t = await top();
-  const notes: string[] = [];
-  for (const s of aside) {
-    const file = path.join(t, s.path);
-    const changed = after !== null && after !== before && (await topGit(["diff", "--name-only", before, after, "--", s.path])).out.toString().trim() !== "";
-    if (changed && fs.existsSync(file)) {
-      const original = originalFile(s.cli, s.id);
-      if (fs.existsSync(original)) fs.copyFileSync(original, path.join(dir, s.cli.id, `${s.id}.machine-before.json`));
-      fs.mkdirSync(path.dirname(original), { recursive: true });
-      fs.copyFileSync(file, original);
-      const { short, content, machine } = s.cli.words;
-      notes.push(
-        `Bản cập nhật có ${content} mới cho ${short} "${scriptName(s.cli, s.id)}"; ứng dụng vẫn giữ bản bạn đã sửa. Muốn dùng bản mới thì mở ${short} đó và bấm 'Trả về bản ${machine}'.`,
-      );
-    }
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, s.bytes);
-  }
-  return notes;
 }

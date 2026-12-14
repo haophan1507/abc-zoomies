@@ -18,6 +18,7 @@ import { route, UserError } from "./http.ts";
 import { findJob, listJobs, setResult } from "./jobs.ts";
 import type { Job } from "./jobs.ts";
 import { readJson, writeJson } from "./store.ts";
+import { writing } from "./updating.ts";
 import { checkPicture, cleanSvg, MAX_PNG, svgOfReply } from "./svg.ts";
 
 const root = path.resolve(import.meta.dirname, "..", "..");
@@ -167,7 +168,8 @@ function readRaw(raw: IncomingMessage, max: number, tooBig: () => UserError): Pr
 route("GET", "/api/words", () => ({ json: listWords() }));
 
 // A file the user chose: an SVG of plain drawing only (written again from what was read) or a PNG, kept as it is.
-route("PUT", "/api/words/:word", async (req) => {
+// Every change of a picture is refused while the app updates (updating.ts).
+route("PUT", "/api/words/:word", (req) => writing(async () => {
   const word = wordOf(req.params.word);
   const tooBig = () => new UserError("File hình lớn quá.", "Hình .svg tối đa 200 KB, hình .png tối đa 2 MB. Chọn một file nhỏ hơn.");
   if (Number(req.raw.headers["content-length"] ?? 0) > MAX_PNG) throw tooBig();
@@ -184,19 +186,19 @@ route("PUT", "/api/words/:word", async (req) => {
   keepCurrent(word);
   setLocal(word, pic.ext, pic.data);
   return { json: changed() };
-});
+}));
 
-route("DELETE", "/api/words/:word", (req) => {
+route("DELETE", "/api/words/:word", (req) => writing(() => {
   const word = wordOf(req.params.word);
   if (!currentOf(word)) return { json: listWords() };
   keepCurrent(word);
   clearLocal(word, true);
   return { json: changed() };
-});
+}));
 
 // The previous picture and the current one change places (with no current one, the previous one just comes back).
 // A previous picture that is the project's own brings that one back: this machine's picture goes.
-route("POST", "/api/words/:word/restore", (req) => {
+route("POST", "/api/words/:word/restore", (req) => writing(() => {
   const word = wordOf(req.params.word);
   const before = fileIn(previous, word);
   if (!before) throw new UserError(`Từ "${word}" không có hình trước để lấy lại.`, "Tải lại trang rồi thử lại.");
@@ -210,7 +212,7 @@ route("POST", "/api/words/:word/restore", (req) => {
   if (current) put(previous, word, current.ext, current.data);
   else rmBoth(previous, word);
   return { json: changed() };
-});
+}));
 
 // --- Claude draws ---
 
@@ -238,7 +240,7 @@ const NOT_GOOD = "Claude vẽ chưa đạt";
 const drawnOf = (job: Job): Drawn => (job.result as Drawn | undefined) ?? { words: [], done: [], failed: [] };
 const active = (j: Job) => j.state === "waiting" || j.state === "running";
 
-route("POST", "/api/words/draw", async (req) => {
+route("POST", "/api/words/draw", (req) => writing(async () => {
   const body = await req.json<{ words?: unknown }>();
   if (!Array.isArray(body.words) || !body.words.length) throw new UserError("Chưa có từ nào để vẽ.", "Tải lại trang rồi thử lại.");
   const words = [...new Set(body.words.map(wordOf))];
@@ -256,7 +258,7 @@ route("POST", "/api/words/draw", async (req) => {
   // the job's first answer can only come once its child has started, after this
   setResult(job.id, { words, done: [], failed: [] } satisfies Drawn);
   return { json: findJob(job.id) ?? job };
-});
+}));
 
 // An ended drawing job keeps only its words: each question is made again from its word, and run again the job starts
 // with its words and none drawn (the page's progress and the guard against drawing a word twice read them).

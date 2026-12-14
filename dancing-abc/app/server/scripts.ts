@@ -11,6 +11,7 @@ import { capital } from "../../src/formats/cliTypes.ts";
 import { formatOf, originalFile, scriptFile, scriptIds, scriptName, setScriptName, type Cli } from "./catalog.ts";
 import { route, UserError, type Res } from "./http.ts";
 import { listJobs, setResult, type Job } from "./jobs.ts";
+import { writing } from "./updating.ts";
 import { preparingScript } from "./videos.ts";
 
 const reload = "Tải lại trang rồi thử lại.";
@@ -127,7 +128,8 @@ function write(cli: Cli, file: string, script: unknown): void {
 route("GET", "/api/scripts/:format/:id", (req) => state(formatOf(req.params.format), req.params.id));
 
 // version = the file's time when the page read it: a file changed since is not overwritten unless force.
-route("PUT", "/api/scripts/:format/:id", async (req) => {
+// Like every write of a script (its name, its machine version back), refused while the app updates (updating.ts).
+route("PUT", "/api/scripts/:format/:id", (req) => writing(async () => {
   const cli = formatOf(req.params.format);
   const id = req.params.id;
   const file = scriptOf(cli, id);
@@ -153,10 +155,10 @@ route("PUT", "/api/scripts/:format/:id", async (req) => {
   write(cli, file, b.script);
   publish("videos", null);
   return state(cli, id);
-});
+}));
 
 // The name the pages show for a script (catalog.ts scriptName); the script file is not touched.
-route("PUT", "/api/scripts/:format/:id/name", async (req) => {
+route("PUT", "/api/scripts/:format/:id/name", (req) => writing(async () => {
   const cli = formatOf(req.params.format);
   const id = req.params.id;
   scriptOf(cli, id);
@@ -165,7 +167,7 @@ route("PUT", "/api/scripts/:format/:id/name", async (req) => {
   setScriptName(cli, id, name);
   publish("videos", null);
   return { json: { name: scriptName(cli, id) } };
-});
+}));
 
 // A script being edited, judged as a save would judge it; nothing is written.
 // A script the schema refuses: valid false, the save's words in `invalid`, its issues as the problems.
@@ -182,7 +184,7 @@ route("POST", "/api/scripts/:format/:id/check", async (req) => {
 });
 
 // The machine's version back, byte for byte; a file that is that already is left as it is (its videos stay up to date).
-route("POST", "/api/scripts/:format/:id/revert", (req) => {
+route("POST", "/api/scripts/:format/:id/revert", (req) => writing(() => {
   const cli = formatOf(req.params.format);
   const id = req.params.id;
   const file = scriptOf(cli, id);
@@ -202,7 +204,7 @@ route("POST", "/api/scripts/:format/:id/revert", (req) => {
   saveFile(cli, file, bytes);
   publish("videos", null);
   return state(cli, id);
-});
+}));
 
 // --- a format's assists: Claude rewrites the script being edited (FormatCli.assists) ---
 
@@ -213,7 +215,7 @@ const activeJob = (state: string) => state === "waiting" || state === "running";
 
 // The script as the page has it now (maybe with unsaved edits) and the user's text go to Claude as a job of the
 // "claude" lane; about = "<format>/<id>", so the page finds it. The answer is the job's result (below), never a file.
-route("POST", "/api/scripts/:format/:id/assist/:assistId", async (req) => {
+route("POST", "/api/scripts/:format/:id/assist/:assistId", (req) => writing(async () => {
   const cli = formatOf(req.params.format);
   const id = req.params.id;
   scriptOf(cli, id);
@@ -239,7 +241,7 @@ route("POST", "/api/scripts/:format/:id/assist/:assistId", async (req) => {
     context: { format: cli.id, script: b.script, input },
   });
   return { json: job };
-});
+}));
 
 // An ended assist job keeps only what was sent (the script and the user's text): its question is made again from it.
 function assistAgain(job: Job, assistId: string): string | null {

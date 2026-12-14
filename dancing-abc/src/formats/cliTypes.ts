@@ -75,6 +75,13 @@ export type FormatCli<Script = unknown> = {
   schema: z.ZodType<Script>;
   /** folder of the scripts that ship with the project, from the project root; `npm run render -- <id> <name>` looks here */
   scriptsDir: string;
+  /**
+   * the files besides the script file that belong to one script (paths from the project root; a folder ends in "/"):
+   * what it was made from and what plays with it, which its prepare step writes again with it (a song: its sound, and
+   * the folder of its lyrics and transcript). An update of the app treats them with the script as one: never as code,
+   * kept aside and put back together. Absent = the script file alone.
+   */
+  scriptFiles?: (scriptId: string) => string[];
   /** the format's own options of `render` */
   flags: FlagDef[];
   /** what is wrong with the options as typed (an id that does not exist), naming what exists; checked before any slow step */

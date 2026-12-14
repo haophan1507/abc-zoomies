@@ -13,6 +13,7 @@ import { retryHeld } from "../../scripts/lib/files.mjs";
 import { publish } from "./bus.ts";
 import { route, UserError } from "./http.ts";
 import { readJson, writeJson } from "./store.ts";
+import { refuseWhileUpdating } from "./updating.ts";
 
 export type Lane = "machine" | "net" | "claude";
 export type JobState = "waiting" | "running" | "done" | "failed" | "cancelled" | "interrupted";
@@ -110,8 +111,6 @@ const paused = new Set<Lane>();
 const endListeners: ((job: Job) => void)[] = [];
 const replyListeners: ((job: Job, id: string, text: string) => string | void)[] = [];
 const retryListeners: ((old: Job) => Retried | void)[] = [];
-// set by an update (system.ts) for its whole pull and install: no job may start meanwhile
-let updating = false;
 
 function save(): void {
   const live = jobs.filter((j) => !ended(j.state));
@@ -428,7 +427,8 @@ function get(id: string): Job {
 // --- API ---
 
 export function addJob(j: Pick<Job, "lane" | "title" | "videoIds" | "run" | "kind" | "about" | "result">): Job {
-  if (updating) throw new UserError("Ứng dụng đang cập nhật.", "Đợi cập nhật xong rồi thử lại.");
+  // no job may be added while the app updates itself (updating.ts)
+  refuseWhileUpdating();
   const job: Job = {
     id: crypto.randomUUID(),
     lane: j.lane,
@@ -458,10 +458,6 @@ export function linkVideos(job: Job, ids: string[]): void {
   if (!added.length) return;
   job.videoIds.push(...added);
   changed(job);
-}
-
-export function setUpdating(on: boolean): void {
-  updating = on;
 }
 
 export function listJobs(): Job[] {

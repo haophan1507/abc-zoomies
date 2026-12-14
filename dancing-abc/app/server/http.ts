@@ -200,13 +200,19 @@ async function handle(req: IncomingMessage, res: ServerResponse, port: number, t
     params: found.params,
     query: url.searchParams,
     raw: req,
+    // every route reads an object: anything else (null, a list, a number) is refused like text that is not JSON
     async json<T>() {
       const body = await readBody(req);
+      let parsed: unknown;
       try {
-        return JSON.parse(body) as T;
+        parsed = JSON.parse(body);
       } catch {
+        parsed = null;
+      }
+      if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
         throw new UserError("Dữ liệu gửi lên không đọc được.", "Tải lại trang rồi thử lại.");
       }
+      return parsed as T;
     },
   };
   try {
