@@ -21,6 +21,10 @@
     }
   },
   "exclude": [
-    "remotion.config.ts"
+    "remotion.config.ts",
+    "node_modules",
+    "app/data",
+    "app/web/dist",
+    "out"
   ]
 }

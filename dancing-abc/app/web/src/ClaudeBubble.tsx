@@ -72,6 +72,21 @@ export function ClaudeBubble() {
   );
   const close = () => toggle(false);
 
+  // Esc closes the open panel wherever the focus is, unless a dialog or a menu of the page is open (it closes first)
+  useEffect(() => {
+    if (!state.open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      const others = document.querySelectorAll('[role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]');
+      if ([...others].some((el) => el !== panel.current)) return;
+      e.preventDefault();
+      moved.current = true;
+      setState((s) => ({ ...s, open: false }));
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [state.open]);
+
   const busy = chats?.some((c) => c.busy) ?? false;
   const label = ["Claude", busy ? "đang làm việc" : "", pending ? "có thay đổi chờ bạn quyết" : ""].filter(Boolean).join(", ");
 
@@ -111,13 +126,6 @@ export function ClaudeBubble() {
         "right-6 bottom-6 h-[min(640px,calc(100dvh-104px))] w-[420px]",
         "max-[900px]:inset-3 max-[900px]:h-auto max-[900px]:w-auto",
       )}
-      onKeyDown={(e) => {
-        // a question asked inside (Bỏ hết?) closes itself first
-        if (e.key === "Escape" && !e.defaultPrevented) {
-          e.preventDefault();
-          close();
-        }
-      }}
     >
       <div className="flex min-h-13 flex-none items-center gap-1 border-b border-border bg-background py-1.5 pr-2 pl-4">
         <span id="claude-panel-title" className="mr-auto text-[17px] font-bold">

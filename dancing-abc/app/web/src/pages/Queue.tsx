@@ -10,14 +10,11 @@ import { Button, Confirm, Details, Page, Problem, Progress } from "../ui";
 type Shown = { what: string; next: string; detail?: string };
 
 // The bar, the step and the time left of a running job; "Đang chờ tới lượt…" for one that waits, or that the queue
-// has not shown yet (job undefined). The same size on the board, the queue and the video page.
+// has not shown yet (job undefined), and what it waits for when the server says (its step: "Đợi Claude sửa xong").
+// The same size on the board, the queue and the video page.
 export function JobProgress({ job }: { job?: Job }) {
   if (!job || job.state === "waiting") {
-    return (
-      <div className="text-[15px] text-muted-foreground">
-        Đang chờ tới lượt…
-      </div>
-    );
+    return <div className="text-[15px] text-muted-foreground">{job?.step ? `${job.step}…` : "Đang chờ tới lượt…"}</div>;
   }
   return <Running job={job} />;
 }

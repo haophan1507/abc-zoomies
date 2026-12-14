@@ -192,6 +192,8 @@ Khung trống luôn có vài câu gợi ý hợp với trang đang mở; bấm m
 
 Chỉ hỏi thì Claude chỉ trả lời. Muốn Claude sửa thì nói rõ là nhờ làm, đổi hay thêm.
 
+Khi hàng đợi đang làm một việc (một bản nháp, một bài đang nhập…), Claude chỉ trả lời, chưa sửa được: trên câu trả lời có dòng "Đang có việc chạy nên lúc này Claude chỉ trả lời, chưa sửa được. Xong việc rồi nhờ lại." Ngược lại, trong lúc Claude đang sửa, việc mới trong hàng đợi ghi "Đợi Claude sửa xong…" và tự chạy khi Claude xong.
+
 **Hỏi**
 
 1. Gõ vào ô hỏi rồi bấm **Enter** (hoặc nút **Gửi**). Muốn xuống dòng thì bấm **Shift+Enter**. Gõ tiếng Việt (Telex, VNI) bình thường: Enter lúc đang gõ dở một chữ không gửi câu hỏi. Một câu hỏi tối đa 4.000 ký tự.
@@ -203,19 +205,29 @@ Chỉ hỏi thì Claude chỉ trả lời. Muốn Claude sửa thì nói rõ là
 Sau khi sửa, dưới câu trả lời có một khung ghi một câu tóm tắt và **Claude đã sửa N file** (bấm vào để xem tên các file). Trang đang mở thường đổi theo ngay, nên bạn xem thử được luôn. Nếu Claude sửa phần chạy ngầm của ứng dụng, trang ghi **Đang khởi động lại ứng dụng…** vài giây rồi tự nối lại; khung trò chuyện và chữ đang gõ vẫn còn.
 
 - Hài lòng thì bấm **Giữ và gửi lên**. Ứng dụng kiểm tra mã, rồi gửi thay đổi lên GitHub của dự án cho mọi người (khung ghi "Đang kiểm tra và gửi lên…", xong thì **Đã gửi lên**).
-- Không muốn thì bấm **Bỏ hết** (trang hỏi lại): mọi file trở về như trước khi nhờ, file Claude mới thêm bị xoá.
+- Không muốn thì bấm **Bỏ hết** (trang hỏi lại): mọi file trở về như trước khi nhờ, file Claude mới thêm bị xoá. File đã có trên máy từ trước không bao giờ bị xoá.
+- File riêng của máy này (chưa có trong dự án chung, ví dụ ghi chú bạn tự để trong thư mục) không bao giờ nằm trong thay đổi: không được gửi lên, và **Bỏ hết** không trả chúng về. Nếu Claude đụng tới một file như vậy, khung ghi rõ.
+- Nếu một file Claude sửa còn có những sửa đổi bạn làm trước đó trên máy này mà chưa gửi, khung ghi "có cả sửa đổi làm trước đó trên máy này": giữ thì chúng được gửi lên cùng. Khung cũng ghi nếu trên máy còn thay đổi khác chưa gửi, vì **Giữ và gửi lên** gửi kèm chúng.
 - Muốn Claude sửa thêm thì cứ hỏi tiếp trong cùng cuộc: các lần sửa gộp vào cùng một thay đổi.
 - Khi còn một thay đổi chưa quyết, các cuộc khác không gửi được câu hỏi; trang ghi "Còn một thay đổi của Claude chưa quyết. Mở cuộc đó để giữ hoặc bỏ." kèm nút **Mở cuộc đó**.
 
 Nếu gửi lên chưa được, khung ghi lý do bằng lời thường và thay đổi vẫn nằm trên máy:
 
 - Kiểm tra mã báo lỗi: bấm **Nhờ Claude sửa cho qua kiểm tra** (lỗi được gửi cho Claude như một câu hỏi), xong thì bấm **Giữ và gửi lên** lần nữa; hoặc **Bỏ hết**.
-- Thấy trong phần thêm có thứ trông như khoá bí mật, email hay đường dẫn riêng: nhờ Claude bỏ phần đó, hoặc **Bỏ hết**.
+- Thấy trong những gì sắp gửi lên có thứ trông như khoá bí mật, email hay đường dẫn riêng (cả trong sửa đổi cũ trên máy đi kèm): nhờ Claude bỏ phần đó, hoặc **Bỏ hết**. Nếu chỗ đó nằm trong một thay đổi khác chưa gửi trên máy, nhờ chủ dự án xem.
 - Không vào được GitHub (mất mạng, máy chưa đăng nhập git): thay đổi đã được giữ trên máy; bấm **Thử gửi lại** khi có mạng.
+- Bản trên mạng vừa đổi đúng những file đang có sửa đổi chưa lưu trên máy: thay đổi được giữ trên máy; vào **Cài đặt** bấm **Cập nhật ứng dụng**, rồi bấm **Thử gửi lại**.
+
+**Khi thay đổi của Claude làm hỏng ứng dụng**
+
+- Trang bị lỗi sau một thay đổi chưa quyết: trang ghi "Trang bị lỗi sau thay đổi của Claude" kèm nút **Bỏ thay đổi của Claude**. Bấm nút đó, mọi file trở về như trước khi nhờ rồi trang mở lại.
+- Ứng dụng không mở lên được nữa (cửa sổ đen báo lỗi): cửa sổ ghi "Ứng dụng không mở được sau thay đổi Claude vừa làm", tự bỏ thay đổi đó rồi mở lại ứng dụng. Trong cuộc trò chuyện, khung thay đổi ghi là đã tự bỏ vì ứng dụng không mở được.
 
 **Hoàn tác**
 
-Vào **Cài đặt**, khối **Thay đổi của Claude**: danh sách những gì Claude đã gửi lên (tóm tắt, ngày, link **Mở cuộc trò chuyện**). Bấm **Hoàn tác** ở một thay đổi (trang hỏi lại) để bỏ nó khỏi ứng dụng; việc bỏ đó cũng được gửi lên cho mọi người. Những gì sửa sau nó vẫn giữ nguyên.
+Vào **Cài đặt**, khối **Thay đổi của Claude**: danh sách những gì Claude đã sửa (tóm tắt, ngày, link **Mở cuộc trò chuyện**). Bấm **Hoàn tác** ở một thay đổi (trang hỏi lại) để bỏ nó khỏi ứng dụng; với thay đổi đã gửi lên, việc bỏ đó cũng được gửi lên cho mọi người, còn thay đổi chưa gửi lên được thì chỉ bị bỏ trên máy này. Những gì sửa sau nó vẫn giữ nguyên. Thay đổi đang chờ quyết cũng nằm ở đây, với nút **Bỏ hết** (khi không mở được cuộc trò chuyện của nó).
+
+Hoàn tác có thể bị từ chối, khung ghi lý do: các file của thay đổi đã được sửa tiếp sau đó (nhờ Claude sửa lại cho như cũ), hoặc chúng đang có sửa đổi chưa lưu trên máy này (những sửa đổi đó được giữ nguyên; nhờ chủ dự án xem).
 
 **Hỏi về một video, một bài, một lỗi**
 
@@ -232,7 +244,7 @@ Các nút này mở trang Claude với dòng **Gửi kèm:** trên ô hỏi. B�
 **Gửi đi những gì, lưu ở đâu**
 
 - **Thay đổi đã giữ là công khai**: chúng nằm trên GitHub của dự án, ai xem dự án cũng thấy. Đừng nhờ Claude đưa vào ứng dụng điều riêng tư (mật khẩu, khoá, email, số điện thoại, tên thật của trẻ).
-- Mỗi lần gửi, ứng dụng gửi cho Claude câu hỏi của bạn, phần trò chuyện trước đó trong cùng cuộc, trang bạn đang ở và những gì ghi ở dòng **Gửi kèm**. Claude tự đọc thêm file của dự án khi cần. Thư mục dữ liệu của ứng dụng (hàng đợi, các cuộc trò chuyện) thì Claude không đọc.
+- Mỗi lần gửi, ứng dụng gửi cho Claude câu hỏi của bạn, phần trò chuyện trước đó trong cùng cuộc, trang bạn đang ở và những gì ghi ở dòng **Gửi kèm**. Claude tự đọc thêm file của dự án khi cần, và chỉ đọc được file trong thư mục dự án. Claude không được mở thư mục dữ liệu của ứng dụng (hàng đợi, các cuộc trò chuyện); nhưng khi sửa, Claude chạy được các lệnh của dự án (làm bản nháp, nhập bài…), và những lệnh đó dùng dữ liệu của ứng dụng như khi bạn bấm nút.
 - Các cuộc trò chuyện được lưu trên máy này, trong thư mục dự án ở `dancing-abc` → `app` → `data` → `chats`. Chúng không được gửi đi đâu khác.
 - **Mỗi câu hỏi dùng lượt của tài khoản Claude** đăng nhập trên máy này. Nhờ sửa thường tốn nhiều lượt hơn hỏi.
 - Claude có thể sai. Luôn xem thử trước khi bấm **Giữ và gửi lên**; không chắc thì **Bỏ hết** hoặc hỏi chủ dự án.
@@ -255,7 +267,7 @@ Khối **Dung lượng video** cho biết bản nháp và bản đẹp chiếm b
 
 ### Thay đổi của Claude
 
-Khối này liệt kê những gì Claude đã sửa và gửi lên, mỗi cái có nút **Hoàn tác** (xem mục 5, phần **Hoàn tác**).
+Khối này liệt kê những gì Claude đã sửa: thay đổi đã gửi lên hay còn giữ trên máy có nút **Hoàn tác**, thay đổi đang chờ quyết có nút **Bỏ hết** (xem mục 5, phần **Hoàn tác**).
 
 ### Cập nhật ứng dụng
 

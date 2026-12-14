@@ -6,6 +6,11 @@ rem pushd, not cd: it also works from a network folder (\\server\share), on a dr
 pushd "%~dp0dancing-abc"
 if errorlevel 1 goto :nofolder
 
+rem ABC_DEV=1: the page comes through Vite inside the server, so a change to it shows at once. Set
+rem here, before any of the ways that lead to :run.
+set "ABC_DEV=1"
+set "RESCUED="
+
 rem A merge left half done (a git pull or stash pop typed by hand) may break the code: say so in
 rem plain words, then try to start anyway, since the app's own update ends such a merge (keeping a
 rem copy of every change first). No git, or not a git folder: nothing to check. Plain lines here,
@@ -93,9 +98,6 @@ if errorlevel 1 (
 :unlock
 rmdir "app\data\install.lock" 2>nul
 
-rem ABC_DEV=1: the page comes through Vite inside the server, so a change to it shows at once.
-set "ABC_DEV=1"
-
 :run
 rem cmd reads a batch file a line at a time from where it left off, and an update from the
 rem Settings page may replace this file while the app runs: what comes after the app is read
@@ -104,6 +106,8 @@ rem 75: the server asks to be started again, as Claude changed the code it runs;
 rem the label by its name, in this file as it is now.
 rem A normal stop: 130 (Ctrl+C) and 143 (stop signal) from the server, and Windows' own code for
 rem Ctrl+C or a closed window, 0xC000013A (-1073741510, or 3221225786 read unsigned).
+rem Any other stop while a change of Claude waits for a decision: :rescue puts that change back
+rem and starts the app again, once (scripts\claude\rescue.mjs says so in plain words).
 setlocal EnableDelayedExpansion
 (
   call npm run app
@@ -111,6 +115,7 @@ setlocal EnableDelayedExpansion
   if "!CODE!"=="75" (
     echo Đang khởi động lại ứng dụng…
     endlocal
+    set "RESCUED="
     goto :run
   )
   if "!CODE!"=="0" exit /b 0
@@ -118,10 +123,26 @@ setlocal EnableDelayedExpansion
   if "!CODE!"=="143" exit /b 0
   if "!CODE!"=="-1073741510" exit /b 0
   if "!CODE!"=="3221225786" exit /b 0
+  if not defined RESCUED (
+    node scripts\claude\rescue.mjs --check >nul 2>nul
+    if not errorlevel 1 (
+      endlocal
+      goto :rescue
+    )
+  )
   echo Ứng dụng đã dừng vì lỗi. Xem dòng lỗi ở trên.
   pause
   exit /b 1
 )
+
+:rescue
+set "RESCUED=1"
+echo.
+node scripts\claude\rescue.mjs
+if not errorlevel 1 goto :run
+echo Ứng dụng đã dừng vì lỗi. Xem dòng lỗi ở trên.
+pause
+exit /b 1
 
 :nofolder
 echo Không thấy thư mục dancing-abc cạnh file này.

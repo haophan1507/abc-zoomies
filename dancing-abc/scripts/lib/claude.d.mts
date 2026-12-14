@@ -7,6 +7,7 @@ export declare const CLAUDE_PROBLEMS: Record<"missing" | "login" | "limit", { te
 export declare function claudeCommand(): { file: string; pre: string[] } | null;
 export declare function claudeEnv(): NodeJS.ProcessEnv;
 export declare const FORBIDDEN: string[];
+export declare function forbiddenRe(pattern: string): RegExp;
 export declare const EDIT_TURNS: number;
 export declare function claudeArgs(tools: ClaudeTools, session?: ClaudeSession): string[];
 export declare function askClaude(opts: {

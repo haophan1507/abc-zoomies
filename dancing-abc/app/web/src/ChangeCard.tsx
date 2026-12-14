@@ -25,6 +25,7 @@ export function ChangeCard({ change, ready, ask }: { change: Change; ready: bool
   const { state } = change;
   const p = change.problem;
   const n = change.files.length;
+  const earlier = change.files.filter((f) => f.earlier).length;
 
   const run = async (what: "keep" | "discard" | "push") => {
     setAsking(false);
@@ -80,7 +81,10 @@ export function ChangeCard({ change, ready, ask }: { change: Change; ready: bool
               {change.files.map((f) => (
                 <li key={f.path} className="flex gap-2" title={f.path}>
                   <span className="w-9 flex-none text-muted-foreground">{KIND[f.kind]}</span>
-                  <span className="min-w-0 [overflow-wrap:anywhere]">{f.label}</span>
+                  <span className="min-w-0 [overflow-wrap:anywhere]">
+                    {f.label}
+                    {f.earlier ? <span className="text-muted-foreground"> · có cả sửa đổi làm trước đó trên máy này</span> : null}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -120,6 +124,17 @@ export function ChangeCard({ change, ready, ask }: { change: Change; ready: bool
             Xem thử trong trang trước. “Giữ và gửi lên” gửi thay đổi lên GitHub của dự án cho mọi người; “Bỏ hết” đưa mọi file về như
             trước khi nhờ.
           </p>
+          {earlier || change.others ? (
+            <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[14px]">
+              {earlier ? (
+                <li>
+                  {earlier === 1 ? "Một file" : `${earlier} file`} Claude sửa có cả những sửa đổi làm trước đó trên máy này, chưa gửi lên: giữ
+                  thì chúng được gửi lên cùng.
+                </li>
+              ) : null}
+              {change.others ? <li>Giữ và gửi lên sẽ gửi kèm {change.others} thay đổi khác chưa gửi trên máy này.</li> : null}
+            </ul>
+          ) : null}
           <div className="flex flex-wrap gap-2.5">
             {keep}
             {discard}

@@ -44,7 +44,7 @@ import {
   type Incoming,
   type Out,
 } from "./changes.ts";
-import { followRebase, onlyClaudeCommits, unsentCommits } from "./edits.ts";
+import { followRebase, moveHead, onlyClaudeCommits, replay, unsentCommits } from "./edits.ts";
 import { UserError } from "./http.ts";
 import { readJson, writeJson } from "./store.ts";
 
@@ -373,18 +373,21 @@ const CLAUDE_CONFLICT = new UserError(
 );
 
 // HEAD to the new version: forward when this version is part of it, else (only Claude's commits not sent up yet are
-// on top, fetchNew checked) those commits made again on top of it. A rebase that stops goes back to how it was.
+// on top, fetchNew checked) those commits made again on top of it, in git's objects (edits.ts replay), then HEAD and
+// the files they change moved there as a checkout would: the user's uncommitted work is never put aside. Commits that
+// meet the new version, or a file in the way, stop it with nothing moved.
 async function moveTo(target: string): Promise<Out | (Out & { rebased: true })> {
   if ((await git(["merge-base", "--is-ancestor", "HEAD", target])).ok) return withLock(["merge", "--ff-only", "--no-edit", target], 120_000);
   const before = await unsentCommits();
-  const ident = ["-c", "user.name=Claude (ứng dụng ABC)", "-c", "user.email=claude-in-app@abc.invalid", "-c", "rebase.autoStash=true"];
-  const r = await withLock([...ident, "rebase", target], 120_000);
-  if (!r.ok) {
-    await git(["rebase", "--abort"]);
-    return { ...r, rebased: true };
-  }
+  const head = await rev("HEAD");
+  const own = await git(["rev-list", "--reverse", `${target}..HEAD`]);
+  if (!head || !own.ok) return { ...own, ok: false, rebased: true };
+  const r = await replay(own.out.toString().split("\n").filter(Boolean), target);
+  if ("conflict" in r) return { ok: false, out: Buffer.from(""), err: r.conflict, timedOut: false, rebased: true };
+  const moved = await moveHead(head, r.head);
+  if (!moved.ok) return { ok: false, out: Buffer.from(moved.out), err: moved.err, timedOut: false, rebased: true };
   await followRebase(before);
-  return r;
+  return { ok: true, out: Buffer.from(""), err: "", timedOut: false };
 }
 
 // --- 3. putting back ---

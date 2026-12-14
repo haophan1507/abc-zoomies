@@ -421,8 +421,13 @@ function start(job: Job): void {
   });
 }
 
+// Why the jobs that are not Claude's wait (a step shown on each), while Claude changes the app (edits.ts): what they
+// write would look like Claude's change. null = they run.
+let held: string | null = null;
+
 function kick(lane: Lane): void {
   if (paused.has(lane)) return;
+  if (held && lane !== "claude") return;
   if (jobs.some((j) => j.lane === lane && j.state === "running")) return;
   const next = jobs.find((j) => j.lane === lane && j.state === "waiting");
   if (next) start(next);
@@ -454,6 +459,7 @@ export function addJob(j: Pick<Job, "lane" | "title" | "videoIds" | "run" | "kin
     ...(j.about !== undefined ? { about: j.about } : {}),
     ...(j.result !== undefined ? { result: j.result } : {}),
   };
+  if (held && job.lane !== "claude") job.step = held;
   jobs.push(job);
   changed(job);
   // a new job is the user asking the lane to go on: one paused at start-up runs its older jobs first
@@ -569,6 +575,20 @@ export function findJob(id: string): Job | undefined {
 
 const pausedLanes = () => LANES.filter((l) => paused.has(l));
 
+/** The jobs that are not Claude's wait, saying `why` (null: they go on). Running ones are not stopped. */
+export function holdLanes(why: string | null): void {
+  if (held === why) return;
+  const was = held;
+  held = why;
+  for (const job of jobs) {
+    if (job.state !== "waiting" || job.lane === "claude") continue;
+    if (why) job.step = why;
+    else if (job.step === was) delete job.step;
+    changed(job);
+  }
+  if (!why) for (const lane of LANES) kick(lane);
+}
+
 // No waiting job starts until the user resumes (or adds one to its lane): the server is about to restart (edits.ts).
 export function pauseLanes(): void {
   for (const lane of LANES) paused.add(lane);
@@ -666,6 +686,8 @@ for (const job of jobs) {
   addLog(job, "Ứng dụng đã tắt khi việc này đang chạy.");
 }
 for (const lane of LANES) if (jobs.some((j) => j.lane === lane && j.state === "waiting")) paused.add(lane);
+// a wait for Claude ended with the server that held it
+for (const job of jobs) if (job.state === "waiting") delete job.step;
 removeStaleParts();
 removeOldBundles();
 save();

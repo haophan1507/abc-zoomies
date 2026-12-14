@@ -336,15 +336,16 @@ function Version({ version }: { version: System["version"] }) {
   );
 }
 
-// What Claude changed in the app and was sent to everyone, newest first; one that was sent can be undone (the server
-// adds a change that takes it back, and sends that).
+// What Claude changed in the app, newest first: the one waiting for a decision (it can be dropped here too, in case
+// its chat cannot be opened), those sent to everyone or kept on this machine (undone: one sent gets a change that
+// takes it back, sent too; one never sent is taken out of this machine), and those undone.
 function ClaudeChanges() {
   const { data, error } = useChanges();
   return (
     <Section title="Thay đổi của Claude">
       <Hint>
-        Những gì Claude đã sửa trong ứng dụng khi được nhờ, và đã gửi lên GitHub của dự án. “Hoàn tác” bỏ một thay đổi khỏi ứng dụng
-        và gửi việc bỏ đó lên cho mọi người.
+        Những gì Claude đã sửa trong ứng dụng khi được nhờ. “Hoàn tác” bỏ một thay đổi khỏi ứng dụng; thay đổi đã gửi lên GitHub của dự
+        án thì việc bỏ đó cũng được gửi lên cho mọi người.
       </Hint>
       {error && !data ? <Problem {...asProblem(error)} /> : null}
       {data ? (
@@ -355,7 +356,7 @@ function ClaudeChanges() {
             ))}
           </ul>
         ) : (
-          <p className="m-0 text-muted-foreground">Claude chưa gửi lên thay đổi nào.</p>
+          <p className="m-0 text-muted-foreground">Claude chưa sửa gì trong ứng dụng.</p>
         )
       ) : error ? null : (
         <Skeleton className="h-16 rounded-md" aria-hidden />
@@ -368,12 +369,13 @@ function ChangeRow({ change }: { change: Change }) {
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Shown | null>(null);
+  const waits = change.state === "pending";
   const undo = async () => {
     setAsking(false);
     setBusy(true);
     setProblem(null);
     try {
-      await api.post(`${changePath(change.id)}/undo`);
+      await api.post(`${changePath(change.id)}/${waits ? "discard" : "undo"}`);
     } catch (e) {
       setProblem(asProblem(e));
     } finally {
@@ -394,17 +396,27 @@ function ChangeRow({ change }: { change: Change }) {
           </div>
         </div>
         <StateBadge change={change} />
-        {change.state === "pushed" ? (
+        {change.state === "pushed" || change.state === "local" || waits ? (
           <Button busy={busy} onClick={() => setAsking(true)}>
-            Hoàn tác
+            {waits ? "Bỏ hết" : "Hoàn tác"}
           </Button>
         ) : null}
       </div>
+      {change.problem && change.state !== "pending" ? <Problem what={change.problem.text} next={change.problem.fix ?? ""} detail={change.problem.detail} /> : null}
       {problem ? <Problem {...problem} /> : null}
-      <Confirm open={asking} title="Hoàn tác thay đổi này?" yes="Hoàn tác" onYes={() => void undo()} onNo={() => setAsking(false)}>
+      <Confirm
+        open={asking}
+        title={waits ? "Bỏ hết thay đổi này?" : "Hoàn tác thay đổi này?"}
+        yes={waits ? "Bỏ hết" : "Hoàn tác"}
+        onYes={() => void undo()}
+        onNo={() => setAsking(false)}
+      >
         <p className="m-0">
-          “{change.summary}” sẽ bị bỏ khỏi ứng dụng, và việc bỏ đó được gửi lên GitHub của dự án cho mọi người. Những gì sửa sau nó
-          vẫn giữ nguyên.
+          {waits
+            ? `Các file Claude đã sửa cho “${change.summary}” sẽ trở về như trước khi nhờ; file Claude mới thêm sẽ bị xoá. Không lấy lại được.`
+            : change.state === "local"
+              ? `“${change.summary}” chưa được gửi lên, nên chỉ bị bỏ khỏi ứng dụng trên máy này. Những gì sửa sau nó vẫn giữ nguyên.`
+              : `“${change.summary}” sẽ bị bỏ khỏi ứng dụng, và việc bỏ đó được gửi lên GitHub của dự án cho mọi người. Những gì sửa sau nó vẫn giữ nguyên.`}
         </p>
       </Confirm>
     </li>

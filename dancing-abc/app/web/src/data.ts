@@ -276,8 +276,9 @@ export type ChatProblem = { text: string; fix?: string };
 export type ChatMessage =
   // sent = what went along with the question, in plain words
   | { role: "user"; text: string; at: number; about?: ChatAbout; sent?: string[] }
-  // change = what Claude changed in the app, on the last turn of that change (app/server/edits.ts)
-  | { role: "claude"; text: string; at: number; state: ChatTurnState; steps: string[]; problem?: ChatProblem; jobId?: string; change?: Change };
+  // change = what Claude changed in the app, on the last turn of that change (app/server/edits.ts); note = a quiet line
+  // over the answer (Claude may only answer this time, as a job of the queue runs)
+  | { role: "claude"; text: string; at: number; state: ChatTurnState; steps: string[]; problem?: ChatProblem; jobId?: string; change?: Change; note?: string };
 export type ChatInfo = { id: string; title: string; updatedAt: number; turns: number; busy: boolean };
 // full = the chat has had as many questions as one may (a new one is needed)
 export type Chat = ChatInfo & { messages: ChatMessage[]; full: boolean };
@@ -434,7 +435,8 @@ export function useChat(id: string): { data?: Chat; error?: unknown; reload: () 
 
 // What Claude changed in the app from a chat (app/server/edits.ts). pending = shown, waiting for "Giữ và gửi lên" or
 // "Bỏ hết"; checking = being checked and sent; local = kept on this machine, not sent (problem says why).
-export type ChangeFile = { path: string; label: string; kind: "added" | "changed" | "removed" };
+// earlier = the file also held edits made on this machine before, not sent yet (they go up with it)
+export type ChangeFile = { path: string; label: string; kind: "added" | "changed" | "removed"; earlier?: boolean };
 export type ChangeState = "pending" | "checking" | "pushed" | "local" | "discarded" | "undone";
 // detail = what the check or git printed, for "chi tiết"
 export type ChangeProblem = { text: string; fix?: string; kind: "lint" | "secret" | "push" | "other"; detail?: string };
@@ -450,6 +452,8 @@ export type Change = {
   notes?: string[];
   // while checking: the step it is at, in plain words
   step?: string;
+  // the other commits of this machine not sent yet: "Giữ và gửi lên" sends them too
+  others?: number;
 };
 export const changePath = (id: string) => `/api/changes/${encodeURIComponent(id)}`;
 
@@ -458,7 +462,7 @@ export function usePendingChange() {
   return useLiveState<Change | null>(() => api.get<Change | null>("/api/changes/pending"), { change: "reload", chats: "reload" });
 }
 
-// The changes sent (and undone), newest first.
+// The changes: the one waiting for a decision, those sent or kept on this machine, and those undone; newest first.
 export function useChanges() {
   return useLiveState<Change[]>(() => api.get<Change[]>("/api/changes"), { change: "reload" });
 }

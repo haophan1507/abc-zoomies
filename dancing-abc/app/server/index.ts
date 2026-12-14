@@ -1,6 +1,8 @@
 // The app's local server: `npm run app`. Serves the page from app/web/dist/ and the API under /api/.
 // ABC_DEV=1 (the launchers set it): the page comes from Vite's dev server inside this one instead, on the same port,
 // so a change to a page file shows at once (HMR) without a build.
+// which process is starting, first of all (scripts/claude/rescue.mjs --watch stops one that hangs)
+import "./starting.ts";
 // the code this server loads is noted from here on (edits.ts restarts the server when Claude changed some of it)
 import "./loaded.ts";
 import { spawnSync } from "node:child_process";
@@ -171,20 +173,27 @@ function fileIn(dir: string, reqPath: string): string | null {
 }
 
 // Vite's dev server (ABC_DEV=1), started once this server listens: its HMR socket shares the port. Its cache of
-// prepared packages lives with this machine's data.
-type Vite = { middlewares: (req: Req["raw"], res: Parameters<NonNullable<Res["stream"]>>[0], next: () => void) => void };
+// prepared packages lives under node_modules/, where neither the checks (eslint, tsc) nor git look. No error overlay
+// of its own: a page that breaks shows the way out of src/Rescue.tsx instead.
+type Vite = { middlewares: (req: Req["raw"], res: Parameters<NonNullable<Res["stream"]>>[0], next: (err?: unknown) => void) => void };
 let vite: Promise<Vite> | null = null;
 async function startVite(server: Server): Promise<Vite> {
   const { createServer } = await import("vite");
   return createServer({
     configFile: path.join(web, "vite.config.mts"),
     root: web,
-    cacheDir: path.join(dataDir, "vite"),
+    cacheDir: path.join(here, "..", "..", "node_modules", ".vite-abc"),
     appType: "spa",
     clearScreen: false,
-    server: { middlewareMode: true, ws: { server } },
+    server: { middlewareMode: true, ws: { server }, hmr: { overlay: false } },
   });
 }
+
+// The page that offers to drop Claude's change when the page itself cannot be made (app/web/rescue.html: plain HTML,
+// no build, no Vite): at /rescue.html, and instead of the page when Vite fails.
+const rescuePage = path.join(web, "rescue.html");
+const rescue = (status: number): Res => ({ file: rescuePage, status, headers: { "cache-control": "no-store" } });
+const isPage = (req: Req) => /text\/html/.test(req.raw.headers.accept ?? "");
 
 // The page: a file of dist/ when there is one (or Vite's answer, ABC_DEV), then a file of public/ (the pictures, fonts
 // and music the preview's video loads: `staticFile("x")` asks for "/x"), and index.html for every other path.
@@ -192,16 +201,28 @@ route("GET", "/*", async (req) => {
   if (req.path === "/api" || req.path.startsWith("/api/") || (dev && req.path.startsWith("/media/"))) {
     return { status: 404, json: { error: { what: "Không có chức năng này.", next: "Tải lại trang rồi thử lại." } } };
   }
+  if (req.path === "/rescue.html") return rescue(200);
   const shared = req.path.startsWith("/media/") ? null : fileIn(publicDir, req.path);
   // a word picture someone opens on its own runs nothing, whatever it holds
   const guard: Record<string, string> = req.path.startsWith("/words/") ? { "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'" } : {};
   if (vite) {
     if (shared) return { file: shared, headers: { "cache-control": "no-cache", ...guard } };
-    const v = await vite;
+    let v: Vite;
+    try {
+      v = await vite;
+    } catch {
+      return isPage(req) ? rescue(500) : { status: 500, text: "Vite không chạy được." };
+    }
     return {
       stream(res) {
-        v.middlewares(req.raw, res, () => {
-          res.writeHead(404, { "content-type": "text/plain; charset=utf-8" }).end("Không tìm thấy.");
+        v.middlewares(req.raw, res, (err?: unknown) => {
+          if (res.headersSent) return void res.end();
+          if (!err) return void res.writeHead(404, { "content-type": "text/plain; charset=utf-8" }).end("Không tìm thấy.");
+          console.error(err);
+          // a file of the page Vite cannot make (Claude's change broke it): the page's own entry shows the way out
+          // (main.tsx), and a page that cannot be made at all gets rescue.html
+          if (!isPage(req)) return void res.writeHead(500, { "content-type": "text/plain; charset=utf-8" }).end(String(err));
+          res.writeHead(500, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }).end(fs.readFileSync(rescuePage));
         });
       },
     };

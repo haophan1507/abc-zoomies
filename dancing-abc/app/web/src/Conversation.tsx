@@ -352,6 +352,10 @@ const MessageView = memo(function MessageView({
   return <ClaudeMessage m={m} last={last} ready={ready} act={act} ask={ask} />;
 });
 
+// Claude's last line "TÓM TẮT: …" is for the app (the change's card shows it): not shown in the answer.
+const SUMMARY_LINE = /(?:^|\n)[ \t*_]*TÓM TẮT[ \t*_]*:[^\n]*\s*$/i;
+const withoutSummary = (text: string) => text.replace(SUMMARY_LINE, "").trimEnd();
+
 function ClaudeMessage({
   m,
   last,
@@ -374,6 +378,7 @@ function ClaudeMessage({
     setBusy(null);
   };
   const step = m.steps[m.steps.length - 1];
+  const text = withoutSummary(m.text);
   const again = last && (m.state === "stopped" || m.state === "failed") ? (
     <Button busy={busy === "retry"} disabled={!ready} onClick={() => void run("retry")}>
       Hỏi lại
@@ -415,7 +420,8 @@ function ClaudeMessage({
           ) : null}
         </div>
       ) : null}
-      {m.text ? <RichText text={m.text} className="max-w-[760px]" /> : null}
+      {m.note ? <p className="m-0 text-[14px] text-muted-foreground">{m.note}</p> : null}
+      {text ? <RichText text={text} className="max-w-[760px]" /> : null}
       {m.state === "stopped" && again ? <div>{again}</div> : null}
       {m.state === "failed" ? (
         <Problem

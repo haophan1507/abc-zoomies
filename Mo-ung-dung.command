@@ -86,15 +86,32 @@ fi
 
 # ABC_DEV=1: the page comes through Vite inside the server, so a change to it shows at once. The server exits with
 # 75 to be started again (Claude changed the code it runs). Ctrl+C or a stop signal (130, 143) is a normal way to
-# close the app.
-export ABC_DEV=1
-while :; do
-  npm run app
-  code=$?
-  [ $code -eq 75 ] || break
-  echo
-  echo "Đang khởi động lại ứng dụng…"
-done
-if [ $code -ne 0 ] && [ $code -ne 130 ] && [ $code -ne 143 ]; then
-  stop "Ứng dụng đã dừng vì lỗi. Xem dòng lỗi ở trên."
-fi
+# close the app. Any other stop while a change of Claude waits for a decision: that change is put back
+# (scripts/claude/rescue.mjs says so in plain words) and the app started again, once.
+# All of it in one function, read whole before it runs: an update may replace this file while the app runs.
+run_app() {
+  export ABC_DEV=1
+  rescued=
+  while :; do
+    npm run app
+    code=$?
+    if [ $code -eq 75 ]; then
+      rescued=
+      echo
+      echo "Đang khởi động lại ứng dụng…"
+      continue
+    fi
+    [ $code -eq 0 ] || [ $code -eq 130 ] || [ $code -eq 143 ] && break
+    if [ -z "$rescued" ] && node scripts/claude/rescue.mjs --check >/dev/null 2>&1; then
+      rescued=1
+      echo
+      node scripts/claude/rescue.mjs && continue
+    fi
+    break
+  done
+  if [ $code -ne 0 ] && [ $code -ne 130 ] && [ $code -ne 143 ]; then
+    stop "Ứng dụng đã dừng vì lỗi. Xem dòng lỗi ở trên."
+  fi
+  exit 0
+}
+run_app

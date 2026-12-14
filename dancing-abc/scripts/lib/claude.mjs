@@ -90,9 +90,13 @@ function rulePath(p) {
 const checkout = path.dirname(root);
 
 /**
- * Files an "edit" turn may not change, from this checkout's top ("/" between folders; "*" = any name part): what
- * holds these rules, the server's chat and its checks, the self-update, the packages and the two launchers. The
- * app's data, git's own files and .env files are refused to read too. edits.ts restores any of them a turn changed.
+ * Files an "edit" turn may not change, from this checkout's top ("/" between folders; "*" = any name part; two stars and a
+ * slash = any folders): what holds these rules, the server's chat and its checks, the self-update, the packages, what says which
+ * files git keeps (a changed one would make the app's data look like Claude's change), the checks' own settings, what
+ * starts the page and saves it when a change breaks it (main.tsx, Rescue.tsx, rescue.html, app/server/starting.ts,
+ * scripts/claude/rescue.mjs)
+ * and the two launchers. The app's data, git's own files and .env files are refused to read too. edits.ts restores
+ * any of them a turn changed.
  */
 export const FORBIDDEN = [
   "dancing-abc/scripts/lib/claude.mjs",
@@ -104,19 +108,37 @@ export const FORBIDDEN = [
   "dancing-abc/app/server/update*.ts",
   "dancing-abc/app/server/changes.ts",
   "dancing-abc/app/server/system.ts",
+  "dancing-abc/app/server/starting.ts",
   "dancing-abc/package.json",
   "dancing-abc/package-lock.json",
+  "dancing-abc/eslint.config.mjs",
+  "dancing-abc/tsconfig.json",
+  "dancing-abc/app/web/vite.config.mts",
+  "dancing-abc/app/web/index.html",
+  "dancing-abc/app/web/rescue.html",
+  "dancing-abc/app/web/src/main.tsx",
+  "dancing-abc/app/web/src/Rescue.tsx",
+  "**/.gitignore",
+  "**/.gitattributes",
   "Mo-ung-dung.command",
   "Mo-ung-dung.bat",
 ];
 
-// The commands an "edit" turn may run without asking: the project's own npm scripts (with any arguments), ffmpeg and
-// ffprobe, and git's read-only commands. Anything else is refused (dontAsk); a compound command needs each part allowed.
-const NPM_SCRIPTS = ["lint", "song", "song:check", "loop", "render", "make", "words", "rich-text:check", "app:build"];
-const COMMANDS = [...NPM_SCRIPTS.map((s) => `npm run ${s}`), "ffmpeg", "ffprobe", "git status", "git diff", "git log"];
+/** a FORBIDDEN pattern as a regular expression on a path from the checkout's top */
+export function forbiddenRe(f) {
+  const esc = f.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`^${esc.replaceAll("**/", "\0").replaceAll("*", "[^/]*").replaceAll("\0", "(?:.*/)?")}$`);
+}
+
+// The commands an "edit" turn may run without asking: the project's own npm scripts (with any arguments), and git's
+// read-only commands. ffmpeg and ffprobe only through their npm scripts (scripts/claude/ffmpeg.mjs), which refuse a
+// file outside the project, the app's data and the network. Anything else is refused (dontAsk); a compound command
+// needs each part allowed.
+const NPM_SCRIPTS = ["lint", "song", "song:check", "loop", "render", "make", "words", "rich-text:check", "app:build", "ffmpeg", "ffprobe"];
+const COMMANDS = [...NPM_SCRIPTS.map((s) => `npm run ${s}`), "git status", "git diff", "git log"];
 // Refused even where the user's own settings would allow them: the server commits and pushes, nothing is installed
-// and nothing goes on the network.
-const REFUSED_COMMANDS = ["git commit", "git push", "git pull", "git fetch", "git reset", "git checkout", "git restore", "git clean", "git stash", "git rebase", "git merge", "git config", "curl", "wget", "npm install", "npm i", "npm ci", "npx", "ssh", "scp"];
+// and nothing goes on the network; ffmpeg and ffprobe only through their npm scripts.
+const REFUSED_COMMANDS = ["git commit", "git push", "git pull", "git fetch", "git reset", "git checkout", "git restore", "git clean", "git stash", "git rebase", "git merge", "git config", "curl", "wget", "npm install", "npm i", "npm ci", "npx", "ssh", "scp", "ffmpeg", "ffprobe"];
 
 const shells = win ? ["Bash", "PowerShell"] : ["Bash"];
 const commandRules = (cmds) => shells.flatMap((t) => cmds.flatMap((c) => [`${t}(${c})`, `${t}(${c} *)`]));
@@ -156,10 +178,10 @@ export function claudeArgs(tools, session) {
           // the whole checkout (the user's guide is beside dancing-abc/), to read and change
           "--add-dir",
           checkout,
+          // reading only inside the checkout: Read rules cover Grep and Glob too, and nothing outside the working
+          // folders (this checkout) is allowed without asking, which dontAsk refuses
           "--allowedTools",
-          "Read",
-          "Grep",
-          "Glob",
+          `Read(${rulePath(checkout)}/**)`,
           `Edit(${rulePath(checkout)}/**)`,
           ...commandRules(COMMANDS),
           // an Edit rule covers Write too
