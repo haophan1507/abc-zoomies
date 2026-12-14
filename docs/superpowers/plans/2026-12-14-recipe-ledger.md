@@ -1,5 +1,7 @@
 # Recipe Ledger Implementation Plan
 
+*Đã gỡ ngày 14/12/2026: người dùng tự lo việc tránh trùng lặp.*
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Record what every exported 1080p video is made of, and refuse a new one that is too close to the last five.

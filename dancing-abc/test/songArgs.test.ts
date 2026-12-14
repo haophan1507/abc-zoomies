@@ -32,16 +32,13 @@ describe("song script arguments", () => {
     // the script reads the registry's source; it must see every pairing the app has
     expect(pairingRows()).toEqual(PAIRINGS.map(({ song, set, choreo }) => ({ song, set, choreo })));
   });
-  test("every set tells the scripts the 26 words it shows and the places it can draw", async () => {
+  test("every set tells the scripts the words its pictures were drawn for and the places it can draw", async () => {
     const infos = await setInfos();
     const zoomies = infos.find((s: { id: string }) => s.id === "zoomies");
-    expect(zoomies.shown).toHaveLength(26);
-    expect(zoomies.shown).toEqual(zoomies.words);
     expect(zoomies.places).toHaveLength(5);
     const neon = infos.find((s: { id: string }) => s.id === "neon");
     expect(neon.words).toBeNull();
-    expect(neon.shown).toHaveLength(26);
-    expect(neon.shown[0]).toBe("apple");
     expect(neon.places).toEqual([]);
+    expect(neon).not.toHaveProperty("shown");
   });
 });

@@ -1,7 +1,6 @@
 // One step from a song file to a video:
-//   node scripts/make-song.mjs <file.mp3> --set <setId|a,b,c|all> [--lyrics <lyrics.txt>] [--id <songId>] [--choreo <id>] [--final] [--force] [--allow-missing] [--new-only] [--allow-similar]
+//   node scripts/make-song.mjs <file.mp3> --set <setId|a,b,c|all> [--lyrics <lyrics.txt>] [--id <songId>] [--choreo <id>] [--final] [--force] [--allow-missing] [--new-only]
 // = npm run song (import: loudness, tempo, words, song map + report), then npm run render:song.
-// A --final render too close to a recent video (recipes.json) is refused unless --allow-similar.
 // Renders a draft unless --final. An existing song map is kept (hand edits survive) unless --force.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -12,7 +11,7 @@ const fail = (msg) => {
   console.error(msg);
   process.exit(1);
 };
-const USAGE = "usage: npm run make -- <file.mp3> [--set <setId>] [--lyrics <lyrics.txt>] [--id <songId>] [--choreo <id>] [--final] [--force] [--allow-missing] [--new-only] [--allow-similar]\n  --set nhận một bộ, nhiều bộ cách nhau dấu phẩy (neon,chalk), all, hoặc bỏ trống để dự án tự chọn";
+const USAGE = "usage: npm run make -- <file.mp3> [--set <setId>] [--lyrics <lyrics.txt>] [--id <songId>] [--choreo <id>] [--final] [--force] [--allow-missing] [--new-only]\n  --set nhận một bộ, nhiều bộ cách nhau dấu phẩy (neon,chalk), all, hoặc bỏ trống để dự án tự chọn";
 let a;
 try {
   a = parseArgs(process.argv.slice(2), ["--set", "--lyrics", "--id", "--choreo"]);
@@ -41,4 +40,4 @@ const on = (name) => (a.flag(name) ? [name] : []);
 console.log(`\n── 1/2 nhập bài "${id}" ──`);
 if (node("song.mjs", [src, "--id", id, ...pass("--lyrics"), ...on("--force")]) !== 0) process.exit(1);
 console.log(`\n── 2/2 render ${a.flag("--final") ? "bản 1080p" : "bản nháp"} với bộ chữ: ${set === "auto" ? "tự chọn" : set} ──`);
-process.exit(node("render-song.mjs", [id, set, ...pass("--choreo"), ...(a.flag("--final") ? [] : ["--draft"]), ...on("--allow-missing"), ...on("--new-only"), ...on("--allow-similar")]));
+process.exit(node("render-song.mjs", [id, set, ...pass("--choreo"), ...(a.flag("--final") ? [] : ["--draft"]), ...on("--allow-missing"), ...on("--new-only")]));

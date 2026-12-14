@@ -1,5 +1,7 @@
 # Thiết kế: sổ công thức video
 
+*Đã gỡ ngày 14/12/2026: người dùng tự lo việc tránh trùng lặp.*
+
 *Ngày 14/12/2026. Trạng thái: chờ duyệt.*
 
 ## 1. Mục đích
