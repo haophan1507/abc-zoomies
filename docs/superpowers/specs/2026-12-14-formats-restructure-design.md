@@ -1,6 +1,6 @@
 # Thiết kế: dự án gọn, nhiều dạng video
 
-*Ngày 14/12/2026. Trạng thái: chờ duyệt.*
+*Ngày 14/12/2026. Trạng thái: đã duyệt (bỏ bước so ảnh mốc theo ý người dùng).*
 
 ## 1. Mục đích
 Kênh sẽ làm nhiều dạng video chữ cái, không chỉ bài hát A→Z: đố tìm chữ, ghép chữ thành từ, chữ hoa gặp chữ thường, mỗi chữ một câu chuyện, tập nhiều thế giới. Dự án `dancing-abc` hiện chỉ có chỗ cho bài hát, và còn mang theo code của các video làm thử trước đây.
@@ -35,7 +35,7 @@ Phần dùng chung và phần bài hát hiện lẫn trong cùng thư mục `eng
 - Không đổi cách nhập bài hát (nghe lời, dò nhịp, bản đồ bài hát).
 
 **Không được xảy ra**
-- Video bài hát render ra khác trước (xem mục 8).
+- Video bài hát không render được nữa, hoặc mất tiếng.
 - Đồ dùng chung biết về một dạng video cụ thể, hoặc dạng này dùng code của dạng kia.
 - Mất ảnh nhân vật hay bản đồ bài hát đã sửa tay.
 
@@ -145,17 +145,16 @@ type FormatCli<Script> = {
 - Giữ: `public/letters/actions/` (ảnh của bộ Sprout), `public/sets/`, `public/songs/`, `public/fonts/`, toàn bộ `sets-src/`.
 - `theme.ts` và `sprout/data.ts` đang được code giữ lại dùng (chuyển động, hiệu ứng, chữ + từ, dải chữ, màu sân khấu, hai bộ Zoomies và Sprout). Phần còn dùng chuyển vào `kit/` và `sets/sprout/`; phần còn lại mới xoá.
 - `stageColor.ts`, `places.ts` và kiểu `TimeOfDay` hiện lẫn phần chung với phần bài hát: kiểu dùng chung (nơi chốn, buổi trong ngày, màu sân khấu) về `kit/`, hàm nào nhận câu hát hay bản đồ bài hát về `formats/song/`.
-- `scripts/stills.mjs` giữ: nó là công cụ so ảnh mà mục 8 dùng.
+- `scripts/stills.mjs` giữ (công cụ xuất và so ảnh, dùng được cho mọi composition).
 - Giữ từ đợt sổ công thức: `src/sets/zoomies/places.ts` và việc `setInfos()` trả về `places`.
 - Hai tài liệu về sổ công thức trong `docs/superpowers/` được ghi thêm dòng trạng thái "Đã gỡ ngày 14/12/2026", không xoá.
 
 Mọi thứ bị xoá vẫn lấy lại được từ git (commit ngay trước đợt này sẽ được ghi vào `HUONG-DAN.md`).
 
-## 8. Cách biết là không làm hỏng gì
-- Trước khi sửa: xuất ảnh của video `zoomies-sing-it-x2` + `zoomies` + `zoom` tại 12 thời điểm trải đều các đoạn (dạo đầu, điệp khúc, chữ thường, Y–Z, "One more time", tiệc cuối, lúc lao đi), và của `zoomies-theme` + `sticker` + `mix` tại 6 thời điểm. Cất làm ảnh mốc ngoài git.
-- Sau mỗi bước lớn và ở cuối: xuất lại đúng các thời điểm đó, so với ảnh mốc. Yêu cầu: giống nhau tới mức sai khác do nén ảnh (ngưỡng của công cụ so ảnh đang có trong dự án: 0,995).
+## 8. Kiểm tra
+Người dùng đã lưu các video đã render và không yêu cầu so ảnh trước/sau (quyết định ngày 14/12/2026). Kiểm tra ở mức vừa đủ:
 - `npm test` và `npm run lint` qua sau mỗi bước.
-- Cuối cùng render một bản nháp đầy đủ `zoomies-sing-it-x2` + `zoomies` và nghe/xem tiếng khớp hình ở đầu, giữa, cuối.
+- Ở cuối: danh sách composition đúng như mục 5; xuất ảnh của `zoomies-sing-it-x2` + `zoomies` tại vài thời điểm và xem bằng mắt; render một bản nháp để chắc lệnh mới chạy trọn vẹn và có tiếng.
 
 ## 9. Các cách đã cân nhắc
 - **Sắp xếp lại tại chỗ, mỗi dạng tự có khung dựng hình riêng, dùng chung bộ đồ nghề và vỏ video (đã chọn).** Bài hát giữ nguyên bộ máy đang chạy tốt; dạng mới không bị ép vào khái niệm "câu hát".
@@ -163,13 +162,12 @@ Mọi thứ bị xoá vẫn lấy lại được từ git (commit ngay trước 
 - **Dự án mới bên cạnh, chép phần tốt sang.** Sạch ngay từ đầu, nhưng phải nuôi hai bản nhân vật và bộ chữ cho tới khi bỏ bản cũ.
 
 ## 10. Thứ tự làm
-1. Xuất ảnh mốc.
-2. Gỡ sổ công thức (giữ `places.ts`).
-3. Xoá bốn video làm thử và khung mốc điền tay.
-4. Chuyển đồ dùng chung sang `kit/`, tách `engine/scenes/`.
-5. Chuyển bài hát sang `formats/song/`, thêm hợp đồng, `Show`, registry, `Root.tsx` mới.
-6. Lệnh `render` và `make` chung; sắp lại `scripts/`.
-7. Viết lại `HUONG-DAN.md`; test ranh giới.
+1. Gỡ sổ công thức (giữ `places.ts`).
+2. Xoá bốn video làm thử và khung mốc điền tay.
+3. Chuyển đồ dùng chung sang `kit/`, tách `engine/scenes/`.
+4. Chuyển bài hát sang `formats/song/`, thêm hợp đồng, `Show`, registry, `Root.tsx` mới.
+5. Lệnh `render` và `make` chung; sắp lại `scripts/`.
+6. Viết lại `HUONG-DAN.md`; test ranh giới.
 
 Mỗi bước một commit trở lên, dự án chạy được sau từng bước.
 
