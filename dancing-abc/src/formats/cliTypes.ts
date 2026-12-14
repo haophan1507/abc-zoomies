@@ -36,7 +36,10 @@ export type FormatWords = {
   line?: string;
   /** what an edit of the script changes and the set's pictures must match: "lời" ("<content> được sửa", "hình khác <content> ở") */
   content: string;
-  /** the machine making a script, subject and verb: "máy nghe" ("bản <machine>", "lúc <machine> xong", "để <machine> lại") */
+  /**
+   * who made the first version of a script, subject and verb: "máy nghe" ("bản <machine>", "lúc <machine> xong", "để <machine> lại").
+   * The first save from the review page keeps that version so it can come back, with or without a prepare step.
+   */
   machine: string;
 };
 
@@ -65,9 +68,10 @@ export type FormatCli<Script = unknown> = {
   /**
    * before a render: ok = go on; every message is printed. A draft may pass what a full render may not.
    * plain = the messages are for the app's page: no "LỖI:"/"Cảnh báo:" prefix, no command-line option, no Studio;
-   * absent = the messages the command line prints.
+   * then the remarks that never decide `ok` (a guessed line, a word the set's picture does not show) come apart in `warnings`.
+   * absent = the messages the command line prints (its remarks among them), and no `warnings`.
    */
-  gate: (a: { script: Script; scriptId: string; set: SetInfo; draft: boolean; flags: Flags; plain?: boolean }) => { ok: boolean; messages: string[] };
+  gate: (a: { script: Script; scriptId: string; set: SetInfo; draft: boolean; flags: Flags; plain?: boolean }) => { ok: boolean; messages: string[]; warnings?: string[] };
   /**
    * for the app's review page and board: pending = how many places the machine still guessed;
    * problems = what is wrong with a script that passes the schema (lines out of order, a line too short), in plain words

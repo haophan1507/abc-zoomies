@@ -33,7 +33,7 @@ export function loadSystem(fresh = false): Promise<System> {
 const CHECKS: Record<CheckId, { name: string; role: string }> = {
   node: { name: "Node.js", role: "chạy ứng dụng" },
   ffmpeg: { name: "ffmpeg", role: "ghép hình và tiếng thành video" },
-  claude: { name: "Claude Code", role: "viết tiêu đề, sửa lời (bước sau)" },
+  claude: { name: "Claude Code", role: "trợ giúp trong trang (bước sau)" },
   youtube: { name: "YouTube", role: "đăng video lên kênh (bước sau)" },
 };
 

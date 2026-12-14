@@ -13,6 +13,7 @@ import readline from "node:readline";
 import { detectBpm } from "../lib/bpm.mjs";
 import { setInfos } from "../lib/args.mjs";
 import { emit, jsonMode, say } from "../lib/events.mjs";
+import { originalFile } from "../lib/machine.mjs";
 import { remotionBin } from "../lib/run.mjs";
 import { songCli, songIdOf } from "../../src/formats/song/cli.ts";
 import { buildSongMap, formatReport } from "../../src/formats/song/import/build.ts";
@@ -205,6 +206,8 @@ if (fs.existsSync(mapFile) && !force && fs.readFileSync(mapFile, "utf8") === jso
 } else {
   fs.writeFileSync(mapFile, json);
   fs.rmSync(newFile, { force: true });
+  // a new machine version: the app's copy of the last one would bring back an older import
+  fs.rmSync(originalFile(songCli.id, id), { force: true });
   say(`\n=== ${path.relative(root, mapFile)} ===\n${formatReport(map, notes)}`);
 }
 

@@ -45,13 +45,14 @@ export type VideoView = Video & {
   stage: "review" | "ready" | "draft" | "final";
   // a format with a review step: places the machine still guessed, and how many mistakes the script has
   review?: { pending: number; problems: number };
-  // a video file older than its script (the script was edited since)
+  // a video file made from an older script (the script was edited since its render started)
   stale: { draft?: true; final?: true };
   // a video file made with other options than the video has now (read from the last job that made it)
   staleOptions: { draft?: true; final?: true };
   // the format's options of the video (FormatCli.defaultOptions), exactly what a render gives the composition
   options: Record<string, unknown>;
-  // from the format's gate for a full-quality render, in the page's words: its messages when it does not pass, else its warnings
+  // from the format's gate for a full-quality render, in the page's words: its messages when it does not pass;
+  // its remarks that never block (and its messages when it passes) as warnings
   problems: string[];
   warnings: string[];
   // the job waiting or running for this video
@@ -143,13 +144,13 @@ function sync(): void {
   if (videos.length !== before) save();
 }
 
-// The options a video file was made with: those of the last job that ended having made it; null = no such job is kept.
-function madeWith(cli: Cli, file: string): FlagValues | null {
+// The last job that ended having made a video file; null = no such job is kept.
+function madeBy(file: string): Job | null {
   let last: Job | null = null;
   for (const j of listJobs()) {
     if (j.state === "done" && j.files.some((f) => path.basename(f) === file) && (j.endedAt ?? 0) >= (last?.endedAt ?? 0)) last = j;
   }
-  return last ? valuesFromArgs(cli, last.run.args) : null;
+  return last;
 }
 
 const sameValues = (a: FlagValues, b: FlagValues) => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, x]) => b[k] === x);
@@ -174,6 +175,7 @@ function view(v: Video, infos: SetInfo[]): VideoView {
     const g = cli.gate({ script: read.script, scriptId: v.script, set, draft: false, flags: optionsOf(v.flags, cli.flags).flags, plain: true });
     ok = g.ok;
     (ok ? warnings : problems).push(...g.messages);
+    warnings.push(...(g.warnings ?? []));
   }
   if (cli && read && "script" in read) {
     if (cli.review) review = { pending: cli.review.pending(read.script), problems: cli.review.problems(read.script).length };
@@ -181,12 +183,14 @@ function view(v: Video, infos: SetInfo[]): VideoView {
   }
   const files = local(v);
   const stale: VideoView["stale"] = {};
-  if (files.draft && files.draft.at < scriptAt) stale.draft = true;
-  if (files.final && files.final.at < scriptAt) stale.final = true;
   const staleOptions: VideoView["staleOptions"] = {};
   for (const q of ["draft", "final"] as const) {
-    const made = cli && files[q] ? madeWith(cli, files[q].file) : null;
-    if (made && !sameValues(made, v.flags)) staleOptions[q] = true;
+    const f = files[q];
+    if (!f) continue;
+    // a script saved while the job rendered is newer than what the job read at its start
+    const maker = madeBy(f.file);
+    if ((maker?.startedAt ?? f.at) < scriptAt) stale[q] = true;
+    if (cli && maker && !sameValues(valuesFromArgs(cli, maker.run.args), v.flags)) staleOptions[q] = true;
   }
   return {
     ...v,
@@ -260,9 +264,11 @@ onJobEnd((job) => {
   }
   const auto = !job.videoIds.length ? preparing(job) : null;
   linkVideos(job, made);
-  // the script was made again by the machine: the copy kept of its last machine-made version is out of date
-  const prepared = job.state === "done" ? preparing(job) : null;
-  if (prepared) fs.rmSync(originalFile(prepared.cli, prepared.scriptId), { force: true });
+  // the script was made again by the machine (written after the job started, however the job ended):
+  // the copy kept of its last machine-made version is out of date
+  const prepared = job.startedAt ? preparing(job) : null;
+  const scriptAt = prepared ? (fs.statSync(scriptFile(prepared.cli, prepared.scriptId), { throwIfNoEntry: false })?.mtimeMs ?? 0) : 0;
+  if (prepared && scriptAt > (job.startedAt ?? 0)) fs.rmSync(originalFile(prepared.cli, prepared.scriptId), { force: true });
   if (auto && !made.length) void addPicked(job, auto.cli, auto.scriptId).catch((err) => console.error(err));
   if (job.state !== "done") {
     const left = videos.filter((v) => {

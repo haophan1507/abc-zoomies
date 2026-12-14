@@ -2,7 +2,7 @@
 // video has passed, and every action on it.
 import { useEffect, useState } from "react";
 import { api, asProblem } from "../api";
-import { capital, isActive, mediaUrl, reviewHash, reviewText, timeText, useFormats, useQueue, useSetTitles, useVideos, videoPath, wordsOf } from "../data";
+import { capital, isActive, mediaUrl, pendingText, reviewHash, reviewText, timeText, useFormats, useQueue, useSetTitles, useVideos, videoPath, wordsOf } from "../data";
 import type { FlagDef, FormatWords, VideoView } from "../data";
 import { askToNotify } from "../notify";
 import { Preview } from "../Preview";
@@ -216,6 +216,9 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
   };
   // the review step leads while places are left to check and there is no 1080p version yet
   const reviewFirst = Boolean(video.review?.pending) && !video.local.final;
+  // in the review stage with nothing wrong, only places left to check: those are what the box says
+  const onlyPending = !video.problems.length && Boolean(video.review?.pending);
+  const toFix = onlyPending && video.review ? [capital(pendingText(words, video.review.pending)) + "."] : video.problems;
   const more = `#/new/${encodeURIComponent(video.format)}/${encodeURIComponent(video.script)}`;
   const hasFiles = Boolean(video.local.draft || video.local.final);
 
@@ -283,13 +286,19 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
               <div>
                 <div className="problem-what">{capital(words.short)} này còn chỗ cần xem lại</div>
                 <ul className="problem-list">
-                  {video.problems.map((p, i) => (
+                  {toFix.map((p, i) => (
                     <li key={i}>{p}</li>
                   ))}
                 </ul>
-                <p className="problem-next">
-                  {video.review ? `Bấm "${capital(words.review ?? "")}" để sửa.` : `Nhờ chủ dự án sửa ${words.short} này.`}
-                </p>
+                {onlyPending ? (
+                  <a className="btn btn-primary" href={reviewHash(video.id)}>
+                    {capital(words.review ?? "")}
+                  </a>
+                ) : (
+                  <p className="problem-next">
+                    {video.review ? `Bấm "${capital(words.review ?? "")}" để sửa.` : `Nhờ chủ dự án sửa ${words.short} này.`}
+                  </p>
+                )}
               </div>
             </div>
           ) : null}

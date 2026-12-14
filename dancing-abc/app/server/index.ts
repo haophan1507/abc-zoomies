@@ -114,9 +114,17 @@ function newest(p: string): number {
 }
 
 // The page is built when it has never been, or when its source changed since (e.g. after an
-// update). Vite runs as `node vite.js`, so no shell or .cmd shim is needed on Windows.
+// update). The bundle also takes in the project's src/ (formats, kit, sets, review screens) and
+// its packages. Vite runs as `node vite.js`, so no shell or .cmd shim is needed on Windows.
+const root = path.join(here, "..", "..");
 const built = newest(path.join(dist, "index.html"));
-const source = Math.max(newest(path.join(web, "src")), newest(path.join(web, "index.html")), newest(path.join(web, "vite.config.mts")));
+const source = Math.max(
+  newest(path.join(web, "src")),
+  newest(path.join(web, "index.html")),
+  newest(path.join(web, "vite.config.mts")),
+  newest(path.join(root, "src")),
+  newest(path.join(root, "package-lock.json")),
+);
 if (built < source) {
   console.log("Đang build trang…");
   const vite = path.join(here, "..", "..", "node_modules", "vite", "bin", "vite.js");

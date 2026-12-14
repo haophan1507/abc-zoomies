@@ -48,7 +48,8 @@ export const songCli: FormatCli<SongMap> = {
     const gate = renderGate(script, draft, flags.flag("--allow-missing"), plain);
     // a picture set was drawn for fixed words: say where the song sings something else
     const diff = set.words ? wordMismatches(script, set.words) : [];
-    const words = plain ? `Từ trong bài khác hình của bộ chữ ${set.title} — ${diff.join("; ")}.` : `Cảnh báo: từ trong bài khác hình của bộ chữ ${set.id} — ${diff.join("; ")}`;
+    if (plain) return { ok: gate.ok, messages: gate.messages, warnings: [...(gate.warnings ?? []), ...(diff.length ? [`Từ trong bài khác hình của bộ chữ ${set.title} — ${diff.join("; ")}.`] : [])] };
+    const words = `Cảnh báo: từ trong bài khác hình của bộ chữ ${set.id} — ${diff.join("; ")}`;
     return { ok: gate.ok, messages: [...gate.messages, ...(diff.length ? [words] : [])] };
   },
   review: { pending: (script) => script.lines.filter((l) => l.status === "guess").length, problems: reviewProblems },

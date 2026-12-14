@@ -1,8 +1,10 @@
 // A script as the review page reads, saves and brings back the machine's version of it.
 // The file is always one the format's schema reads: nothing else is ever written over it.
 // The first save keeps the file as it was (the machine's version) in app/data/originals/.
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { publish } from "./bus.ts";
 import { capital } from "../../src/formats/cliTypes.ts";
 import { formatOf, originalFile, scriptFile, scriptIds, titleOf, type Cli } from "./catalog.ts";
@@ -33,11 +35,29 @@ function readFile(cli: Cli, file: string): Read {
 }
 
 // Written to a temporary file first, then renamed over, so a crash never leaves half a script.
-function writeAtomic(file: string, text: string): void {
+// On Windows a file another program holds open (an editor, a virus scan) refuses the rename for a moment: tried again a few times.
+async function writeAtomic(cli: Cli, file: string, text: string | Buffer): Promise<void> {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, text);
-  fs.renameSync(tmp, file);
+  // one name per write: two saves waiting on a held file never share a temporary file
+  const tmp = `${file}.${process.pid}.${crypto.randomUUID()}.tmp`;
+  try {
+    fs.writeFileSync(tmp, text);
+    for (let attempt = 1; ; attempt++) {
+      try {
+        fs.renameSync(tmp, file);
+        return;
+      } catch (err) {
+        const code = (err as NodeJS.ErrnoException).code;
+        if (!["EPERM", "EBUSY", "EACCES"].includes(code ?? "")) throw err;
+        if (attempt === 5) {
+          throw new UserError(`Chưa lưu được vì file của ${cli.words.short} đang được một chương trình khác mở.`, "Đóng chương trình đang mở file đó rồi lưu lại.", String(err));
+        }
+        await sleep(100 * attempt);
+      }
+    }
+  } finally {
+    fs.rmSync(tmp, { force: true });
+  }
 }
 
 function scriptOf(cli: Cli, id: string): string {
@@ -112,8 +132,8 @@ function refusal(cli: Cli, script: unknown): { text: string; issues: { text: str
   return { text: `Chưa lưu được: ${texts.slice(0, 3).join(" ")}`, issues };
 }
 
-function write(cli: Cli, file: string, script: unknown): void {
-  writeAtomic(file, cli.stringify ? cli.stringify(script) : JSON.stringify(script, null, 2) + "\n");
+function write(cli: Cli, file: string, script: unknown): Promise<void> {
+  return writeAtomic(cli, file, cli.stringify ? cli.stringify(script) : JSON.stringify(script, null, 2) + "\n");
 }
 
 route("GET", "/api/scripts/:format/:id", (req) => state(formatOf(req.params.format), req.params.id));
@@ -141,8 +161,8 @@ route("PUT", "/api/scripts/:format/:id", async (req) => {
   }
   // the machine's version: the file as it is before the first save, kept once and never again
   const original = originalFile(cli, id);
-  if (!fs.existsSync(original) && readFile(cli, file).ok) writeAtomic(original, fs.readFileSync(file, "utf8"));
-  write(cli, file, b.script);
+  if (!fs.existsSync(original) && readFile(cli, file).ok) await writeAtomic(cli, original, fs.readFileSync(file));
+  await write(cli, file, b.script);
   publish("videos", null);
   return state(cli, id);
 });
@@ -161,8 +181,8 @@ route("POST", "/api/scripts/:format/:id/check", async (req) => {
   return { json: { pending: cli.review?.pending(script) ?? 0, problems: cli.review?.problems(script) ?? [], valid: true } };
 });
 
-// The machine's version back, byte for byte.
-route("POST", "/api/scripts/:format/:id/revert", (req) => {
+// The machine's version back, byte for byte; a file that is that already is left as it is (its videos stay up to date).
+route("POST", "/api/scripts/:format/:id/revert", async (req) => {
   const cli = formatOf(req.params.format);
   const id = req.params.id;
   const file = scriptOf(cli, id);
@@ -172,12 +192,14 @@ route("POST", "/api/scripts/:format/:id/revert", (req) => {
   if (!fs.existsSync(original)) {
     throw new UserError(`${capital(short)} này chưa có bản ${machine} để trả về.`, `Không cần làm gì: ${short} chưa được lưu lần nào trong trang này.`);
   }
-  const text = fs.readFileSync(original, "utf8");
+  const bytes = fs.readFileSync(original);
+  const text = bytes.toString("utf8");
   if (!parse(cli, text).ok) {
     const again = cli.prepare ? `Thêm lại ${short} từ ${cli.prepare.source.label} để ${machine} lại.` : `Nhờ Claude sửa file của ${short}.`;
     throw new UserError(`Bản ${machine} của ${short} này không đọc được.`, again);
   }
-  writeAtomic(file, text);
+  if (fs.readFileSync(file).equals(bytes)) return state(cli, id);
+  await writeAtomic(cli, file, bytes);
   publish("videos", null);
   return state(cli, id);
 });

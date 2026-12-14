@@ -161,6 +161,9 @@ export const planShots = (map: SongMap, choreo: Choreo): Shot[] => {
   return shots;
 };
 
+/** A line from its start to `end` has a length to judge (any other is reported as another mistake). */
+export const lasts = (map: SongMap, k: number, end: number): boolean => end > map.lines[k].start || (end === map.lines[k].start && k + 1 < map.lines.length);
+
 export const validateSong = (map: SongMap): { errors: string[]; warnings: string[]; missing: string[] } => {
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -176,8 +179,9 @@ export const validateSong = (map: SongMap): { errors: string[]; warnings: string
     }
     have.add(l.letter);
     const beats = ((end - l.start) * map.bpm) / 60;
-    // (a line that ends before it starts is the wrong-order mistake, reported on the line below it)
-    if (beats > 0 && beats < MIN_LETTER - EPS) errors.push(`chữ ${l.letter} ở ${at} quá ngắn (${beats.toFixed(1)} phách, tối thiểu ${MIN_LETTER})`);
+    // (a line that ends before it starts is the wrong-order mistake, reported on the line below it;
+    // a last line that ends as it starts is the endSec mistake below; one the next line starts with lasts 0 beats)
+    if (lasts(map, k, end) && beats < MIN_LETTER - EPS) errors.push(`chữ ${l.letter} ở ${at} quá ngắn (${beats.toFixed(1)} phách, tối thiểu ${MIN_LETTER})`);
   });
   const lastStart = map.lines.length ? map.lines[map.lines.length - 1].start : 0;
   if (map.endSec <= lastStart) errors.push(`endSec ${map.endSec} phải sau câu cuối (${lastStart}s)`);

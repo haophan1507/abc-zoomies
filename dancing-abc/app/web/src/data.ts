@@ -67,9 +67,8 @@ export type Format = {
   hasReview: boolean;
   flags: FlagDef[];
   prepare: {
-    usage: string;
     source: { accept: string[]; label: string; hint?: string };
-    text: { flag: string; label: string; hint?: string; placeholder?: string } | null;
+    text: { label: string; hint?: string; placeholder?: string } | null;
     steps: string;
   } | null;
 };

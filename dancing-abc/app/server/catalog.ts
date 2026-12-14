@@ -6,7 +6,7 @@ import path from "node:path";
 import { FORMAT_CLIS, cliById, parseScript } from "../../src/formats/cli.ts";
 import { capital, type FlagDef, type Flags, type FormatCli } from "../../src/formats/cliTypes.ts";
 import { resolveScript, root, setIds, setInfos } from "../../scripts/lib/args.mjs";
-import { dataDir } from "../../scripts/lib/machine.mjs";
+import { originalFile as originalOf } from "../../scripts/lib/machine.mjs";
 import { route, UserError } from "./http.ts";
 
 export type Cli = FormatCli<unknown>;
@@ -40,9 +40,9 @@ export function scriptFile(cli: Cli, scriptId: string): string {
 }
 
 // The script as the machine made it, kept by the first save from the page (scripts.ts) so it can be
-// brought back; a new prepare of the script drops it (videos.ts).
+// brought back; the prepare step that makes it again drops it (its own script, and videos.ts when the job ends).
 export function originalFile(cli: Cli, scriptId: string): string {
-  return path.join(dataDir, "originals", cli.id, `${scriptId}.json`);
+  return originalOf(cli.id, scriptId);
 }
 
 // The scripts in a format's own folder (not the .new.json an import leaves next to an edited one).
@@ -127,8 +127,13 @@ route("GET", "/api/formats", () => ({
     // the review screens are React (src/formats/review.ts): the server knows a format has one by its FormatCli
     hasReview: Boolean(c.review),
     flags: c.flags,
+    // what the page shows of the prepare step (its options and the text box's option stay on the server)
     prepare: c.prepare
-      ? { usage: c.prepare.usage, flags: c.prepare.flags, source: c.prepare.source, text: c.prepare.text ?? null, steps: c.prepare.steps }
+      ? {
+          source: c.prepare.source,
+          text: c.prepare.text ? { label: c.prepare.text.label, hint: c.prepare.text.hint, placeholder: c.prepare.text.placeholder } : null,
+          steps: c.prepare.steps,
+        }
       : null,
   })),
 }));

@@ -1,6 +1,6 @@
 // Checks before rendering a song video.
 import { capital, type ReviewProblem } from "../../cliTypes.ts";
-import { EPS, MIN_LETTER, validateSong } from "../plan.ts";
+import { EPS, MIN_LETTER, lasts, validateSong } from "../plan.ts";
 import type { SongMap } from "../types.ts";
 
 /** the --allow-missing switch, as its line in `render`'s usage and its label on the app's video page */
@@ -20,7 +20,7 @@ const lineProblems = (map: SongMap): ReviewProblem[] => {
       return;
     }
     const beats = ((end - l.start) * map.bpm) / 60;
-    if (beats > 0 && beats < MIN_LETTER - EPS) out.push({ text: `Chữ ${l.letter} ở câu này quá ngắn: cần dài hơn một chút, hãy lùi câu sau lại.`, line: k });
+    if (lasts(map, k, end) && beats < MIN_LETTER - EPS) out.push({ text: `Chữ ${l.letter} ở câu này quá ngắn: cần dài hơn một chút, hãy lùi câu sau lại.`, line: k });
   });
   if (map.lines.length && map.endSec <= map.lines[map.lines.length - 1].start) out.push({ text: "Câu cuối bắt đầu sau lúc hết bài.", line: map.lines.length - 1 });
   return out;
@@ -35,9 +35,10 @@ export const reviewProblems = (map: SongMap): ReviewProblem[] => {
 
 /**
  * A final render needs every letter A–Z; a draft (or --allow-missing) only needs a map without errors.
- * plain = the messages for the app's page (FormatCli.gate); otherwise the ones the command line prints.
+ * plain = the messages for the app's page (FormatCli.gate), with the guessed lines apart in `warnings`;
+ * otherwise the ones the command line prints.
  */
-export const renderGate = (map: SongMap, draft: boolean, allowMissing: boolean, plain = false): { ok: boolean; messages: string[] } => {
+export const renderGate = (map: SongMap, draft: boolean, allowMissing: boolean, plain = false): { ok: boolean; messages: string[]; warnings?: string[] } => {
   const v = validateSong(map);
   const messages = plain
     ? (map.lines.length ? lineProblems(map) : reviewProblems(map)).map((p) => (p.line === undefined ? p.text : `Câu thứ ${p.line + 1}: ${p.text}`))
@@ -51,7 +52,8 @@ export const renderGate = (map: SongMap, draft: boolean, allowMissing: boolean, 
     if (blocked) ok = false;
   }
   const guesses = map.lines.filter((l) => l.status === "guess").length;
-  if (guesses) messages.push(plain ? `Còn ${guesses} câu máy đoán, nên soát lời trước.` : `Cảnh báo: còn ${guesses} câu máy đoán, nên kiểm tra trong Studio (bật showCues)`);
+  if (plain) return { ok, messages, warnings: guesses ? [`Còn ${guesses} câu máy đoán, nên soát lời trước.`] : [] };
+  if (guesses) messages.push(`Cảnh báo: còn ${guesses} câu máy đoán, nên kiểm tra trong Studio (bật showCues)`);
   return { ok, messages };
 };
 

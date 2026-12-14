@@ -12,6 +12,12 @@ const root = here ? path.resolve(here, "..", "..") : process.cwd();
 export const dataDir = path.join(root, "app", "data");
 fs.mkdirSync(dataDir, { recursive: true });
 
+// The app's copy of a script as the machine made it (kept by the first save from the review page).
+// Whatever makes the script again (the app's prepare step, `make --force` on the command line) drops it.
+export function originalFile(formatId, scriptId) {
+  return path.join(dataDir, "originals", formatId, `${scriptId}.json`);
+}
+
 const file = path.join(dataDir, "machine.json");
 const DEFAULT_PORT = 4173;
 

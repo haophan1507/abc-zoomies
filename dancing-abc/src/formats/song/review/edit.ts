@@ -18,8 +18,10 @@ export const setStart = (map: SongMap, i: number, sec: number): { map: SongMap; 
   const l = map.lines[i];
   const start = ms(sec);
   const shift = start - l.start;
-  const moved: SongLine =
-    l.kind === "recite" ? { ...l, start, status: "edited", letters: l.letters.map((x) => ({ ...x, at: ms(x.at + shift) })) } : { ...l, start, status: "edited" };
+  // cues are seconds of the song too: they move with the line (as import/loop.ts shifts them), never before 0
+  const cues = l.cues && Object.fromEntries(Object.entries(l.cues).map(([k, v]) => [k, Math.max(0, ms(v + shift))]));
+  const shifted = { ...l, start, status: "edited" as const, ...(cues && { cues }) };
+  const moved: SongLine = shifted.kind === "recite" ? { ...shifted, letters: shifted.letters.map((x) => ({ ...x, at: ms(x.at + shift) })) } : shifted;
   const lines = map.lines.map((x, k) => (k === i ? moved : x));
   // Array.prototype.sort is stable
   const sorted = [...lines].sort((a, b) => a.start - b.start);
