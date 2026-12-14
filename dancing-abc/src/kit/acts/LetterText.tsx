@@ -5,6 +5,18 @@ import { clamp01, popIn, smooth } from "../motion";
 import { useSet } from "../SetContext";
 import { CHAR_H, CHAR_X, FOOT_Y, outlineText, rgba } from "../stage";
 import { highlightIndex, wordFontSize } from "../word";
+import { wordArtFile } from "../wordArt.ts";
+import { WordBubble } from "./WordBubble";
+
+/** a word with a picture: the picture's round card stands between the text column and the character, on the word card */
+const ART_D = Math.round(CHAR_H * 0.6);
+const ART_X = CHAR_X - CHAR_H * 0.55 - ART_D / 2;
+const CARD_TOP = 640;
+const ART_Y = CARD_TOP - 16 - ART_D / 2;
+/** …and the "Aa" moves into the room left of it, a little smaller */
+const TEXT_LEFT = 110;
+const ART_TEXT_W = ART_X - ART_D / 2 - 20 - TEXT_LEFT;
+const ART_TEXT_SCALE = 0.85;
 
 /**
  * i = letter index, b = beats since the bar started, exit = beat the scene starts to clear.
@@ -23,6 +35,7 @@ export const LetterText: React.FC<{ i: number; b: number; exit: number; word?: s
   const textOut = 1 - smooth((b - EXIT) / 0.4);
   const float = Math.sin(b * Math.PI * 0.5) * 6;
   const glow = smooth((b + 0.2) / 0.6) * textOut;
+  const art = word ? wordArtFile(word) !== null : false;
 
   return (
     <>
@@ -44,13 +57,14 @@ export const LetterText: React.FC<{ i: number; b: number; exit: number; word?: s
       <div
         style={{
           position: "absolute",
-          left: 110,
-          width: 860,
+          left: TEXT_LEFT,
+          width: art ? ART_TEXT_W : 860,
           top: 190,
           textAlign: "center",
           fontSize: 320,
           ...outlineText(font, ink, L.color, 22),
-          scale: bigPop * (0.85 + 0.15 * textOut),
+          ...(art ? { whiteSpace: "nowrap" as const } : {}),
+          scale: bigPop * (0.85 + 0.15 * textOut) * (art ? ART_TEXT_SCALE : 1),
           opacity: clamp01(bigPop * 2) * textOut,
           translate: `0 ${float}px`,
         }}
@@ -65,7 +79,7 @@ export const LetterText: React.FC<{ i: number; b: number; exit: number; word?: s
           position: "absolute",
           left: 180,
           width: 720,
-          top: 640,
+          top: CARD_TOP,
           height: 220,
           borderRadius: 64,
           background: "rgba(255,255,255,0.94)",
@@ -85,6 +99,8 @@ export const LetterText: React.FC<{ i: number; b: number; exit: number; word?: s
           ))}
         </div>
       </div> : null}
+
+      {art ? <WordBubble word={word} color={L.color} x={ART_X} y={ART_Y} d={ART_D} pop={wordPop} out={textOut} float={-float} /> : null}
     </>
   );
 };

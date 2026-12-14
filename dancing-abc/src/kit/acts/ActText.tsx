@@ -5,6 +5,14 @@ import { clamp01, popIn, smooth } from "../motion";
 import { useSet } from "../SetContext";
 import { ACT_FOOT, ACT_H, ACT_X, outlineText, rgba, W } from "../stage";
 import { highlightIndex, wordFontSize } from "../word";
+import { wordArtFile } from "../wordArt.ts";
+import { WordBubble } from "./WordBubble";
+
+/** a word with a picture: its round card stands right of the character, level with the "Aa" badge on the left,
+ * and above the heads of the friends who join on a repeat (ActLetter: FRIEND_H = ACT_H * 0.55, 26 px behind) */
+const ART_D = Math.round(ACT_H * 0.6);
+const ART_X = (ACT_X + ACT_H / 2 + W) / 2;
+const ART_Y = Math.min(176 + ART_D / 2, ACT_FOOT - 26 - ACT_H * 0.55 - 24 - ART_D / 2);
 
 /** one quick swell, t = beats since it began */
 const pulse = (t: number) => (t < 0 || t > 0.35 ? 0 : Math.sin((Math.PI * t) / 0.35));
@@ -24,6 +32,7 @@ export const ActText: React.FC<{ i: number; b: number; exit: number; word: strin
   const actPop = popIn(b - actAt + 0.1, 0.45);
   const wordSize = Math.min(118, wordFontSize(word) * 0.8);
   const glow = smooth((b + 0.2) / 0.6) * out;
+  const art = word ? wordArtFile(word) !== null : false;
 
   return (
     <>
@@ -93,6 +102,8 @@ export const ActText: React.FC<{ i: number; b: number; exit: number; word: strin
         ) : null}
         <div style={{ fontSize: 78, whiteSpace: "nowrap", ...outlineText(font, ink, ink, 14), scale: actPop, opacity: clamp01(actPop * 2), transformOrigin: "0% 50%" }}>{L.action}</div>
       </div>
+
+      {art ? <WordBubble word={word} color={L.color} x={ART_X} y={ART_Y} d={ART_D} pop={wordPop} out={out} float={Math.sin(b * Math.PI * 0.5) * 6} /> : null}
     </>
   );
 };

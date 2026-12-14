@@ -51,6 +51,7 @@
     "measure": "node scripts/art/measure-font.mjs",
     "sheets": "node scripts/art/sheets.mjs",
     "cut:set": "node scripts/art/cut-set.mjs",
+    "words": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/art/words.mjs",
     "app": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON app/server/index.ts",
     "app:build": "vite build app/web",
     "app:dev": "vite app/web"
