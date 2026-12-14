@@ -14,7 +14,7 @@ import { detectBpm } from "../lib/bpm.mjs";
 import { setInfos } from "../lib/args.mjs";
 import { emit, jsonMode, say } from "../lib/events.mjs";
 import { remotionBin } from "../lib/run.mjs";
-import { songIdOf } from "../../src/formats/song/cli.ts";
+import { songCli, songIdOf } from "../../src/formats/song/cli.ts";
 import { buildSongMap, formatReport } from "../../src/formats/song/import/build.ts";
 import { formatFits, rankSets } from "../../src/formats/song/import/fit.ts";
 import { wordsOf } from "../../src/formats/song/import/parse.ts";
@@ -190,7 +190,7 @@ const words = wordsOf(JSON.parse(fs.readFileSync(transcript, "utf8")));
 if (!words.length) fail("máy không nghe ra từ nào trong bài này");
 const { map, notes } = buildSongMap({ words, lyricsText, bpm, firstBeatSec, endSec, audio: audioRel });
 fs.mkdirSync(path.dirname(mapFile), { recursive: true });
-const json = JSON.stringify(map, null, 2).replace(/\{\n\s+"letter": "(.)",\n\s+"at": ([0-9.]+)\n\s+\}/g, '{ "letter": "$1", "at": $2 }') + "\n";
+const json = songCli.stringify(map);
 const newFile = mapFile.replace(/\.json$/, ".new.json");
 if (fs.existsSync(mapFile) && !force && fs.readFileSync(mapFile, "utf8") === json) {
   // nothing new to compare against: one report, no side file

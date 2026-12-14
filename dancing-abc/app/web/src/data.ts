@@ -16,6 +16,10 @@ export type VideoView = {
   title: string;
   local: { draft?: VideoFile; final?: VideoFile };
   stage: Stage;
+  // a format with a review step: places the machine still guessed, and how many mistakes the script has
+  review?: { pending: number; problems: number };
+  // a video file older than its script
+  stale: { draft?: true; final?: true };
   problems: string[];
   warnings: string[];
   job?: string;

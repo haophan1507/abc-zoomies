@@ -1,7 +1,7 @@
 // The song format on the command line: checks before a render, the set that suits a song, and the import step of `make`.
 import type { FormatCli } from "../cliTypes.ts";
 import { CHOREOS } from "./choreo.ts";
-import { renderGate, wordMismatches } from "./import/check.ts";
+import { renderGate, reviewProblems, wordMismatches } from "./import/check.ts";
 import { pickSet } from "./import/fit.ts";
 import { PAIRING_ROWS } from "./songs/pairings.ts";
 import { songMapSchema, type SongMap } from "./types.ts";
@@ -20,6 +20,10 @@ export const choreoFor = (song: string, set: string) => PAIRING_ROWS.find((p) =>
 
 const badChoreo = (id: string | undefined) => (id !== undefined && !CHOREOS[id] ? [`không có bộ biên đạo "${id}". Đang có: ${Object.keys(CHOREOS).join(", ")}`] : []);
 
+/** a song map as a file: two-space JSON, each recited letter on one line ({ "letter": "A", "at": 0.5 }) */
+export const stringifySong = (map: SongMap) =>
+  JSON.stringify(map, null, 2).replace(/\{\n\s+"letter": "(.)",\n\s+"at": ([0-9.]+)\n\s+\}/g, '{ "letter": "$1", "at": $2 }') + "\n";
+
 export const songCli: FormatCli<SongMap> = {
   id: "song",
   schema: songMapSchema,
@@ -27,17 +31,20 @@ export const songCli: FormatCli<SongMap> = {
   scriptsDir: "src/formats/song/songs",
   flags: [
     { name: "--choreo", valued: true, help: `bộ biên đạo: ${Object.keys(CHOREOS).join(", ")} (mặc định: của cặp ghép, không có thì mix)` },
-    { name: "--allow-missing", valued: false, help: "cho xuất bản 1080p dù bài không hát đủ 26 chữ" },
+    { name: "--allow-missing", valued: false, help: "cho làm bản đẹp dù bài không hát đủ 26 chữ" },
   ],
   defaultOptions: (scriptId, set, flags) => ({ choreo: flags.opt("--choreo") ?? choreoFor(scriptId, set) }),
-  gate: ({ script, scriptId, set, draft, flags }) => {
+  gate: ({ script, scriptId, set, draft, flags, plain }) => {
     const bad = badChoreo(flags.opt("--choreo") ?? choreoFor(scriptId, set.id));
-    if (bad.length) return { ok: false, messages: bad.map((m) => `LỖI: ${m}`) };
-    const gate = renderGate(script, draft, flags.flag("--allow-missing"));
+    if (bad.length) return { ok: false, messages: bad.map((m) => (plain ? `${m[0].toUpperCase()}${m.slice(1)}.` : `LỖI: ${m}`)) };
+    const gate = renderGate(script, draft, flags.flag("--allow-missing"), plain);
     // a picture set was drawn for fixed words: say where the song sings something else
     const diff = set.words ? wordMismatches(script, set.words) : [];
-    return { ok: gate.ok, messages: [...gate.messages, ...(diff.length ? [`Cảnh báo: từ trong bài khác hình của bộ chữ ${set.id} — ${diff.join("; ")}`] : [])] };
+    const words = plain ? `Từ trong bài khác hình của bộ chữ ${set.title} — ${diff.join("; ")}.` : `Cảnh báo: từ trong bài khác hình của bộ chữ ${set.id} — ${diff.join("; ")}`;
+    return { ok: gate.ok, messages: [...gate.messages, ...(diff.length ? [words] : [])] };
   },
+  review: { pending: (script) => script.lines.filter((l) => l.status === "guess").length, problems: reviewProblems },
+  stringify: stringifySong,
   pickSet,
   prepare: {
     script: "scripts/song/import.mjs",

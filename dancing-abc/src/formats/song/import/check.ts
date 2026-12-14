@@ -1,19 +1,54 @@
 // Checks before rendering a song video.
-import { validateSong } from "../plan.ts";
+import type { ReviewProblem } from "../../cliTypes.ts";
+import { EPS, MIN_LETTER, validateSong } from "../plan.ts";
 import type { SongMap } from "../types.ts";
 
-/** A final render needs every letter A–Z; a draft (or --allow-missing) only needs a map without errors. */
-export const renderGate = (map: SongMap, draft: boolean, allowMissing: boolean): { ok: boolean; messages: string[] } => {
+const missingText = (missing: string[]) => `Bài chưa có câu cho chữ ${missing.join(", ")}.`;
+
+/** The errors of validateSong in plain words, each on the line it is about (the same checks, in the same order). */
+const lineProblems = (map: SongMap): ReviewProblem[] => {
+  const out: ReviewProblem[] = [];
+  map.lines.forEach((l, k) => {
+    const end = k + 1 < map.lines.length ? map.lines[k + 1].start : map.endSec;
+    if (k && l.start < map.lines[k - 1].start) out.push({ text: "Câu này bắt đầu trước câu ngay trên nó.", line: k });
+    if (l.kind !== "letter") return;
+    if (!/^[A-Z]$/.test(l.letter)) {
+      out.push({ text: "Chữ của câu này phải là một chữ cái từ A đến Z.", line: k });
+      return;
+    }
+    const beats = ((end - l.start) * map.bpm) / 60;
+    if (beats > 0 && beats < MIN_LETTER - EPS) out.push({ text: `Chữ ${l.letter} ở câu này quá ngắn: cần dài hơn một chút, hãy lùi câu sau lại.`, line: k });
+  });
+  if (map.lines.length && map.endSec <= map.lines[map.lines.length - 1].start) out.push({ text: "Câu cuối bắt đầu sau lúc hết bài.", line: map.lines.length - 1 });
+  return out;
+};
+
+/** What to fix in a song map, for the app's review page: line mistakes, then the letters it lacks. */
+export const reviewProblems = (map: SongMap): ReviewProblem[] => {
+  if (!map.lines.length) return [{ text: "Bài chưa có câu nào." }];
+  const missing = validateSong(map).missing;
+  return [...lineProblems(map), ...(missing.length ? [{ text: missingText(missing) }] : [])];
+};
+
+/**
+ * A final render needs every letter A–Z; a draft (or --allow-missing) only needs a map without errors.
+ * plain = the messages for the app's page (FormatCli.gate); otherwise the ones the command line prints.
+ */
+export const renderGate = (map: SongMap, draft: boolean, allowMissing: boolean, plain = false): { ok: boolean; messages: string[] } => {
   const v = validateSong(map);
-  const messages = v.errors.map((e) => `LỖI: ${e}`);
+  const messages = plain
+    ? (map.lines.length ? lineProblems(map) : reviewProblems(map)).map((p) => (p.line === undefined ? p.text : `Câu thứ ${p.line + 1}: ${p.text}`))
+    : v.errors.map((e) => `LỖI: ${e}`);
   let ok = v.errors.length === 0;
   if (v.missing.length) {
     const blocked = !draft && !allowMissing;
-    messages.push(`${blocked ? "LỖI" : "Cảnh báo"}: bản đồ chưa có câu cho chữ ${v.missing.join(", ")}${blocked ? " (thêm --allow-missing nếu bài hát thật sự không hát các chữ này)" : ""}`);
+    // (a map with no line at all has said so already)
+    if (plain && map.lines.length) messages.push(`${missingText(v.missing)}${blocked ? " Nếu bài thật sự không hát các chữ này, bật 'cho làm bản đẹp dù thiếu chữ' ở trang video." : ""}`);
+    else if (!plain) messages.push(`${blocked ? "LỖI" : "Cảnh báo"}: bản đồ chưa có câu cho chữ ${v.missing.join(", ")}${blocked ? " (thêm --allow-missing nếu bài hát thật sự không hát các chữ này)" : ""}`);
     if (blocked) ok = false;
   }
   const guesses = map.lines.filter((l) => l.status === "guess").length;
-  if (guesses) messages.push(`Cảnh báo: còn ${guesses} câu máy đoán, nên kiểm tra trong Studio (bật showCues)`);
+  if (guesses) messages.push(plain ? `Còn ${guesses} câu máy đoán, nên soát lời trước.` : `Cảnh báo: còn ${guesses} câu máy đoán, nên kiểm tra trong Studio (bật showCues)`);
   return { ok, messages };
 };
 

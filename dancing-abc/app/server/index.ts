@@ -130,7 +130,7 @@ const token = crypto.randomBytes(32).toString("hex");
 route("GET", "/api/session", () => ({ json: { token } }));
 
 // Feature modules register their own routes on import. Each is loaded only once it exists.
-for (const name of ["jobs", "videos", "catalog", "media", "system"]) {
+for (const name of ["jobs", "videos", "catalog", "media", "system", "scripts"]) {
   const file = path.join(here, `${name}.ts`);
   if (fs.existsSync(file)) await import(pathToFileURL(file).href);
 }

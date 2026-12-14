@@ -9,6 +9,8 @@ export type SetInfo = { id: string; words: string[] | null; places: string[]; ti
 export type Flags = { opt: (name: string) => string | undefined; flag: (name: string) => boolean };
 /** valued = takes a value (`--choreo zoom`); otherwise it is a switch (`--allow-missing`) */
 export type FlagDef = { name: string; valued: boolean; help: string };
+/** something to fix in a script, in words for the app's review page; line = index in the script's list of lines (none = about the whole script) */
+export type ReviewProblem = { text: string; line?: number };
 
 export type FormatCli<Script = unknown> = {
   /** the id of the format in src/formats/registry.ts */
@@ -23,8 +25,19 @@ export type FormatCli<Script = unknown> = {
   checkFlags?: (flags: Flags) => string[];
   /** the options of a video (the format's `options`) for a script and a set */
   defaultOptions: (scriptId: string, set: string, flags: Flags) => Record<string, unknown>;
-  /** before a render: ok = go on; every message is printed. A draft may pass what a full render may not. */
-  gate: (a: { script: Script; scriptId: string; set: SetInfo; draft: boolean; flags: Flags }) => { ok: boolean; messages: string[] };
+  /**
+   * before a render: ok = go on; every message is printed. A draft may pass what a full render may not.
+   * plain = the messages are for the app's page: no "LỖI:"/"Cảnh báo:" prefix, no command-line option, no Studio;
+   * absent = the messages the command line prints.
+   */
+  gate: (a: { script: Script; scriptId: string; set: SetInfo; draft: boolean; flags: Flags; plain?: boolean }) => { ok: boolean; messages: string[] };
+  /**
+   * for the app's review page and board: pending = how many places the machine still guessed;
+   * problems = what is wrong with a script that passes the schema (lines out of order, a line too short), in plain words
+   */
+  review?: { pending: (script: Script) => number; problems: (script: Script) => ReviewProblem[] };
+  /** the text of a script file, as the app writes it after an edit (default: JSON.stringify(script, null, 2) + "\n") */
+  stringify?: (script: Script) => string;
   /** the set of `--set auto` */
   pickSet: (script: Script, sets: SetInfo[], scriptId: string) => string;
   /**

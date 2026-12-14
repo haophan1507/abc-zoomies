@@ -34,14 +34,15 @@ export type Shot = {
 const ALL = Array.from({ length: 26 }, (_, i) => i);
 const idx = (letter: string) => letter.charCodeAt(0) - 65;
 const MIN_GROUP = 4;
-const MIN_LETTER = 2;
+/** the shortest a letter line may last, in beats (validateSong) */
+export const MIN_LETTER = 2;
 const MIN_INTRO = 4;
 const MAX_GROUP_IDS = 9;
 const LONG_FINALE = 16;
 /** a letter shows this many beats before its line (it falls in) and after it (it finishes leaving) */
 const LETTER_LEAD = 0.5;
 const LETTER_TAIL = 0.35;
-const EPS = 1e-6;
+export const EPS = 1e-6;
 
 export const beatOf = (map: SongMap, sec: number) => ((sec - map.firstBeatSec) * map.bpm) / 60;
 export const songDurationFrames = (map: SongMap, fps: number) => Math.ceil((map.endSec + (map.tailSec ?? 0.5)) * fps);

@@ -12,6 +12,7 @@ import {
   checkOptions,
   formatOf,
   optionsOf,
+  originalFile,
   readFlags,
   readScript,
   scriptFile,
@@ -38,8 +39,13 @@ export type VideoView = Video & {
   // the script's name to show: "zoomies-sing-it" -> "Zoomies Sing It"
   title: string;
   local: { draft?: { file: string; at: number }; final?: { file: string; at: number } };
+  // review = nothing rendered yet, and the script cannot make a full-quality video or still has guesses
   stage: "review" | "ready" | "draft" | "final";
-  // from the format's gate for a full-quality render: its messages when it does not pass, else its warnings
+  // a format with a review step: places the machine still guessed, and how many mistakes the script has
+  review?: { pending: number; problems: number };
+  // a video file older than its script (the script was edited since)
+  stale: { draft?: true; final?: true };
+  // from the format's gate for a full-quality render, in the page's words: its messages when it does not pass, else its warnings
   problems: string[];
   warnings: string[];
   // the job waiting or running for this video
@@ -76,6 +82,14 @@ function preparing(job: Job): { cli: Cli; scriptId: string } | null {
   } catch {
     return null;
   }
+}
+
+// A waiting or running prepare job is making (or remaking) this script.
+export function preparingScript(cli: Cli, scriptId: string): boolean {
+  return listJobs().some((j) => {
+    const p = active(j) ? preparing(j) : null;
+    return p?.cli.id === cli.id && p.scriptId === scriptId;
+  });
 }
 
 function local(v: Video): VideoView["local"] {
@@ -129,6 +143,8 @@ function view(v: Video, infos: SetInfo[]): VideoView {
   const problems: string[] = [];
   const warnings: string[] = [];
   let ok = false;
+  let review: VideoView["review"];
+  let scriptAt = 0;
   const set = infos.find((s) => s.id === v.set);
   const read = cli ? readScript(cli, v.script) : null;
   if (!cli || !read) problems.push(`Dạng video "${v.format}" không còn trong dự án.`);
@@ -138,16 +154,25 @@ function view(v: Video, infos: SetInfo[]): VideoView {
     else problems.push(read.problem);
   } else if (!set) problems.push(`Bộ chữ "${v.set}" không còn trong dự án.`);
   else {
-    const g = cli.gate({ script: read.script, scriptId: v.script, set, draft: false, flags: optionsOf(v.flags, cli.flags).flags });
+    const g = cli.gate({ script: read.script, scriptId: v.script, set, draft: false, flags: optionsOf(v.flags, cli.flags).flags, plain: true });
     ok = g.ok;
     (ok ? warnings : problems).push(...g.messages);
   }
+  if (cli && read && "script" in read) {
+    if (cli.review) review = { pending: cli.review.pending(read.script), problems: cli.review.problems(read.script).length };
+    scriptAt = fs.statSync(scriptFile(cli, v.script), { throwIfNoEntry: false })?.mtimeMs ?? 0;
+  }
   const files = local(v);
+  const stale: VideoView["stale"] = {};
+  if (files.draft && files.draft.at < scriptAt) stale.draft = true;
+  if (files.final && files.final.at < scriptAt) stale.final = true;
   return {
     ...v,
     title: titleOf(v.script),
     local: files,
-    stage: files.final ? "final" : files.draft ? "draft" : ok ? "ready" : "review",
+    stage: files.final ? "final" : files.draft ? "draft" : ok && !review?.pending ? "ready" : "review",
+    ...(review ? { review } : {}),
+    stale,
     problems,
     warnings,
     job,
@@ -210,6 +235,9 @@ onJobEnd((job) => {
   }
   const auto = !job.videoIds.length ? preparing(job) : null;
   linkVideos(job, made);
+  // the script was made again by the machine: the copy kept of its last machine-made version is out of date
+  const prepared = job.state === "done" ? preparing(job) : null;
+  if (prepared) fs.rmSync(originalFile(prepared.cli, prepared.scriptId), { force: true });
   if (auto && !made.length) void addPicked(job, auto.cli, auto.scriptId).catch((err) => console.error(err));
   if (job.state !== "done") {
     const left = videos.filter((v) => {
@@ -277,7 +305,7 @@ route("POST", "/api/videos/:id/render", async (req) => {
   if (!set) throw new UserError(`Bộ chữ "${v.set}" không còn trong dự án.`, "Xoá video này rồi làm lại với bộ chữ khác.");
   const opts = optionsOf(v.flags, cli.flags);
   checkOptions(cli, opts.flags);
-  const g = cli.gate({ script: read.script, scriptId: v.script, set, draft, flags: opts.flags });
+  const g = cli.gate({ script: read.script, scriptId: v.script, set, draft, flags: opts.flags, plain: true });
   if (!g.ok) throw new UserError(`Chưa làm được ${draft ? "bản nháp" : "bản đẹp"}: ${g.messages.join(" ")}`, "Sửa những chỗ trên rồi thử lại.");
   const job = addJob({
     lane: "machine",
@@ -287,6 +315,21 @@ route("POST", "/api/videos/:id/render", async (req) => {
   });
   publish("videos", null);
   return { json: job };
+});
+
+// The format's own options of a video (FormatCli.flags), for its next renders.
+route("PUT", "/api/videos/:id/flags", async (req) => {
+  const v = get(req.params.id);
+  const { flags } = await req.json<{ flags?: unknown }>();
+  if (flags === undefined) throw new UserError("Tuỳ chọn gửi lên không đọc được.", reload);
+  notBusy(v);
+  const cli = formatOf(v.format);
+  const opts = readFlags(flags, cli.flags);
+  checkOptions(cli, opts.flags);
+  v.flags = opts.values;
+  save();
+  publish("videos", null);
+  return { json: (await views([v]))[0] };
 });
 
 type Prepare = { format?: unknown; source?: unknown; text?: unknown; id?: unknown; force?: unknown; sets?: unknown; flags?: unknown };
@@ -325,7 +368,7 @@ route("POST", "/api/prepare", async (req) => {
   const scriptId = prep.scriptId([source], checked.flags);
   if (!scriptId) throw new UserError("Tên file không có chữ cái Latin nào.", "Hãy đặt tên cho bài hát ở ô 'Tên bài'.");
   // a script that is there, or that a waiting or running prepare job is making
-  const making = listJobs().some((j) => active(j) && preparing(j)?.cli.id === cli.id && preparing(j)?.scriptId === scriptId);
+  const making = preparingScript(cli, scriptId);
   if ((fs.existsSync(scriptFile(cli, scriptId)) || making) && !checked.flags.flag("--force")) {
     return {
       status: 409,

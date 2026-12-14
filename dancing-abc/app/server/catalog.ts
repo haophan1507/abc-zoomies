@@ -6,6 +6,7 @@ import path from "node:path";
 import { FORMAT_CLIS, cliById, parseScript } from "../../src/formats/cli.ts";
 import type { FlagDef, Flags, FormatCli } from "../../src/formats/cliTypes.ts";
 import { resolveScript, root, setIds, setInfos } from "../../scripts/lib/args.mjs";
+import { dataDir } from "../../scripts/lib/machine.mjs";
 import { route, UserError } from "./http.ts";
 
 export type Cli = FormatCli<unknown>;
@@ -36,6 +37,12 @@ export function titleOf(scriptId: string): string {
 
 export function scriptFile(cli: Cli, scriptId: string): string {
   return path.join(root, cli.scriptsDir, `${scriptId}.json`);
+}
+
+// The script as the machine made it, kept by the first save from the page (scripts.ts) so it can be
+// brought back; a new prepare of the script drops it (videos.ts).
+export function originalFile(cli: Cli, scriptId: string): string {
+  return path.join(dataDir, "originals", cli.id, `${scriptId}.json`);
 }
 
 // The scripts in a format's own folder (not the .new.json an import leaves next to an edited one).
