@@ -135,12 +135,26 @@ function stopChild(child) {
 }
 
 /**
+ * What the user is told when Claude cannot answer, by reason (askClaude's), and what to do about it:
+ * the queue shows them as one sentence each, the chat page the two apart. "failed" has none: each says its own.
+ */
+export const CLAUDE_PROBLEMS = {
+  missing: { text: "Máy này chưa cài Claude Code.", fix: "Xem dòng Claude Code trong Cài đặt." },
+  login: { text: "Claude Code trên máy này chưa đăng nhập.", fix: "Xem dòng Claude Code trong Cài đặt." },
+  limit: {
+    text: "Claude đã hết lượt dùng, tài khoản hết tiền, hoặc mô hình đang chọn trong Claude Code không dùng được.",
+    fix: "Đợi lượt dùng được làm mới rồi bấm lại; nếu vẫn lỗi, nhờ người cài máy xem mô hình đang chọn.",
+  },
+};
+
+/**
  * One question to Claude. `onText` gets Claude's text as it is written (a blank line between its
- * turns). The answer is its last turn's text.
+ * turns); `onTool` gets each tool Claude uses ({ name, input }), once, as Claude calls it. The answer is
+ * its last turn's text.
  * reason: "missing" = not installed, "login" = not logged in, "limit" = usage limit or no credit,
  * "failed" = anything else (detail says what; also a cancel through `signal`).
  */
-export function askClaude({ prompt, tools, signal, onText }) {
+export function askClaude({ prompt, tools, signal, onText, onTool }) {
   return new Promise((resolve) => {
     const cmd = claudeCommand();
     if (!cmd) {
@@ -163,6 +177,8 @@ export function askClaude({ prompt, tools, signal, onText }) {
     let result = null;
     let apiError = null;
     let wrote = false;
+    // the ids of the tool uses told already (a message may come again as it grows)
+    const told = new Set();
     let stderr = "";
     let spawnError = null;
     let why = null;
@@ -195,6 +211,12 @@ export function askClaude({ prompt, tools, signal, onText }) {
       } else if (e?.type === "assistant" && (e.error || e.is_api_error_message)) {
         const text = (e.message?.content ?? []).map((c) => (c?.type === "text" ? c.text : "")).join("");
         apiError = { error: e.error, status: e.api_error_status, text };
+      } else if (e?.type === "assistant" && Array.isArray(e.message?.content)) {
+        for (const c of e.message.content) {
+          if (c?.type !== "tool_use" || typeof c.name !== "string" || told.has(c.id)) continue;
+          told.add(c.id);
+          onTool?.({ name: c.name, input: c.input && typeof c.input === "object" ? c.input : {} });
+        }
       } else if (e?.type === "result") result = e;
     });
 

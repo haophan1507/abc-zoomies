@@ -140,11 +140,10 @@ route("GET", "/api/claude", async () => {
 const EXPLAIN_LINES = 60;
 const EXPLAIN_CHARS = 4000;
 
-function explainPrompt(job: Job): string {
+/** what Claude is told about a job (why it failed, and a chat about it): its title, its step, what the app said, the end of its log */
+export function jobFacts(job: Job): string[] {
   const told = job.problems.length ? job.problems.map((p) => `- ${p}`).join("\n") : "(nothing)";
   return [
-    "A person who cannot code makes short alphabet videos for small children with a local app: the project in the current folder (a Node server in app/server, the scripts its jobs run in scripts/, the video code in src/). A job in the app's queue failed. Explain it to them.",
-    "",
     `Job: ${job.title}`,
     `Step it was at: ${job.step ?? "(not known)"}`,
     "What the app already told them:",
@@ -153,6 +152,17 @@ function explainPrompt(job: Job): string {
     "```",
     job.log.slice(-EXPLAIN_LINES).join("\n"),
     "```",
+  ];
+}
+
+/** jobFacts as the person is told it goes to Claude */
+export const JOB_SENT = "Tên việc, bước đang làm, những gì ứng dụng đã báo và phần cuối nhật ký của việc này";
+
+function explainPrompt(job: Job): string {
+  return [
+    "A person who cannot code makes short alphabet videos for small children with a local app: the project in the current folder (a Node server in app/server, the scripts its jobs run in scripts/, the video code in src/). A job in the app's queue failed. Explain it to them.",
+    "",
+    ...jobFacts(job),
     "",
     "You may read and search the project's files to understand the error; you cannot change anything.",
     "Answer in Vietnamese, in plain words for this person: what happened, then what they can do next (in the app, e.g. press \"Chạy lại\" or choose another file, or ask the project's owner). At most 6 sentences. No code and no commands to type. Do not name a file unless they must fix that file themselves. Reply with the explanation only.",

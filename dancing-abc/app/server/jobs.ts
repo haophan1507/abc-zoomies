@@ -111,6 +111,7 @@ const paused = new Set<Lane>();
 const endListeners: ((job: Job) => void)[] = [];
 const replyListeners: ((job: Job, id: string, text: string) => string | void)[] = [];
 const retryListeners: ((old: Job) => Retried | void)[] = [];
+const eventListeners: ((job: Job, e: Record<string, unknown>) => void)[] = [];
 
 function save(): void {
   const live = jobs.filter((j) => !ended(j.state));
@@ -325,6 +326,15 @@ function onLine(job: Job, r: Running, line: string): void {
   } catch {
     // not an event: kept as a log line
   }
+  if (e) {
+    for (const fn of eventListeners) {
+      try {
+        fn(job, e);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  }
   if (!e) {
     if (line.trim()) addLog(job, line);
   } else if (e.t === "step") onStep(job, r.track, e);
@@ -515,6 +525,20 @@ export function onJobEnd(fn: (job: Job) => void): void {
   endListeners.push(fn);
 }
 
+// Every event of a running job, as its script printed it, before the queue reads it (chats.ts follows Claude's text and tools).
+export function onJobEvent(fn: (job: Job, e: Record<string, unknown>) => void): void {
+  eventListeners.push(fn);
+}
+
+// An ended job taken off the list (the page's "Xoá khỏi danh sách", and chats.ts for its own jobs).
+export function removeJob(id: string): void {
+  const job = get(id);
+  if (!ended(job.state)) throw new UserError("Việc này vẫn đang chờ hoặc đang chạy.", "Huỷ việc trước rồi mới xoá khỏi danh sách.");
+  jobs = jobs.filter((j) => j !== job);
+  save();
+  publish("jobs", null);
+}
+
 // A `reply` event of a running job (scripts/claude/ask.mjs): `id` is what the answer is for.
 // Returning a text (Vietnamese) refuses the answer: it becomes a problem and the job ends as failed.
 export function onJobReply(fn: (job: Job, id: string, text: string) => string | void): void {
@@ -574,11 +598,7 @@ route("POST", "/api/jobs/:id/taken", (req) => {
 });
 
 route("DELETE", "/api/jobs/:id", (req) => {
-  const job = get(req.params.id);
-  if (!ended(job.state)) throw new UserError("Việc này vẫn đang chờ hoặc đang chạy.", "Huỷ việc trước rồi mới xoá khỏi danh sách.");
-  jobs = jobs.filter((j) => j !== job);
-  save();
-  publish("jobs", null);
+  removeJob(req.params.id);
   return { json: { ok: true } };
 });
 

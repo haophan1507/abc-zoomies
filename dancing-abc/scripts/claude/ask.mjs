@@ -2,17 +2,14 @@
 // the other, and gives each answer back as an event for the server to check and use.
 //   stdin: { tools: "none" | "read", items: [{ id, label, prompt }] }
 //   events (with --json, see ../lib/events.mjs): a step per question (part/parts), Claude's text as it
-//   comes ({ t: "text", text }), each answer ({ t: "reply", id, text }), a problem per question that failed.
+//   comes ({ t: "text", text }), each tool Claude uses ({ t: "tool", name, input }), each answer
+//   ({ t: "reply", id, text }), a problem per question that failed (with askClaude's `reason`).
 // It stops at the first question Claude cannot answer for a reason the others share (not installed,
 // not logged in, usage limit), and on SIGTERM stops Claude and leaves.
-import { askClaude } from "../lib/claude.mjs";
+import { askClaude, CLAUDE_PROBLEMS } from "../lib/claude.mjs";
 import { emit, say } from "../lib/events.mjs";
 
-const PROBLEM = {
-  missing: "Máy này chưa cài Claude Code. Xem dòng Claude Code trong Cài đặt.",
-  login: "Claude Code trên máy này chưa đăng nhập. Xem dòng Claude Code trong Cài đặt.",
-  limit: "Claude đã hết lượt dùng, tài khoản hết tiền, hoặc mô hình đang chọn trong Claude Code không dùng được. Đợi lượt dùng được làm mới rồi bấm lại; nếu vẫn lỗi, nhờ người cài máy xem mô hình đang chọn.",
-};
+const PROBLEM = Object.fromEntries(Object.entries(CLAUDE_PROBLEMS).map(([reason, p]) => [reason, `${p.text} ${p.fix}`]));
 
 const stopper = new AbortController();
 for (const sig of ["SIGTERM", "SIGINT", "SIGHUP"]) process.once(sig, () => stopper.abort());
@@ -26,7 +23,13 @@ let failed = 0;
 for (const [i, item] of items.entries()) {
   if (stopper.signal.aborted) break;
   emit({ t: "step", id: "ask", label: item.label, part: i + 1, parts: items.length });
-  const r = await askClaude({ prompt: item.prompt, tools, signal: stopper.signal, onText: (text) => emit({ t: "text", text }) });
+  const r = await askClaude({
+    prompt: item.prompt,
+    tools,
+    signal: stopper.signal,
+    onText: (text) => emit({ t: "text", text }),
+    onTool: ({ name, input }) => emit({ t: "tool", name, input }),
+  });
   if (r.ok) {
     emit({ t: "reply", id: item.id, text: r.text });
     answered++;
@@ -35,7 +38,7 @@ for (const [i, item] of items.entries()) {
   if (stopper.signal.aborted) break;
   failed++;
   say(r.detail);
-  emit({ t: "problem", text: PROBLEM[r.reason] ?? `Claude không trả lời được (${item.label}). Bấm lại để thử lần nữa.` });
+  emit({ t: "problem", reason: r.reason, text: PROBLEM[r.reason] ?? `Claude không trả lời được (${item.label}). Bấm lại để thử lần nữa.` });
   if (r.reason !== "failed") break;
 }
 const ok = !stopper.signal.aborted && answered === items.length;

@@ -229,6 +229,13 @@ async function views(list: Video[]): Promise<VideoView[]> {
   return list.map((v) => view(v, infos, pictures));
 }
 
+// One video as the pages see it; null when there is no such video (chats.ts tells Claude about it).
+export async function videoView(id: string): Promise<VideoView | null> {
+  sync();
+  const v = videos.find((x) => x.id === id);
+  return v ? (await views([v]))[0] : null;
+}
+
 function get(id: string): Video {
   const v = videos.find((x) => x.id === id);
   if (!v) throw new UserError("Không tìm thấy video này.", reload);
