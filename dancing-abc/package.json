@@ -10,11 +10,14 @@
   "private": true,
   "dependencies": {
     "@huggingface/transformers": "^4.2.0",
+    "@remotion/bundler": "4.0.548",
     "@remotion/cli": "4.0.548",
     "@remotion/google-fonts": "4.0.548",
     "@remotion/media": "4.0.548",
+    "@remotion/renderer": "4.0.548",
     "@remotion/whisper-webgpu": "^4.0.548",
     "mediabunny": "1.66.0",
+    "open": "^8.4.2",
     "opentype.js": "^2.0.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -28,15 +31,17 @@
     "@types/react": "19.3.0",
     "@types/three": "^0.187.0",
     "@types/web": "0.0.166",
+    "@vitejs/plugin-react": "^5.2.0",
     "eslint": "10.15.0",
     "prettier": "3.8.1",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vite": "^8.4.2"
   },
   "scripts": {
     "dev": "remotion studio",
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
-    "lint": "eslint src && tsc",
+    "lint": "eslint src app && tsc",
     "render": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/render.mjs",
     "make": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/make.mjs",
     "song": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/song/import.mjs",
@@ -44,7 +49,10 @@
     "song:stills": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/song/stills.mjs",
     "measure": "node scripts/art/measure-font.mjs",
     "sheets": "node scripts/art/sheets.mjs",
-    "cut:set": "node scripts/art/cut-set.mjs"
+    "cut:set": "node scripts/art/cut-set.mjs",
+    "app": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON app/server/index.ts",
+    "app:build": "vite build app/web",
+    "app:dev": "vite app/web"
   },
   "allowScripts": {
     "esbuild": false

@@ -11,3 +11,6 @@ src/formats/song/songs/*.new.json
 
 # per-machine data (settings, queue, history)
 app/data/
+
+# the built page (npm run app builds it when missing or older than its source)
+app/web/dist/
