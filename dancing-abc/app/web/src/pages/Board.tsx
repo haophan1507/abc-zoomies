@@ -327,7 +327,7 @@ export function Board() {
   const endedHere = queue ? endedComing(queue.jobs) : [];
   return (
     <Page title="Video" actions={all?.length ? add : undefined}>
-      <div data-ui className="flex flex-col gap-5">
+      <div className="flex flex-col gap-5">
         {videos.error ? <Problem {...asProblem(videos.error)} /> : null}
         {formats.error ? <Problem {...asProblem(formats.error)} /> : null}
         {problem ? <Problem {...problem} /> : null}

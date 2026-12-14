@@ -1,6 +1,6 @@
 // The song's lyric review screen, shown by the app's review page beside the live preview: one row per line, the lines
 // the machine guessed in red. A row edits when the line starts, its kind, letter, word and words sung, and plays it.
-// Only the app's page imports this (through src/formats/review.ts): it and its CSS stay out of the render bundle.
+// Only the app's page imports this (through src/formats/review.ts): it stays out of the render bundle.
 // Each row is memoised on plain values (its line object, its place, its problems, its picture's state) and acts through
 // one set of handlers that never changes, so typing in a row, or the preview playing, redraws only the rows it touches.
 import React, { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -10,7 +10,6 @@ import type { SongLine, SongMap } from "../types";
 import { confirm, insertAfter, lineEnd, remove, setKind, setLetter, setStart, setText, setWord } from "./edit";
 import { MissingPictures, noPictureWhy, pictureWord, WordSlot } from "./WordPicture";
 import type { SlotActions } from "./WordPicture";
-import "./review.css";
 
 const LETTERS = Array.from({ length: 26 }, (_, k) => String.fromCharCode(65 + k));
 
@@ -136,7 +135,7 @@ const Row = memo(function Row({ l, i, end, active, flash, deleting, tag, problem
         guess && "border-2 border-destructive bg-destructive-soft",
         mine.length > 0 && "border-destructive",
         active && "border-primary shadow-[0_0_0_3px_var(--accent),var(--shadow-card)]",
-        flash && "animate-[review-flash_1.4s_ease-out]",
+        flash && "animate-flash",
       )}
       onClick={(e) => {
         // a click on the row itself, not on one of its boxes or buttons, moves the preview there
@@ -381,7 +380,7 @@ export const SongReview: React.FC<ReviewProps<SongMap>> = ({ script, onChange, p
   };
 
   return (
-    <div data-ui className="flex flex-col gap-3.5">
+    <div className="flex flex-col gap-3.5">
       {pictures ? <MissingPictures lines={lines} pictures={pictures} /> : null}
       <div className="sticky top-0 z-[1] flex flex-col gap-3 bg-background pb-2.5" ref={top}>
         <div className="flex gap-2" role="group" aria-label="Lọc câu">

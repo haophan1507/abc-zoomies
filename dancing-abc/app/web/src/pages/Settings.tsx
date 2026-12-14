@@ -369,7 +369,7 @@ export function Settings() {
 
   return (
     <Page title="Cài đặt">
-      <div data-ui className="flex flex-col gap-5">
+      <div className="flex flex-col gap-5">
         {problem ? <Problem {...problem} action={<Button onClick={() => load(true)}>Thử lại</Button>} /> : null}
         <Checks sys={sys} checking={checking} onRecheck={() => load(true)} />
         {sys ? (

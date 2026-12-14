@@ -139,7 +139,7 @@ export function Assists({
     ) : null;
 
   return (
-    <Card data-ui className="gap-3.5 px-5 py-4.5">
+    <Card className="gap-3.5 px-5 py-4.5">
       {assists.map((a) => (
         <div key={a.id} className="flex flex-col gap-2.5">
           <h2 className="m-0 text-[17px] font-bold">{a.label}</h2>

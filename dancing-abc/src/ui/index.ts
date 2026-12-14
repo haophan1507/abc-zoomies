@@ -2,8 +2,8 @@
      import { Button, Card, Problem } from "@/ui";
    from app/web/src and from src/formats/<format>/review alike. Nothing in src/ui imports from app/ or src/formats/,
    and the video code (src/Root.tsx and what it reaches) never imports src/ui. Every component is shown in its states
-   on the sample page #/ui (npm run app:dev only). The root element of a part built from these carries data-ui
-   while some pages are still on theme.css (see src/ui/preflight.css).
+   on the sample page #/ui (npm run app:dev only). Layout and spacing are Tailwind classes in the page itself; there
+   is no other stylesheet (src/ui/theme.css holds the colours and the few rules for the whole page).
 
    Button          a button: variant default (orange, the main step) | outline | secondary | ghost | destructive (red) |
                    destructive-outline | link; size default (44px) | sm | lg | xs | inline | icon*; busy; asChild for a link

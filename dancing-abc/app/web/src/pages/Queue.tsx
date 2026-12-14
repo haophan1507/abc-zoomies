@@ -14,7 +14,7 @@ type Shown = { what: string; next: string; detail?: string };
 export function JobProgress({ job }: { job?: Job }) {
   if (!job || job.state === "waiting") {
     return (
-      <div data-ui className="text-[15px] text-muted-foreground">
+      <div className="text-[15px] text-muted-foreground">
         Đang chờ tới lượt…
       </div>
     );
@@ -26,7 +26,7 @@ function Running({ job }: { job: Job }) {
   const figure = useStepFigure(job);
   const eta = etaText(job.etaSec);
   return (
-    <div data-ui className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2">
       <Progress pct={figure} label={job.title} />
       <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-[15px] text-muted-foreground">
         <span>{job.step ? `Đang ${job.step[0].toLowerCase()}${job.step.slice(1)}` : "Đang bắt đầu"}</span>
@@ -156,7 +156,7 @@ export function JobCard({ job, explaining }: { job: Job; explaining?: Job }) {
   const quiet = job.state === "done" || job.state === "cancelled";
 
   return (
-    <li data-ui className="list-none">
+    <li className="list-none">
       <Card className={cn("gap-3.5 px-6 py-5", quiet && "bg-card/60 shadow-none")}>
         <div className="flex items-center gap-3.5">
           <div className="min-w-0 flex-1 text-lg font-bold">{job.title}</div>
@@ -275,7 +275,7 @@ export function Queue() {
   const kinds = ["làm bản nháp", "bản đẹp", ...new Set((formats.data ?? []).filter((f) => f.prepare).map((f) => `thêm ${f.words.short}`))];
   return (
     <Page title="Hàng đợi">
-      <div data-ui className="flex flex-col gap-8">
+      <div className="flex flex-col gap-8">
         {error ? <Problem {...asProblem(error)} /> : null}
         {data ? (
           LANES.map(({ lane, title, always }) => {

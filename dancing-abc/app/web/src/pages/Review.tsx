@@ -217,7 +217,7 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
   if (unreadable) {
     return (
       <Page title={video.title}>
-        <div data-ui className="flex flex-col gap-5">
+        <div className="flex flex-col gap-5">
           {problem ? <Problem {...problem} /> : null}
           <Problem what={unreadable.what} next={unreadable.next} action={revertButton ?? back} />
         </div>
@@ -231,7 +231,7 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
         {problem ? (
           <Problem {...problem} />
         ) : (
-          <div data-ui className="flex flex-col gap-5" aria-busy>
+          <div className="flex flex-col gap-5" aria-busy>
             <div className={LAYOUT}>
               <Skeleton className="h-[60vh]" />
               <Skeleton className="aspect-video" />
@@ -289,7 +289,7 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
         </>
       }
     >
-      <div data-ui className="flex flex-col gap-5">
+      <div className="flex flex-col gap-5">
         {saved.busy ? <div className="rounded-md bg-muted px-4.5 py-3.5">{capital(short)} này đang được nhập lại, đợi xong rồi soát.</div> : null}
         {problem ? <Problem {...problem} /> : null}
         <div className={LAYOUT}>

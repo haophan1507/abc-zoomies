@@ -115,7 +115,7 @@ export default function UiSample() {
   const [menuCheck, setMenuCheck] = useState(true);
   const [quality, setQuality] = useState("draft");
   return (
-    <main data-ui className="mx-auto max-w-[1160px] px-8 pt-9 pb-20">
+    <main className="mx-auto max-w-[1160px] px-8 pt-9 pb-20">
       <h1 className="text-[30px] leading-tight font-bold">Bộ thành phần (src/ui)</h1>
       <p className="mt-2 max-w-3xl text-muted-foreground">
         Mọi thành phần ở các trạng thái. Bấm Tab để thấy viền khi chọn bằng bàn phím. Import từ &quot;@/ui&quot;; xem chú thích đầu

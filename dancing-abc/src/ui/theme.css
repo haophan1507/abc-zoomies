@@ -1,5 +1,5 @@
-/* The kit's look: the app's own colours, radius and fonts (the same as app/web/src/theme.css) under the names the
-   shadcn/ui components use. Light only. Imported once, by app/web/src/index.css. System fonts only: nothing is
+/* The kit's look: the app's own colours, radius and fonts under the names the shadcn/ui components use, and the few
+   rules for the whole page. Light only. Imported once, by app/web/src/index.css. System fonts only: nothing is
    loaded from the network. */
 
 /* `dark:` classes in a component never apply: the page has no .dark. */
@@ -12,6 +12,18 @@
   --spacing: 4px;
   --shadow-card: 0 1px 2px rgba(42, 40, 51, 0.06), 0 4px 16px rgba(42, 40, 51, 0.05);
   --shadow-dialog: 0 20px 60px rgba(42, 40, 51, 0.25);
+
+  /* a row the page jumps to flashes its outline once */
+  --animate-flash: flash 1.4s ease-out;
+  @keyframes flash {
+    0%,
+    40% {
+      box-shadow: 0 0 0 5px var(--primary);
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
 
   @keyframes progress-slide {
     from {
@@ -94,7 +106,7 @@
 }
 
 @layer base {
-  /* the same as theme.css's :root, so the pages still on it do not change */
+  /* light, calm, large: the people using this page make videos, not code */
   html {
     font-family: var(--font-sans);
     font-size: 17px;
@@ -104,8 +116,28 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  :where([data-ui], [data-ui] *, [data-slot], [data-slot] *) {
+  /* below this the page scrolls sideways rather than squeezing its columns */
+  body {
+    min-width: 1000px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    line-height: 1.25;
+  }
+
+  *,
+  ::after,
+  ::before,
+  ::backdrop {
     border-color: var(--border);
     outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+  }
+
+  /* the kit's focus ring on what has none of its own (the video player's buttons) */
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(232 89 12 / 0.35);
   }
 }

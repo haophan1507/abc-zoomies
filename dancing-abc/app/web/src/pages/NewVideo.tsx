@@ -514,7 +514,7 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   const prepare = format?.prepare;
   return (
     <Page title="Làm video mới">
-      <div data-ui className="flex flex-col gap-5">
+      <div className="flex flex-col gap-5">
         {formats && formats.length > 1 ? (
           <Segmented label="Dạng video">
             {formats.map((f) => (

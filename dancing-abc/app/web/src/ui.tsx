@@ -64,12 +64,12 @@ export function Page({
     document.title = `${title} · Xưởng video ABC`;
   }, [title]);
   return (
-    <main data-page className="mx-auto max-w-[1160px] px-8 pt-9 pb-20">
-      <div data-page-head className={cn("mb-6 flex items-center gap-4", stickyHead && "sticky top-[65px] z-5 -mx-8 bg-background px-8 py-2")}>
+    <main className="mx-auto max-w-[1160px] px-8 pt-9 pb-20">
+      <div className={cn("mb-6 flex items-center gap-4", stickyHead && "sticky top-[65px] z-5 -mx-8 bg-background px-8 py-2")}>
         {rename ? <TitleEdit title={title} rename={rename} /> : <PageTitle>{title}</PageTitle>}
         {actions ? <div className="ml-auto flex gap-2.5">{actions}</div> : null}
       </div>
-      {sub ? <div data-ui className="-mt-4 mb-5 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 text-muted-foreground">{sub}</div> : null}
+      {sub ? <div className="-mt-4 mb-5 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 text-muted-foreground">{sub}</div> : null}
       {children}
     </main>
   );

@@ -105,7 +105,7 @@ function TopBar({ route }: { route: Route }) {
   const videos = route.name === "home" || route.name === "video" || route.name === "review" || route.name === "new";
   const current = (on: boolean) => (on ? ("page" as const) : undefined);
   return (
-    <header data-ui className="sticky top-0 z-10 border-b border-border bg-background/92 backdrop-blur-[8px]">
+    <header className="sticky top-0 z-10 border-b border-border bg-background/92 backdrop-blur-[8px]">
       <div className="mx-auto flex max-w-[1160px] items-center gap-7 px-8 py-2.5">
         <a className="flex items-center gap-2.5 text-[19px] font-bold whitespace-nowrap text-foreground no-underline" href="#/">
           <span className="inline-grid size-[38px] place-items-center rounded-[11px] bg-primary text-[15px] tracking-[0.5px] text-primary-foreground" aria-hidden>

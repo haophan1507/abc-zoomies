@@ -338,7 +338,7 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
 
   return (
     <Page title={video.title} rename={renameOf(video, words)} sub={<p className="text-[19px]">Bộ chữ {setTitle}</p>}>
-      <div data-ui className="flex flex-col gap-5">
+      <div className="flex flex-col gap-5">
         {problem ? <Problem {...problem} /> : null}
         <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-6">
           <div className="flex min-w-0 flex-col gap-4">
