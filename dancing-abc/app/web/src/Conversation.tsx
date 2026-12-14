@@ -35,11 +35,14 @@ const SUGGESTIONS = [
 
 const LOCKED = "Còn một thay đổi của Claude chưa quyết. Mở cuộc đó để giữ hoặc bỏ.";
 
-// A 409 says why in its own words ({ problem }); anything else as every page says it.
-function problemOf(e: unknown): Shown {
-  const body = e instanceof ApiError ? (e.body as { problem?: unknown } | null) : null;
-  if (body && typeof body.problem === "string") return { what: body.problem, next: "Đợi Claude trả lời xong rồi gửi tiếp." };
-  return asProblem(e);
+// A refusal in the server's words. A 409 names the other chat that holds Claude (its turn runs, or its change waits):
+// chatId, for a link to it.
+type Refused = Shown & { chatId?: string };
+function problemOf(e: unknown): Refused {
+  const body = e instanceof ApiError ? (e.body as { problem?: unknown; chatId?: unknown; error?: unknown } | null) : null;
+  const chatId = body && typeof body.chatId === "string" ? body.chatId : undefined;
+  if (body && !body.error && typeof body.problem === "string") return { what: body.problem, next: "Đợi Claude trả lời xong rồi gửi tiếp.", chatId };
+  return { ...asProblem(e), chatId };
 }
 
 // What is being typed, per chat ("new" = the one not sent yet), and what goes along with it: kept while the tab lives,
@@ -464,7 +467,7 @@ function ComposerArea({
   const [stopping, setStopping] = useState(false);
   // what was to go along with the question is not there any more
   const [aboutGone, setAboutGone] = useState(false);
-  const [problem, setProblem] = useState<Shown | null>(null);
+  const [problem, setProblem] = useState<Refused | null>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   // Vietnamese (Telex, VNI) is typed through the input method: Enter then picks a word, it does not send
   const composing = useRef(false);
@@ -592,7 +595,21 @@ function ComposerArea({
           </span>
         ) : null}
       </div>
-      {problem ? <Problem className="mt-2" {...problem} /> : null}
+      {problem ? (
+        <Problem
+          className="mt-2"
+          what={problem.what}
+          next={problem.next}
+          detail={problem.detail}
+          action={
+            problem.chatId ? (
+              <KitButton variant="outline" onClick={() => problem.chatId && nav.open(problem.chatId)}>
+                Mở cuộc đó
+              </KitButton>
+            ) : undefined
+          }
+        />
+      ) : null}
     </div>
   );
 }

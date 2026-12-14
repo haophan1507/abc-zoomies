@@ -424,7 +424,8 @@ export function useChat(id: string): { data?: Chat; error?: unknown; reload: () 
 // "Bỏ hết"; checking = being checked and sent; local = kept on this machine, not sent (problem says why).
 export type ChangeFile = { path: string; label: string; kind: "added" | "changed" | "removed" };
 export type ChangeState = "pending" | "checking" | "pushed" | "local" | "discarded" | "undone";
-export type ChangeProblem = { text: string; fix?: string; kind: "lint" | "secret" | "push" | "other" };
+// detail = what the check or git printed, for "chi tiết"
+export type ChangeProblem = { text: string; fix?: string; kind: "lint" | "secret" | "push" | "other"; detail?: string };
 export type Change = {
   id: string;
   chatId: string;
@@ -435,6 +436,8 @@ export type Change = {
   commit?: string;
   problem?: ChangeProblem;
   notes?: string[];
+  // while checking: the step it is at, in plain words
+  step?: string;
 };
 export const changePath = (id: string) => `/api/changes/${encodeURIComponent(id)}`;
 
