@@ -79,11 +79,12 @@ function checkYoutube(): Check {
   return { id: "youtube", ok: false, fix: { mac: "Sẽ có ở bản sau.", windows: "Sẽ có ở bản sau." } };
 }
 
-// Videos in out/: drafts end in -draft.mp4, everything else is a full-size one.
+// Videos in out/: drafts end in -draft.mp4, everything else is a full-size one. A .part.mp4 is
+// still being rendered: it is neither, and never deleted here.
 function videos(): { drafts: string[]; finals: string[] } {
   let names: string[] = [];
   try {
-    names = fs.readdirSync(outDir).filter((n) => n.endsWith(".mp4") && !n.startsWith("."));
+    names = fs.readdirSync(outDir).filter((n) => n.endsWith(".mp4") && !n.endsWith(".part.mp4") && !n.startsWith("."));
   } catch {
     // no out/ yet: no videos
   }
@@ -98,9 +99,10 @@ function sizeOf(files: string[]): { count: number; bytes: number } {
 }
 
 async function version(): Promise<{ commit: string; date: string; dirty: boolean }> {
-  const [log, status] = await Promise.all([run("git", ["log", "-1", "--format=%h%n%cI"]), run("git", ["status", "--porcelain"])]);
+  const [log, status] = await Promise.all([run("git", ["log", "-1", "--format=%h%n%cI"]), run("git", ["status", "--porcelain", "--untracked-files=no"])]);
   const [commit = "", date = ""] = log.stdout.trim().split(/\r?\n/);
-  // git status leaves out ignored files, untracked ones in ignored folders included.
+  // Tracked files only: songs added through the app are untracked files, and `git pull --ff-only`
+  // refuses by itself when an incoming file would overwrite one.
   return { commit, date, dirty: !status.ok || status.stdout.trim() !== "" };
 }
 
