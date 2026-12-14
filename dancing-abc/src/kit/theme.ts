@@ -38,9 +38,6 @@ export const theme = {
   },
 } as const;
 
-export const letterColor = (index: number) =>
-  theme.letterColors[index % theme.letterColors.length];
-
 const clampByte = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
 
 /** Mix a hex color with another hex color. t=0 → a, t=1 → b */
@@ -55,5 +52,4 @@ export const mix = (a: string, b: string, t: number) => {
     .slice(1)}`;
 };
 
-export const darken = (hex: string, t = 0.4) => mix(hex, "#1A1033", t);
 export const lighten = (hex: string, t = 0.4) => mix(hex, "#FFFFFF", t);

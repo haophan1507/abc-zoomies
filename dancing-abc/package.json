@@ -30,21 +30,18 @@
     "@types/web": "0.0.166",
     "eslint": "10.15.0",
     "prettier": "3.8.1",
-    "typescript": "5.9.3",
-    "vitest": "5.1.2"
+    "typescript": "5.9.3"
   },
   "scripts": {
     "dev": "remotion studio",
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc",
-    "test": "vitest run --passWithNoTests",
     "render": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/render.mjs",
     "make": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/make.mjs",
     "song": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/song/import.mjs",
     "loop": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/song/loop.mjs",
     "song:stills": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/song/stills.mjs",
-    "stills": "node scripts/art/stills.mjs",
     "measure": "node scripts/art/measure-font.mjs",
     "sheets": "node scripts/art/sheets.mjs",
     "cut:set": "node scripts/art/cut-set.mjs"

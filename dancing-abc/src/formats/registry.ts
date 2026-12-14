@@ -30,13 +30,3 @@ export const resolveVideo = (formatId: string, p: AnyVideoProps): { format: AnyF
   format.checkOptions?.(p.options);
   return { format, set, options: p.options };
 };
-
-/** Props for one render; a hand-edited script with a bad field is refused here, with the path of that field. */
-export const videoProps = (formatId: string, script: unknown, set: string, options: Record<string, unknown>): AnyVideoProps => {
-  const format = formatById(formatId);
-  const r = format.schema.safeParse(script);
-  if (!r.success) throw new Error(`kịch bản sai: ${r.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`);
-  const props = { script: r.data, set, options: { ...format.defaultOptions, ...options }, debug: false };
-  resolveVideo(formatId, props);
-  return props;
-};

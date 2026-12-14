@@ -44,7 +44,6 @@ const LETTER_TAIL = 0.35;
 const EPS = 1e-6;
 
 export const beatOf = (map: SongMap, sec: number) => ((sec - map.firstBeatSec) * map.bpm) / 60;
-export const secOf = (map: SongMap, beat: number) => map.firstBeatSec + (beat * 60) / map.bpm;
 export const songDurationFrames = (map: SongMap, fps: number) => Math.ceil((map.endSec + (map.tailSec ?? 0.5)) * fps);
 
 type Raw = { line: SongLine; start: number; end: number };

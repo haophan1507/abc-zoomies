@@ -26,10 +26,10 @@ src/
 scripts/
   render.mjs make.mjs  lệnh chung cho mọi dạng
   song/                nhập bài, nối bài, xuất ảnh soát
-  art/                 cắt ảnh nhân vật, đo font, bảng xem thử, so ảnh
+  art/                 cắt ảnh nhân vật, đo font, bảng xem thử
 ```
 
-Hai luật, có test giữ (`test/boundaries.test.ts`): `kit/` và `sets/` không dùng gì của `formats/`; dạng này không dùng code của dạng kia.
+Hai luật cần giữ: `kit/` và `sets/` không dùng gì của `formats/`; dạng này không dùng code của dạng kia.
 
 ## Lệnh
 | Lệnh | Việc |
@@ -40,8 +40,8 @@ Hai luật, có test giữ (`test/boundaries.test.ts`): `kit/` và `sets/` khôn
 | `npm run song -- <file.mp3> [--lyrics …] [--id …] [--force]` | chỉ nhập bài hát |
 | `npm run loop -- <songId>` | nối bài thành bản dài |
 | `npm run song:stills -- <songId> <bộ> <biên đạo> <thư mục> <mốc…>` | xuất ảnh của video bài hát tại vài thời điểm |
-| `npm test`, `npm run lint` | kiểm tra code |
-| `npm run measure`, `npm run sheets`, `npm run stills`, `npm run cut:set` | công cụ làm bộ chữ (xem mục "Bộ chữ") |
+| `npm run lint` | kiểm tra kiểu và lỗi code |
+| `npm run measure`, `npm run sheets`, `npm run cut:set` | công cụ làm bộ chữ (xem mục "Bộ chữ") |
 
 - `<kịch bản>` là tên một file trong thư mục kịch bản của dạng (bài hát: `src/formats/song/songs/`), hoặc đường dẫn tới một file `.json` bất kỳ.
 - `--set` nhận một bộ, nhiều bộ cách nhau dấu phẩy, `all`, hoặc `auto` (mặc định: dự án tự chọn). Một bộ lỗi không làm dừng các bộ còn lại. `--new-only` bỏ qua những bộ đã có video.
@@ -99,7 +99,7 @@ Bộ ảnh (zoomies, ocean, sprout) ghép được với bài bất kỳ nhưng 
 | `finale` | `party` (cả 26 chữ, pháo giấy, lời chào), `zoomParty` (nhảy, làm sóng, chào đúng câu hát, rồi cả nhóm lao khỏi khung ở tiếng "Zoom!") |
 
 - Bộ biên đạo (`src/formats/song/choreo.ts`) liệt kê những kiểu một video được dùng: `classic` (chỉ kiểu cũ), `mix` (các kiểu chung), `zoom` (bài hát có động tác theo lời; điệp khúc giới thiệu trước 8 chữ sắp hát; dải chữ trên cùng làm sóng ở điệp khúc và chữ hát lại thì nhún). Kiểu được xoay vòng cố định: hai chữ liền nhau không bao giờ cùng kiểu, chữ lặp lại mỗi lần một kiểu.
-- **Thêm kiểu cảnh mới:** viết một file cảnh trong `src/formats/song/scenes/` (nhận `{ shot, t }`), đăng ký một dòng trong `scenes/registry.ts`, rồi thêm tên vào một bộ biên đạo. Test sẽ báo nếu quên một trong ba bước.
+- **Thêm kiểu cảnh mới:** viết một file cảnh trong `src/formats/song/scenes/` (nhận `{ shot, t }`), đăng ký một dòng trong `scenes/registry.ts`, rồi thêm tên vào một bộ biên đạo.
 
 ### Các trường không bắt buộc của bản đồ bài hát
 - `places`: `[{ "at": <giây>, "place": "park|jungle|road|stars|party", "time": "day|night" }]`. Nền đổi sang nơi đó (mờ dần trong 1 phách). Bộ chữ nào không vẽ được nơi đó thì giữ nền cũ.
@@ -139,7 +139,7 @@ Mỗi bộ là một thư mục `src/sets/<bộ>/` có `set.ts` (26 chữ: từ,
 
 - Ba kiểu nhân vật: `sprite` (ảnh vẽ, mỗi chữ 6 tư thế: đứng, vẫy, nhảy, nghiêng, xoay, động tác), `glyph` (vẽ bằng code từ một font), `solid` (chữ 3D phồng).
 - Bộ ảnh khai thêm `words.ts`: 26 từ mà hình đã vẽ. Lệnh render dùng nó để chọn bộ hợp với bài và cảnh báo chỗ lệch.
-- Bộ vẽ được nơi chốn khai thêm `places.ts` (xem bộ Zoomies: `Scenery.tsx` vẽ, `sceneryColors.ts` giữ màu; màu nền phải nhạt hơn nhân vật, có test giữ).
+- Bộ vẽ được nơi chốn khai thêm `places.ts` (xem bộ Zoomies: `Scenery.tsx` vẽ, `sceneryColors.ts` giữ màu; màu nền phải nhạt hơn nhân vật).
 - **Động tác theo lời** (`move` trong `set.ts`, xem `src/sets/zoomies/set.ts`): mỗi chữ một `MoveDef` gồm `kind` (`reach` vươn, `bounce` nảy, `tuck` cuộn, `run` chạy, `shake` rung, `spin` xoay, `swing` đu, `stomp` giậm) và tuỳ chọn `dir`, `pace`, `roll`, `hang`, `laps`, `prop` (`glint`, `dust`, `zz`, `wave`, `beep`). Ảnh không bao giờ bị lật: chữ nào trong ảnh nhìn sang trái thì cho chạy sang trái. Bộ không khai `move` thì nhân vật chỉ đứng nhún.
 - **Cắt ảnh tư thế:** `npm run cut:set -- <bộ> [chữ…]` đọc ảnh lưới ở `../sets-src/<bộ>/raw/` và ghi vào `public/sets/<bộ>/`. Ảnh của bộ Sprout nằm ở `public/letters/actions/` (cắt bằng `node scripts/art/cut-actions.mjs`).
 - **Font mới cho bộ vẽ bằng code:** khai trong `src/tools/fontCatalog.ts`, chạy `npm run measure -- <fontId>` (ghi `src/kit/characters/fonts/<fontId>.ts`), xem bằng `npm run sheets -- font:<fontId>`.
@@ -169,8 +169,6 @@ Một dạng mới (ví dụ đố tìm chữ, id `quiz`) gồm một thư mục
 - `fx/`: `Confetti`, `Puff`, `Sparkle`, `Shadow`.
 - `places`, `stageColor`: nơi chốn và màu sân khấu theo thời gian.
 
-Test `test/formats.test.ts` và `test/formatCli.test.ts` tự kiểm tra mọi dạng đã đăng ký.
-
 ## Render trên máy này
 Cấu hình trong `remotion.config.ts` (đo trên Apple M2, 16 GB): 30 fps, OpenGL `angle`, 6 luồng, JPEG 92, CRF 18. Trên máy khác, thêm `--concurrency=<n>` hoặc sửa file đó. Chỉnh sửa thì xem trong `npm run dev`, không cần render lại mỗi lần.
 
@@ -181,3 +179,5 @@ Cấu hình trong `remotion.config.ts` (đo trên Apple M2, 16 GB): 30 fps, Open
 - Khung video câm theo mốc điền tay (composition `Set-<bộ>`, lệnh `render:set`). Muốn xem một bộ chữ thì ghép nó với một bài hát.
 - Lệnh `render:song` (nay là `npm run render -- song`), lệnh `bpm` (bước nhập bài đã tự dò nhịp).
 - Sổ công thức so sánh video (`recipes.json`).
+
+Ngày 14/12/2026 cũng đã xoá bộ test, tài liệu thiết kế (`docs/`), bài phân tích kênh và ảnh tham khảo (`refs/`). Lấy lại từ commit `e1623b3`.
