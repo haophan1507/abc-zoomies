@@ -50,6 +50,8 @@ const KILL_AFTER_MS = 5000;
 // progress messages per job: at most one every PUBLISH_MS (4 a second)
 const PUBLISH_MS = 250;
 const ETA_WINDOW_MS = 20_000;
+// a part file untouched this long belongs to no running render
+const STALE_PART_MS = 60_000;
 
 // A render's share of its part of the job: one bundle for every set, then each set's frames and encode.
 const BUNDLE = 0.1;
@@ -161,14 +163,22 @@ function killTree(pid: number, sync = false): void {
   }
 }
 
-// Half-written videos (out/*.part.mp4) of renders that did not finish, changed since `since`.
-function removeParts(since: number): void {
+// Half-written videos (out/*.part.mp4) whose last change passes `test` (its mtime in ms).
+function removeParts(test: (mtimeMs: number) => boolean): void {
   for (const name of fs.existsSync(outDir) ? fs.readdirSync(outDir) : []) {
     if (!name.endsWith(".part.mp4")) continue;
     const file = path.join(outDir, name);
-    if ((fs.statSync(file, { throwIfNoEntry: false })?.mtimeMs ?? 0) >= since) fs.rmSync(file, { force: true });
+    const mtime = fs.statSync(file, { throwIfNoEntry: false })?.mtimeMs;
+    if (mtime !== undefined && test(mtime)) fs.rmSync(file, { force: true });
   }
 }
+
+// At start-up: only parts nobody has written to for a while. A render started from the command
+// line may be writing a fresher one right now; if it was abandoned, the next start removes it.
+const removeStaleParts = () => removeParts((mtime) => Date.now() - mtime > STALE_PART_MS);
+
+// After a cancel on Windows: the parts written since the job started.
+const removePartsSince = (since: number) => removeParts((mtime) => mtime >= since);
 
 // --- progress ---
 
@@ -292,7 +302,7 @@ function start(job: Job): void {
     if (running.get(job.id) !== r) return;
     if (r.cancel) {
       // a tree killed on Windows had no chance to remove its half-written video
-      if (win) removeParts(job.startedAt ?? 0);
+      if (win) removePartsSince(job.startedAt ?? 0);
       finish(job, "cancelled");
     } else if (code === 0 && r.ok !== false) {
       job.pct = 1;
@@ -453,7 +463,7 @@ for (const job of jobs) {
   addLog(job, "Ứng dụng đã tắt khi việc này đang chạy.");
 }
 for (const lane of LANES) if (jobs.some((j) => j.lane === lane && j.state === "waiting")) paused.add(lane);
-removeParts(0);
+removeStaleParts();
 save();
 
 // The server stopping: running jobs are interrupted and their processes stopped, none left rendering.
