@@ -17,8 +17,13 @@ const dist = path.join(web, "dist");
 // One server per checkout. A second one would take the first one's running render for an orphan
 // (jobs.ts does that clean-up on import) and rewrite the queue, so this check comes before the
 // feature modules are loaded: a live first server gets the browser and this one leaves.
+// The lock is taken (created, never overwritten) before the page is built, with port 0 until the
+// server listens, so two starts a moment apart cannot both get past this point.
 const lockFile = path.join(dataDir, "server.lock");
 type Lock = { pid: number; port: number; startedAt: number };
+// how long a second start waits for a first one that is still starting, and when such a lock is surely stale
+const WAIT_FOR_START_MS = 60_000;
+const START_STALE_MS = 10 * 60_000;
 
 function readLock(): Lock | null {
   try {
@@ -50,13 +55,54 @@ function answers(port: number): Promise<boolean> {
   });
 }
 
-const lock = readLock();
-if (lock && pidAlive(lock.pid) && (await answers(lock.port))) {
-  const url = `http://127.0.0.1:${lock.port}`;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function openRunning(port: number): Promise<never> {
+  const url = `http://127.0.0.1:${port}`;
   console.log(`Ứng dụng đang chạy rồi: ${url}`);
   await open(url).catch(() => {});
   process.exit(0);
 }
+
+function takeLock(): boolean {
+  try {
+    fs.writeFileSync(lockFile, JSON.stringify({ pid: process.pid, port: 0, startedAt: Date.now() } satisfies Lock) + "\n", { flag: "wx" });
+    return true;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "EEXIST") return false;
+    throw err;
+  }
+}
+
+for (;;) {
+  if (takeLock()) break;
+  const lock = readLock();
+  if (lock && pidAlive(lock.pid)) {
+    if (lock.port === 0 && Date.now() - lock.startedAt < START_STALE_MS) {
+      // the other one is still starting: its port comes once it listens
+      console.log("Ứng dụng đang mở ở cửa sổ khác, đợi một chút…");
+      const until = Date.now() + WAIT_FOR_START_MS;
+      let now: Lock | null = lock;
+      while (Date.now() < until && now?.pid === lock.pid && now.port === 0 && pidAlive(lock.pid)) {
+        await sleep(500);
+        now = readLock();
+      }
+      if (now?.pid === lock.pid && now.port > 0 && (await answers(now.port))) await openRunning(now.port);
+      if (now?.pid === lock.pid && now.port === 0 && pidAlive(lock.pid)) {
+        console.log("Ứng dụng ở cửa sổ khác vẫn chưa mở xong. Đợi thêm một lúc rồi mở lại.");
+        process.exit(0);
+      }
+      // it stopped, or another start took its place: look again
+      continue;
+    }
+    if (lock.port > 0 && (await answers(lock.port))) await openRunning(lock.port);
+  }
+  // A stale lock (its server gone, its pid reused, or unreadable) goes, unless another start replaced it meanwhile.
+  if (JSON.stringify(readLock()) === JSON.stringify(lock)) fs.rmSync(lockFile, { force: true });
+}
+process.on("exit", () => {
+  if (readLock()?.pid === process.pid) fs.rmSync(lockFile, { force: true });
+});
 
 // Newest modification time of a file or of any file under a folder; 0 if there is none.
 function newest(p: string): number {
@@ -115,14 +161,12 @@ for (;;) {
   }
 }
 
-// A stale lock (its server gone) is simply overwritten.
+// Our own lock, now with the port a second start opens.
 fs.writeFileSync(lockFile, JSON.stringify({ pid: process.pid, port, startedAt: Date.now() } satisfies Lock) + "\n");
-process.on("exit", () => {
-  if (readLock()?.pid === process.pid) fs.rmSync(lockFile, { force: true });
-});
-// jobs.ts turns SIGINT/SIGTERM into an exit; without it they would end the process with no exit event.
-for (const sig of ["SIGINT", "SIGTERM"] as const) {
-  if (process.listenerCount(sig) === 0) process.once(sig, () => process.exit(sig === "SIGINT" ? 130 : 143));
+// jobs.ts turns SIGINT/SIGTERM/SIGHUP into an exit; without it they would end the process with no exit event.
+const EXIT_CODES = { SIGHUP: 129, SIGINT: 130, SIGTERM: 143 } as const;
+for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
+  if (process.listenerCount(sig) === 0) process.once(sig, () => process.exit(EXIT_CODES[sig]));
 }
 
 const url = `http://127.0.0.1:${port}`;

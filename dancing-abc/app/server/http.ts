@@ -29,13 +29,16 @@ export type Res = {
 export type Handler = (req: Req) => Promise<Res> | Res;
 
 // An error the user can act on: what happened, and what to do next.
+// `detail` is technical text for the "chi tiết" button (e.g. the last lines a command printed).
 export class UserError extends Error {
   what: string;
   next: string;
-  constructor(what: string, next: string) {
+  detail?: string;
+  constructor(what: string, next: string, detail?: string) {
     super(what);
     this.what = what;
     this.next = next;
+    this.detail = detail;
   }
 }
 
@@ -218,7 +221,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, port: number, t
       res.destroy();
       return;
     }
-    if (err instanceof UserError) send(res, 400, { error: { what: err.what, next: err.next } });
+    if (err instanceof UserError) send(res, 400, { error: { what: err.what, next: err.next, ...(err.detail ? { detail: err.detail } : {}) } });
     else {
       console.error(err);
       send(res, 500, {

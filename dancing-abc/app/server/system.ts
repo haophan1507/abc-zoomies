@@ -5,10 +5,10 @@ import type { ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { defaultConcurrency, readMachine, writeMachine } from "../../scripts/lib/machine.mjs";
 import { remotionBin } from "../../scripts/lib/run.mjs";
 import { route, UserError } from "./http.ts";
+import { killTree, listJobs, setUpdating } from "./jobs.ts";
 
 const root = path.resolve(import.meta.dirname, "..", "..");
 const outDir = path.join(root, "out");
@@ -101,7 +101,7 @@ function sizeOf(files: string[]): { count: number; bytes: number } {
 async function version(): Promise<{ commit: string; date: string; dirty: boolean }> {
   const [log, status] = await Promise.all([run("git", ["log", "-1", "--format=%h%n%cI"]), run("git", ["status", "--porcelain", "--untracked-files=no"])]);
   const [commit = "", date = ""] = log.stdout.trim().split(/\r?\n/);
-  // Tracked files only: songs added through the app are untracked files, and `git pull --ff-only`
+  // Tracked files only: scripts added through the app are untracked files, and `git pull --ff-only`
   // refuses by itself when an incoming file would overwrite one.
   return { commit, date, dirty: !status.ok || status.stdout.trim() !== "" };
 }
@@ -144,15 +144,11 @@ route("POST", "/api/system/delete-drafts", () => {
   return { json: { count, bytes } };
 });
 
-// The minimal shape of jobs.ts this module needs; jobs.ts is loaded only once it exists.
-type JobState = "waiting" | "running" | "done" | "failed" | "cancelled" | "interrupted";
-async function busy(): Promise<boolean> {
-  const file = path.join(import.meta.dirname, "jobs.ts");
-  if (!fs.existsSync(file)) return false;
-  const jobs = (await import(pathToFileURL(file).href)) as { listJobs(): { state: JobState }[] };
-  // A waiting job would start as soon as the queue looks at it, in the middle of the update.
-  return jobs.listJobs().some((j) => j.state === "running" || j.state === "waiting");
-}
+// A waiting job would start as soon as the queue looks at it, in the middle of the update.
+const busy = () => listJobs().some((j) => j.state === "running" || j.state === "waiting");
+
+// The last lines a failed command printed, for the "chi tiết" button.
+const tail = (r: Ran) => (r.stderr.trim() || r.stdout.trim()).split(/\r?\n/).slice(-20).join("\n");
 
 // npm without a shell where possible: under `npm run` npm names its own JS file; else on Windows
 // the npm that ships beside node.exe, and npm.cmd through a shell as the last resort.
@@ -169,38 +165,52 @@ let updating = false;
 
 route("POST", "/api/system/update", async () => {
   if (updating) throw new UserError("Đang cập nhật rồi.", "Đợi lần cập nhật này xong.");
-  if ((await version()).dirty) {
-    throw new UserError("Thư mục dự án có thay đổi chưa lưu, nên chưa cập nhật được.", "Nhờ Claude lưu hoặc bỏ các thay đổi đó, rồi bấm cập nhật lại.");
-  }
-  if (await busy()) {
-    throw new UserError("Đang có việc render hoặc nhập bài trong hàng đợi.", "Đợi các việc đó xong (hoặc huỷ chúng) rồi bấm cập nhật lại.");
-  }
   updating = true;
   try {
+    if ((await version()).dirty) {
+      throw new UserError("Thư mục dự án có thay đổi chưa lưu, nên chưa cập nhật được.", "Nhờ Claude lưu hoặc bỏ các thay đổi đó, rồi bấm cập nhật lại.");
+    }
+    if (busy()) {
+      throw new UserError("Đang có việc render hoặc nhập bài trong hàng đợi.", "Đợi các việc đó xong (hoặc huỷ chúng) rồi bấm cập nhật lại.");
+    }
+    // jobs too wait for the update: none may be added between this check and the end of the install
+    setUpdating(true);
+    // Studio reads the files the update replaces
+    stopStudio();
     const before = await run("git", ["rev-parse", "HEAD"]);
     const pull = await run("git", ["pull", "--ff-only"], { timeout: 120_000 });
     if (!pull.ok) {
       console.error(pull.stderr);
-      throw new UserError("Không tải được bản mới.", "Kiểm tra mạng rồi bấm cập nhật lại; nếu vẫn lỗi, nhờ Claude xem.");
+      throw new UserError("Không tải được bản mới.", "Kiểm tra mạng rồi bấm cập nhật lại; nếu vẫn lỗi, nhờ Claude xem.", tail(pull));
     }
     const after = await run("git", ["rev-parse", "HEAD"]);
     const n = npm();
     const install = await run(n.cmd, [...n.pre, "install"], { timeout: 600_000, shell: n.shell });
     if (!install.ok) {
       console.error(install.stderr);
-      throw new UserError("Đã tải bản mới nhưng cài thư viện bị lỗi.", "Kiểm tra mạng rồi bấm cập nhật lại; nếu vẫn lỗi, nhờ Claude xem.");
+      throw new UserError("Đã tải bản mới nhưng cài thư viện bị lỗi.", "Kiểm tra mạng rồi bấm cập nhật lại; nếu vẫn lỗi, nhờ Claude xem.", tail(install));
     }
     return { json: { changed: before.stdout.trim() !== after.stdout.trim(), restart: true } };
   } finally {
     updating = false;
+    setUpdating(false);
   }
 });
 
 let studio: ChildProcess | null = null;
 
+const studioRuns = () => studio !== null && studio.exitCode === null && studio.signalCode === null;
+
+// Studio and whatever it started (it runs in its own process group).
+function stopStudio(sync = false): void {
+  if (studio?.pid && studioRuns()) killTree(studio.pid, sync);
+  studio = null;
+}
+process.on("exit", () => stopStudio(true));
+
 // Studio opens its own browser tab. One per app run: a second click while it runs starts nothing.
 route("POST", "/api/system/studio", () => {
-  if (studio && studio.exitCode === null && studio.signalCode === null) return { json: { started: false } };
+  if (studioRuns()) return { json: { started: false } };
   const child = spawn(process.execPath, [remotionBin(), "studio"], { cwd: root, detached: true, stdio: "ignore", windowsHide: true });
   child.on("error", (err) => console.error(err));
   child.unref();

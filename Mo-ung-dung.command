@@ -31,9 +31,34 @@ fi
 echo "Đừng đóng cửa sổ này khi đang dùng ứng dụng."
 echo
 
-if [ ! -d node_modules ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
-  echo "Đang cài các gói cần thiết (lần đầu có thể mất vài phút)…"
-  npm install || stop "Cài gói bị lỗi. Xem dòng lỗi ở trên rồi thử lại."
+needs_install() {
+  [ ! -d node_modules ] || [ package-lock.json -nt node_modules/.package-lock.json ]
+}
+
+if needs_install; then
+  # One install at a time: app/data/install.lock is held while npm install runs. A second window
+  # waits for it; a lock older than 15 minutes is left from a window closed in the middle.
+  lock=app/data/install.lock
+  mkdir -p app/data
+  waited=
+  until mkdir "$lock" 2>/dev/null; do
+    if [ -n "$(find "$lock" -maxdepth 0 -mmin +15 2>/dev/null)" ]; then
+      rmdir "$lock" 2>/dev/null
+      continue
+    fi
+    [ -z "$waited" ] && echo "Đang cài ở cửa sổ khác, đợi cửa sổ đó xong."
+    waited=1
+    sleep 2
+  done
+  trap 'rmdir "$lock" 2>/dev/null' EXIT
+  trap 'exit 1' INT TERM HUP
+  # the other window's install may be all this one needed
+  if needs_install; then
+    echo "Đang cài các gói cần thiết (lần đầu có thể mất vài phút)…"
+    npm install || stop "Cài gói bị lỗi. Xem dòng lỗi ở trên rồi thử lại."
+  fi
+  rmdir "$lock" 2>/dev/null
+  trap - EXIT INT TERM HUP
 fi
 
 # Ctrl+C or a stop signal (130, 143) is a normal way to close the app.

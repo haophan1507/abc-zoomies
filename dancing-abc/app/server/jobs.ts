@@ -57,8 +57,6 @@ const STALE_PART_MS = 60_000;
 const BUNDLE = 0.1;
 const RENDER = 0.75;
 const ENCODE = 0.15;
-// The import steps of a song, in order, each an equal share.
-const IMPORT_STEPS = ["loudness", "tempo", "listen", "map"];
 
 type Saved = { jobs: Job[]; pids: Record<string, number> };
 
@@ -78,6 +76,8 @@ type Track = {
 type Running = {
   child: ChildProcess;
   track: Track;
+  // what the child said it may leave half-written (`temp` events), from dancing-abc/
+  temp: string[];
   ok?: boolean;
   cancel: boolean;
   killTimer?: NodeJS.Timeout;
@@ -90,6 +90,8 @@ const pids: Record<string, number> = {};
 const running = new Map<string, Running>();
 const paused = new Set<Lane>();
 const endListeners: ((job: Job) => void)[] = [];
+// set by an update (system.ts) for its whole pull and install: no job may start meanwhile
+let updating = false;
 
 function save(): void {
   const live = jobs.filter((j) => !ended(j.state));
@@ -149,7 +151,7 @@ function finish(job: Job, state: JobState): void {
 
 // The child runs in its own process group (detached), so the group holds its Chrome too.
 // `sync` for the process's "exit" event, where nothing asynchronous runs any more.
-function killTree(pid: number, sync = false): void {
+export function killTree(pid: number, sync = false): void {
   if (win) {
     const args = ["/pid", String(pid), "/T", "/F"];
     if (sync) spawnSync("taskkill", args, { windowsHide: true });
@@ -163,10 +165,11 @@ function killTree(pid: number, sync = false): void {
   }
 }
 
-// Half-written videos (out/*.part.mp4) whose last change passes `test` (its mtime in ms).
+// Half-written videos whose last change passes `test` (its mtime in ms): out/*.part.mp4 and what
+// Remotion writes next to one before it becomes that file (*.part.mp4.<id>.remotion-in-progress).
 function removeParts(test: (mtimeMs: number) => boolean): void {
   for (const name of fs.existsSync(outDir) ? fs.readdirSync(outDir) : []) {
-    if (!name.endsWith(".part.mp4")) continue;
+    if (!name.includes(".part.mp4")) continue;
     const file = path.join(outDir, name);
     const mtime = fs.statSync(file, { throwIfNoEntry: false })?.mtimeMs;
     if (mtime !== undefined && test(mtime)) fs.rmSync(file, { force: true });
@@ -177,17 +180,41 @@ function removeParts(test: (mtimeMs: number) => boolean): void {
 // line may be writing a fresher one right now; if it was abandoned, the next start removes it.
 const removeStaleParts = () => removeParts((mtime) => Date.now() - mtime > STALE_PART_MS);
 
-// After a cancel on Windows: the parts written since the job started.
-const removePartsSince = (since: number) => removeParts((mtime) => mtime >= since);
+// After a tree was killed on Windows, where a script gets no chance to clean up after itself: what
+// it said it may leave half-written. A `temp` path is a file, or the start of the names of files in
+// its folder; a folder of that name goes only once it is empty. Nothing outside this checkout (the
+// folder that holds dancing-abc/, where the source files of the scripts live too).
+function removeTemp(temp: string[]): void {
+  const checkout = path.dirname(root);
+  for (const rel of [...temp].reverse()) {
+    const p = path.resolve(root, rel);
+    const inside = path.relative(checkout, p);
+    if (!inside || inside.startsWith("..") || path.isAbsolute(inside)) continue;
+    const dir = path.dirname(p);
+    const base = path.basename(p);
+    try {
+      if (fs.statSync(p, { throwIfNoEntry: false })?.isDirectory()) {
+        if (!fs.readdirSync(p).length) fs.rmdirSync(p);
+        continue;
+      }
+      for (const name of fs.existsSync(dir) ? fs.readdirSync(dir) : []) if (name.startsWith(base)) fs.rmSync(path.join(dir, name), { force: true });
+    } catch {
+      // held open or gone: left for the script's next run
+    }
+  }
+}
 
 // --- progress ---
 
 const clamp = (n: number) => (Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0);
 
-// The range of the whole job a step covers, from what the step tells about itself.
-function onStep(job: Job, t: Track, e: { id?: unknown; label?: unknown; set?: unknown; index?: unknown; of?: unknown }): void {
+// The range of the whole job a step covers, from what the step tells about itself: `index`/`of` of a
+// top-level step (or of a render's set), `part`/`parts` of a step that is one of equal parts.
+function onStep(job: Job, t: Track, e: { id?: unknown; label?: unknown; set?: unknown; index?: unknown; of?: unknown; part?: unknown; parts?: unknown }): void {
   const index = typeof e.index === "number" ? e.index : 0;
   const of = typeof e.of === "number" ? e.of : 0;
+  const part = typeof e.part === "number" ? e.part : 0;
+  const parts = typeof e.parts === "number" ? e.parts : 0;
   const id = String(e.id ?? "");
   // lo..hi: the part of the current top-level step this step covers
   let lo: number;
@@ -207,10 +234,8 @@ function onStep(job: Job, t: Track, e: { id?: unknown; label?: unknown; set?: un
     const mid = start + (share * RENDER) / (RENDER + ENCODE);
     [lo, hi] = id === "render" ? [start, mid] : [mid, start + share];
     if (id === "render") t.render = { index, of };
-  } else if (IMPORT_STEPS.includes(id)) {
-    const i = IMPORT_STEPS.indexOf(id);
-    [lo, hi] = [i / IMPORT_STEPS.length, (i + 1) / IMPORT_STEPS.length];
-  } else {
+  } else if (part >= 1 && parts >= part) [lo, hi] = [(part - 1) / parts, part / parts];
+  else {
     // a step this queue does not know: the bar waits where it is
     lo = hi = Math.max(0, (t.lo - t.segStart) / t.segSize);
   }
@@ -256,6 +281,8 @@ function onLine(job: Job, r: Running, line: string): void {
   else if (e.t === "log") addLog(job, String(e.text ?? ""));
   else if (e.t === "file") {
     if (typeof e.path === "string" && !job.files.includes(e.path)) job.files.push(e.path);
+  } else if (e.t === "temp") {
+    if (typeof e.path === "string" && !r.temp.includes(e.path)) r.temp.push(e.path);
   } else if (e.t === "problem") {
     const text = String(e.text ?? "");
     job.problems.push(text);
@@ -278,7 +305,7 @@ function start(job: Job): void {
     detached: !win,
     windowsHide: true,
   });
-  const r: Running = { child, track: { segStart: 0, segSize: 1, lo: 0, hi: 0, samples: [] }, cancel: false };
+  const r: Running = { child, track: { segStart: 0, segSize: 1, lo: 0, hi: 0, samples: [] }, temp: [], cancel: false };
   running.set(job.id, r);
   Object.assign(job, { state: "running", startedAt: Date.now(), pct: 0, problems: [], files: [], log: [] });
   if (child.pid) pids[job.id] = child.pid;
@@ -301,8 +328,8 @@ function start(job: Job): void {
   child.on("close", (code) => {
     if (running.get(job.id) !== r) return;
     if (r.cancel) {
-      // a tree killed on Windows had no chance to remove its half-written video
-      if (win) removePartsSince(job.startedAt ?? 0);
+      // a tree killed on Windows had no chance to remove its half-written files
+      if (win) removeTemp(r.temp);
       finish(job, "cancelled");
     } else if (code === 0 && r.ok !== false) {
       job.pct = 1;
@@ -327,6 +354,7 @@ function get(id: string): Job {
 // --- API ---
 
 export function addJob(j: Pick<Job, "lane" | "title" | "videoIds" | "run">): Job {
+  if (updating) throw new UserError("Ứng dụng đang cập nhật.", "Đợi cập nhật xong rồi thử lại.");
   const job: Job = {
     id: crypto.randomUUID(),
     lane: j.lane,
@@ -341,8 +369,22 @@ export function addJob(j: Pick<Job, "lane" | "title" | "videoIds" | "run">): Job
   };
   jobs.push(job);
   changed(job);
+  // a new job is the user asking the lane to go on: one paused at start-up runs its older jobs first
+  if (paused.delete(job.lane)) publish("jobs", null);
   kick(job.lane);
   return job;
+}
+
+// Videos a job turned out to work for once it ended (a prepare step learns its set only then).
+export function linkVideos(job: Job, ids: string[]): void {
+  const added = ids.filter((id) => !job.videoIds.includes(id));
+  if (!added.length) return;
+  job.videoIds.push(...added);
+  changed(job);
+}
+
+export function setUpdating(on: boolean): void {
+  updating = on;
 }
 
 export function listJobs(): Job[] {
@@ -468,10 +510,12 @@ save();
 
 // The server stopping: running jobs are interrupted and their processes stopped, none left rendering.
 let stopping = false;
+const EXIT_CODES: Partial<Record<NodeJS.Signals, number>> = { SIGHUP: 129, SIGINT: 130, SIGTERM: 143 };
 async function stop(signal: NodeJS.Signals): Promise<void> {
   if (stopping) return;
   stopping = true;
-  const children = [...running.values()].map((r) => r.child);
+  const runs = [...running.values()];
+  const children = runs.map((r) => r.child);
   for (const [id, r] of running) {
     const job = jobs.find((j) => j.id === id)!;
     job.state = "interrupted";
@@ -487,10 +531,11 @@ async function stop(signal: NodeJS.Signals): Promise<void> {
   // a few seconds for each script to remove its own half-written files, then the rest goes
   for (let i = 0; i < 30 && children.some((c) => c.exitCode === null && c.signalCode === null); i++) await sleep(100);
   for (const c of children) if (c.pid && !win) killTree(c.pid);
-  process.exit(signal === "SIGINT" ? 130 : 143);
+  if (win) for (const r of runs) removeTemp(r.temp);
+  process.exit(EXIT_CODES[signal] ?? 1);
 }
-process.once("SIGINT", () => void stop("SIGINT"));
-process.once("SIGTERM", () => void stop("SIGTERM"));
+// SIGHUP: the Terminal window of the app was closed.
+for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.once(sig, () => void stop(sig));
 // any other way out: at least no render keeps going
 process.on("exit", () => {
   for (const r of running.values()) if (r.child.pid) killTree(r.child.pid, true);
