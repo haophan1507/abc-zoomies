@@ -43,8 +43,10 @@ type Route = { method: string; parts: string[]; handler: Handler };
 const routes: Route[] = [];
 
 // Pattern segments: literal, ":name", or a final "*" that takes the rest of the path.
+// Routes with a "*" are kept after all the others, whatever the order they were added in.
 export function route(method: string, pattern: string, h: Handler): void {
   routes.push({ method, parts: pattern.split("/").filter(Boolean), handler: h });
+  routes.sort((a, b) => Number(a.parts.includes("*")) - Number(b.parts.includes("*")));
 }
 
 function match(parts: string[], segs: string[]): Record<string, string> | null {
@@ -62,10 +64,8 @@ function match(parts: string[], segs: string[]): Record<string, string> | null {
   return parts.length === segs.length ? params : null;
 }
 
-// Routes with a "*" are tried after all the others, whatever the order they were added in.
 function find(method: string, segs: string[]): { handler: Handler; params: Record<string, string> } | null {
-  const ordered = [...routes].sort((a, b) => Number(a.parts.includes("*")) - Number(b.parts.includes("*")));
-  for (const r of ordered) {
+  for (const r of routes) {
     if (r.method !== method) continue;
     const params = match(r.parts, segs);
     if (params) return { handler: r.handler, params };
@@ -83,6 +83,9 @@ function allowed(req: IncomingMessage, port: number, token: string): boolean {
   if (req.headers.host !== `127.0.0.1:${port}`) return false;
   const origin = req.headers.origin;
   if (origin !== undefined && origin !== `http://127.0.0.1:${port}`) return false;
+  // Browsers mark requests another site makes (an <img>, a link) even when they send no Origin.
+  const site = req.headers["sec-fetch-site"];
+  if (site !== undefined && site !== "same-origin" && site !== "none") return false;
   if (req.method !== "GET") {
     const got = req.headers["x-app-token"];
     if (!tokenOk(Array.isArray(got) ? got[0] : got, token)) return false;
