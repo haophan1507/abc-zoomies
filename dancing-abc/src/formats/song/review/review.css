@@ -125,6 +125,10 @@
   font-weight: 700;
 }
 
+.sr-tag.sr-marked {
+  background: var(--accent, #e8590c);
+}
+
 .sr-timebox {
   display: flex;
   align-items: center;

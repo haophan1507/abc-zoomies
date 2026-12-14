@@ -1,13 +1,16 @@
 // A script as the review page reads, saves and brings back the machine's version of it.
 // The file is always one the format's schema reads: nothing else is ever written over it.
 // The first save keeps the file as it was (the machine's version) in app/data/originals/.
+// A format's assists ask Claude to rewrite the script being edited; the answer comes back to the page as unsaved changes.
 import fs from "node:fs";
 import path from "node:path";
 import { isHeld, writeAtomic } from "../../scripts/lib/files.mjs";
 import { publish } from "./bus.ts";
+import { addClaudeJob, contextOf, onClaudeReply } from "./claude.ts";
 import { capital } from "../../src/formats/cliTypes.ts";
 import { formatOf, originalFile, scriptFile, scriptIds, titleOf, type Cli } from "./catalog.ts";
 import { route, UserError, type Res } from "./http.ts";
+import { listJobs, setResult } from "./jobs.ts";
 import { preparingScript } from "./videos.ts";
 
 const reload = "Tải lại trang rồi thử lại.";
@@ -187,4 +190,58 @@ route("POST", "/api/scripts/:format/:id/revert", (req) => {
   saveFile(cli, file, bytes);
   publish("videos", null);
   return state(cli, id);
+});
+
+// --- a format's assists: Claude rewrites the script being edited (FormatCli.assists) ---
+
+// the most text a user may paste for an assist
+const ASSIST_INPUT_CHARS = 20_000;
+
+const activeJob = (state: string) => state === "waiting" || state === "running";
+
+// The script as the page has it now (maybe with unsaved edits) and the user's text go to Claude as a job of the
+// "claude" lane; about = "<format>/<id>", so the page finds it. The answer is the job's result (below), never a file.
+route("POST", "/api/scripts/:format/:id/assist/:assistId", async (req) => {
+  const cli = formatOf(req.params.format);
+  const id = req.params.id;
+  scriptOf(cli, id);
+  const assist = cli.assists?.find((a) => a.id === req.params.assistId);
+  if (!assist) throw new UserError("Dạng video này không có việc nhờ Claude đó.", reload);
+  notBusy(cli, id);
+  const b = await req.json<{ input?: unknown; script?: unknown }>();
+  const input = typeof b.input === "string" ? b.input.trim() : "";
+  if (!input) throw new UserError(`Ô "${assist.inputLabel}" đang trống.`, "Dán vào ô đó rồi bấm lại.");
+  if (input.length > ASSIST_INPUT_CHARS) throw new UserError(`Ô "${assist.inputLabel}" dài quá.`, "Chỉ dán đúng phần cần dùng rồi bấm lại.");
+  const refused = refusal(cli, b.script);
+  if (refused) throw new UserError(`Chưa nhờ Claude được vì ${cli.words.short} đang có chỗ sai.`, "Sửa chỗ sai trong trang rồi bấm lại.");
+  const about = `${cli.id}/${id}`;
+  if (listJobs().some((j) => j.kind === "assist" && j.about === about && activeJob(j.state))) {
+    throw new UserError(`Claude đang làm một việc cho ${cli.words.short} này rồi.`, "Đợi việc đó xong, hoặc huỷ nó, rồi bấm lại.");
+  }
+  const job = await addClaudeJob({
+    kind: "assist",
+    about,
+    title: `${assist.label}: ${titleOf(id)}`,
+    tools: "none",
+    items: [{ id: assist.id, label: assist.label, prompt: assist.prompt(b.script, input) }],
+    context: { format: cli.id, script: b.script },
+  });
+  return { json: job };
+});
+
+// The answer, checked by the format's assist and its schema: the job's result is { sent, script, changed } for the page.
+onClaudeReply("assist", (job, assistId, text) => {
+  const context = contextOf(job) as { format?: unknown; script?: unknown } | undefined;
+  let cli: Cli;
+  try {
+    cli = formatOf(context?.format);
+  } catch {
+    return "Ứng dụng không còn dạng video của việc này.";
+  }
+  const assist = cli.assists?.find((a) => a.id === assistId);
+  if (!assist || !context) return "Ứng dụng không biết dùng câu trả lời này.";
+  const done = assist.apply(context.script, text);
+  if ("problem" in done) return done.problem;
+  if (refusal(cli, done.script)) return "Câu trả lời của Claude không dùng được. Bấm lại để thử lần nữa.";
+  if (!setResult(job.id, { sent: context.script, script: done.script, changed: done.changed ?? [] })) return "Việc này đã bị xoá khỏi danh sách.";
 });

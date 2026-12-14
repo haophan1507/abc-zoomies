@@ -43,6 +43,7 @@ const handlers = new Map<string, ReplyHandler>();
  * A job in the "claude" lane: Claude is asked each item's prompt in turn, one step of the bar each,
  * its text shown live on the queue page. Each answer goes to the handler registered for `kind`
  * (onClaudeReply) as soon as it comes; a handler that returns a text refuses the answer with it.
+ * context = what the handler needs besides the answer (contextOf).
  */
 export async function addClaudeJob(o: {
   kind: string;
@@ -51,6 +52,7 @@ export async function addClaudeJob(o: {
   items: ClaudeItem[];
   videoIds?: string[];
   about?: string;
+  context?: unknown;
 }): Promise<Job> {
   await needClaude();
   return addJob({
@@ -59,8 +61,18 @@ export async function addClaudeJob(o: {
     videoIds: o.videoIds ?? [],
     kind: o.kind,
     about: o.about,
-    run: { script: "scripts/claude/ask.mjs", args: [], input: JSON.stringify({ tools: o.tools, items: o.items }) },
+    // context goes along with the questions (ask.mjs ignores it), so a retried job or one waiting across a restart still has it
+    run: { script: "scripts/claude/ask.mjs", args: [], input: JSON.stringify({ tools: o.tools, items: o.items, ...(o.context !== undefined && { context: o.context }) }) },
   });
+}
+
+// What the job was given to go with its questions (addClaudeJob's context).
+export function contextOf(job: Job): unknown {
+  try {
+    return (JSON.parse(job.run.input ?? "{}") as { context?: unknown }).context;
+  } catch {
+    return undefined;
+  }
 }
 
 // Registered when the server starts, so a job waiting from before a restart still finds its handler.

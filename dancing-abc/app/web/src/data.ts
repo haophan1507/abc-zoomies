@@ -55,6 +55,8 @@ export type Job = {
   text?: string;
   // Claude's explanation of why this job failed
   explain?: { text: string; at: number };
+  // what came of a Claude job (an assist: the script it gives back)
+  result?: unknown;
   createdAt: number;
   startedAt?: number;
   endedAt?: number;
@@ -78,7 +80,10 @@ export type Format = {
     text: { label: string; hint?: string; placeholder?: string } | null;
     steps: string;
   } | null;
+  // what the review page can ask Claude to do with a script: label = its button, sends = what goes to Claude, inputLabel = the box the user fills
+  assists: Assist[];
 };
+export type Assist = { id: string; label: string; sends: string; inputLabel: string };
 export type ScriptChoice = { id: string; title: string };
 export type SetKind = "sprite" | "glyph" | "solid";
 export type SetChoice = { id: string; title: string; kind: SetKind; suggested: boolean; mismatches: string[] };

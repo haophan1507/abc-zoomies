@@ -1,7 +1,7 @@
 // The song's lyric review screen, shown by the app's review page beside the live preview: one row per line, the lines
 // the machine guessed in red. A row edits when the line starts, its kind, letter, word and words sung, and plays it.
 // Only the app's page imports this (through src/formats/review.ts): it and its CSS stay out of the render bundle.
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { ReviewProblem } from "../../cliTypes";
 import type { ReviewProps } from "../../types";
 import type { SongLine, SongMap } from "../types";
@@ -78,7 +78,7 @@ const TimeField: React.FC<{ value: number; onSet: (sec: number) => void }> = ({ 
   );
 };
 
-export const SongReview: React.FC<ReviewProps<SongMap>> = ({ script, onChange, problems, sec, seek, play, focus }) => {
+export const SongReview: React.FC<ReviewProps<SongMap>> = ({ script, onChange, problems, sec, seek, play, focus, marked }) => {
   const lines = script.lines;
   const [only, setOnly] = useState(false);
   const [deleting, setDeleting] = useState<number | null>(null);
@@ -90,6 +90,9 @@ export const SongReview: React.FC<ReviewProps<SongMap>> = ({ script, onChange, p
   const lastSec = useRef(sec);
   const playing = useRef(false);
 
+  // the lines as they were when marked: an edit after keeps the line objects it does not touch, wherever they move
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- read once per new mark, from the script it came with
+  const marks = useMemo(() => new Set(marked?.lines.map((i) => lines[i])), [marked]);
   const pending = lines.filter(isGuess).length;
   const hasLetter = new Set(lines.flatMap((l) => (l.kind === "letter" ? [l.letter] : [])));
   // the line the preview is in (sec is cut down to a tenth: a seek to a line's start may read a little before it)
@@ -159,6 +162,7 @@ export const SongReview: React.FC<ReviewProps<SongMap>> = ({ script, onChange, p
         <div className="sr-head">
           <span className="sr-num">Câu {i + 1}</span>
           {isGuess(l) ? <span className="sr-tag">máy đoán</span> : null}
+          {marks.has(l) ? <span className="sr-tag sr-marked">{marked?.tag}</span> : null}
           <div className="sr-timebox">
             <TimeField value={l.start} onSet={(s) => time(i, s)} />
             <button type="button" className="sr-btn sr-small" title="Lùi 0,1 giây" onClick={() => time(i, l.start - 0.1)}>

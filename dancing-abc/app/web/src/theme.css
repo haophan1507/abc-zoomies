@@ -1655,6 +1655,19 @@ a.stage-name:hover {
   margin-top: 6px;
 }
 
+/* the format's assists: ask Claude to rewrite the script being edited */
+.assist,
+.assist-one,
+.assist-running {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.assist .side-title {
+  margin: 0;
+}
+
 .review-problem {
   padding: 0;
   border: none;

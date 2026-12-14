@@ -48,6 +48,22 @@ export const capital = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 /** [".mp3", ".wav", ".m4a"] -> ".mp3, .wav hoặc .m4a" */
 export const orList = (items: string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} hoặc ${items[items.length - 1]}`);
 
+/**
+ * Something the app's review page can ask Claude to do with a script being edited ("Khớp lại lời"). The page shows label
+ * on its button, sends = one line on what goes to Claude, inputLabel = the box the user fills. The server asks Claude
+ * `prompt(script, input)` (Claude gets no tools) and gives the answer to `apply`, which trusts none of it: script = the
+ * script to show as unsaved changes (the server checks it with the schema too), changed = which of its lines (index in
+ * `script.lines`, a format with lines) are new or changed, to mark them; problem = why the answer cannot be used.
+ */
+export type FormatAssist<Script = unknown> = {
+  id: string;
+  label: string;
+  sends: string;
+  inputLabel: string;
+  prompt: (script: Script, input: string) => string;
+  apply: (script: Script, reply: string) => { script: Script; changed?: number[] } | { problem: string };
+};
+
 export type FormatCli<Script = unknown> = {
   /** the id of the format in src/formats/registry.ts */
   id: string;
@@ -77,6 +93,8 @@ export type FormatCli<Script = unknown> = {
    * problems = what is wrong with a script that passes the schema (lines out of order, a line too short), in plain words
    */
   review?: { pending: (script: Script) => number; problems: (script: Script) => ReviewProblem[] };
+  /** what the review page can ask Claude to do with the script being edited */
+  assists?: FormatAssist<Script>[];
   /** the text of a script file, as the app writes it after an edit (default: JSON.stringify(script, null, 2) + "\n") */
   stringify?: (script: Script) => string;
   /** the set of `--set auto` */

@@ -6,8 +6,9 @@ import type { ReviewProblem } from "../../../../src/formats/cliTypes";
 import type { ReviewProps } from "../../../../src/formats/types";
 import { api, ApiError, asProblem } from "../api";
 import { useLeaveGuard } from "../App";
+import { Assists, MARK } from "../Assist";
 import { capital, pendingText, useFormats, useVideos, videoHash, videoPath, wordsOf } from "../data";
-import type { FormatWords, VideoView } from "../data";
+import type { Assist, FormatWords, VideoView } from "../data";
 import { useTopic } from "../live";
 import { askToNotify } from "../notify";
 import { Preview } from "../Preview";
@@ -28,7 +29,7 @@ function loadReviews(): Promise<Record<string, Screen>> {
   return reviews;
 }
 
-function Review({ video, words }: { video: VideoView; words: FormatWords }) {
+function Review({ video, words, assists }: { video: VideoView; words: FormatWords; assists: Assist[] }) {
   const { short, machine } = words;
   const path = `/api/scripts/${encodeURIComponent(video.format)}/${encodeURIComponent(video.script)}`;
   // undefined = still loading; null = this format has no review step
@@ -46,6 +47,8 @@ function Review({ video, words }: { video: VideoView; words: FormatWords }) {
   const [asking, setAsking] = useState<"revert" | "changed" | null>(null);
   const [sec, setSec] = useState(0);
   const [focus, setFocus] = useState<number | undefined>(undefined);
+  // the lines Claude changed, until they are saved or discarded
+  const [marked, setMarked] = useState<ReviewProps<unknown>["marked"]>(undefined);
   const preview = useRef<PreviewHandle>(null);
   const checks = useRef(0);
   const guard = useLeaveGuard(dirty);
@@ -65,6 +68,7 @@ function Review({ video, words }: { video: VideoView; words: FormatWords }) {
     setDirty(false);
     setCheck(null);
     setUnreadable(null);
+    setMarked(undefined);
   };
 
   const load = useCallback(async () => {
@@ -216,6 +220,13 @@ function Review({ video, words }: { video: VideoView; words: FormatWords }) {
   const Screen = screen;
   const current = dirty && check ? check : saved;
   const readOnly = saved.busy || busy !== null;
+  // every edit comes in here: the screen's, and a script Claude gave back
+  const change = (next: unknown) => {
+    if (readOnly) return;
+    setScript(next);
+    setDirty(true);
+    setNote(null);
+  };
   // the preview only ever plays a script the server has found valid: the saved one, then each edit it accepts
   const behind = dirty && check !== null && check.of === script && !check.valid;
 
@@ -254,12 +265,8 @@ function Review({ video, words }: { video: VideoView; words: FormatWords }) {
           <fieldset className="review-fieldset" disabled={readOnly}>
             <Screen
               script={script}
-              onChange={(next: unknown) => {
-                if (readOnly) return;
-                setScript(next);
-                setDirty(true);
-                setNote(null);
-              }}
+              onChange={change}
+              marked={marked}
               problems={current.problems}
               sec={sec}
               seek={seek}
@@ -271,6 +278,20 @@ function Review({ video, words }: { video: VideoView; words: FormatWords }) {
         <aside className="review-side">
           <Preview ref={preview} format={video.format} script={lastValid} set={video.set} options={video.options} onTime={onTime} />
           {behind ? <p className="hint" style={{ margin: 0 }}>Khung xem thử đang hiện bản trước khi có chỗ sai.</p> : null}
+          <Assists
+            assists={assists}
+            path={path}
+            about={`${video.format}/${video.script}`}
+            script={script}
+            words={words}
+            dirty={dirty}
+            disabled={readOnly}
+            onResult={(next, lines) => {
+              if (readOnly) return;
+              change(next);
+              setMarked({ lines, tag: MARK });
+            }}
+          />
           <div className="card side-card review-problems">
             <h2 className="side-title">{current.problems.length ? `Chỗ cần sửa (${current.problems.length})` : "Không có chỗ nào cần sửa"}</h2>
             {current.problems.length ? (
@@ -321,5 +342,5 @@ export function ReviewPage({ id }: { id: string }) {
       </Page>
     );
   }
-  return <Review video={video} words={wordsOf(formats.data, video.format)} />;
+  return <Review video={video} words={wordsOf(formats.data, video.format)} assists={formats.data.find((f) => f.id === video.format)?.assists ?? []} />;
 }

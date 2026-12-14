@@ -41,6 +41,8 @@ export type Job = {
   text?: string;
   // Claude's explanation of why this job failed (claude.ts)
   explain?: { text: string; at: number };
+  // what came of a Claude job, for the page that asked (scripts.ts: a format's assist)
+  result?: unknown;
   createdAt: number;
   startedAt?: number;
   endedAt?: number;
@@ -503,6 +505,15 @@ export function setExplain(id: string, explain: NonNullable<Job["explain"]>): bo
   const job = jobs.find((j) => j.id === id);
   if (!job) return false;
   job.explain = explain;
+  changed(job);
+  return true;
+}
+
+// What came of a Claude job, kept with it for the page that asked.
+export function setResult(id: string, result: unknown): boolean {
+  const job = jobs.find((j) => j.id === id);
+  if (!job) return false;
+  job.result = result;
   changed(job);
   return true;
 }

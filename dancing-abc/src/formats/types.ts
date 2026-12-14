@@ -46,4 +46,9 @@ export type ReviewProps<Script> = {
   seek: (sec: number) => void;
   play: (fromSec: number, toSec?: number) => void;
   focus?: number;
+  /**
+   * lines Claude changed (the page's assists), until the script is saved or discarded: their index in the script as it
+   * came, and the tag to show on them. Edits after that move lines around: the screen follows the lines, not the numbers.
+   */
+  marked?: { lines: number[]; tag: string };
 };

@@ -3,6 +3,7 @@ import type { FormatCli } from "../cliTypes.ts";
 import { CHOREOS } from "./choreo.ts";
 import { ALLOW_MISSING, renderGate, reviewProblems, wordMismatches } from "./import/check.ts";
 import { pickSet } from "./import/fit.ts";
+import { relyricApply, relyricPrompt } from "./relyric.ts";
 import { PAIRING_ROWS } from "./songs/pairings.ts";
 import { songMapSchema, type SongMap } from "./types.ts";
 
@@ -53,6 +54,16 @@ export const songCli: FormatCli<SongMap> = {
     return { ok: gate.ok, messages: [...gate.messages, ...(diff.length ? [words] : [])] };
   },
   review: { pending: (script) => script.lines.filter((l) => l.status === "guess").length, problems: reviewProblems },
+  assists: [
+    {
+      id: "relyric",
+      label: "Khớp lại lời",
+      sends: "Gửi cho Claude: lời bạn dán và các câu của bài cùng giờ của chúng.",
+      inputLabel: "Lời đúng của bài",
+      prompt: relyricPrompt,
+      apply: relyricApply,
+    },
+  ],
   stringify: stringifySong,
   pickSet,
   prepare: {

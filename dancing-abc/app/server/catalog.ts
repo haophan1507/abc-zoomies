@@ -135,6 +135,8 @@ route("GET", "/api/formats", () => ({
           steps: c.prepare.steps,
         }
       : null,
+    // what the review page offers to ask Claude about a script (the prompt and the check of the answer stay on the server)
+    assists: (c.assists ?? []).map(({ id, label, sends, inputLabel }) => ({ id, label, sends, inputLabel })),
   })),
 }));
 
