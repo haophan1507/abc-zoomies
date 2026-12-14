@@ -69,7 +69,7 @@ export function Page({
         {rename ? <TitleEdit title={title} rename={rename} /> : <PageTitle>{title}</PageTitle>}
         {actions ? <div className="ml-auto flex gap-2.5">{actions}</div> : null}
       </div>
-      {sub ? <div className="-mt-4 mb-5 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 text-muted-foreground">{sub}</div> : null}
+      {sub ? <div data-ui className="-mt-4 mb-5 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 text-muted-foreground">{sub}</div> : null}
       {children}
     </main>
   );
