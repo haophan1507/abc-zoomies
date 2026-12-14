@@ -495,5 +495,3 @@ process.once("SIGTERM", () => void stop("SIGTERM"));
 process.on("exit", () => {
   for (const r of running.values()) if (r.child.pid) killTree(r.child.pid, true);
 });
-
-if (process.env.APP_DEV === "1") (await import("./dev.ts")).devRoutes(addJob);

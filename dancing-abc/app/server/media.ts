@@ -1,0 +1,89 @@
+// Files in and out: source files uploaded to app/data/inbox/, and the rendered videos of out/
+// for the page's player (a Range request is answered with the part asked for, by http.ts).
+import crypto from "node:crypto";
+import fs from "node:fs";
+import type { IncomingMessage } from "node:http";
+import path from "node:path";
+import { root } from "../../scripts/lib/args.mjs";
+import { dataDir } from "../../scripts/lib/machine.mjs";
+import { route, UserError } from "./http.ts";
+
+const outDir = path.join(root, "out");
+const inbox = path.join(dataDir, "inbox");
+const MAX_SOURCE = 200 * 1024 * 1024;
+const SOURCE_TYPES = [".mp3", ".wav", ".m4a", ".txt"];
+
+const tooBig = () => new UserError("File lớn hơn 200 MB.", "Chọn một file nhỏ hơn, ví dụ bản mp3 của bài.");
+
+// The request body straight to `file`; past MAX_SOURCE bytes the upload is cut off and the file removed.
+function receive(raw: IncomingMessage, file: string): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const out = fs.createWriteStream(file);
+    let size = 0;
+    let failed = false;
+    const fail = (err: Error) => {
+      if (failed) return;
+      failed = true;
+      raw.destroy();
+      if (out.closed) fs.rmSync(file, { force: true });
+      else {
+        out.once("close", () => fs.rmSync(file, { force: true }));
+        out.destroy();
+      }
+      reject(err);
+    };
+    raw.on("data", (chunk: Buffer) => {
+      if (failed) return;
+      size += chunk.length;
+      if (size > MAX_SOURCE) return fail(tooBig());
+      if (!out.write(chunk)) {
+        raw.pause();
+        out.once("drain", () => raw.resume());
+      }
+    });
+    raw.on("end", () => out.end());
+    raw.on("error", fail);
+    raw.on("close", () => {
+      if (!raw.complete) fail(new UserError("Tải file lên bị ngắt giữa chừng.", "Thử tải lên lại."));
+    });
+    out.on("error", fail);
+    out.on("finish", () => {
+      if (!failed) resolve(size);
+    });
+  });
+}
+
+// Each upload in a folder of its own, under the name it was sent with (the prepare step names
+// the script after it).
+route("PUT", "/api/sources", async (req) => {
+  const name = (req.query.get("name") ?? "").trim();
+  if (!name || name === "." || name === ".." || /[\\/\0]/.test(name)) throw new UserError("Tên file không hợp lệ.", "Đổi tên file rồi tải lên lại.");
+  if (!SOURCE_TYPES.includes(path.extname(name).toLowerCase())) {
+    throw new UserError("Chỉ nhận file nhạc .mp3, .wav, .m4a hoặc file lời .txt.", "Chọn một file có đuôi như vậy.");
+  }
+  if (Number(req.raw.headers["content-length"] ?? 0) > MAX_SOURCE) throw tooBig();
+  const dir = path.join(inbox, crypto.randomUUID());
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, name);
+  const part = `${file}.part`;
+  try {
+    const size = await receive(req.raw, part);
+    if (!size) throw new UserError("File gửi lên rỗng.", "Chọn lại file rồi tải lên lại.");
+    fs.renameSync(part, file);
+  } catch (err) {
+    fs.rmSync(dir, { recursive: true, force: true });
+    throw err;
+  }
+  return { json: { path: file } };
+});
+
+// Only a finished video lying directly in out/ (never a half-written .part.mp4).
+route("GET", "/media/:file", (req) => {
+  const name = req.params.file;
+  const ok = !/[\\/\0]/.test(name) && /\.mp4$/i.test(name) && !/\.part\.mp4$/i.test(name);
+  const file = path.join(outDir, name);
+  if (!ok || !fs.statSync(file, { throwIfNoEntry: false })?.isFile()) {
+    return { status: 404, json: { error: { what: "Không tìm thấy video này.", next: "Tải lại trang rồi thử lại." } } };
+  }
+  return { file, headers: { "cache-control": "no-cache" } };
+});

@@ -1,0 +1,323 @@
+// The videos of this machine (app/data/videos.json): one script with one letter set, the jobs
+// that render them, and the prepare step that makes a new script from a source file first.
+// A video file in out/ that no entry knows (rendered from the command line) gets an entry of its own.
+import fs from "node:fs";
+import path from "node:path";
+import { FORMAT_CLIS } from "../../src/formats/cli.ts";
+import type { SetInfo } from "../../src/formats/cliTypes.ts";
+import { dataDir } from "../../scripts/lib/machine.mjs";
+import { flagsOf, root, setIds, setInfos } from "../../scripts/lib/args.mjs";
+import { publish } from "./bus.ts";
+import {
+  checkOptions,
+  formatOf,
+  optionsOf,
+  readFlags,
+  readScript,
+  scriptFile,
+  setsOf,
+  titleOf,
+  type Cli,
+  type FlagValues,
+} from "./catalog.ts";
+import { route, UserError } from "./http.ts";
+import { addJob, listJobs, onJobEnd, type Job } from "./jobs.ts";
+import { readJson, writeJson } from "./store.ts";
+
+export type Video = {
+  // `${format}/${script}/${set}`
+  id: string;
+  format: string;
+  script: string;
+  set: string;
+  // the format's own options (FormatCli.flags), as given
+  flags: FlagValues;
+  createdAt: number;
+};
+export type VideoView = Video & {
+  // the script's name to show: "zoomies-sing-it" -> "Zoomies Sing It"
+  title: string;
+  local: { draft?: { file: string; at: number }; final?: { file: string; at: number } };
+  stage: "review" | "ready" | "draft" | "final";
+  // from the format's gate for a full-quality render: its messages when it does not pass, else its warnings
+  problems: string[];
+  warnings: string[];
+  // the job waiting or running for this video
+  job?: string;
+};
+
+const FILE = "videos.json";
+const outDir = path.join(root, "out");
+const inbox = path.join(dataDir, "inbox");
+const reload = "Tải lại trang rồi thử lại.";
+
+const saved = readJson<Video[]>(FILE, []);
+let videos: Video[] = Array.isArray(saved) ? saved : [];
+const save = () => writeJson(FILE, videos);
+
+const idOf = (format: string, script: string, set: string) => `${format}/${script}/${set}`;
+const fileOf = (v: Video, draft: boolean) => `${v.format}-${v.script}-${v.set}${draft ? "-draft" : ""}.mp4`;
+const active = (j: Job) => j.state === "waiting" || j.state === "running";
+const jobOf = (v: Video) => listJobs().find((j) => active(j) && j.videoIds.includes(v.id));
+
+function local(v: Video): VideoView["local"] {
+  const out: VideoView["local"] = {};
+  for (const draft of [true, false]) {
+    const file = fileOf(v, draft);
+    const st = fs.statSync(path.join(outDir, file), { throwIfNoEntry: false });
+    if (st?.isFile()) out[draft ? "draft" : "final"] = { file, at: st.mtimeMs };
+  }
+  return out;
+}
+
+// out/<format>-<script>-<set>[-draft].mp4 -> its parts; null for any other name (a .part.mp4 included).
+function parseOut(name: string): { format: string; script: string; set: string } | null {
+  if (!name.endsWith(".mp4") || name.endsWith(".part.mp4")) return null;
+  const base = name.slice(0, -4).replace(/-draft$/, "");
+  for (const cli of FORMAT_CLIS) {
+    if (!base.startsWith(`${cli.id}-`)) continue;
+    for (const set of setIds()) {
+      if (!base.endsWith(`-${set}`)) continue;
+      const script = base.slice(cli.id.length + 1, -(set.length + 1));
+      if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(script)) return { format: cli.id, script, set };
+    }
+  }
+  return null;
+}
+
+function add(format: string, script: string, set: string, flags: FlagValues, createdAt = Date.now()): Video {
+  const id = idOf(format, script, set);
+  const had = videos.find((v) => v.id === id);
+  if (had) return had;
+  const v: Video = { id, format, script, set, flags, createdAt };
+  videos.push(v);
+  return v;
+}
+
+// Videos rendered from the command line: every file of out/ that no entry knows yet.
+function sync(): void {
+  const before = videos.length;
+  for (const name of fs.existsSync(outDir) ? fs.readdirSync(outDir) : []) {
+    const p = parseOut(name);
+    if (!p || videos.some((v) => v.id === idOf(p.format, p.script, p.set))) continue;
+    add(p.format, p.script, p.set, {}, fs.statSync(path.join(outDir, name)).mtimeMs);
+  }
+  if (videos.length !== before) save();
+}
+
+function view(v: Video, infos: SetInfo[]): VideoView {
+  const cli = FORMAT_CLIS.find((c) => c.id === v.format);
+  const job = jobOf(v)?.id;
+  const problems: string[] = [];
+  const warnings: string[] = [];
+  let ok = false;
+  const set = infos.find((s) => s.id === v.set);
+  const read = cli ? readScript(cli, v.script) : null;
+  if (!cli || !read) problems.push(`Dạng video "${v.format}" không còn trong dự án.`);
+  // a script being made by a waiting or running job is not there yet
+  else if ("problem" in read) {
+    if (!(read.missing && job)) problems.push(read.problem);
+  } else if (!set) problems.push(`Bộ chữ "${v.set}" không còn trong dự án.`);
+  else {
+    const g = cli.gate({ script: read.script, scriptId: v.script, set, draft: false, flags: optionsOf(v.flags, cli.flags).flags });
+    ok = g.ok;
+    (ok ? warnings : problems).push(...g.messages);
+  }
+  const files = local(v);
+  return {
+    ...v,
+    title: titleOf(v.script),
+    local: files,
+    stage: files.final ? "final" : files.draft ? "draft" : ok ? "ready" : "review",
+    problems,
+    warnings,
+    job,
+  };
+}
+
+async function views(list: Video[]): Promise<VideoView[]> {
+  const infos = await setInfos();
+  return list.map((v) => view(v, infos));
+}
+
+function get(id: string): Video {
+  const v = videos.find((x) => x.id === id);
+  if (!v) throw new UserError("Không tìm thấy video này.", reload);
+  return v;
+}
+
+function notBusy(v: Video): void {
+  if (jobOf(v)) throw new UserError("Video này đang có việc chờ hoặc đang chạy.", "Đợi việc đó xong, hoặc huỷ nó trong hàng đợi.");
+}
+
+// The options a format reads back from the arguments of a job it ran.
+function valuesFromArgs(cli: Cli, args: string[]): FlagValues {
+  const a = flagsOf(args, cli.flags.filter((f) => f.valued).map((f) => f.name));
+  const values: FlagValues = {};
+  for (const f of cli.flags) {
+    const v = f.valued ? a.opt(f.name) : a.flag(f.name);
+    if (v) values[f.name] = v;
+  }
+  return values;
+}
+
+sync();
+
+// The videos a job made (a prepare step with `--set auto` learns its set only now), and the
+// entries a failed prepare step leaves with no script and no file: they go.
+onJobEnd((job) => {
+  let changed = false;
+  for (const f of job.files) {
+    const p = parseOut(path.basename(f));
+    if (!p || videos.some((v) => v.id === idOf(p.format, p.script, p.set))) continue;
+    add(p.format, p.script, p.set, valuesFromArgs(formatOf(p.format), job.run.args));
+    changed = true;
+  }
+  if (job.state !== "done") {
+    const left = videos.filter((v) => {
+      if (!job.videoIds.includes(v.id) || jobOf(v)) return true;
+      const cli = FORMAT_CLIS.find((c) => c.id === v.format);
+      const files = local(v);
+      return !cli || fs.existsSync(scriptFile(cli, v.script)) || Boolean(files.draft || files.final);
+    });
+    changed ||= left.length !== videos.length;
+    videos = left;
+  }
+  if (changed) save();
+  publish("videos", null);
+});
+
+type NewVideos = { format?: unknown; script?: unknown; sets?: unknown; flags?: unknown };
+
+route("GET", "/api/videos", async () => {
+  sync();
+  return { json: await views(videos) };
+});
+
+// One video per set; one that exists already is returned as it is.
+route("POST", "/api/videos", async (req) => {
+  const b = await req.json<NewVideos>();
+  const cli = formatOf(b.format);
+  if (typeof b.script !== "string") throw new UserError("Chưa chọn bài.", reload);
+  const read = readScript(cli, b.script);
+  if ("problem" in read) throw new UserError(read.problem, reload);
+  const sets = setsOf(b.sets);
+  const opts = readFlags(b.flags, cli.flags);
+  checkOptions(cli, opts.flags);
+  const made = sets.map((set) => add(cli.id, b.script as string, set, opts.values));
+  save();
+  publish("videos", null);
+  return { json: await views(made) };
+});
+
+route("DELETE", "/api/videos/:id", (req) => {
+  const v = get(req.params.id);
+  notBusy(v);
+  const files = local(v);
+  const withFiles = req.query.get("files") === "1";
+  // its files would bring it back at the next look at out/
+  if (!withFiles && (files.draft || files.final)) {
+    throw new UserError("Video này còn file trên máy.", "Chọn xoá cả file để bỏ video khỏi danh sách.");
+  }
+  if (withFiles) for (const f of [files.draft, files.final]) if (f) fs.rmSync(path.join(outDir, f.file), { force: true });
+  videos = videos.filter((x) => x !== v);
+  save();
+  publish("videos", null);
+  return { json: { ok: true } };
+});
+
+route("POST", "/api/videos/:id/render", async (req) => {
+  const v = get(req.params.id);
+  const { quality } = await req.json<{ quality?: unknown }>();
+  if (quality !== "draft" && quality !== "final") throw new UserError("Chưa chọn bản nháp hay bản đẹp.", reload);
+  const draft = quality === "draft";
+  notBusy(v);
+  const cli = formatOf(v.format);
+  const read = readScript(cli, v.script);
+  if ("problem" in read) throw new UserError(read.problem, reload);
+  const set = (await setInfos()).find((s) => s.id === v.set);
+  if (!set) throw new UserError(`Bộ chữ "${v.set}" không còn trong dự án.`, "Xoá video này rồi làm lại với bộ chữ khác.");
+  const opts = optionsOf(v.flags, cli.flags);
+  checkOptions(cli, opts.flags);
+  const g = cli.gate({ script: read.script, scriptId: v.script, set, draft, flags: opts.flags });
+  if (!g.ok) throw new UserError(`Chưa làm được ${draft ? "bản nháp" : "bản đẹp"}: ${g.messages.join(" ")}`, "Sửa những chỗ trên rồi thử lại.");
+  const job = addJob({
+    lane: "machine",
+    title: `${draft ? "Bản nháp" : "Bản đẹp"}: ${titleOf(v.script)}, bộ ${set.title}`,
+    videoIds: [v.id],
+    run: { script: "scripts/render.mjs", args: [cli.id, v.script, "--set", v.set, ...opts.argv, ...(draft ? ["--draft"] : [])] },
+  });
+  publish("videos", null);
+  return { json: job };
+});
+
+type Prepare = { format?: unknown; source?: unknown; text?: unknown; id?: unknown; force?: unknown; sets?: unknown; flags?: unknown };
+
+// A source file (uploaded to app/data/inbox/) becomes a script, then a draft of each set:
+// `scripts/make.mjs`. With sets "auto" the format picks one set once the script exists.
+route("POST", "/api/prepare", async (req) => {
+  const b = await req.json<Prepare>();
+  const cli = formatOf(b.format);
+  const prep = cli.prepare;
+  if (!prep) throw new UserError("Dạng video này không có bước thêm bài.", reload);
+
+  const source = typeof b.source === "string" ? path.resolve(b.source) : "";
+  const rel = path.relative(inbox, source);
+  if (!source || rel.startsWith("..") || path.isAbsolute(rel) || !fs.statSync(source, { throwIfNoEntry: false })?.isFile()) {
+    throw new UserError("Không thấy file đã tải lên.", "Tải file lên lại rồi thử lại.");
+  }
+
+  // the page's own fields go into the prepare step's options of the same name
+  const all = readFlags(b.flags, [...prep.flags, ...cli.flags]);
+  const values = { ...all.values };
+  const into = (name: string, valued: boolean, v: string | boolean, field: string) => {
+    if (!prep.flags.some((f) => f.name === name && f.valued === valued)) throw new UserError(`Dạng video này không nhận "${field}".`, reload);
+    values[name] = v;
+  };
+  if (typeof b.id === "string" && b.id.trim()) {
+    if (b.id.trim().startsWith("--")) throw new UserError(`Tên bài "${b.id}" không dùng được.`, "Đặt tên khác cho bài.");
+    into("--id", true, b.id.trim(), "tên bài");
+  }
+  if (b.force === true) into("--force", false, true, "nhập lại từ đầu");
+  // pasted lyrics: a file for the first valued option of the prepare step about lyrics
+  const text = typeof b.text === "string" && b.text.trim() ? b.text : null;
+  const lyricsFlag = prep.flags.find((f) => f.valued && f.name.includes("lyrics"));
+  if (text && !lyricsFlag) throw new UserError("Dạng video này không nhận lời dán vào.", reload);
+  if (text && lyricsFlag && values[lyricsFlag.name] !== undefined) throw new UserError("Có cả lời dán vào lẫn file lời.", "Chỉ giữ một trong hai rồi thử lại.");
+
+  const checked = optionsOf(values, [...prep.flags, ...cli.flags]);
+  const scriptId = prep.scriptId([source], checked.flags);
+  if (!scriptId) throw new UserError("Tên file không có chữ cái Latin nào.", "Hãy đặt tên cho bài hát ở ô 'Tên bài'.");
+  if (fs.existsSync(scriptFile(cli, scriptId)) && !checked.flags.flag("--force")) {
+    return {
+      status: 409,
+      json: {
+        error: { what: `Đã có bài "${titleOf(scriptId)}".`, next: "Chọn 'nhập lại từ đầu' để thay bài cũ, hoặc đặt tên khác cho bài." },
+        exists: true,
+      },
+    };
+  }
+  const sets = b.sets === "auto" ? "auto" : setsOf(b.sets);
+  checkOptions(cli, checked.flags);
+
+  if (text && lyricsFlag) {
+    const file = path.join(path.dirname(source), `${scriptId}.lyrics.txt`);
+    fs.writeFileSync(file, text);
+    values[lyricsFlag.name] = file;
+  }
+  const prepOpts = optionsOf(values, prep.flags);
+  const missing = prep.files([source], prepOpts.flags).filter((f) => !fs.existsSync(f));
+  if (missing.length) throw new UserError("Thiếu file cần cho bước thêm bài.", "Tải file lên lại rồi thử lại.");
+
+  const render = optionsOf(Object.fromEntries(Object.entries(values).filter(([k]) => cli.flags.some((f) => f.name === k))), cli.flags);
+  const made = sets === "auto" ? [] : sets.map((set) => add(cli.id, scriptId, set, render.values));
+  if (made.length) save();
+  const job = addJob({
+    lane: "machine",
+    title: `Thêm bài: ${titleOf(scriptId)}`,
+    videoIds: made.map((v) => v.id),
+    run: { script: "scripts/make.mjs", args: [cli.id, source, ...prepOpts.argv, ...render.argv, "--set", sets === "auto" ? "auto" : sets.join(",")] },
+  });
+  publish("videos", null);
+  return { json: { job, videos: await views(made) } };
+});

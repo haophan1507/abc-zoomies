@@ -3,8 +3,8 @@
 // A format's own file is src/formats/<id>/cli.ts, registered in src/formats/cli.ts.
 import type { z } from "zod";
 
-/** a letter set as the scripts see it: words = what its pictures were drawn for (null = code-drawn); places = what its backdrop can draw */
-export type SetInfo = { id: string; words: string[] | null; places: string[] };
+/** a letter set as the scripts see it: words = what its pictures were drawn for (null = code-drawn); places = what its backdrop can draw; title = its name; kind = how its characters are drawn */
+export type SetInfo = { id: string; words: string[] | null; places: string[]; title: string; kind: "sprite" | "glyph" | "solid" };
 /** the options typed on the command line */
 export type Flags = { opt: (name: string) => string | undefined; flag: (name: string) => boolean };
 /** valued = takes a value (`--choreo zoom`); otherwise it is a switch (`--allow-missing`) */

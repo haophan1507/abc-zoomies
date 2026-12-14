@@ -32,9 +32,20 @@ export const expandSets = (arg, ids) => {
   return want;
 };
 
+/** a set's title and character kind, read from the text of its set.ts (which imports TSX, so Node cannot load it) */
+const setLabel = (id) => {
+  const file = path.join(root, "src/sets", id, "set.ts");
+  const text = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+  const title = /\btitle:\s*"([^"]*)"/.exec(text)?.[1] ?? id;
+  const at = text.search(/\bcharacter:/);
+  const kind = at >= 0 ? /\bkind:\s*"([^"]*)"/.exec(text.slice(at))?.[1] : undefined;
+  return { title, kind: ["sprite", "glyph", "solid"].includes(kind) ? kind : "glyph" };
+};
+
 /**
  * every letter set, for the scripts (which cannot import the app's TSX):
- * words = the words its pictures were drawn for (null = code-drawn, shows any word); places = the places its backdrop can draw
+ * words = the words its pictures were drawn for (null = code-drawn, shows any word); places = the places its backdrop can draw;
+ * title = its name; kind = how its characters are drawn (sprite, glyph, solid)
  */
 export const setInfos = async () => {
   const out = [];
@@ -43,7 +54,7 @@ export const setInfos = async () => {
     const placesFile = path.join(root, "src/sets", id, "places.ts");
     const words = fs.existsSync(wordsFile) ? (await import(pathToFileURL(wordsFile).href)).WORDS : null;
     const places = fs.existsSync(placesFile) ? [...(await import(pathToFileURL(placesFile).href)).PLACES] : [];
-    out.push({ id, words, places });
+    out.push({ id, words, places, ...setLabel(id) });
   }
   return out;
 };

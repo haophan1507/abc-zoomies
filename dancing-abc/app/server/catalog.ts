@@ -1,0 +1,153 @@
+// What the page chooses from: the video formats, their scripts and the letter sets, and the checks
+// every job runs before it is queued (the options a format takes, a script, a list of sets).
+// Everything about a format goes through its FormatCli (src/formats/cli.ts).
+import fs from "node:fs";
+import path from "node:path";
+import { FORMAT_CLIS, cliById, parseScript } from "../../src/formats/cli.ts";
+import type { FlagDef, Flags, FormatCli } from "../../src/formats/cliTypes.ts";
+import { resolveScript, root, setIds, setInfos } from "../../scripts/lib/args.mjs";
+import { route, UserError } from "./http.ts";
+
+export type Cli = FormatCli<unknown>;
+export type FlagValues = Record<string, string | boolean>;
+
+// A script id as the scripts make them: lower case latin letters, digits and dashes.
+const SCRIPT_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+const reload = "Tải lại trang rồi thử lại.";
+
+export function formatOf(id: unknown): Cli {
+  if (typeof id !== "string" || !id) throw new UserError("Chưa chọn dạng video.", reload);
+  try {
+    return cliById(id);
+  } catch {
+    throw new UserError(`Không có dạng video "${id}".`, reload);
+  }
+}
+
+// "zoomies-sing-it" -> "Zoomies Sing It"
+export function titleOf(scriptId: string): string {
+  return scriptId
+    .split("-")
+    .filter(Boolean)
+    .map((w) => w[0].toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
+export function scriptFile(cli: Cli, scriptId: string): string {
+  return path.join(root, cli.scriptsDir, `${scriptId}.json`);
+}
+
+// The scripts in a format's own folder (not the .new.json an import leaves next to an edited one).
+export function scriptIds(cli: Cli): string[] {
+  const dir = path.join(root, cli.scriptsDir);
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith(".json") && !f.endsWith(".new.json"))
+    .map((f) => f.slice(0, -5))
+    .filter((id) => SCRIPT_ID.test(id))
+    .sort();
+}
+
+// A script of the format's own folder, checked by the format's schema; `missing` = there is no such file.
+export function readScript(cli: Cli, scriptId: string): { script: unknown } | { problem: string; missing: boolean } {
+  if (!SCRIPT_ID.test(scriptId) || !fs.existsSync(scriptFile(cli, scriptId))) {
+    return { problem: `Bài "${titleOf(scriptId) || scriptId}" không còn trong dự án.`, missing: true };
+  }
+  try {
+    return { script: parseScript(cli, resolveScript(cli, scriptId).script) };
+  } catch (err) {
+    return { problem: `Bài "${titleOf(scriptId)}" bị lỗi: ${err instanceof Error ? err.message : String(err)}`, missing: false };
+  }
+}
+
+// The options of a job: their values as stored, the Flags a format's functions read, and the
+// arguments for a child process (each its own entry, in the order the format declares them).
+export type Options = { values: FlagValues; flags: Flags; argv: string[] };
+
+export function optionsOf(values: FlagValues, defs: FlagDef[]): Options {
+  const flags: Flags = {
+    opt: (name) => (typeof values[name] === "string" ? (values[name] as string) : undefined),
+    flag: (name) => values[name] === true,
+  };
+  const argv = defs.flatMap((d) => {
+    const v = values[d.name];
+    if (d.valued) return typeof v === "string" ? [d.name, v] : [];
+    return v === true ? [d.name] : [];
+  });
+  return { values, flags, argv };
+}
+
+// Options sent by the page: only those the format declares; a value never starts with "--".
+export function readFlags(given: unknown, defs: FlagDef[]): Options {
+  if (given !== undefined && given !== null && (typeof given !== "object" || Array.isArray(given))) {
+    throw new UserError("Tuỳ chọn gửi lên không đọc được.", reload);
+  }
+  const values: FlagValues = {};
+  for (const [name, v] of Object.entries(given ?? {})) {
+    const def = defs.find((d) => d.name === name);
+    if (!def) throw new UserError(`Không có tuỳ chọn "${name}".`, reload);
+    if (def.valued ? v !== undefined && v !== null && typeof v !== "string" : typeof v !== "boolean") {
+      throw new UserError(`Tuỳ chọn "${name}" có giá trị không đúng kiểu.`, reload);
+    }
+    if (typeof v === "string" && v.startsWith("--")) throw new UserError(`Tuỳ chọn "${name}" không nhận giá trị "${v}".`, "Sửa lại giá trị rồi thử lại.");
+    if (v === true || (typeof v === "string" && v !== "")) values[name] = v;
+  }
+  return optionsOf(values, defs);
+}
+
+// What the format says is wrong with the options (an id that does not exist).
+export function checkOptions(cli: Cli, flags: Flags): void {
+  const bad = cli.checkFlags?.(flags) ?? [];
+  if (bad.length) throw new UserError(bad.join(" "), "Chọn lại tuỳ chọn rồi thử lại.");
+}
+
+// A list of letter sets sent by the page: each one that exists, once, in the order asked.
+export function setsOf(given: unknown): string[] {
+  const ids = setIds();
+  if (!Array.isArray(given) || !given.length) throw new UserError("Chưa chọn bộ chữ nào.", "Chọn ít nhất một bộ chữ.");
+  const bad = given.filter((s) => typeof s !== "string" || !ids.includes(s));
+  if (bad.length) throw new UserError(`Không có bộ chữ "${bad.join('", "')}".`, reload);
+  return [...new Set(given as string[])];
+}
+
+route("GET", "/api/formats", () => ({
+  json: FORMAT_CLIS.map((c) => ({
+    id: c.id,
+    flags: c.flags,
+    prepare: c.prepare ? { usage: c.prepare.usage, flags: c.prepare.flags } : null,
+  })),
+}));
+
+route("GET", "/api/scripts", (req) => {
+  const cli = formatOf(req.query.get("format"));
+  return { json: scriptIds(cli).map((id) => ({ id, title: titleOf(id) })) };
+});
+
+// Every set, with the one the format suggests for the script and what does not fit it. A message
+// every set gets is about the script itself (letters it lacks, lines still guessed), not the set.
+route("GET", "/api/sets", async (req) => {
+  const cli = formatOf(req.query.get("format"));
+  const scriptId = req.query.get("script");
+  const infos = await setInfos();
+  let suggested: string | null = null;
+  let messages: string[][] = infos.map(() => []);
+  if (scriptId) {
+    const read = readScript(cli, scriptId);
+    if ("problem" in read) throw new UserError(read.problem, reload);
+    const flags = optionsOf({}, []).flags;
+    suggested = cli.pickSet(read.script, infos, scriptId);
+    messages = infos.map((set) => cli.gate({ script: read.script, scriptId, set, draft: false, flags }).messages);
+  }
+  const common = new Set((messages[0] ?? []).filter((m) => messages.every((ms) => ms.includes(m))));
+  return {
+    json: infos.map((s, i) => ({
+      id: s.id,
+      title: s.title,
+      kind: s.kind,
+      suggested: s.id === suggested,
+      mismatches: messages[i].filter((m) => !common.has(m)),
+    })),
+  };
+});
