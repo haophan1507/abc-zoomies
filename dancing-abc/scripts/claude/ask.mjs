@@ -11,7 +11,7 @@ import { emit, say } from "../lib/events.mjs";
 const PROBLEM = {
   missing: "Máy này chưa cài Claude Code. Xem dòng Claude Code trong Cài đặt.",
   login: "Claude Code trên máy này chưa đăng nhập. Xem dòng Claude Code trong Cài đặt.",
-  limit: "Claude đã hết lượt dùng (hoặc tài khoản hết tiền). Đợi lượt dùng được làm mới rồi bấm lại.",
+  limit: "Claude đã hết lượt dùng, tài khoản hết tiền, hoặc mô hình đang chọn trong Claude Code không dùng được. Đợi lượt dùng được làm mới rồi bấm lại; nếu vẫn lỗi, nhờ người cài máy xem mô hình đang chọn.",
 };
 
 const stopper = new AbortController();
