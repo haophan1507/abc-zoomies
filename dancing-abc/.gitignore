@@ -8,3 +8,6 @@ out
 
 # song import: a re-run never overwrites a map, it writes this instead
 src/formats/song/songs/*.new.json
+
+# per-machine data (settings, queue, history)
+app/data/

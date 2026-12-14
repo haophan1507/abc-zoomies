@@ -6,18 +6,19 @@
  */
 
 import { Config } from "@remotion/cli/config";
+import { RENDER } from "./render.settings.mjs";
+import { readMachine } from "./scripts/lib/machine.mjs";
 
 Config.setRspack(true);
-Config.setVideoImageFormat("jpeg");
+Config.setVideoImageFormat(RENDER.imageFormat);
 Config.setOverwriteOutput(true);
 Config.setDefaultPremountInSeconds(2);
 
-// Tuned for this machine (Apple M2, 4 performance + 4 efficiency cores, 16 GB) — benchmark 2026-12-13,
-// 240 frames @1080p with ANGLE: 7.3s @3, 6.1s @4, 5.7s @6, 5.9s @8. Six tabs is the sweet spot.
-// On another machine pass --concurrency=<n> to the render command, or change this line.
-Config.setChromiumOpenGlRenderer("angle");
-Config.setConcurrency(6);
-// Flat cartoon colors + gradients: higher JPEG quality avoids banding
-Config.setJpegQuality(92);
-// Upload master for YouTube (it re-compresses anyway)
-Config.setCrf(18);
+Config.setChromiumOpenGlRenderer(RENDER.gl);
+Config.setJpegQuality(RENDER.jpegQuality);
+Config.setCrf(RENDER.crf);
+// Thread count is per machine: app/data/machine.json, default min(6, cores - 2).
+// Benchmark on an Apple M2 (4 performance + 4 efficiency cores, 16 GB), 240 frames @1080p with ANGLE:
+// 7.3s @3, 6.1s @4, 5.7s @6, 5.9s @8. On another machine change it in the app's settings page
+// or in app/data/machine.json; --concurrency=<n> on a render command still wins.
+Config.setConcurrency(readMachine().concurrency);
