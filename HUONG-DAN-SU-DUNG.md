@@ -12,15 +12,19 @@ Máy cần ba thứ: **Node** (chạy ứng dụng), **ffmpeg** (ghép hình và
 
 Chủ dự án sẽ gửi bạn thư mục dự án (chép sang ổ USB, hoặc gửi đường tải về từ GitHub).
 
-1. Đặt thư mục vào chỗ dễ tìm, ví dụ trong thư mục Tài liệu (Documents). Tên thư mục có dấu cách hay dấu tiếng Việt cũng được.
+1. Đặt thư mục vào chỗ dễ tìm. Tên thư mục có dấu cách hay dấu tiếng Việt cũng được.
+   - Trên Mac: ví dụ trong thư mục Tài liệu (Documents).
+   - Trên Windows: **không** đặt trong Documents hay Desktop (Màn hình nền): OneDrive hay đồng bộ hai thư mục đó và làm hỏng phần cài của ứng dụng. Đặt ở một thư mục riêng trên ổ C, ví dụ `C:\Video-chu-cai\`.
 2. Mở thư mục ra. Bạn sẽ thấy hai file `Mo-ung-dung.command`, `Mo-ung-dung.bat`, file hướng dẫn này, và thư mục `dancing-abc`.
-3. Nếu thư mục được chép từ một máy khác, mở `dancing-abc` và xoá thư mục `node_modules` trong đó (nếu có). Ứng dụng sẽ tự cài lại cho đúng máy của bạn.
+3. Nếu thư mục được chép từ một máy khác, mở `dancing-abc` và xoá hai thư mục này trong đó (nếu có):
+   - `node_modules`: ứng dụng sẽ tự cài lại cho đúng máy của bạn.
+   - `app` → `data`: trong đó là số luồng, hàng đợi và khoá của máy kia. Ứng dụng tự tạo lại cho máy của bạn.
 
 Nếu bạn tải về dạng file nén (.zip) từ GitHub thì vẫn làm video bình thường, chỉ có nút cập nhật ứng dụng là không dùng được. Khi có bản mới, hỏi chủ dự án.
 
 ### Trên máy Mac
 
-1. Vào trang **nodejs.org**, tải bản cài cho macOS (số phiên bản từ 24 trở lên), mở file vừa tải và bấm Tiếp tục cho tới khi xong.
+1. Cài **Node bản 24**: vào trang https://nodejs.org/download/release/latest-v24.x/ (hoặc trang nodejs.org → phần tải các bản khác, chọn bản 24), tải file có đuôi **.pkg** (ví dụ `node-v24.24.0.pkg`), mở file vừa tải và bấm Tiếp tục cho tới khi xong.
 2. Mở ứng dụng **Terminal** (bấm Cmd + Dấu cách, gõ "Terminal", bấm Enter). Một cửa sổ chữ hiện ra.
 3. Vào trang **brew.sh**, chép dòng lệnh cài Homebrew ở đầu trang, dán vào Terminal, bấm Enter. Máy có thể hỏi mật khẩu đăng nhập máy Mac: gõ vào (chữ không hiện ra) rồi bấm Enter. Đợi tới khi Terminal báo xong. Homebrew cài kèm luôn git.
 4. Gõ dòng sau vào Terminal rồi bấm Enter, đợi tới khi xong:
@@ -33,8 +37,8 @@ Nếu bạn tải về dạng file nén (.zip) từ GitHub thì vẫn làm video
 
 ### Trên máy Windows
 
-1. Vào trang **nodejs.org**, tải bản cài cho Windows (số phiên bản từ 24 trở lên), mở file vừa tải và bấm Next cho tới khi xong.
-2. Bấm nút Start, gõ "Terminal" (trên Windows 10 gõ "PowerShell"), bấm Enter. Một cửa sổ chữ hiện ra.
+1. Cài **Node bản 24**: vào trang https://nodejs.org/download/release/latest-v24.x/ (hoặc trang nodejs.org → phần tải các bản khác, chọn bản 24), tải file có đuôi **-x64.msi** (ví dụ `node-v24.24.0-x64.msi`; máy chip ARM thì file **-arm64.msi**), mở file vừa tải và bấm Next cho tới khi xong.
+2. Bấm nút Start, gõ "PowerShell", bấm Enter. Một cửa sổ chữ hiện ra.
 3. Gõ dòng sau rồi bấm Enter. Nếu cửa sổ hỏi có đồng ý điều khoản không, gõ `Y` rồi Enter. Đợi tới khi xong:
 
    ```
@@ -49,13 +53,17 @@ Nếu bạn tải về dạng file nén (.zip) từ GitHub thì vẫn làm video
 
 5. Đóng cửa sổ đó. Máy chỉ nhận ffmpeg và git ở những cửa sổ mở sau khi cài.
 
+Nếu cửa sổ báo "winget is not recognized" (không có lệnh winget): mở **Microsoft Store**, tìm "App Installer", bấm Cài đặt (hoặc Cập nhật), rồi mở lại PowerShell và gõ lại hai dòng trên.
+
+Cài xong mà trang Cài đặt vẫn báo đỏ ở ffmpeg hay git dù đã mở lại ứng dụng: đăng xuất khỏi Windows rồi đăng nhập lại (hoặc khởi động lại máy), rồi mở ứng dụng lần nữa.
+
 ### Kiểm tra đã cài đủ chưa
 
 1. Mở ứng dụng như ở mục 2 dưới đây.
 2. Bấm **Cài đặt** ở thanh trên cùng. Mục "Máy này đã có đủ chưa" liệt kê từng thứ.
-3. Dòng **Node.js** và **ffmpeg** có dấu ✓ xanh là đã có. Dòng có dấu ✕ đỏ ghi ngay bên dưới cách sửa.
+3. Dòng **Node.js**, **ffmpeg** và **git** có dấu ✓ xanh là đã có. Dòng có dấu ✕ đỏ ghi ngay bên dưới cách sửa.
 4. Dòng **Claude Code** và **YouTube** là phần sẽ có sau. Chúng đỏ cũng không sao, bạn bỏ qua.
-5. Git: ở khối **Phiên bản** có chữ "Bản" kèm một mã ngắn (ví dụ `Bản 8823795`) là git chạy được. Nếu thấy `Bản ?` thì git chưa cài, hoặc thư mục là bản tải dạng .zip.
+5. Dòng git xanh mà khối **Phiên bản** ghi `Bản ?` thì thư mục là bản tải dạng .zip: làm video bình thường, chỉ không tự cập nhật được.
 6. Cài thêm gì xong thì tắt ứng dụng, mở lại, rồi bấm **Kiểm tra lại**.
 
 Nếu thiếu Node hoặc ffmpeg, ứng dụng tự mở trang Cài đặt ngay khi bật.
@@ -66,12 +74,17 @@ Nếu thiếu Node hoặc ffmpeg, ứng dụng tự mở trang Cài đặt ngay 
 
 1. Trong thư mục dự án, bấm đúp **`Mo-ung-dung.command`** (Mac) hoặc **`Mo-ung-dung.bat`** (Windows).
 2. Một cửa sổ đen hiện ra với dòng "Đừng đóng cửa sổ này khi đang dùng ứng dụng." **Cửa sổ đen phải để mở suốt lúc dùng**, bạn có thể thu nhỏ nó xuống.
+   - Trên Windows, đừng bấm chuột hay bôi đen chữ trong cửa sổ đen: khi còn chữ đang được bôi đen, ứng dụng đứng lại (trang không chạy tiếp) cho tới khi bạn bấm **Esc**. Lỡ bấm vào thì bấm Esc.
 3. Lần mở đầu tiên, cửa sổ ghi "Đang cài các gói cần thiết" và mất vài phút (có khi lâu hơn trên máy yếu). Cứ đợi. Những lần sau mở nhanh.
 4. Trình duyệt tự mở trang **Xưởng video ABC** (địa chỉ dạng `http://127.0.0.1:4173`).
 
 Bấm đúp lần nữa khi ứng dụng đang chạy thì chỉ mở lại trang, không sao cả.
 
-Lần đầu trên Mac, nếu máy báo không mở được file vì "nhà phát triển không xác định": bấm chuột phải vào file, chọn **Mở**, rồi bấm **Mở** lần nữa. Trên Windows, nếu hiện khung xanh "Windows đã bảo vệ máy tính": bấm **Thông tin thêm** rồi **Vẫn chạy**.
+Lần đầu trên Mac, nếu máy báo không mở được file vì "nhà phát triển không xác định": bấm chuột phải vào file, chọn **Mở**, rồi bấm **Mở** lần nữa.
+
+Lần đầu trên Windows (nhất là khi dự án tải về dạng .zip):
+- Nếu hiện hộp "Open File – Security Warning" (Mở file – Cảnh báo bảo mật): bấm **Run** (Chạy).
+- Nếu hiện khung xanh "Windows đã bảo vệ máy tính": bấm **Thông tin thêm** rồi **Vẫn chạy**.
 
 ### Tắt
 
@@ -108,7 +121,7 @@ Muốn làm thêm video cho bài đã thêm từ trước, bấm **Bài đã có
 3. Trình duyệt có thể hỏi có cho trang gửi thông báo không. Bấm Cho phép: khi việc xong, máy báo "Xong: …" dù bạn đang làm việc khác.
 4. Trang quay về bảng Video. Bài mới hiện dạng một thẻ đang chạy, ghi "Video sẽ hiện trên bảng khi máy nghe xong bài và chọn được bộ chữ."
 
-Máy làm lần lượt: chỉnh âm lượng, tìm nhịp, nghe lời, lập bản đồ, rồi làm bản nháp. **Lần đầu thêm bài, máy phải tải bộ nghe khoảng 590 MB**, nên lâu hơn hẳn; những lần sau không phải tải nữa. Mỗi bản nháp mất vài phút. Bạn có thể đóng trang, việc vẫn chạy (miễn cửa sổ đen còn mở).
+Máy làm lần lượt: chỉnh âm lượng, tìm nhịp, nghe lời, lập bản đồ, rồi làm bản nháp. **Lần đầu thêm bài, máy phải tải bộ nghe khoảng 590 MB**, nên lâu hơn hẳn; những lần sau không phải tải nữa. **Bản nháp đầu tiên trên máy còn tải thêm một phần trình duyệt khoảng 100 MB** (cần mạng): thanh tiến độ có thể đứng ở "Đang đóng gói" vài phút, rồi tự chạy tiếp. Mỗi bản nháp mất vài phút. Bạn có thể đóng trang, việc vẫn chạy (miễn cửa sổ đen còn mở).
 
 ### Bước 4: Soát lời
 
@@ -138,10 +151,14 @@ Lỡ tay thì bấm **Bỏ thay đổi** (bỏ những gì chưa lưu), hoặc *
 1. Khi bản nháp đã ổn, bấm **Làm bản đẹp (1080p)**.
 2. Bản đẹp lâu hơn bản nháp nhiều, trên máy yếu có thể mất cả giờ. Cứ để máy chạy, đừng đóng cửa sổ đen.
 3. Xong, thẻ chuyển sang cột "Có bản đẹp" với nút **Xem video**. Trang video có hai nút **Bản đẹp (1080p)** và **Bản nháp** để chuyển qua lại.
-4. Lấy file: video nằm trong thư mục dự án, ở `dancing-abc` → `out`. Tên file bắt đầu bằng `song-`, kèm tên bài và tên bộ chữ; bản nháp có thêm `-draft` ở cuối, bản đẹp thì không. Chép file bản đẹp đi nơi khác để dùng.
-5. Trên Chrome hoặc Edge, bạn cũng có thể bấm nút ⋮ ở góc khung video rồi chọn Tải xuống.
+4. Lấy file: trên trang video, khối **File trên máy** có từng bản (Bản nháp, Bản đẹp (1080p)) với hai nút:
+   - **Tải về**: trình duyệt lưu một bản sao vào thư mục Tải xuống (Downloads), tên file có tên bài và tên bộ chữ.
+   - **Mở thư mục chứa file**: mở Finder (Mac) hay Explorer (Windows) ở thư mục chứa video, file đó được chọn sẵn. Kéo nó đi nơi khác để dùng.
+5. Video nằm trong thư mục dự án, ở `dancing-abc` → `out`.
 
 Không cần video nào nữa thì bấm **Xoá video trên máy** ở cuối trang video. Bài hát vẫn còn.
+
+Chưa có trong trang (sẽ có ở bản sau, hoặc nhờ chủ dự án): nối bài thành bản dài (video lặp), thêm bộ chữ mới, đăng lên YouTube, nhờ Claude xem lỗi.
 
 ## 4. Hàng đợi: huỷ, làm lại
 
@@ -181,11 +198,14 @@ Khối **Remotion Studio** dành cho người biết code, bạn không cần d�
 
 | Bạn thấy gì | Làm gì |
 |---|---|
-| Cửa sổ đen ghi "Cần cài Node 24" rồi dừng | Cài Node như mục 1, rồi bấm đúp lại file mở ứng dụng. |
+| Cửa sổ đen ghi "Cần cài Node bản 24. Cách cài: bấm nút Start, gõ PowerShell rồi bấm Enter;" (Windows) hoặc "Cần cài Node 24: tải file .pkg ở https://nodejs.org/download/release/latest-v24.x/ rồi cài." (Mac) rồi dừng | Cài Node bản 24 như mục 1 (trên Windows cũng có thể làm đúng như cửa sổ đen ghi: gõ `winget install OpenJS.NodeJS.24` trong PowerShell), rồi bấm đúp lại file mở ứng dụng. |
 | Cửa sổ đen ghi "Cài gói bị lỗi" | Kiểm tra mạng, bấm một phím để đóng, rồi bấm đúp lại. Vẫn lỗi thì chụp màn hình cửa sổ đen gửi chủ dự án. |
 | Cửa sổ đen ghi "Ứng dụng đã dừng vì lỗi" | Chụp màn hình cửa sổ đen gửi chủ dự án. |
 | Trang hiện dải "Ứng dụng đã tắt…" | Cửa sổ đen đã bị đóng. Bấm đúp lại file mở ứng dụng. |
-| Trang Cài đặt có dòng ffmpeg đỏ | Cài ffmpeg như mục 1, tắt và mở lại ứng dụng, bấm **Kiểm tra lại**. |
+| Trang Cài đặt có dòng ffmpeg hay git đỏ | Cài như mục 1, tắt và mở lại ứng dụng, bấm **Kiểm tra lại**. Trên Windows vẫn đỏ thì đăng xuất rồi đăng nhập lại (hoặc khởi động lại máy). |
+| Cửa sổ lệnh báo "winget is not recognized" | Cài "App Installer" từ Microsoft Store (mục 1), rồi gõ lại. |
+| Trang đứng, không chạy tiếp (Windows) | Có thể bạn đã bấm vào cửa sổ đen và bôi đen chữ. Bấm vào cửa sổ đen rồi bấm **Esc**. |
+| Bản nháp đầu tiên đứng lâu ở "Đang đóng gói" | Bình thường: máy đang tải một phần trình duyệt khoảng 100 MB. Đợi, giữ mạng. |
 | Thêm bài lần đầu rất lâu ở bước nghe lời | Bình thường: máy đang tải bộ nghe khoảng 590 MB. Đợi, đừng tắt máy. |
 | Thẻ ghi "Còn N câu cần xem." | Bấm **Soát lời** (mục 3, bước 4). |
 | Bài thiếu chữ nên nút **Làm bản đẹp (1080p)** bị mờ | Soát lời thêm câu cho chữ thiếu; hoặc đánh dấu "Cho làm bản đẹp dù bài không hát đủ 26 chữ" ở khối Tuỳ chọn. |
@@ -196,6 +216,10 @@ Khối **Remotion Studio** dành cho người biết code, bạn không cần d�
 | Máy nóng, quạt kêu to, rất chậm | Vào Cài đặt, chọn **Máy yếu** ở Số luồng render. |
 | Nút **Làm bản nháp** bị mờ trên trang video | Video đang có việc chạy. Đợi xong, hoặc huỷ trong Hàng đợi. |
 | Xoá video hay bản nháp báo không xoá được | File đang mở trong chương trình xem video khác. Đóng chương trình đó rồi thử lại. |
-| Cập nhật báo "Thư mục dự án có thay đổi chưa lưu" | Nhờ chủ dự án xem. |
+| Việc làm bản nháp hay bản đẹp báo "Không thay được video cũ bằng video mới vì video cũ đang được mở…" | Đóng chương trình đang mở video đó, rồi bấm **Chạy lại** trong Hàng đợi. |
+| Việc xong nhưng ghi "video mới được lưu thành file …-moi.mp4" | Video cũ đang mở lúc máy làm xong, nên bản mới nằm cạnh nó trong `dancing-abc` → `out` với tên có `-moi`. Đóng chương trình đang mở video cũ rồi làm lại, hoặc dùng luôn file `-moi`. |
+| Cập nhật báo "Máy chưa có git nên chưa cập nhật được." | Cài git như mục 1, rồi bấm cập nhật lại. |
+| Cập nhật báo "Thư mục dự án không được lấy về bằng git nên không tự cập nhật được." | Thư mục là bản .zip. Khi có bản mới, hỏi chủ dự án. |
+| Cập nhật báo "Thư mục dự án có thay đổi chưa lưu, nên chưa cập nhật được." | Nhờ chủ dự án xem. |
 
 Khi nhờ chủ dự án, gửi kèm: bạn đã bấm gì, trang ghi gì, phần **chi tiết** của việc trong Hàng đợi, và ảnh chụp cửa sổ đen.
