@@ -141,6 +141,7 @@ const done = [];
 const failed = [];
 
 if (todo.length) {
+  say(`số luồng: ${concurrency}`);
   // one bundle for every set; rspack as in remotion.config.ts (the Node API does not read that file)
   step("bundle", "đóng gói");
   let serveUrl = null;
@@ -169,6 +170,7 @@ if (todo.length) {
       say(`\n── bộ chữ "${set}" (${index}/${sets.length}) ──`);
     }
     const part = path.join(root, out.replace(/\.mp4$/, ".part.mp4"));
+    emit({ t: "temp", path: out.replace(/\.mp4$/, ".part.mp4") });
     const { cancelSignal, cancel } = makeCancelSignal();
     active = { part, cancel };
     try {

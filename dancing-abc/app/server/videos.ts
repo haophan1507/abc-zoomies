@@ -21,7 +21,7 @@ import {
   type FlagValues,
 } from "./catalog.ts";
 import { route, UserError } from "./http.ts";
-import { addJob, listJobs, onJobEnd, type Job } from "./jobs.ts";
+import { addJob, linkVideos, listJobs, onJobEnd, type Job } from "./jobs.ts";
 import { readJson, writeJson } from "./store.ts";
 
 export type Video = {
@@ -59,6 +59,24 @@ const idOf = (format: string, script: string, set: string) => `${format}/${scrip
 const fileOf = (v: Video, draft: boolean) => `${v.format}-${v.script}-${v.set}${draft ? "-draft" : ""}.mp4`;
 const active = (j: Job) => j.state === "waiting" || j.state === "running";
 const jobOf = (v: Video) => listJobs().find((j) => active(j) && j.videoIds.includes(v.id));
+
+const MAKE = "scripts/make.mjs";
+
+// The format and the script a prepare job (scripts/make.mjs <format> <source> <options>) makes,
+// read back from its arguments the way make.mjs reads them; null for any other job.
+function preparing(job: Job): { cli: Cli; scriptId: string } | null {
+  if (job.run.script !== MAKE) return null;
+  const cli = FORMAT_CLIS.find((c) => c.id === job.run.args[0]);
+  if (!cli?.prepare) return null;
+  try {
+    const valued = ["--set", "--concurrency", ...[...cli.prepare.flags, ...cli.flags].filter((f) => f.valued).map((f) => f.name)];
+    const a = flagsOf(job.run.args.slice(1), valued);
+    const scriptId = cli.prepare.scriptId(a.rest, a);
+    return scriptId ? { cli, scriptId } : null;
+  } catch {
+    return null;
+  }
+}
 
 function local(v: Video): VideoView["local"] {
   const out: VideoView["local"] = {};
@@ -114,9 +132,10 @@ function view(v: Video, infos: SetInfo[]): VideoView {
   const set = infos.find((s) => s.id === v.set);
   const read = cli ? readScript(cli, v.script) : null;
   if (!cli || !read) problems.push(`Dạng video "${v.format}" không còn trong dự án.`);
-  // a script being made by a waiting or running job is not there yet
   else if ("problem" in read) {
-    if (!(read.missing && job)) problems.push(read.problem);
+    // a script being made by a waiting or running job is not there yet: nothing to review
+    if (read.missing && job) ok = true;
+    else problems.push(read.problem);
   } else if (!set) problems.push(`Bộ chữ "${v.set}" không còn trong dự án.`);
   else {
     const g = cli.gate({ script: read.script, scriptId: v.script, set, draft: false, flags: optionsOf(v.flags, cli.flags).flags });
@@ -163,16 +182,35 @@ function valuesFromArgs(cli: Cli, args: string[]): FlagValues {
 
 sync();
 
+// A prepare step with `--set auto` that made its script but no video (the render failed or was
+// cancelled): the video of the set the format picks, as `render.mjs --set auto` would.
+async function addPicked(job: Job, cli: Cli, scriptId: string): Promise<void> {
+  const read = readScript(cli, scriptId);
+  if ("problem" in read) return;
+  const set = cli.pickSet(read.script, await setInfos(), scriptId);
+  const had = videos.length;
+  const v = add(cli.id, scriptId, set, valuesFromArgs(cli, job.run.args));
+  if (videos.length !== had) save();
+  linkVideos(job, [v.id]);
+  publish("videos", null);
+}
+
 // The videos a job made (a prepare step with `--set auto` learns its set only now), and the
 // entries a failed prepare step leaves with no script and no file: they go.
 onJobEnd((job) => {
   let changed = false;
+  const made: string[] = [];
   for (const f of job.files) {
     const p = parseOut(path.basename(f));
-    if (!p || videos.some((v) => v.id === idOf(p.format, p.script, p.set))) continue;
+    if (!p) continue;
+    made.push(idOf(p.format, p.script, p.set));
+    if (videos.some((v) => v.id === idOf(p.format, p.script, p.set))) continue;
     add(p.format, p.script, p.set, valuesFromArgs(formatOf(p.format), job.run.args));
     changed = true;
   }
+  const auto = !job.videoIds.length ? preparing(job) : null;
+  linkVideos(job, made);
+  if (auto && !made.length) void addPicked(job, auto.cli, auto.scriptId).catch((err) => console.error(err));
   if (job.state !== "done") {
     const left = videos.filter((v) => {
       if (!job.videoIds.includes(v.id) || jobOf(v)) return true;
@@ -267,9 +305,8 @@ route("POST", "/api/prepare", async (req) => {
     throw new UserError("Không thấy file đã tải lên.", "Tải file lên lại rồi thử lại.");
   }
 
-  // the page's own fields go into the prepare step's options of the same name
-  const all = readFlags(b.flags, [...prep.flags, ...cli.flags]);
-  const values = { ...all.values };
+  // the format's render options come from `flags`; the prepare step's only from the page's own fields
+  const values = { ...readFlags(b.flags, cli.flags).values };
   const into = (name: string, valued: boolean, v: string | boolean, field: string) => {
     if (!prep.flags.some((f) => f.name === name && f.valued === valued)) throw new UserError(`Dạng video này không nhận "${field}".`, reload);
     values[name] = v;
@@ -283,12 +320,13 @@ route("POST", "/api/prepare", async (req) => {
   const text = typeof b.text === "string" && b.text.trim() ? b.text : null;
   const lyricsFlag = prep.flags.find((f) => f.valued && f.name.includes("lyrics"));
   if (text && !lyricsFlag) throw new UserError("Dạng video này không nhận lời dán vào.", reload);
-  if (text && lyricsFlag && values[lyricsFlag.name] !== undefined) throw new UserError("Có cả lời dán vào lẫn file lời.", "Chỉ giữ một trong hai rồi thử lại.");
 
   const checked = optionsOf(values, [...prep.flags, ...cli.flags]);
   const scriptId = prep.scriptId([source], checked.flags);
   if (!scriptId) throw new UserError("Tên file không có chữ cái Latin nào.", "Hãy đặt tên cho bài hát ở ô 'Tên bài'.");
-  if (fs.existsSync(scriptFile(cli, scriptId)) && !checked.flags.flag("--force")) {
+  // a script that is there, or that a waiting or running prepare job is making
+  const making = listJobs().some((j) => active(j) && preparing(j)?.cli.id === cli.id && preparing(j)?.scriptId === scriptId);
+  if ((fs.existsSync(scriptFile(cli, scriptId)) || making) && !checked.flags.flag("--force")) {
     return {
       status: 409,
       json: {

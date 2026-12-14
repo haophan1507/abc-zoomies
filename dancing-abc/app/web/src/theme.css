@@ -1074,6 +1074,10 @@ a {
   border-top-color: var(--accent);
 }
 
+.coming-ended {
+  margin-bottom: 24px;
+}
+
 /* ---------- video page ---------- */
 
 .video-layout {

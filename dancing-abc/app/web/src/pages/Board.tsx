@@ -6,7 +6,7 @@ import { isActive, useQueue, useSetTitles, useVideos, videoHash, videoPath } fro
 import type { Job, Queue, Stage, VideoView } from "../data";
 import { askToNotify } from "../notify";
 import { Button, Page, Problem } from "../ui";
-import { JobProgress } from "./Queue";
+import { JobCard, JobProgress } from "./Queue";
 
 type Shown = { what: string; next: string; detail?: string };
 
@@ -36,12 +36,30 @@ function rows(videos: VideoView[]): Row[] {
   return [...by.values()].sort((a, b) => last(b) - last(a));
 }
 
-// The last job of a video that ended badly, unless a file came after it.
+// The last job of a video that ended badly, unless a file came after it or the job made this
+// video's file before something else in it failed.
 function lastFailure(v: VideoView, jobs: Job[]): Job | undefined {
   const mine = jobs.filter((j) => j.videoIds.includes(v.id) && j.endedAt).sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0));
   const j = mine[0];
   const newest = Math.max(v.local.draft?.at ?? 0, v.local.final?.at ?? 0);
-  return j && (j.state === "failed" || j.state === "interrupted") && (j.endedAt ?? 0) > newest ? j : undefined;
+  const mineMade = [v.local.draft?.file, v.local.final?.file].some((f) => f && j?.files.some((p) => p.split("/").pop() === f));
+  return j && (j.state === "failed" || j.state === "interrupted") && (j.endedAt ?? 0) > newest && !mineMade ? j : undefined;
+}
+
+// How long a prepare job that ended badly with no video stays on the board (it stays in the queue).
+const ENDED_COMING_MS = 24 * 60 * 60 * 1000;
+
+// A prepare job for no video yet that failed, was cancelled or interrupted: shown until it is run
+// again (a newer job of the same title) or removed.
+function endedComing(jobs: Job[]): Job[] {
+  const now = Date.now();
+  return jobs.filter(
+    (j) =>
+      !j.videoIds.length &&
+      (j.state === "failed" || j.state === "cancelled" || j.state === "interrupted") &&
+      now - (j.endedAt ?? 0) < ENDED_COMING_MS &&
+      !jobs.some((k) => k !== j && k.title === j.title && k.createdAt > j.createdAt),
+  );
 }
 
 function Card({
@@ -168,21 +186,33 @@ function QueueLine({ queue }: { queue?: Queue }) {
   );
 }
 
-// A new track being made with "let the app choose" has no video yet: its job stands in for it.
-function Coming({ jobs }: { jobs: Job[] }) {
-  if (!jobs.length) return null;
+// A new track being made with "let the app choose" has no video yet: its job stands in for it,
+// and one that ended badly stays with its problem, "Chạy lại" and "Xoá khỏi danh sách".
+function Coming({ jobs, ended }: { jobs: Job[]; ended: Job[] }) {
+  if (!jobs.length && !ended.length) return null;
   return (
-    <div className="coming">
-      {jobs.map((j) => (
-        <article key={j.id} className="vcard coming-card">
-          <span className="vcard-set">{j.title}</span>
-          <span className="vcard-sub">Video sẽ hiện trên bảng khi máy nghe xong bài và chọn được bộ chữ.</span>
-          <div className="vcard-main">
-            <JobProgress job={j} />
-          </div>
-        </article>
-      ))}
-    </div>
+    <>
+      {jobs.length ? (
+        <div className="coming">
+          {jobs.map((j) => (
+            <article key={j.id} className="vcard coming-card">
+              <span className="vcard-set">{j.title}</span>
+              <span className="vcard-sub">Video sẽ hiện trên bảng khi máy nghe xong bài và chọn được bộ chữ.</span>
+              <div className="vcard-main">
+                <JobProgress job={j} />
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : null}
+      {ended.length ? (
+        <ul className="jobs coming-ended">
+          {ended.map((j) => (
+            <JobCard key={j.id} job={j} />
+          ))}
+        </ul>
+      ) : null}
+    </>
   );
 }
 
@@ -199,13 +229,14 @@ export function Board() {
   );
   const list = videos.data;
   const coming = queue?.jobs.filter((j) => isActive(j) && !j.videoIds.length) ?? [];
+  const endedHere = queue ? endedComing(queue.jobs) : [];
   return (
     <Page title="Video" actions={list?.length ? add : undefined}>
       {videos.error ? <Problem {...asProblem(videos.error)} /> : null}
       {problem ? <Problem {...problem} /> : null}
       <QueueLine queue={queue} />
-      <Coming jobs={coming} />
-      {list && !list.length && !coming.length ? (
+      <Coming jobs={coming} ended={endedHere} />
+      {list && !list.length && !coming.length && !endedHere.length ? (
         <div className="card empty empty-big">
           <div className="empty-mark" aria-hidden>
             ♪

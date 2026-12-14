@@ -42,7 +42,7 @@ function ended(job: Job): string {
   return `${STATE[job.state][0].toUpperCase()}${STATE[job.state].slice(1)} ${timeText(job.endedAt)}${took}.`;
 }
 
-function JobCard({ job }: { job: Job }) {
+export function JobCard({ job }: { job: Job }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<Shown | null>(null);
   const [asking, setAsking] = useState(false);
