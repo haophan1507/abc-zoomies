@@ -8,6 +8,8 @@
 //   { t: "temp", path }                                 a file this run may leave half-written if it is killed (it removes
 //                                                      it itself when stopped): that path, files whose names start with it,
 //                                                      or a folder of that name once empty; path from dancing-abc/
+//                                                      (render: also Remotion's bundle, a whole folder of the system's
+//                                                      temporary folder, as an absolute path)
 //   { t: "problem", text }                              something the user can fix, in Vietnamese
 //   { t: "done", ok, files, failed, skipped }           always the last line
 export const jsonMode = process.argv.includes("--json");

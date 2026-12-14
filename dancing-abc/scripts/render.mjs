@@ -14,6 +14,7 @@ import { makeCancelSignal, renderMedia, selectComposition } from "@remotion/rend
 import { RENDER } from "../render.settings.mjs";
 import { expandSets, flagsOf, resolveScript, root, setIds, setInfos } from "./lib/args.mjs";
 import { emit, jsonMode, say } from "./lib/events.mjs";
+import { isHeld, retryHeld } from "./lib/files.mjs";
 import { readMachine } from "./lib/machine.mjs";
 import { FORMAT_CLIS, cliById, parseScript } from "../src/formats/cli.ts";
 
@@ -21,9 +22,17 @@ import { FORMAT_CLIS, cliById, parseScript } from "../src/formats/cli.ts";
 let bundleDir = null;
 let active = null;
 /** a render's .part file and what Remotion writes next to it before it becomes that file (<name>.part.mp4.<id>.remotion-in-progress) */
+/** one still held open by a program that is stopping (Windows) is left for the app's next start */
 const removePart = (part) => {
   const base = path.basename(part);
-  for (const f of fs.readdirSync(path.dirname(part))) if (f === base || f.startsWith(`${base}.`)) fs.rmSync(path.join(path.dirname(part), f), { force: true });
+  for (const f of fs.readdirSync(path.dirname(part))) {
+    if (f !== base && !f.startsWith(`${base}.`)) continue;
+    try {
+      retryHeld(() => fs.rmSync(path.join(path.dirname(part), f), { force: true }));
+    } catch {
+      // still held
+    }
+  }
 };
 const onSignal = (signal) => {
   active?.cancel();
@@ -152,7 +161,11 @@ if (todo.length) {
       rspack: true,
       // a bundle only for this run: the public folder is linked, not copied (it is copied anyway on Windows)
       symlinkPublicDir: true,
-      onDirectoryCreated: (dir) => (bundleDir = dir),
+      onDirectoryCreated: (dir) => {
+        bundleDir = dir;
+        // a run stopped on Windows has no chance to remove it: the app does
+        emit({ t: "temp", path: dir });
+      },
       onProgress: (p) => progress(p / 100),
     });
   } catch (e) {
@@ -205,7 +218,13 @@ if (todo.length) {
           else progress(p.renderedFrames / frames, p.renderedFrames, frames);
         },
       });
-      fs.renameSync(part, path.join(root, out));
+      try {
+        retryHeld(() => fs.renameSync(part, path.join(root, out)));
+      } catch (e) {
+        // Windows: the video of the last render is open in a player
+        if (jsonMode && isHeld(e)) emit({ t: "problem", text: "Không thay được video cũ bằng video mới vì video cũ đang được mở ở một chương trình khác. Đóng chương trình đó (hoặc rời trang đang phát video) rồi bấm làm lại." });
+        throw e;
+      }
       done.push(out);
       emit({ t: "file", path: out, set, draft });
     } catch (e) {

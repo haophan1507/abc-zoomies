@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { api, asProblem } from "../api";
 import { Button, Confirm, Page, Problem } from "../ui";
 
-type CheckId = "node" | "ffmpeg" | "claude" | "youtube";
+type CheckId = "node" | "ffmpeg" | "git" | "claude" | "youtube";
 type Check = { id: CheckId; ok: boolean; found?: string; fix: { mac: string; windows: string } };
 type Machine = { concurrency: number; default: number; cores: number };
 type Size = { count: number; bytes: number };
@@ -33,6 +33,7 @@ export function loadSystem(fresh = false): Promise<System> {
 const CHECKS: Record<CheckId, { name: string; role: string }> = {
   node: { name: "Node.js", role: "chạy ứng dụng" },
   ffmpeg: { name: "ffmpeg", role: "ghép hình và tiếng thành video" },
+  git: { name: "git", role: "cập nhật ứng dụng" },
   claude: { name: "Claude Code", role: "trợ giúp trong trang (bước sau)" },
   youtube: { name: "YouTube", role: "đăng video lên kênh (bước sau)" },
 };
@@ -57,7 +58,7 @@ function bytes(n: number): string {
 }
 
 function Checks({ sys, checking, onRecheck }: { sys?: System; checking: boolean; onRecheck: () => void }) {
-  const ids: CheckId[] = ["node", "ffmpeg", "claude", "youtube"];
+  const ids: CheckId[] = ["node", "ffmpeg", "git", "claude", "youtube"];
   return (
     <section className="card">
       <div className="card-head">

@@ -6,8 +6,10 @@ import { execFile, spawn, spawnSync } from "node:child_process";
 import type { ChildProcess } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import readline from "node:readline";
+import { retryHeld } from "../../scripts/lib/files.mjs";
 import { publish } from "./bus.ts";
 import { route, UserError } from "./http.ts";
 import { readJson, writeJson } from "./store.ts";
@@ -183,23 +185,29 @@ const removeStaleParts = () => removeParts((mtime) => Date.now() - mtime > STALE
 // After a tree was killed on Windows, where a script gets no chance to clean up after itself: what
 // it said it may leave half-written. A `temp` path is a file, or the start of the names of files in
 // its folder; a folder of that name goes only once it is empty. Nothing outside this checkout (the
-// folder that holds dancing-abc/, where the source files of the scripts live too).
+// folder that holds dancing-abc/, where the source files of the scripts live too), except a bundle
+// Remotion made for a render in the system's temporary folder, which goes whole. A file the killed
+// programs still hold for a moment is tried again.
 function removeTemp(temp: string[]): void {
   const checkout = path.dirname(root);
   for (const rel of [...temp].reverse()) {
     const p = path.resolve(root, rel);
-    const inside = path.relative(checkout, p);
-    if (!inside || inside.startsWith("..") || path.isAbsolute(inside)) continue;
     const dir = path.dirname(p);
     const base = path.basename(p);
     try {
+      if (dir === os.tmpdir() && base.startsWith("remotion-webpack-bundle-")) {
+        retryHeld(() => fs.rmSync(p, { recursive: true, force: true }));
+        continue;
+      }
+      const inside = path.relative(checkout, p);
+      if (!inside || inside.startsWith("..") || path.isAbsolute(inside)) continue;
       if (fs.statSync(p, { throwIfNoEntry: false })?.isDirectory()) {
         if (!fs.readdirSync(p).length) fs.rmdirSync(p);
         continue;
       }
-      for (const name of fs.existsSync(dir) ? fs.readdirSync(dir) : []) if (name.startsWith(base)) fs.rmSync(path.join(dir, name), { force: true });
+      for (const name of fs.existsSync(dir) ? fs.readdirSync(dir) : []) if (name.startsWith(base)) retryHeld(() => fs.rmSync(path.join(dir, name), { force: true }));
     } catch {
-      // held open or gone: left for the script's next run
+      // still held, or gone: left for the script's next run (and half-written videos for the app's next start)
     }
   }
 }
@@ -457,7 +465,8 @@ route("DELETE", "/api/jobs/:id", (req) => {
 function lookUp(pid: number): Promise<{ leader: string | null; others: number }> {
   return new Promise((resolve) => {
     if (win) {
-      const ps = `(Get-CimInstance Win32_Process -Filter "ProcessId=${pid}").CommandLine`;
+      // UTF-8 out, or a folder name with accents comes back in the console's code page and never matches
+      const ps = `[Console]::OutputEncoding = [Text.Encoding]::UTF8; (Get-CimInstance Win32_Process -Filter "ProcessId=${pid}").CommandLine`;
       execFile("powershell", ["-NoProfile", "-Command", ps], { windowsHide: true }, (err, out) => {
         resolve({ leader: err ? null : String(out).trim() || null, others: 0 });
       });
@@ -486,7 +495,9 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function stopOrphan(job: Job, pid: number): Promise<void> {
   const script = path.resolve(root, job.run.script);
   const found = await lookUp(pid);
-  if (found.leader !== null ? !found.leader.includes(script) : found.others === 0) return;
+  // Windows: the same folder may come back in other letter case
+  const named = (line: string) => (win ? line.toLowerCase().includes(script.toLowerCase()) : line.includes(script));
+  if (found.leader !== null ? !named(found.leader) : found.others === 0) return;
   killTree(pid);
   for (let i = 0; i < 30; i++) {
     const now = await lookUp(pid);

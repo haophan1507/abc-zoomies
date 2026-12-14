@@ -1,6 +1,7 @@
 // JSON files in app/data/ (this machine's queue, history, settings).
 import fs from "node:fs";
 import path from "node:path";
+import { writeAtomic } from "../../scripts/lib/files.mjs";
 import { dataDir } from "../../scripts/lib/machine.mjs";
 
 function fileOf(name: string): string {
@@ -17,10 +18,7 @@ export function readJson<T>(name: string, fallback: T): T {
   }
 }
 
-// Written to a temporary file first, then renamed over, so a crash never leaves half a file.
+// Written to a temporary file first, then renamed over (again while another program holds the file a moment).
 export function writeJson(name: string, value: unknown): void {
-  const file = fileOf(name);
-  const tmp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(value, null, 2) + "\n");
-  fs.renameSync(tmp, file);
+  writeAtomic(fileOf(name), JSON.stringify(value, null, 2) + "\n");
 }

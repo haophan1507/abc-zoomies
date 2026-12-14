@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { FORMAT_CLIS } from "../../src/formats/cli.ts";
 import type { SetInfo } from "../../src/formats/cliTypes.ts";
+import { isHeld, retryHeld } from "../../scripts/lib/files.mjs";
 import { dataDir } from "../../scripts/lib/machine.mjs";
 import { flagsOf, root, setIds, setInfos } from "../../scripts/lib/args.mjs";
 import { publish } from "./bus.ts";
@@ -316,7 +317,17 @@ route("DELETE", "/api/videos/:id", (req) => {
   if (!withFiles && (files.draft || files.final)) {
     throw new UserError("Video này còn file trên máy.", "Chọn xoá cả file để bỏ video khỏi danh sách.");
   }
-  if (withFiles) for (const f of [files.draft, files.final]) if (f) fs.rmSync(path.join(outDir, f.file), { force: true });
+  if (withFiles) {
+    for (const f of [files.draft, files.final]) {
+      if (!f) continue;
+      try {
+        retryHeld(() => fs.rmSync(path.join(outDir, f.file), { force: true }));
+      } catch (err) {
+        if (!isHeld(err)) throw err;
+        throw new UserError("File của video này đang được mở ở một chương trình khác (ví dụ một trình phát video).", "Đóng chương trình đó rồi xoá lại.", String(err));
+      }
+    }
+  }
   videos = videos.filter((x) => x !== v);
   save();
   publish("videos", null);

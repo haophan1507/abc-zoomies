@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { writeAtomic } from "./files.mjs";
 
 // Root from this file's own location. remotion.config.ts is bundled as CommonJS where import.meta
 // is empty; there the working directory is always dancing-abc/.
@@ -46,8 +47,5 @@ export function readMachine() {
 
 export function writeMachine(patch) {
   fs.mkdirSync(dataDir, { recursive: true });
-  const next = { ...read(), ...patch };
-  const tmp = `${file}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(next, null, 2) + "\n");
-  fs.renameSync(tmp, file);
+  writeAtomic(file, JSON.stringify({ ...read(), ...patch }, null, 2) + "\n");
 }

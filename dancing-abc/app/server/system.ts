@@ -34,7 +34,22 @@ function run(cmd: string, args: string[], opts: { timeout?: number; shell?: bool
 
 const firstLine = (s: string) => s.trim().split(/\r?\n/)[0] ?? "";
 
-type Check = { id: "node" | "ffmpeg" | "claude" | "youtube"; ok: boolean; found?: string; fix: { mac: string; windows: string } };
+type Check = { id: "node" | "ffmpeg" | "git" | "claude" | "youtube"; ok: boolean; found?: string; fix: { mac: string; windows: string } };
+
+// How to fix a missing program, for a person who has never opened a command window: how to open one,
+// the one line to type, and that the app's own window must be opened again to see the new program.
+const MAC_SHELL = "Bấm Cmd + Space, gõ Terminal rồi bấm Enter: một cửa sổ lệnh hiện ra.";
+const MAC_AGAIN = "Sau đó đóng cửa sổ Terminal đang chạy ứng dụng và bấm đúp lại file Mo-ung-dung.command.";
+const WIN_SHELL = "Bấm nút Start (hình cửa sổ Windows trên thanh dưới cùng màn hình), gõ PowerShell rồi bấm Enter: một cửa sổ lệnh hiện ra.";
+const WIN_AGAIN = "Sau đó đóng cửa sổ đen đang chạy ứng dụng và bấm đúp lại file Mo-ung-dung.bat.";
+const winget = (id: string) =>
+  `${WIN_SHELL} Gõ dòng winget install ${id} rồi bấm Enter (nếu được hỏi Y/N thì gõ Y rồi bấm Enter) và đợi cài xong. ${WIN_AGAIN}`;
+
+// A program in PATH that tells its version (`flag`): its first line.
+async function checkProgram(id: Check["id"], cmd: string, flag: string, fix: Check["fix"]): Promise<Check> {
+  const r = await run(cmd, [flag]);
+  return { id, ok: r.ok, ...(r.ok ? { found: firstLine(r.stdout) } : {}), fix };
+}
 
 async function checkNode(): Promise<Check> {
   const major = Number(process.versions.node.split(".")[0]);
@@ -43,24 +58,24 @@ async function checkNode(): Promise<Check> {
     ok: major >= 24,
     found: process.version,
     fix: {
-      mac: "Cài Node 24 trở lên: brew install node, rồi mở lại ứng dụng.",
-      windows: "Cài Node 24 trở lên: winget install OpenJS.NodeJS.LTS, rồi mở lại ứng dụng.",
+      mac: `Cần Node bản 24 trở lên: vào trang nodejs.org, tải bản cho macOS rồi cài như mọi ứng dụng khác. ${MAC_AGAIN}`,
+      windows: `Cần Node bản 24 trở lên. ${winget("OpenJS.NodeJS.LTS")}`,
     },
   };
 }
 
-async function checkFfmpeg(): Promise<Check> {
-  const r = await run("ffmpeg", ["-version"]);
-  return {
-    id: "ffmpeg",
-    ok: r.ok,
-    ...(r.ok ? { found: firstLine(r.stdout) } : {}),
-    fix: {
-      mac: "brew install ffmpeg, rồi mở lại ứng dụng.",
-      windows: "winget install Gyan.FFmpeg, rồi mở lại ứng dụng.",
-    },
-  };
-}
+const checkFfmpeg = () =>
+  checkProgram("ffmpeg", "ffmpeg", "-version", {
+    mac: `${MAC_SHELL} Gõ dòng brew install ffmpeg rồi bấm Enter và đợi cài xong (nếu máy báo không có lệnh brew, cài Homebrew trước theo trang brew.sh). ${MAC_AGAIN}`,
+    windows: winget("Gyan.FFmpeg"),
+  });
+
+// git brings the app's updates.
+const checkGit = () =>
+  checkProgram("git", "git", "--version", {
+    mac: `${MAC_SHELL} Gõ dòng xcode-select --install rồi bấm Enter, bấm Cài đặt ở hộp hiện ra và đợi cài xong. ${MAC_AGAIN}`,
+    windows: winget("Git.Git"),
+  });
 
 async function checkClaude(): Promise<Check> {
   // On Windows the installer puts claude.exe in PATH; an npm install gives claude.cmd instead.
@@ -71,8 +86,8 @@ async function checkClaude(): Promise<Check> {
     ok: r.ok,
     ...(r.ok ? { found: firstLine(r.stdout) } : {}),
     fix: {
-      mac: "Mở Terminal, chạy: curl -fsSL https://claude.ai/install.sh | bash, rồi mở lại ứng dụng.",
-      windows: "Mở PowerShell, chạy: irm https://claude.ai/install.ps1 | iex, rồi mở lại ứng dụng.",
+      mac: `${MAC_SHELL} Dán dòng curl -fsSL https://claude.ai/install.sh | bash rồi bấm Enter và đợi cài xong. ${MAC_AGAIN}`,
+      windows: `${WIN_SHELL} Dán dòng irm https://claude.ai/install.ps1 | iex rồi bấm Enter và đợi cài xong. ${WIN_AGAIN}`,
     },
   };
 }
@@ -104,8 +119,8 @@ async function version(): Promise<{ commit: string; date: string; dirty: boolean
   const [log, status] = await Promise.all([run("git", ["log", "-1", "--format=%h%n%cI"]), run("git", ["status", "--porcelain", "--untracked-files=no"])]);
   const [commit = "", date = ""] = log.stdout.trim().split(/\r?\n/);
   // Tracked files only: scripts added through the app are untracked files, and `git pull --ff-only`
-  // refuses by itself when an incoming file would overwrite one.
-  return { commit, date, dirty: !status.ok || status.stdout.trim() !== "" };
+  // refuses by itself when an incoming file would overwrite one. No git, no changes to tell of.
+  return { commit, date, dirty: status.ok && status.stdout.trim() !== "" };
 }
 
 function machine() {
@@ -114,7 +129,7 @@ function machine() {
 }
 
 route("GET", "/api/system", async () => {
-  const [checks, ver] = await Promise.all([Promise.all([checkNode(), checkFfmpeg(), checkClaude(), checkYoutube()]), version()]);
+  const [checks, ver] = await Promise.all([Promise.all([checkNode(), checkFfmpeg(), checkGit(), checkClaude(), checkYoutube()]), version()]);
   const v = videos();
   return { json: { checks, machine: machine(), disk: { drafts: sizeOf(v.drafts), finals: sizeOf(v.finals) }, version: ver } };
 });
@@ -169,6 +184,12 @@ route("POST", "/api/system/update", async () => {
   if (updating) throw new UserError("Đang cập nhật rồi.", "Đợi lần cập nhật này xong.");
   updating = true;
   try {
+    if (!(await run("git", ["--version"])).ok) {
+      throw new UserError("Máy chưa có git nên chưa cập nhật được.", "Xem dòng git ở mục 'Máy này đã có đủ chưa' để biết cách cài, rồi bấm cập nhật lại.");
+    }
+    if (!(await run("git", ["rev-parse", "--git-dir"])).ok) {
+      throw new UserError("Thư mục dự án không được lấy về bằng git nên không tự cập nhật được.", "Nhờ người cài máy lấy lại dự án bằng git, rồi bấm cập nhật lại.");
+    }
     if ((await version()).dirty) {
       throw new UserError("Thư mục dự án có thay đổi chưa lưu, nên chưa cập nhật được.", "Nhờ Claude lưu hoặc bỏ các thay đổi đó, rồi bấm cập nhật lại.");
     }

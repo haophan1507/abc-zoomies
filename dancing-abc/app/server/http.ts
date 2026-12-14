@@ -5,6 +5,7 @@ import fs from "node:fs";
 import http from "node:http";
 import type { IncomingMessage, Server, ServerResponse } from "node:http";
 import path from "node:path";
+import { pipeline } from "node:stream";
 
 export type Req = {
   method: string;
@@ -133,7 +134,9 @@ const TYPES: Record<string, string> = {
   ".wav": "audio/wav",
 };
 
-// Sends a file; honours a single "bytes=a-b" range so videos can be seeked.
+// Sends a file; honours a single "bytes=a-b" range so videos can be seeked. The file is closed as soon
+// as the browser drops the request (it does on every seek): `pipe` would keep it open, and on Windows
+// a file kept open cannot be replaced by a new render or deleted.
 function sendFile(req: IncomingMessage, res: ServerResponse, file: string, status: number, headers: Record<string, string>) {
   let size: number;
   try {
@@ -155,11 +158,11 @@ function sendFile(req: IncomingMessage, res: ServerResponse, file: string, statu
       return;
     }
     res.writeHead(206, { ...base, "content-range": `bytes ${start}-${end}/${size}`, "content-length": String(end - start + 1) });
-    fs.createReadStream(file, { start, end }).pipe(res);
+    pipeline(fs.createReadStream(file, { start, end }), res, () => {});
     return;
   }
   res.writeHead(status, { ...base, "content-length": String(size) });
-  fs.createReadStream(file).pipe(res);
+  pipeline(fs.createReadStream(file), res, () => {});
 }
 
 function send(res: ServerResponse, status: number, json: unknown, headers: Record<string, string> = {}) {

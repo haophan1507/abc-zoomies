@@ -6,6 +6,7 @@ import type { IncomingMessage } from "node:http";
 import path from "node:path";
 import { orList } from "../../src/formats/cliTypes.ts";
 import { root } from "../../scripts/lib/args.mjs";
+import { retryHeld } from "../../scripts/lib/files.mjs";
 import { dataDir } from "../../scripts/lib/machine.mjs";
 import { formatOf } from "./catalog.ts";
 import { route, UserError } from "./http.ts";
@@ -70,7 +71,8 @@ route("PUT", "/api/sources", async (req) => {
   try {
     const size = await receive(req.raw, part, tooBig);
     if (!size) throw new UserError("File gửi lên rỗng.", "Chọn lại file rồi tải lên lại.");
-    fs.renameSync(part, file);
+    // a virus scan may hold the file it just saw written for a moment
+    retryHeld(() => fs.renameSync(part, file));
   } catch (err) {
     fs.rmSync(dir, { recursive: true, force: true });
     throw err;

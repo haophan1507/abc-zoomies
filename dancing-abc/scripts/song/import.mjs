@@ -13,6 +13,7 @@ import readline from "node:readline";
 import { detectBpm } from "../lib/bpm.mjs";
 import { setInfos } from "../lib/args.mjs";
 import { emit, jsonMode, say } from "../lib/events.mjs";
+import { isHeld, retryHeld } from "../lib/files.mjs";
 import { originalFile } from "../lib/machine.mjs";
 import { remotionBin } from "../lib/run.mjs";
 import { songCli, songIdOf } from "../../src/formats/song/cli.ts";
@@ -175,7 +176,19 @@ if (!fs.existsSync(transcript) || !reuse) {
   if (r.status !== 0) fail("nghe lời thất bại");
 }
 // the sound and the words are both new now: they take the place of the old ones, with the source they came from
-if (!reuse) fs.renameSync(audioPart, audio);
+if (!reuse) {
+  try {
+    retryHeld(() => fs.renameSync(audioPart, audio));
+  } catch (e) {
+    // Windows: the old sound is open somewhere (a player, the app's preview of this song)
+    if (!isHeld(e)) throw e;
+    fail(
+      jsonMode
+        ? "Không thay được tiếng cũ của bài này vì nó đang được mở ở một chương trình khác. Đóng chương trình đó (hoặc rời trang đang phát bài này) rồi thêm lại bài."
+        : `không thay được public/${audioRel}: ${e.message}`,
+    );
+  }
+}
 fs.writeFileSync(hashFile, hash + "\n");
 const lyricsFile = path.join(srcDir, "lyrics.txt");
 if (opt("--lyrics")) {
