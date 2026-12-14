@@ -79,6 +79,9 @@ function Stages({ video, words }: { video: VideoView; words: FormatWords }) {
   );
 }
 
+// ["a", "b", "c"] -> "a, b và c"
+const andList = (items: string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} và ${items[items.length - 1]}`);
+
 // The options the page offers: every switch, and every valued option that lists its choices.
 const shownFlags = (defs: FlagDef[]) => defs.filter((d) => !d.valued || d.choices?.length);
 
@@ -280,12 +283,17 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
             </div>
           ) : null}
           {(["draft", "final"] as const)
-            .filter((q) => video.stale[q] || video.staleOptions[q])
+            .filter((q) => video.stale[q] || video.staleOptions[q] || video.staleAssets[q])
             .map((q) => (
               <div key={q} className="stale">
                 <span>
                   {q === "draft" ? "Bản nháp" : "Bản đẹp (1080p)"} này làm trước khi{" "}
-                  {[video.stale[q] ? `${words.content} được sửa` : null, video.staleOptions[q] ? "đổi tuỳ chọn" : null].filter(Boolean).join(" và ")}.
+                  {andList(
+                    [video.stale[q] ? `${words.content} được sửa` : null, video.staleAssets[q] ? "hình của từ được đổi" : null, video.staleOptions[q] ? "đổi tuỳ chọn" : null].filter(
+                      (x): x is string => Boolean(x),
+                    ),
+                  )}
+                  .
                 </span>
                 <Button busy={busy === q} disabled={working || (q === "final" && video.problems.length > 0)} onClick={() => render(q)}>
                   {q === "draft" ? "Làm lại bản nháp" : "Làm lại bản đẹp (1080p)"}

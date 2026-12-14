@@ -168,6 +168,13 @@ Mỗi bộ là một thư mục `src/sets/<bộ>/` có `set.ts` (26 chữ: từ,
 - **Font mới cho bộ vẽ bằng code:** khai trong `src/tools/fontCatalog.ts`, chạy `npm run measure -- <fontId>` (ghi `src/kit/characters/fonts/<fontId>.ts`), xem bằng `npm run sheets -- font:<fontId>`.
 - Ảnh lưới gốc đã xoá sau khi cắt cho nhẹ máy; video chỉ cần ảnh tư thế đã cắt.
 
+## Hình của từ
+Một kho hình chung cho mọi dạng và mọi bộ chữ: `public/words/<từ>.svg` hoặc `.png`, mỗi từ một hình (tên là từ viết thường, chỉ `a–z` và `-`, dài 1–24; có cả hai thì `.svg` được dùng). Câu hát có từ mà từ đó có hình thì hình hiện trên một thẻ tròn cạnh nhân vật, vào cùng lúc thẻ từ và đi cùng nó (cảnh rơi, chạy ngang, bật ra: giữa chữ "Aa" và nhân vật, trên thẻ từ; cảnh diễn giữa sân khấu: bên phải nhân vật, ngang thẻ "Aa"). Từ chưa có hình thì video y như trước.
+
+- `public/words/index.json` là danh sách các từ đã có hình. Thêm, thay hay bỏ hình bằng tay xong thì chạy `npm run words` để ghi lại danh sách (file sai luật tên được báo và bỏ qua).
+- Có sẵn 26 hình vẽ bằng tay cho các từ của `src/sets/basicWords.ts` (khung 512, nét đậm bo tròn, nền trong suốt); thay cái nào không ưng bằng file cùng tên.
+- Video làm trước khi hình của một từ trong bài được đổi (hoặc trước khi một hình được thêm hay bỏ) được trang video đánh dấu "làm trước khi hình của từ được đổi".
+
 ## Thêm một dạng video
 Một dạng mới (ví dụ đố tìm chữ, id `quiz`) gồm một thư mục và hai dòng đăng ký. Không sửa gì ở `kit/`, ở dạng khác, hay ở hai lệnh `render` và `make`.
 

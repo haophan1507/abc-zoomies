@@ -25,6 +25,8 @@ export type VideoView = {
   stale: { draft?: true; final?: true };
   // a video file made with other options than the video has now
   staleOptions: { draft?: true; final?: true };
+  // a video file older than a picture it shows (FormatCli.assets)
+  staleAssets: { draft?: true; final?: true };
   // what a render gives the video's composition as its options: the preview plays with the same
   options: Record<string, unknown>;
   problems: string[];

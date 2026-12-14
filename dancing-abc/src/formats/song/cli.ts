@@ -1,4 +1,6 @@
 // The song format on the command line: checks before a render, the set that suits a song, and the import step of `make`.
+import fs from "node:fs";
+import { WORD_DIR, WORD_INDEX, wordKey } from "../../kit/wordKey.ts";
 import type { FormatCli } from "../cliTypes.ts";
 import { CHOREOS } from "./choreo.ts";
 import { ALLOW_MISSING, renderGate, reviewProblems, wordMismatches } from "./import/check.ts";
@@ -18,6 +20,23 @@ export const songIdOf = (name: string) =>
 
 /** the choreography a song is staged by with a set: the one of their pairing, else "mix" */
 export const choreoFor = (song: string, set: string) => PAIRING_ROWS.find((p) => p.song === song && p.set === set)?.choreo ?? "mix";
+
+/** the pictures of the words a song sings (public/words), and the list of words that have one, which changes when one comes or goes */
+const wordAssets = (map: SongMap): string[] => {
+  const list = `public/${WORD_INDEX}`;
+  let index: Record<string, string>;
+  try {
+    index = JSON.parse(fs.readFileSync(new URL(`../../../${list}`, import.meta.url), "utf8"));
+  } catch {
+    return [];
+  }
+  const files = new Set<string>();
+  for (const l of map.lines) {
+    const key = l.kind === "letter" && l.word ? wordKey(l.word) : null;
+    if (key && Object.hasOwn(index, key)) files.add(`public/${WORD_DIR}/${index[key].split("?")[0]}`);
+  }
+  return [list, ...files];
+};
 
 const badChoreo = (id: string | undefined) => (id !== undefined && !CHOREOS[id] ? [`không có bộ biên đạo "${id}". Đang có: ${Object.keys(CHOREOS).join(", ")}`] : []);
 
@@ -64,6 +83,7 @@ export const songCli: FormatCli<SongMap> = {
       apply: relyricApply,
     },
   ],
+  assets: wordAssets,
   stringify: stringifySong,
   pickSet,
   prepare: {

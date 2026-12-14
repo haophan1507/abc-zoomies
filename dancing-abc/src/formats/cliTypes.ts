@@ -95,6 +95,11 @@ export type FormatCli<Script = unknown> = {
   review?: { pending: (script: Script) => number; problems: (script: Script) => ReviewProblem[] };
   /** what the review page can ask Claude to do with the script being edited */
   assists?: FormatAssist<Script>[];
+  /**
+   * the files besides the script that a video of it shows (paths from the project root, existing ones only): a video file
+   * older than one of them is marked as made before it changed
+   */
+  assets?: (script: Script) => string[];
   /** the text of a script file, as the app writes it after an edit (default: JSON.stringify(script, null, 2) + "\n") */
   stringify?: (script: Script) => string;
   /** the set of `--set auto` */

@@ -51,6 +51,8 @@ export type VideoView = Video & {
   stale: { draft?: true; final?: true };
   // a video file made with other options than the video has now (read from the last job that made it)
   staleOptions: { draft?: true; final?: true };
+  // a video file made before a picture it shows changed, came or went (FormatCli.assets)
+  staleAssets: { draft?: true; final?: true };
   // the format's options of the video (FormatCli.defaultOptions), exactly what a render gives the composition
   options: Record<string, unknown>;
   // from the format's gate for a full-quality render, in the page's words: its messages when it does not pass;
@@ -165,6 +167,7 @@ function view(v: Video, infos: SetInfo[]): VideoView {
   let ok = false;
   let review: VideoView["review"];
   let scriptAt = 0;
+  let assetsAt = 0;
   const set = infos.find((s) => s.id === v.set);
   const read = cli ? readScript(cli, v.script) : null;
   if (!cli || !read) problems.push(`Dạng video "${v.format}" không còn trong dự án.`);
@@ -182,16 +185,19 @@ function view(v: Video, infos: SetInfo[]): VideoView {
   if (cli && read && "script" in read) {
     if (cli.review) review = { pending: cli.review.pending(read.script), problems: cli.review.problems(read.script).length };
     scriptAt = fs.statSync(scriptFile(cli, v.script), { throwIfNoEntry: false })?.mtimeMs ?? 0;
+    for (const f of cli.assets?.(read.script) ?? []) assetsAt = Math.max(assetsAt, fs.statSync(path.join(root, f), { throwIfNoEntry: false })?.mtimeMs ?? 0);
   }
   const files = local(v);
   const stale: VideoView["stale"] = {};
   const staleOptions: VideoView["staleOptions"] = {};
+  const staleAssets: VideoView["staleAssets"] = {};
   for (const q of ["draft", "final"] as const) {
     const f = files[q];
     if (!f) continue;
     // a script saved while the job rendered is newer than what the job read at its start
     const maker = madeBy(f.file);
     if ((maker?.startedAt ?? f.at) < scriptAt) stale[q] = true;
+    if ((maker?.startedAt ?? f.at) < assetsAt) staleAssets[q] = true;
     if (cli && maker && !sameValues(valuesFromArgs(cli, maker.run.args), v.flags)) staleOptions[q] = true;
   }
   return {
@@ -203,6 +209,7 @@ function view(v: Video, infos: SetInfo[]): VideoView {
     ...(review ? { review } : {}),
     stale,
     staleOptions,
+    staleAssets,
     options: cli ? cli.defaultOptions(v.script, v.set, optionsOf(v.flags, cli.flags).flags) : {},
     problems,
     warnings,
