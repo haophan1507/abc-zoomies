@@ -30,7 +30,13 @@ export const songCli: FormatCli<SongMap> = {
   checkFlags: (flags) => badChoreo(flags.opt("--choreo")),
   scriptsDir: "src/formats/song/songs",
   flags: [
-    { name: "--choreo", valued: true, help: `bộ biên đạo: ${Object.keys(CHOREOS).join(", ")} (mặc định: của cặp ghép, không có thì mix)` },
+    {
+      name: "--choreo",
+      valued: true,
+      help: `bộ biên đạo: ${Object.keys(CHOREOS).join(", ")} (mặc định: của cặp ghép, không có thì mix)`,
+      label: "Kiểu dàn cảnh",
+      choices: Object.values(CHOREOS).map((c) => ({ value: c.id, label: c.label, hint: c.hint })),
+    },
     { name: "--allow-missing", valued: false, help: "cho làm bản đẹp dù bài không hát đủ 26 chữ" },
   ],
   defaultOptions: (scriptId, set, flags) => ({ choreo: flags.opt("--choreo") ?? choreoFor(scriptId, set) }),

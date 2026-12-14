@@ -266,7 +266,7 @@ function Review({ video }: { video: VideoView }) {
           </fieldset>
         </div>
         <aside className="review-side">
-          <Preview ref={preview} format={video.format} script={lastValid} set={video.set} options={{}} onTime={onTime} />
+          <Preview ref={preview} format={video.format} script={lastValid} set={video.set} options={video.options} onTime={onTime} />
           {behind ? <p className="hint" style={{ margin: 0 }}>Khung xem thử đang hiện bản trước khi có chỗ sai.</p> : null}
           <div className="card side-card review-problems">
             <h2 className="side-title">{current.problems.length ? `Chỗ cần sửa (${current.problems.length})` : "Không có chỗ nào cần sửa"}</h2>

@@ -45,6 +45,10 @@ export type VideoView = Video & {
   review?: { pending: number; problems: number };
   // a video file older than its script (the script was edited since)
   stale: { draft?: true; final?: true };
+  // a video file made with other options than the video has now (read from the last job that made it)
+  staleOptions: { draft?: true; final?: true };
+  // the format's options of the video (FormatCli.defaultOptions), exactly what a render gives the composition
+  options: Record<string, unknown>;
   // from the format's gate for a full-quality render, in the page's words: its messages when it does not pass, else its warnings
   problems: string[];
   warnings: string[];
@@ -137,6 +141,17 @@ function sync(): void {
   if (videos.length !== before) save();
 }
 
+// The options a video file was made with: those of the last job that ended having made it; null = no such job is kept.
+function madeWith(cli: Cli, file: string): FlagValues | null {
+  let last: Job | null = null;
+  for (const j of listJobs()) {
+    if (j.state === "done" && j.files.some((f) => path.basename(f) === file) && (j.endedAt ?? 0) >= (last?.endedAt ?? 0)) last = j;
+  }
+  return last ? valuesFromArgs(cli, last.run.args) : null;
+}
+
+const sameValues = (a: FlagValues, b: FlagValues) => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, x]) => b[k] === x);
+
 function view(v: Video, infos: SetInfo[]): VideoView {
   const cli = FORMAT_CLIS.find((c) => c.id === v.format);
   const job = jobOf(v)?.id;
@@ -166,6 +181,11 @@ function view(v: Video, infos: SetInfo[]): VideoView {
   const stale: VideoView["stale"] = {};
   if (files.draft && files.draft.at < scriptAt) stale.draft = true;
   if (files.final && files.final.at < scriptAt) stale.final = true;
+  const staleOptions: VideoView["staleOptions"] = {};
+  for (const q of ["draft", "final"] as const) {
+    const made = cli && files[q] ? madeWith(cli, files[q].file) : null;
+    if (made && !sameValues(made, v.flags)) staleOptions[q] = true;
+  }
   return {
     ...v,
     title: titleOf(v.script),
@@ -173,6 +193,8 @@ function view(v: Video, infos: SetInfo[]): VideoView {
     stage: files.final ? "final" : files.draft ? "draft" : ok && !review?.pending ? "ready" : "review",
     ...(review ? { review } : {}),
     stale,
+    staleOptions,
+    options: cli ? cli.defaultOptions(v.script, v.set, optionsOf(v.flags, cli.flags).flags) : {},
     problems,
     warnings,
     job,

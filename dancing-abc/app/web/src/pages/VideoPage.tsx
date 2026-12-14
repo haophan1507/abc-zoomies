@@ -5,6 +5,7 @@ import { api, asProblem } from "../api";
 import { isActive, loadFormats, mediaUrl, REVIEW_WORDS, reviewHash, reviewText, timeText, useQueue, useSetTitles, useVideos, videoPath } from "../data";
 import type { FlagDef, VideoView } from "../data";
 import { askToNotify } from "../notify";
+import { Preview } from "../Preview";
 import { Button, Confirm, Page, Problem } from "../ui";
 import { JobProgress } from "./Queue";
 
@@ -78,24 +79,68 @@ function Stages({ video }: { video: VideoView }) {
   );
 }
 
-// The format's switches (its options without a value), each a checkbox labelled with its help.
+// The options the page offers: every switch, and every valued option that lists its choices.
+const shownFlags = (defs: FlagDef[]) => defs.filter((d) => !d.valued || d.choices?.length);
+
+// A valued option as a list of its choices; the first, "" = no value: the format picks as it does by itself.
+export function ChoiceField({ def, value, disabled, onChange }: { def: FlagDef; value: string; disabled?: boolean; onChange: (value: string) => void }) {
+  const hint = def.choices?.find((c) => c.value === value)?.hint;
+  return (
+    <label className="field">
+      {def.label ? <span className="field-label">{def.label}</span> : null}
+      <select className="text" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
+        <option value="">Theo mặc định của bài</option>
+        {def.choices?.map((c) => (
+          <option key={c.value} value={c.value}>
+            {c.label}
+          </option>
+        ))}
+      </select>
+      {hint ? <span className="field-hint">{hint}</span> : null}
+    </label>
+  );
+}
+
+// A live preview of the video as it is now (its script and options), without a render.
+function LivePreview({ video }: { video: VideoView }) {
+  const [script, setScript] = useState<unknown>(undefined);
+  const [problem, setProblem] = useState<Shown | null>(null);
+  useEffect(() => {
+    api.get<{ script: unknown }>(`/api/scripts/${encodeURIComponent(video.format)}/${encodeURIComponent(video.script)}`).then(
+      (r) => setScript(r.script),
+      (e: unknown) => setProblem(asProblem(e)),
+    );
+  }, [video.format, video.script]);
+  if (problem) return <Problem {...problem} />;
+  if (script === undefined) {
+    return (
+      <div className="player player-empty">
+        <p>Đang mở video xem thử…</p>
+      </div>
+    );
+  }
+  return <Preview format={video.format} script={script} set={video.set} options={video.options} />;
+}
+
+// The format's options: a switch is a checkbox labelled with its help, a valued option a list of its choices.
 function Options({ video, working }: { video: VideoView; working: boolean }) {
   const [defs, setDefs] = useState<FlagDef[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<Shown | null>(null);
   useEffect(() => {
     loadFormats().then(
-      (list) => setDefs(list.find((f) => f.id === video.format)?.flags.filter((f) => !f.valued) ?? []),
+      (list) => setDefs(shownFlags(list.find((f) => f.id === video.format)?.flags ?? [])),
       (e: unknown) => setProblem(asProblem(e)),
     );
   }, [video.format]);
   if (!defs.length && !problem) return null;
-  const toggle = async (name: string, on: boolean) => {
+  // on/off for a switch; a value, or "" for none, for a valued option
+  const change = async (name: string, value: boolean | string) => {
     setBusy(name);
     setProblem(null);
     try {
       // the server keeps exactly the options sent: the others go along as they are
-      await api.put(`${videoPath(video.id)}/flags`, { flags: { ...video.flags, [name]: on } });
+      await api.put(`${videoPath(video.id)}/flags`, { flags: { ...video.flags, [name]: value } });
     } catch (e) {
       setProblem(asProblem(e));
     } finally {
@@ -105,17 +150,27 @@ function Options({ video, working }: { video: VideoView; working: boolean }) {
   return (
     <div className="card side-card">
       <h2 className="side-title">Tuỳ chọn</h2>
-      {defs.map((d) => (
-        <label key={d.name} className="option">
-          <input
-            type="checkbox"
-            checked={video.flags[d.name] === true}
+      {defs.map((d) =>
+        d.valued ? (
+          <ChoiceField
+            key={d.name}
+            def={d}
+            value={typeof video.flags[d.name] === "string" ? (video.flags[d.name] as string) : ""}
             disabled={working || busy !== null}
-            onChange={(e) => void toggle(d.name, e.target.checked)}
+            onChange={(v) => void change(d.name, v)}
           />
-          <span>{d.help[0].toUpperCase() + d.help.slice(1)}</span>
-        </label>
-      ))}
+        ) : (
+          <label key={d.name} className="option">
+            <input
+              type="checkbox"
+              checked={video.flags[d.name] === true}
+              disabled={working || busy !== null}
+              onChange={(e) => void change(d.name, e.target.checked)}
+            />
+            <span>{d.help[0].toUpperCase() + d.help.slice(1)}</span>
+          </label>
+        ),
+      )}
       {working && defs.length ? <p className="side-why">Đợi việc đang làm xong rồi đổi tuỳ chọn.</p> : null}
       {problem ? <Problem {...problem} /> : null}
     </div>
@@ -127,6 +182,7 @@ function Video({ video, setTitle }: { video: VideoView; setTitle: string }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<Shown | null>(null);
   const [asking, setAsking] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
   const job = video.job ? queue?.jobs.find((j) => j.id === video.job) : undefined;
   const working = Boolean(video.job);
 
@@ -162,13 +218,20 @@ function Video({ video, setTitle }: { video: VideoView; setTitle: string }) {
       {problem ? <Problem {...problem} /> : null}
       <div className="video-layout">
         <div className="video-main">
-          <Player video={video} />
+          {previewing ? <LivePreview video={video} /> : <Player video={video} />}
+          {previewing ? (
+            <div className="player-bar">
+              <span className="player-which">Xem thử</span>
+              <span className="player-when">chạy ngay trên trang, chưa phải video đã làm</span>
+            </div>
+          ) : null}
           {(["draft", "final"] as const)
-            .filter((q) => video.stale[q])
+            .filter((q) => video.stale[q] || video.staleOptions[q])
             .map((q) => (
               <div key={q} className="stale">
                 <span>
-                  {q === "draft" ? "Bản nháp" : "Bản đẹp (1080p)"} này làm trước khi {REVIEW_WORDS.edited}.
+                  {q === "draft" ? "Bản nháp" : "Bản đẹp (1080p)"} này làm trước khi{" "}
+                  {[video.stale[q] ? REVIEW_WORDS.edited : null, video.staleOptions[q] ? "đổi tuỳ chọn" : null].filter(Boolean).join(" và ")}.
                 </span>
                 <Button busy={busy === q} disabled={working || (q === "final" && video.problems.length > 0)} onClick={() => render(q)}>
                   {q === "draft" ? "Làm lại bản nháp" : "Làm lại bản đẹp (1080p)"}
@@ -227,6 +290,7 @@ function Video({ video, setTitle }: { video: VideoView; setTitle: string }) {
           <div className="card side-card">
             <h2 className="side-title">Làm tiếp</h2>
             <div className="side-actions">
+              <Button onClick={() => setPreviewing((p) => !p)}>{previewing ? (hasFiles ? "Xem bản đã làm" : "Đóng xem thử") : "Xem thử"}</Button>
               {video.review ? (
                 <a className={`btn ${reviewFirst ? "btn-primary" : "btn-plain"}`} href={reviewHash(video.id)}>
                   {REVIEW_WORDS.step}

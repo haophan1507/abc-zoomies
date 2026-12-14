@@ -20,6 +20,10 @@ export type VideoView = {
   review?: { pending: number; problems: number };
   // a video file older than its script
   stale: { draft?: true; final?: true };
+  // a video file made with other options than the video has now
+  staleOptions: { draft?: true; final?: true };
+  // what a render gives the video's composition as its options: the preview plays with the same
+  options: Record<string, unknown>;
   problems: string[];
   warnings: string[];
   job?: string;
@@ -47,8 +51,9 @@ export type Job = {
 };
 export type Queue = { jobs: Job[]; paused: Lane[] };
 
-// valued = takes a value; otherwise a switch, on or off
-export type FlagDef = { name: string; valued: boolean; help: string };
+// valued = takes a value; otherwise a switch, on or off. A valued option is shown only with its choices.
+export type FlagChoice = { value: string; label: string; hint?: string };
+export type FlagDef = { name: string; valued: boolean; help: string; label?: string; choices?: FlagChoice[] };
 export type Format = { id: string; flags: FlagDef[]; prepare: { usage: string } | null };
 export type ScriptChoice = { id: string; title: string };
 export type SetKind = "sprite" | "glyph" | "solid";

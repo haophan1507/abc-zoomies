@@ -7,6 +7,7 @@ import { KIND, loadFormats, loadSets, videoPath } from "../data";
 import type { Format, ScriptChoice, SetChoice, VideoView } from "../data";
 import { askToNotify } from "../notify";
 import { Button, Confirm, Page, Problem } from "../ui";
+import { ChoiceField } from "./VideoPage";
 
 type Shown = { what: string; next: string; detail?: string };
 
@@ -216,6 +217,8 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   const [fileProblem, setFileProblem] = useState<Shown | null>(null);
   const [busy, setBusy] = useState(false);
   const [exists, setExists] = useState(false);
+  // the value chosen for each valued option with choices; "" or absent = the format's own default
+  const [picked, setPicked] = useState<Record<string, string>>({});
   const nameRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -228,6 +231,16 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
     );
   }, [askedFormat]);
   const format = formats?.find((f) => f.id === formatId);
+  const choiceDefs = format?.flags.filter((f) => f.valued && f.choices?.length) ?? [];
+  // the options sent with the videos: the values chosen, over `base` (the options a video has already)
+  const withPicked = (base: Record<string, string | boolean>) => {
+    const out = { ...base };
+    for (const d of choiceDefs) {
+      if (picked[d.name]) out[d.name] = picked[d.name];
+      else delete out[d.name];
+    }
+    return out;
+  };
 
   useEffect(() => {
     if (!formatId) return;
@@ -278,12 +291,16 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   // A track the project has: the videos, then a draft of each.
   const makeOld = async () => {
     if (!format || !script || !sets) return;
-    const picked = auto ? [sets.find((s) => s.suggested)?.id ?? sets[0].id] : sets.filter((s) => chosen.has(s.id)).map((s) => s.id);
-    const videos = await api.post<VideoView[]>("/api/videos", { format: format.id, script, sets: picked, flags: {} });
+    const chosenSets = auto ? [sets.find((s) => s.suggested)?.id ?? sets[0].id] : sets.filter((s) => chosen.has(s.id)).map((s) => s.id);
+    const videos = await api.post<VideoView[]>("/api/videos", { format: format.id, script, sets: chosenSets, flags: withPicked({}) });
     const failed: Shown[] = [];
     for (const v of videos) {
       if (v.job) continue;
       try {
+        // a video that existed already keeps its options, but for the ones chosen here
+        const flags = withPicked(v.flags);
+        const same = Object.keys(flags).length === Object.keys(v.flags).length && Object.entries(flags).every(([k, x]) => v.flags[k] === x);
+        if (!same) await api.put(`${videoPath(v.id)}/flags`, { flags });
         await api.post(`${videoPath(v.id)}/render`, { quality: "draft" });
       } catch (e) {
         const p = asProblem(e);
@@ -312,7 +329,7 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
         id: latin(name),
         force,
         sets: auto ? "auto" : sets?.filter((s) => chosen.has(s.id)).map((s) => s.id),
-        flags: {},
+        flags: withPicked({}),
       });
       location.hash = "#/";
     } catch (e) {
@@ -382,6 +399,9 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
       </Step>
 
       <Step n={3} title="Bản nháp" open={pickedDone && count > 0} done={false}>
+        {choiceDefs.map((d) => (
+          <ChoiceField key={d.name} def={d} value={picked[d.name] ?? ""} onChange={(v) => setPicked((p) => ({ ...p, [d.name]: v }))} />
+        ))}
         <p className="hint">
           {mode === "new" ? "Máy sẽ nghe bài, dò nhịp rồi làm " : "Máy sẽ làm "}
           {auto ? "bản nháp với bộ chữ hợp nhất" : `${count} bản nháp`}. Mỗi bản nháp mất vài phút; bạn có thể đóng trang này, việc vẫn chạy.

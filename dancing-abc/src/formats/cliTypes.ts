@@ -7,8 +7,14 @@ import type { z } from "zod";
 export type SetInfo = { id: string; words: string[] | null; places: string[]; title: string; kind: "sprite" | "glyph" | "solid" };
 /** the options typed on the command line */
 export type Flags = { opt: (name: string) => string | undefined; flag: (name: string) => boolean };
-/** valued = takes a value (`--choreo zoom`); otherwise it is a switch (`--allow-missing`) */
-export type FlagDef = { name: string; valued: boolean; help: string };
+/** one value of a valued option as the app's page offers it: label = its name in plain words, hint = one line on what it does */
+export type FlagChoice = { value: string; label: string; hint?: string };
+/**
+ * valued = takes a value (`--choreo zoom`); otherwise it is a switch (`--allow-missing`); help = its line in the command's usage.
+ * For the app's page only (the command line ignores them): label = the option's name in plain words;
+ * choices = the values a valued option offers (a valued option without them is not shown).
+ */
+export type FlagDef = { name: string; valued: boolean; help: string; label?: string; choices?: FlagChoice[] };
 /** something to fix in a script, in words for the app's review page; line = index in the script's list of lines (none = about the whole script) */
 export type ReviewProblem = { text: string; line?: number };
 
