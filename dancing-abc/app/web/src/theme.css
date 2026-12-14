@@ -1596,3 +1596,21 @@ a.stage-name:hover {
     overflow: visible;
   }
 }
+
+/* narrow review page (one column): the save buttons stay in view under the top bar, and the format's list scrolls
+   in its own box, so following the preview never scrolls the page */
+@media (max-width: 1100px) {
+  .page:has(.review-layout) .page-head {
+    position: sticky;
+    top: 65px;
+    z-index: 5;
+    margin: 0 -32px 24px;
+    padding: 8px 32px;
+    background: var(--bg);
+  }
+
+  .page .review-screen {
+    max-height: calc(100vh - 220px);
+    overflow: auto;
+  }
+}

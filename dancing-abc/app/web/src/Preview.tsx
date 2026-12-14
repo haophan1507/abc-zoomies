@@ -2,7 +2,7 @@
 // Player, so a change shows at once without a render. The Player, the formats and the letter sets are
 // loaded only when a preview is first shown, so the page's main bundle stays small. The page lists the script's
 // mistakes itself: the banner FormatVideo draws over renders is left out here.
-import React, { Suspense, useEffect, useImperativeHandle, useMemo, useRef } from "react";
+import React, { Suspense, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 
 export type PreviewHandle = {
   seek(sec: number): void;
@@ -20,6 +20,29 @@ type Props = {
   ref?: React.Ref<PreviewHandle>;
 };
 
+/** shows `fallback` once something below throws, until `resetKey` changes (a new script may draw fine) */
+class Guard extends React.Component<{ resetKey: unknown; fallback: React.ReactNode; onError?: () => void; children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onError?.();
+  }
+  componentDidUpdate(prev: { resetKey: unknown }) {
+    if (prev.resetKey !== this.props.resetKey && this.state.failed) this.setState({ failed: false });
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+const unreadable = (
+  <div className="player player-empty">
+    <p>Không vẽ được video xem thử.</p>
+  </div>
+);
+
 const Live = React.lazy(async () => {
   const [{ Player }, { FormatVideo }, { FPS, formatById }] = await Promise.all([
     import("@remotion/player"),
@@ -27,6 +50,15 @@ const Live = React.lazy(async () => {
     import("../../../src/formats/registry"),
   ]);
   type PlayerRef = import("@remotion/player").PlayerRef;
+  type VideoProps = React.ComponentProps<typeof FormatVideo>;
+
+  // The Player catches a throw of its video itself and never recovers; caught here instead, it is told to the
+  // preview, which swaps the Player for a plain box until the script changes.
+  const GuardedVideo: React.FC<VideoProps & { onBroken: (script: unknown) => void }> = ({ onBroken, ...props }) => (
+    <Guard resetKey={props.script} fallback={null} onError={() => onBroken(props.script)}>
+      <FormatVideo {...props} />
+    </Guard>
+  );
 
   const LivePreview: React.FC<Props> = ({ format, script, set, options, onTime, ref }) => {
     const player = useRef<PlayerRef>(null);
@@ -34,9 +66,12 @@ const Live = React.lazy(async () => {
     const stopAt = useRef<number | null>(null);
     const onTimeRef = useRef(onTime);
     onTimeRef.current = onTime;
+    // the script the video threw on; a new script gets a new Player
+    const [broken, setBroken] = useState<{ script: unknown } | null>(null);
+    const isBroken = broken !== null && broken.script === script;
 
     const f = formatById(format);
-    const inputProps = useMemo(() => ({ format, script, set, options: { ...f.defaultOptions, ...options }, debug: false, banner: false }), [f, format, script, set, options]);
+    const inputProps = useMemo(() => ({ format, script, set, options: { ...f.defaultOptions, ...options }, debug: false, banner: false, onBroken: (s: unknown) => setBroken({ script: s }) }), [f, format, script, set, options]);
     // a script the format cannot time (mid-edit) still gets a player; FormatVideo shows what is wrong with it
     const durationInFrames = useMemo(() => {
       try {
@@ -93,12 +128,13 @@ const Live = React.lazy(async () => {
         p.removeEventListener("seeked", clear);
         p.removeEventListener("pause", clear);
       };
-    }, []);
+    }, [isBroken]);
 
+    if (isBroken) return unreadable;
     return (
       <Player
         ref={player}
-        component={FormatVideo}
+        component={GuardedVideo}
         inputProps={inputProps}
         durationInFrames={durationInFrames}
         fps={FPS}
@@ -120,6 +156,8 @@ export const Preview: React.FC<Props> = (props) => (
       </div>
     }
   >
-    <Live {...props} />
+    <Guard resetKey={props.script} fallback={unreadable}>
+      <Live {...props} />
+    </Guard>
   </Suspense>
 );

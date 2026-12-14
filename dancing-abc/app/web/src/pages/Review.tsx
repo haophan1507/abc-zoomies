@@ -213,8 +213,8 @@ function Review({ video }: { video: VideoView }) {
   const Screen = screen;
   const current = dirty && check ? check : saved;
   const readOnly = saved.busy || busy !== null;
-  // a script the server found invalid is not played: the preview keeps the last valid one
-  const played = check && check.of === script && !check.valid ? lastValid : script;
+  // the preview only ever plays a script the server has found valid: the saved one, then each edit it accepts
+  const behind = dirty && check !== null && check.of === script && !check.valid;
 
   return (
     <Page
@@ -266,7 +266,8 @@ function Review({ video }: { video: VideoView }) {
           </fieldset>
         </div>
         <aside className="review-side">
-          <Preview ref={preview} format={video.format} script={played} set={video.set} options={{}} onTime={onTime} />
+          <Preview ref={preview} format={video.format} script={lastValid} set={video.set} options={{}} onTime={onTime} />
+          {behind ? <p className="hint" style={{ margin: 0 }}>Khung xem thử đang hiện bản trước khi có chỗ sai.</p> : null}
           <div className="card side-card review-problems">
             <h2 className="side-title">{current.problems.length ? `Chỗ cần sửa (${current.problems.length})` : "Không có chỗ nào cần sửa"}</h2>
             {current.problems.length ? (

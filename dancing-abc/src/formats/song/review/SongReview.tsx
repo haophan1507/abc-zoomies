@@ -29,6 +29,26 @@ const readClock = (text: string): number | null => {
 
 const isGuess = (l: SongLine) => l.status === "guess";
 
+/**
+ * Brings a row into view by scrolling only the list's own scroll box, never the window (scrollIntoView would move
+ * the page too, and its header with the save button with it). top = what covers the box's top (the sticky filter).
+ */
+const reveal = (row: HTMLElement | null | undefined, top: HTMLElement | null, how: "center" | "nearest") => {
+  if (!row) return;
+  let box = row.parentElement;
+  while (box && !(/(auto|scroll)/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight)) box = box.parentElement;
+  if (!box) return;
+  const b = box.getBoundingClientRect();
+  const r = row.getBoundingClientRect();
+  const inset = top ? top.offsetHeight + 8 : 0;
+  const view = b.height - inset;
+  let by = 0;
+  if (how === "center") by = r.top - b.top - inset - (view - Math.min(r.height, view)) / 2;
+  else if (r.top < b.top + inset) by = r.top - b.top - inset;
+  else if (r.bottom > b.bottom) by = Math.min(r.bottom - b.bottom + 8, r.top - b.top - inset);
+  if (by) box.scrollBy({ top: by, behavior: "smooth" });
+};
+
 /** the recited alphabet in full and in order */
 const fullAlphabet = (l: SongLine) => l.kind === "recite" && l.letters.length === 26 && l.letters.every((x, k) => x.letter === LETTERS[k]);
 
@@ -66,6 +86,7 @@ export const SongReview: React.FC<ReviewProps<SongMap>> = ({ script, onChange, p
   const [goto, setGoto] = useState<{ i: number } | null>(null);
   const [flash, setFlash] = useState<number | null>(null);
   const rows = useRef<(HTMLDivElement | null)[]>([]);
+  const top = useRef<HTMLDivElement>(null);
   const lastSec = useRef(sec);
   const playing = useRef(false);
 
@@ -85,7 +106,7 @@ export const SongReview: React.FC<ReviewProps<SongMap>> = ({ script, onChange, p
 
   useEffect(() => {
     if (!goto) return;
-    rows.current[goto.i]?.scrollIntoView({ block: "center", behavior: "smooth" });
+    reveal(rows.current[goto.i], top.current, "center");
     setFlash(null);
     const raf = requestAnimationFrame(() => setFlash(goto.i));
     const t = setTimeout(() => setFlash(null), 1600);
@@ -107,7 +128,7 @@ export const SongReview: React.FC<ReviewProps<SongMap>> = ({ script, onChange, p
     lastSec.current = sec;
   }, [sec]);
   useEffect(() => {
-    if (playing.current && active >= 0) rows.current[active]?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (playing.current && active >= 0) reveal(rows.current[active], top.current, "nearest");
   }, [active]);
 
   const edit = (next: SongMap) => {
@@ -234,7 +255,7 @@ export const SongReview: React.FC<ReviewProps<SongMap>> = ({ script, onChange, p
 
   return (
     <div className="sr">
-      <div className="sr-top">
+      <div className="sr-top" ref={top}>
         <div className="sr-filter" role="group" aria-label="Lọc câu">
           <button type="button" className={`sr-btn ${only ? "" : "sr-on"}`} onClick={() => setOnly(false)}>
             Tất cả
