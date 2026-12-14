@@ -192,6 +192,9 @@ Khối **Dung lượng video** cho biết bản nháp và bản đẹp chiếm b
 2. Ở khối **Phiên bản**, bấm **Cập nhật ứng dụng**. Nút ghi "Đang cập nhật…", có thể mất vài phút.
 3. Nếu trang ghi "Đã tải bản mới.", tắt ứng dụng rồi bấm đúp lại file mở ứng dụng. Nếu ghi "Ứng dụng đang là bản mới nhất." thì không cần làm gì.
 
+Máy chỉ dùng để làm video thì đừng sửa các file mã trong thư mục dự án.
+Bản mới chỉ lấy về bằng nút **Cập nhật ứng dụng**, đừng tự gõ lệnh git (như `git pull` hay `git stash`).
+
 Khối **Remotion Studio** dành cho người biết code, bạn không cần dùng.
 
 ## 6. Khi gặp trục trặc
@@ -201,6 +204,7 @@ Khối **Remotion Studio** dành cho người biết code, bạn không cần d�
 | Cửa sổ đen ghi "Cần cài Node bản 24. Cách cài: bấm nút Start, gõ PowerShell rồi bấm Enter;" (Windows) hoặc "Cần cài Node 24: tải file .pkg ở https://nodejs.org/download/release/latest-v24.x/ rồi cài." (Mac) rồi dừng | Cài Node bản 24 như mục 1 (trên Windows cũng có thể làm đúng như cửa sổ đen ghi: gõ `winget install OpenJS.NodeJS.24` trong PowerShell), rồi bấm đúp lại file mở ứng dụng. |
 | Cửa sổ đen ghi "Cài gói bị lỗi" | Kiểm tra mạng, bấm một phím để đóng, rồi bấm đúp lại. Vẫn lỗi thì chụp màn hình cửa sổ đen gửi chủ dự án. |
 | Cửa sổ đen ghi "Ứng dụng đã dừng vì lỗi" | Chụp màn hình cửa sổ đen gửi chủ dự án. |
+| Cửa sổ đen ghi "Mã của ứng dụng trên máy này đang dở một lần gộp chưa xong, nên ứng dụng không mở được." rồi dừng | Có người đã tự gõ lệnh git trên máy này. Làm theo cách 1 cửa sổ đen ghi: mở cửa sổ dòng lệnh ở thư mục dự án, gõ `git reset --hard origin/main` rồi bấm Enter (bỏ mọi chỗ đã sửa trong các file của dự án, kể cả lời đã sửa của các bài có sẵn; video, bài mới thêm và dữ liệu của ứng dụng vẫn còn), rồi bấm đúp lại file mở ứng dụng. Không chắc thì nhờ người đã cài máy này. |
 | Trang hiện dải "Ứng dụng đã tắt…" | Cửa sổ đen đã bị đóng. Bấm đúp lại file mở ứng dụng. |
 | Trang Cài đặt có dòng ffmpeg hay git đỏ | Cài như mục 1, tắt và mở lại ứng dụng, bấm **Kiểm tra lại**. Trên Windows vẫn đỏ thì đăng xuất rồi đăng nhập lại (hoặc khởi động lại máy). |
 | Cửa sổ lệnh báo "winget is not recognized" | Cài "App Installer" từ Microsoft Store (mục 1), rồi gõ lại. |

@@ -6,6 +6,51 @@ rem pushd, not cd: it also works from a network folder (\\server\share), on a dr
 pushd "%~dp0dancing-abc"
 if errorlevel 1 goto :nofolder
 
+rem A merge left half done (a git pull or stash pop typed by hand) breaks the code: say so in plain
+rem words instead of a stack trace. No git, or not a git folder: nothing to check. Plain lines here,
+rem outside any block; the echoed text has no parenthesis, percent, exclamation or redirection sign.
+where git >nul 2>nul
+if errorlevel 1 goto :mergeok
+git rev-parse --is-inside-work-tree >nul 2>nul
+if errorlevel 1 goto :mergeok
+set "MERGED=%TEMP%\abc-merge-check-%RANDOM%.txt"
+git diff --name-only --diff-filter=U > "%MERGED%" 2>nul
+for %%f in ("%MERGED%") do if %%~zf GTR 0 goto :merged
+git grep -l -I --full-name -e "^<<<<<<< " -- src app scripts > "%MERGED%" 2>nul
+for %%f in ("%MERGED%") do if %%~zf GTR 0 goto :merged
+del "%MERGED%" 2>nul
+goto :mergeok
+
+:merged
+echo Mã của ứng dụng trên máy này đang dở một lần gộp chưa xong, nên ứng dụng không mở được.
+echo File bị dở:
+set "SHOWN=0"
+for /f "usebackq delims=" %%f in ("%MERGED%") do call :mergefile "%%f"
+del "%MERGED%" 2>nul
+if %SHOWN% GTR 3 echo     và các file khác
+echo.
+echo Có hai cách:
+echo 1. Bỏ hết những chỗ đã sửa trong mã: mở cửa sổ dòng lệnh ở thư mục dự án,
+echo    là thư mục có file Mo-ung-dung.bat. Cách mở: mở thư mục đó, bấm vào thanh địa chỉ,
+echo    gõ cmd rồi bấm Enter. Trong cửa sổ hiện ra gõ dòng sau rồi bấm Enter:
+echo        git reset --hard origin/main
+echo    Lệnh này bỏ mọi chỗ đã sửa trong các file của dự án, kể cả lời đã sửa của các bài có sẵn;
+echo    video, bài mới thêm và dữ liệu của ứng dụng vẫn còn.
+echo 2. Hoặc nhờ người đã cài máy này giúp.
+echo.
+echo Ứng dụng chưa được mở.
+pause
+exit /b 1
+
+rem One line of the list: the first three files are shown, the rest only counted.
+:mergefile
+set /a SHOWN+=1
+if %SHOWN% GTR 3 goto :eof
+echo     %~1
+goto :eof
+
+:mergeok
+
 where node >nul 2>nul
 if errorlevel 1 goto :nonode
 set "NODE_MAJOR="
