@@ -10,7 +10,9 @@ import { writeAtomic } from "./files.mjs";
 const here = import.meta.dirname;
 const root = here ? path.resolve(here, "..", "..") : process.cwd();
 
-export const dataDir = path.join(root, "app", "data");
+// ABC_DATA (a path, relative to dancing-abc/) puts a trial instance's data elsewhere; the server's
+// jobs inherit it, so a render reads that instance's settings.
+export const dataDir = process.env.ABC_DATA ? path.resolve(root, process.env.ABC_DATA) : path.join(root, "app", "data");
 fs.mkdirSync(dataDir, { recursive: true });
 
 // The app's copy of a script as the machine made it (kept by the first save from the review page).

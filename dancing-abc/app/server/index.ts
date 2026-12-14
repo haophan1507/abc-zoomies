@@ -12,7 +12,14 @@ import "./bus.ts";
 
 const here = import.meta.dirname;
 const web = path.join(here, "..", "web");
-const dist = path.join(web, "dist");
+// ABC_DIST (relative to dancing-abc/) keeps a trial instance's build apart; vite.config.mts reads it too.
+const dist = process.env.ABC_DIST ? path.resolve(here, "..", "..", process.env.ABC_DIST) : path.join(web, "dist");
+// ABC_PORT runs a trial instance: that port only, and no browser opened.
+const fixedPort = process.env.ABC_PORT ? Number(process.env.ABC_PORT) : null;
+if (fixedPort !== null && !(Number.isInteger(fixedPort) && fixedPort >= 1 && fixedPort <= 65535)) {
+  console.error(`ABC_PORT không phải số cổng: ${process.env.ABC_PORT}`);
+  process.exit(1);
+}
 const publicDir = path.join(here, "..", "..", "public");
 
 // One server per checkout. A second one would take the first one's running render for an orphan
@@ -61,7 +68,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function openRunning(port: number): Promise<never> {
   const url = `http://127.0.0.1:${port}`;
   console.log(`Ứng dụng đang chạy rồi: ${url}`);
-  await open(url).catch(() => {});
+  if (fixedPort === null) await open(url).catch(() => {});
   process.exit(0);
 }
 
@@ -166,7 +173,7 @@ route("GET", "/*", (req) => {
   return { file: index, headers: { "cache-control": "no-cache" } };
 });
 
-const first = readMachine().port;
+const first = fixedPort ?? readMachine().port;
 let port = first;
 for (;;) {
   try {
@@ -174,6 +181,10 @@ for (;;) {
     break;
   } catch (err) {
     const busy = (err as NodeJS.ErrnoException).code === "EADDRINUSE";
+    if (busy && fixedPort !== null) {
+      console.error(`Cổng ${fixedPort} (ABC_PORT) đang bận. Chọn cổng khác.`);
+      process.exit(1);
+    }
     if (!busy || port - first >= 9) throw err;
     port++;
   }
@@ -189,7 +200,9 @@ for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
 
 const url = `http://127.0.0.1:${port}`;
 console.log(`Mở ${url}`);
-open(url).then(
-  (child) => child.on("error", () => {}),
-  () => {},
-);
+if (fixedPort === null) {
+  open(url).then(
+    (child) => child.on("error", () => {}),
+    () => {},
+  );
+}

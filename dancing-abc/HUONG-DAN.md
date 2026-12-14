@@ -68,6 +68,7 @@ Hai luật cần giữ: `kit/` và `sets/` không dùng gì của `formats/`; d�
 - `--set` nhận một bộ, nhiều bộ cách nhau dấu phẩy, `all`, hoặc `auto` (mặc định: dự án tự chọn). Một bộ lỗi không làm dừng các bộ còn lại. `--new-only` bỏ qua những bộ đã có video.
 - `--draft`: bản nháp 960×540, nhanh hơn nhiều. Không có `--draft` là bản 1080p để đăng.
 - `--concurrency <n>`: số luồng cho riêng lần render này, thay cho số đã đặt ở trang Cài đặt. `--json`: tiến độ dạng dòng JSON cho ứng dụng (mục "Ứng dụng web").
+- Bản thử thứ hai (cho người viết code, chạy cạnh ứng dụng đang mở): `ABC_PORT=4181 ABC_DATA=/tmp/thu/data ABC_DIST=/tmp/thu/dist npm run app`. `ABC_PORT` là cổng (chỉ đúng cổng đó, không tự mở trình duyệt), `ABC_DATA` thay `app/data/` (khoá `server.lock`, hàng đợi, danh sách video, `originals/`, `inbox/`, `machine.json`; các việc render của bản thử dùng chung thư mục này), `ABC_DIST` thay `app/web/dist/`; đường dẫn tương đối tính từ `dancing-abc/`. Thư mục `out/` vẫn dùng chung. Trang chạy với Vite cho bản thử: `ABC_PORT=4181 npx vite app/web --port 5181`. Không có ba biến này thì ứng dụng chạy y như cũ.
 - Gõ sai tên dạng, kịch bản, bộ chữ hay tuỳ chọn, gõ thừa một đối số, hoặc kịch bản có trường sai thì lệnh dừng ngay, trước khi render, và nói rõ chỗ sai.
 - Đường dẫn file `.json` nên ghi đầy đủ (tuyệt đối): đường dẫn tương đối được tính từ thư mục `dancing-abc/`.
 

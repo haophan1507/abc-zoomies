@@ -1,11 +1,13 @@
 // The page's build (`npm run app:build`) and its dev server (`npm run app:dev`), which hands /api
 // and /media to the app's local server running beside it (`npm run app`).
+import path from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import type { ProxyOptions } from "vite";
 
-// The app's default port; APP_PORT=4174 (etc.) when it printed another one because 4173 was taken.
-const target = `http://127.0.0.1:${process.env.APP_PORT ?? 4173}`;
+// The app's default port; APP_PORT=4174 (etc.) when it printed another one because 4173 was taken,
+// or the ABC_PORT of a trial instance.
+const target = `http://127.0.0.1:${process.env.ABC_PORT ?? process.env.APP_PORT ?? 4173}`;
 
 // The local server answers only requests that carry its own Host and Origin. changeOrigin sets the
 // Host; the Origin is rewritten only when it is the dev page's own, so a request another site makes
@@ -34,7 +36,13 @@ export default defineConfig({
   // by the app's server after a build (not copied into dist/, it is tens of MB).
   publicDir: "../../public",
   // The preview's chunk (the formats, letter sets and three.js) is large but loaded only when a preview opens.
-  build: { outDir: "dist", emptyOutDir: true, copyPublicDir: false, chunkSizeWarningLimit: 2500 },
+  build: {
+    // ABC_DIST (relative to dancing-abc/): a trial instance's own build.
+    outDir: process.env.ABC_DIST ? path.resolve(import.meta.dirname, "..", "..", process.env.ABC_DIST) : "dist",
+    emptyOutDir: true,
+    copyPublicDir: false,
+    chunkSizeWarningLimit: 2500,
+  },
   server: {
     host: "127.0.0.1",
     proxy: { "/api": toServer, "/media": toServer },
