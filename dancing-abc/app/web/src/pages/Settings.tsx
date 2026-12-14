@@ -144,7 +144,7 @@ function Threads({ machine }: { machine: Machine }) {
       </Hint>
       <div className="grid grid-cols-3 gap-3">
         {LEVELS.map((l) => (
-          <ChoiceTile key={l.n} className="min-h-18" pressed={saved === l.n} disabled={busy} onClick={() => save(l.n)}>
+          <ChoiceTile key={l.n} className="min-h-18" pressed={saved === l.n} busy={busy} onClick={() => save(l.n)}>
             <ChoiceTileTitle>{l.name}</ChoiceTileTitle>
             <ChoiceTileHint>{l.n} luồng</ChoiceTileHint>
           </ChoiceTile>

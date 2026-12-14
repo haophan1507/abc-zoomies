@@ -93,7 +93,10 @@ type Act = SlotActions & {
   edit: (change: (map: SongMap) => SongMap) => void;
   /** sets when line i starts; "now" = where the preview is */
   time: (i: number, sec: number | "now") => void;
+  /** asks before deleting line i (null = no more) */
   ask: (i: number | null) => void;
+  /** deletes line i, after the question */
+  drop: (i: number) => void;
 };
 
 /** the word picture's state as a row shows it (plain values, so the row can be memoised on them) */
@@ -211,15 +214,15 @@ const Row = memo(function Row({ l, i, end, active, flash, deleting, tag, problem
         {deleting ? (
           <span className="inline-flex items-center gap-2 font-semibold text-destructive">
             Xoá câu này?
-            <Button variant="destructive" size="sm" onClick={() => act.edit((m) => remove(m, i))}>
+            <Button variant="destructive" size="sm" onClick={() => act.drop(i)}>
               Xoá
             </Button>
-            <Button variant="outline" size="sm" onClick={() => act.ask(null)}>
+            <Button variant="outline" size="sm" data-focus="no" onClick={() => act.ask(null)}>
               Thôi
             </Button>
           </span>
         ) : (
-          <Button variant="destructive-outline" size="sm" onClick={() => act.ask(i)}>
+          <Button variant="destructive-outline" size="sm" data-focus="ask" onClick={() => act.ask(i)}>
             Xoá
           </Button>
         )}
@@ -244,13 +247,16 @@ export const SongReview: React.FC<ReviewProps<SongMap>> = ({ script, onChange, p
   const [goto, setGoto] = useState<{ i: number } | null>(null);
   const [flash, setFlash] = useState<number | null>(null);
   const rows = useRef<(HTMLDivElement | null)[]>([]);
+  // where the focus goes once the rows are drawn again: the question's "Thôi", the row's "Xoá" again, or after a
+  // delete the first box of the row that took the deleted one's place (the one before, if it was the last)
+  const refocus = useRef<{ row: number; to: "no" | "ask" | "first"; lines: number } | null>(null);
   const top = useRef<HTMLDivElement>(null);
   const lastSec = useRef(sec);
   const playing = useRef(false);
   // what the rows' handlers read when they act: the newest of what the page gave
-  const live = useRef({ script, onChange, sec, seek, play, pictures, only });
+  const live = useRef({ script, onChange, sec, seek, play, pictures, only, deleting });
   useLayoutEffect(() => {
-    live.current = { script, onChange, sec, seek, play, pictures, only };
+    live.current = { script, onChange, sec, seek, play, pictures, only, deleting };
   });
 
   // the lines as they were when marked: an edit after keeps the line objects it does not touch, wherever they move
@@ -293,7 +299,16 @@ export const SongReview: React.FC<ReviewProps<SongMap>> = ({ script, onChange, p
         edit(r.map);
         if (r.index !== i) showRef.current(r.index);
       },
-      ask: setDeleting,
+      ask: (i) => {
+        const row = i ?? live.current.deleting;
+        if (row !== null) refocus.current = { row, to: i === null ? "ask" : "no", lines: live.current.script.lines.length };
+        setDeleting(i);
+      },
+      drop: (i) => {
+        const n = live.current.script.lines.length;
+        refocus.current = { row: i, to: "first", lines: n - 1 };
+        edit(remove(live.current.script, i));
+      },
       draw: (w) => p()?.draw([w]),
       restore: (w) => p()?.restore(w),
       choose: (w, f) => p()?.choose(w, f),
@@ -306,6 +321,22 @@ export const SongReview: React.FC<ReviewProps<SongMap>> = ({ script, onChange, p
     },
     [],
   );
+
+  useEffect(() => {
+    const f = refocus.current;
+    if (!f || f.lines !== lines.length) return;
+    refocus.current = null;
+    if (f.to !== "first") {
+      rows.current[f.row]?.querySelector<HTMLElement>(`[data-focus=${f.to}]`)?.focus();
+      return;
+    }
+    // the rows shown (the filter may hide some): the first at or after the deleted one's place, else the one before
+    const shown = (k: number) => (rows.current[k]?.isConnected ? rows.current[k] : null);
+    let row: HTMLDivElement | null = null;
+    for (let k = f.row; k < lines.length && !row; k++) row = shown(k);
+    for (let k = f.row - 1; k >= 0 && !row; k--) row = shown(k);
+    row?.querySelector<HTMLElement>("input, select, textarea, button")?.focus();
+  });
 
   useEffect(() => {
     if (!goto) return;

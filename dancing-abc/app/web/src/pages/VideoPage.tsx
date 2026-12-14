@@ -104,25 +104,37 @@ const andList = (items: string[]) => (items.length < 2 ? items.join("") : `${ite
 const shownFlags = (defs: FlagDef[]) => defs.filter((d) => !d.valued || d.choices?.length);
 
 // A valued option as a list of its choices; the first, "" = no value: the format picks as it does by itself
-// (`short` = how the format names a script: "Theo mặc định của bài").
+// (`short` = how the format names a script: "Theo mặc định của bài"). busy = a change is being saved: the list keeps
+// the focus and ignores changes meanwhile.
 export function ChoiceField({
   def,
   short,
   value,
   disabled,
+  busy = false,
   onChange,
 }: {
   def: FlagDef;
   short: string;
   value: string;
   disabled?: boolean;
+  busy?: boolean;
   onChange: (value: string) => void;
 }) {
   const hint = def.choices?.find((c) => c.value === value)?.hint;
   // the browser's own list (not the kit's Select): every choice stays in the page's text, and the keys work as ever
   return (
     <Field label={def.label} hint={hint}>
-      <NativeSelect className="w-full" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
+      <NativeSelect
+        className="w-full"
+        value={value}
+        disabled={disabled}
+        aria-disabled={busy || undefined}
+        aria-busy={busy || undefined}
+        onChange={(e) => {
+          if (!busy) onChange(e.target.value);
+        }}
+      >
         <option value="">Theo mặc định của {short}</option>
         {def.choices?.map((c) => (
           <option key={c.value} value={c.value}>
@@ -182,7 +194,8 @@ function Options({ video, defs, words, working }: { video: VideoView; defs: Flag
             def={d}
             short={words.short}
             value={typeof video.flags[d.name] === "string" ? (video.flags[d.name] as string) : ""}
-            disabled={working || busy !== null}
+            disabled={working}
+            busy={busy !== null}
             onChange={(v) => void change(d.name, v)}
           />
         ) : (
@@ -190,7 +203,8 @@ function Options({ video, defs, words, working }: { video: VideoView; defs: Flag
             key={d.name}
             label={d.help[0].toUpperCase() + d.help.slice(1)}
             checked={video.flags[d.name] === true}
-            disabled={working || busy !== null}
+            disabled={working}
+            busy={busy !== null}
             onChange={(on) => void change(d.name, on)}
           />
         ),
@@ -201,13 +215,36 @@ function Options({ video, defs, words, working }: { video: VideoView; defs: Flag
   );
 }
 
-// A switch: a tick box with its help as the label (a click on the label ticks it too).
-function Switch({ label, checked, disabled, onChange }: { label: string; checked: boolean; disabled: boolean; onChange: (on: boolean) => void }) {
+// A switch: a tick box with its help as the label (a click on the label ticks it too). busy = its change is being
+// saved: it keeps the focus and ignores clicks meanwhile.
+function Switch({
+  label,
+  checked,
+  disabled,
+  busy,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  disabled: boolean;
+  busy: boolean;
+  onChange: (on: boolean) => void;
+}) {
   const id = useId();
   return (
     <div className="flex items-start gap-2.5 py-1">
-      <Checkbox id={id} className="mt-0.5" checked={checked} disabled={disabled} onCheckedChange={(c) => onChange(c === true)} />
-      <label htmlFor={id} className={disabled ? "cursor-default" : "cursor-pointer"}>
+      <Checkbox
+        id={id}
+        className="mt-0.5 aria-disabled:cursor-default aria-disabled:opacity-50"
+        checked={checked}
+        disabled={disabled}
+        aria-disabled={busy || undefined}
+        aria-busy={busy || undefined}
+        onCheckedChange={(c) => {
+          if (!busy) onChange(c === true);
+        }}
+      />
+      <label htmlFor={id} className={disabled || busy ? "cursor-default" : "cursor-pointer"}>
         <span>{label}</span>
       </label>
     </div>

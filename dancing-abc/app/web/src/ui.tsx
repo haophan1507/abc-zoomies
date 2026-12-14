@@ -115,7 +115,7 @@ function TitleEdit({ title, rename }: { title: string; rename: Rename }) {
     setRefused(null);
   };
   const save = async () => {
-    if (text === null) return;
+    if (text === null || busy) return;
     const name = text.trim();
     if (name === title) return close();
     setBusy(true);
@@ -154,7 +154,9 @@ function TitleEdit({ title, rename }: { title: string; rename: Rename }) {
           value={text}
           maxLength={NAME_CHARS + 20}
           autoFocus
-          disabled={busy}
+          // read only while the name is sent: the focus stays in the box, for a refusal to be fixed there
+          readOnly={busy}
+          aria-busy={busy || undefined}
           onChange={(e) => {
             setText(e.target.value);
             setRefused(null);
