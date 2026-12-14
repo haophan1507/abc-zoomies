@@ -1,15 +1,39 @@
 // Trang video: the player (the 1080p version first, the draft a click away), the stages this
 // video has passed, and every action on it.
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import type { ReactNode } from "react";
+import { Download, FolderOpen } from "lucide-react";
+import { Button, Card, Checkbox, Separator, Skeleton, cn } from "@/ui";
 import { api, asProblem } from "../api";
 import { capital, isActive, mediaUrl, pendingText, renameOf, reviewHash, reviewText, timeText, useFormats, useQueue, useSetTitles, useVideos, videoPath, wordsOf } from "../data";
 import type { FlagDef, FormatWords, VideoView } from "../data";
 import { askToNotify } from "../notify";
 import { Preview } from "../Preview";
-import { Button, Confirm, Page, Problem } from "../ui";
+import { Confirm, Page, Problem } from "../ui";
 import { JobProgress } from "./Queue";
 
 type Shown = { what: string; next: string; detail?: string };
+
+// The dark 16:9 frame the player sits in, and what it says while there is nothing to play.
+const FRAME = "block aspect-video w-full rounded-lg bg-[#1f1d26]";
+const EMPTY = cn(FRAME, "flex flex-col items-center justify-center px-6 text-center text-[19px] font-semibold text-[#f1eee8]");
+
+// A box of the side column: its title, then what it holds.
+function SideCard({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <Card className="gap-3 px-5 py-4.5">
+      <h2 className="text-[17px] leading-tight font-bold">{title}</h2>
+      {children}
+    </Card>
+  );
+}
+
+// Why a button above cannot be used now.
+const WHY = "-mt-1 text-sm text-muted-foreground";
+// A link in a line of text.
+const LINK = "rounded-sm underline underline-offset-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/35";
+// A button whose label may run over two lines in the narrow side column.
+const WIDE = "h-auto min-h-11 w-full px-3 py-2 text-center whitespace-normal";
 
 function Player({ video }: { video: VideoView }) {
   const { draft, final } = video.local;
@@ -18,9 +42,9 @@ function Player({ video }: { video: VideoView }) {
   const isFinal = shown === final;
   if (!shown) {
     return (
-      <div className="player player-empty">
+      <div className={EMPTY}>
         <p>Chưa có bản nào để xem.</p>
-        <p className="hint">Làm bản nháp để xem video này trong vài phút.</p>
+        <p className="mt-1 font-normal text-[#b9b4c2]">Làm bản nháp để xem video này trong vài phút.</p>
       </div>
     );
   }
@@ -28,23 +52,42 @@ function Player({ video }: { video: VideoView }) {
     <div>
       {/* a plain page, not a Remotion composition: the browser's own player */}
       {/* eslint-disable-next-line @remotion/warn-native-media-tag */}
-      <video key={shown.file + shown.at} className="player" src={mediaUrl(shown)} controls preload="metadata" />
-      <div className="player-bar">
+      <video key={shown.file + shown.at} className={FRAME} src={mediaUrl(shown)} controls preload="metadata" />
+      <PlayerBar>
         {draft && final ? (
-          <div className="segmented" role="group" aria-label="Bản đang xem">
-            <button type="button" aria-pressed={isFinal} onClick={() => setWhich("final")}>
+          <div className="inline-flex gap-1 rounded-[12px] bg-muted p-1" role="group" aria-label="Bản đang xem">
+            <Segment pressed={isFinal} onClick={() => setWhich("final")}>
               Bản đẹp (1080p)
-            </button>
-            <button type="button" aria-pressed={!isFinal} onClick={() => setWhich("draft")}>
+            </Segment>
+            <Segment pressed={!isFinal} onClick={() => setWhich("draft")}>
               Bản nháp
-            </button>
+            </Segment>
           </div>
         ) : (
-          <span className="player-which">{isFinal ? "Bản đẹp (1080p)" : "Bản nháp"}</span>
+          <span className="font-bold">{isFinal ? "Bản đẹp (1080p)" : "Bản nháp"}</span>
         )}
-        <span className="player-when">làm {timeText(shown.at)}</span>
-      </div>
+        <span className="ml-auto text-[15px] text-muted-foreground">làm {timeText(shown.at)}</span>
+      </PlayerBar>
     </div>
+  );
+}
+
+// Under the player: which version it plays, and when that was made.
+function PlayerBar({ children }: { children: ReactNode }) {
+  return <div className="mt-3 flex min-h-10 items-center gap-3.5">{children}</div>;
+}
+
+// One of the two versions to play: pressed = the one playing.
+function Segment({ pressed, onClick, children }: { pressed: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={onClick}
+      className="min-h-10 cursor-pointer rounded-[9px] px-4.5 font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/35 aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-[0_1px_3px_rgba(42,40,51,0.12)]"
+    >
+      {children}
+    </button>
   );
 }
 
@@ -59,20 +102,23 @@ function Stages({ video, words }: { video: VideoView; words: FormatWords }) {
     { name: "Đăng lên YouTube", done: false, note: "sẽ có ở bản sau" },
   ];
   return (
-    <ol className="stages">
+    <ol className="flex flex-col">
       {items.map((s) => (
-        <li key={s.name} className={s.done ? "stage-done" : ""}>
-          <span className="stage-dot" aria-hidden>
+        <li key={s.name} className={cn("grid grid-cols-[26px_1fr] items-center gap-x-2.5 py-1.5", s.done ? "text-foreground" : "text-muted-foreground")}>
+          <span
+            className={cn("grid size-[22px] place-items-center rounded-full border-2 text-[13px] font-bold", s.done ? "border-success bg-success text-white" : "border-border")}
+            aria-hidden
+          >
             {s.done ? "✓" : ""}
           </span>
           {s.href ? (
-            <a className="stage-name" href={s.href}>
+            <a className={cn(LINK, "justify-self-start text-inherit hover:text-primary-strong")} href={s.href}>
               {s.name}
             </a>
           ) : (
-            <span className="stage-name">{s.name}</span>
+            <span>{s.name}</span>
           )}
-          {s.note ? <span className="stage-note">{s.note}</span> : null}
+          {s.note ? <span className="col-start-2 text-sm text-muted-foreground">{s.note}</span> : null}
         </li>
       ))}
     </ol>
@@ -101,10 +147,16 @@ export function ChoiceField({
   onChange: (value: string) => void;
 }) {
   const hint = def.choices?.find((c) => c.value === value)?.hint;
+  // the browser's own list (not the kit's Select): every choice stays in the page's text, and the keys work as ever
   return (
-    <label className="field">
-      {def.label ? <span className="field-label">{def.label}</span> : null}
-      <select className="text" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
+    <label data-ui className="flex flex-col gap-1.5">
+      {def.label ? <span className="font-bold">{def.label}</span> : null}
+      <select
+        className="h-11 w-full min-w-0 cursor-pointer rounded-md border border-input bg-card px-3.5 text-base text-foreground shadow-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/35 disabled:cursor-not-allowed disabled:opacity-50"
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+      >
         <option value="">Theo mặc định của {short}</option>
         {def.choices?.map((c) => (
           <option key={c.value} value={c.value}>
@@ -112,7 +164,7 @@ export function ChoiceField({
           </option>
         ))}
       </select>
-      {hint ? <span className="field-hint">{hint}</span> : null}
+      {hint ? <span className="text-sm text-muted-foreground">{hint}</span> : null}
     </label>
   );
 }
@@ -130,7 +182,7 @@ function LivePreview({ video }: { video: VideoView }) {
   if (problem) return <Problem {...problem} />;
   if (script === undefined) {
     return (
-      <div className="player player-empty">
+      <div className={EMPTY}>
         <p>Đang mở video xem thử…</p>
       </div>
     );
@@ -157,8 +209,7 @@ function Options({ video, defs, words, working }: { video: VideoView; defs: Flag
     }
   };
   return (
-    <div className="card side-card">
-      <h2 className="side-title">Tuỳ chọn</h2>
+    <SideCard title="Tuỳ chọn">
       {defs.map((d) =>
         d.valued ? (
           <ChoiceField
@@ -170,19 +221,30 @@ function Options({ video, defs, words, working }: { video: VideoView; defs: Flag
             onChange={(v) => void change(d.name, v)}
           />
         ) : (
-          <label key={d.name} className="option">
-            <input
-              type="checkbox"
-              checked={video.flags[d.name] === true}
-              disabled={working || busy !== null}
-              onChange={(e) => void change(d.name, e.target.checked)}
-            />
-            <span>{d.help[0].toUpperCase() + d.help.slice(1)}</span>
-          </label>
+          <Switch
+            key={d.name}
+            label={d.help[0].toUpperCase() + d.help.slice(1)}
+            checked={video.flags[d.name] === true}
+            disabled={working || busy !== null}
+            onChange={(on) => void change(d.name, on)}
+          />
         ),
       )}
-      {working && defs.length ? <p className="side-why">Đợi việc đang làm xong rồi đổi tuỳ chọn.</p> : null}
+      {working && defs.length ? <p className={WHY}>Đợi việc đang làm xong rồi đổi tuỳ chọn.</p> : null}
       {problem ? <Problem {...problem} /> : null}
+    </SideCard>
+  );
+}
+
+// A switch: a tick box with its help as the label (a click on the label ticks it too).
+function Switch({ label, checked, disabled, onChange }: { label: string; checked: boolean; disabled: boolean; onChange: (on: boolean) => void }) {
+  const id = useId();
+  return (
+    <div className="flex items-start gap-2.5 py-1">
+      <Checkbox id={id} className="mt-0.5" checked={checked} disabled={disabled} onCheckedChange={(c) => onChange(c === true)} />
+      <label htmlFor={id} className={disabled ? "cursor-default" : "cursor-pointer"}>
+        <span>{label}</span>
+      </label>
     </div>
   );
 }
@@ -208,18 +270,21 @@ function Files({ video, setTitle }: { video: VideoView; setTitle: string }) {
     }
   };
   return (
-    <div className="card side-card">
-      <h2 className="side-title">File trên máy</h2>
-      <div className="side-actions">
+    <SideCard title="File trên máy">
+      <div className="flex flex-col gap-4">
         {files.map(({ q, f, label }) => {
           const name = `${video.title} - bộ ${setTitle} - ${q === "draft" ? "bản nháp" : "1080p"}.mp4`;
           return (
-            <div key={q} className="side-file">
-              <div className="side-job">{label}</div>
-              <a className="btn btn-plain" href={`${mediaUrl(f)}&download=${encodeURIComponent(name)}`} download={name}>
-                Tải về
-              </a>
-              <Button busy={busy === q} onClick={() => void reveal(q)}>
+            <div key={q} className="flex flex-col gap-2">
+              <div className="font-semibold">{label}</div>
+              <Button asChild variant="outline" className="w-full">
+                <a href={`${mediaUrl(f)}&download=${encodeURIComponent(name)}`} download={name}>
+                  <Download aria-hidden />
+                  Tải về
+                </a>
+              </Button>
+              <Button variant="outline" className="w-full" busy={busy === q} onClick={() => void reveal(q)}>
+                {busy === q ? null : <FolderOpen aria-hidden />}
                 Mở thư mục chứa file
               </Button>
             </div>
@@ -227,7 +292,7 @@ function Files({ video, setTitle }: { video: VideoView; setTitle: string }) {
         })}
       </div>
       {problem ? <Problem {...problem} /> : null}
-    </div>
+    </SideCard>
   );
 }
 
@@ -271,149 +336,180 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
 
   return (
     <Page title={video.title} rename={renameOf(video, words)}>
-      <p className="page-sub">Bộ chữ {setTitle}</p>
-      {problem ? <Problem {...problem} /> : null}
-      <div className="video-layout">
-        <div className="video-main">
-          {previewing ? <LivePreview video={video} /> : <Player video={video} />}
-          {previewing ? (
-            <div className="player-bar">
-              <span className="player-which">Xem thử</span>
-              <span className="player-when">chạy ngay trên trang, chưa phải video đã làm</span>
+      <div data-ui className="flex flex-col gap-6">
+        <p className="-mt-4 text-[19px] text-muted-foreground">Bộ chữ {setTitle}</p>
+        {problem ? <Problem {...problem} /> : null}
+        <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-7">
+          <div className="flex min-w-0 flex-col gap-4">
+            <div>
+              {previewing ? <LivePreview video={video} /> : <Player video={video} />}
+              {previewing ? (
+                <PlayerBar>
+                  <span className="font-bold">Xem thử</span>
+                  <span className="ml-auto text-[15px] text-muted-foreground">chạy ngay trên trang, chưa phải video đã làm</span>
+                </PlayerBar>
+              ) : null}
             </div>
-          ) : null}
-          {(["draft", "final"] as const)
-            .filter((q) => video.stale[q] || video.staleOptions[q] || video.staleAssets[q])
-            .map((q) => (
-              <div key={q} className="stale">
-                <span>
-                  {q === "draft" ? "Bản nháp" : "Bản đẹp (1080p)"} này làm trước khi{" "}
-                  {andList(
-                    [video.stale[q] ? `${words.content} được sửa` : null, video.staleAssets[q] ? "hình của từ được đổi" : null, video.staleOptions[q] ? "đổi tuỳ chọn" : null].filter(
-                      (x): x is string => Boolean(x),
-                    ),
-                  )}
-                  .
-                </span>
-                <Button busy={busy === q} disabled={working || (q === "final" && video.problems.length > 0)} onClick={() => render(q)}>
-                  {q === "draft" ? "Làm lại bản nháp" : "Làm lại bản đẹp (1080p)"}
-                </Button>
-              </div>
-            ))}
-          {video.warnings.length ? (
-            <div className="notes">
-              <div className="notes-title">Ghi chú</div>
-              <ul>
-                {video.warnings.map((w, i) => (
-                  <li key={i}>{w}</li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </div>
-
-        <aside className="video-side">
-          {working ? (
-            <div className="card side-card">
-              <h2 className="side-title">Đang làm</h2>
-              {job && isActive(job) ? (
-                <>
-                  <div className="side-job">{job.title}</div>
-                  <JobProgress job={job} />
-                </>
-              ) : (
-                <div className="job-step">Đang chờ tới lượt…</div>
-              )}
-              <a className="side-link" href="#/queue">
-                Xem trong hàng đợi
-              </a>
-            </div>
-          ) : null}
-
-          {video.stage === "review" ? (
-            <div className="problem" role="alert">
-              <span className="problem-icon" aria-hidden>
-                !
-              </span>
-              <div>
-                <div className="problem-what">{capital(words.short)} này còn chỗ cần xem lại</div>
-                <ul className="problem-list">
-                  {toFix.map((p, i) => (
-                    <li key={i}>{p}</li>
+            {(["draft", "final"] as const)
+              .filter((q) => video.stale[q] || video.staleOptions[q] || video.staleAssets[q])
+              .map((q) => (
+                <div key={q} className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-md bg-accent px-4 py-3">
+                  <span className="min-w-[200px] flex-1 font-semibold">
+                    {q === "draft" ? "Bản nháp" : "Bản đẹp (1080p)"} này làm trước khi{" "}
+                    {andList(
+                      [video.stale[q] ? `${words.content} được sửa` : null, video.staleAssets[q] ? "hình của từ được đổi" : null, video.staleOptions[q] ? "đổi tuỳ chọn" : null].filter(
+                        (x): x is string => Boolean(x),
+                      ),
+                    )}
+                    .
+                  </span>
+                  <Button variant="outline" busy={busy === q} disabled={working || (q === "final" && video.problems.length > 0)} onClick={() => render(q)}>
+                    {q === "draft" ? "Làm lại bản nháp" : "Làm lại bản đẹp (1080p)"}
+                  </Button>
+                </div>
+              ))}
+            {video.warnings.length ? (
+              <div className="rounded-md bg-muted px-4.5 py-3.5">
+                <div className="mb-1 font-bold">Ghi chú</div>
+                <ul className="list-disc pl-5">
+                  {video.warnings.map((w, i) => (
+                    <li key={i}>{w}</li>
                   ))}
                 </ul>
-                {onlyPending ? (
-                  <a className="btn btn-primary" href={reviewHash(video.id)}>
-                    {capital(words.review ?? "")}
-                  </a>
-                ) : (
-                  <p className="problem-next">
-                    {video.review ? `Bấm "${capital(words.review ?? "")}" để sửa.` : `Nhờ chủ dự án sửa ${words.short} này.`}
-                  </p>
-                )}
               </div>
-            </div>
-          ) : null}
+            ) : null}
+          </div>
 
-          <div className="card side-card">
-            <h2 className="side-title">Làm tiếp</h2>
-            <div className="side-actions">
-              <Button onClick={() => setPreviewing((p) => !p)}>{previewing ? (hasFiles ? "Xem bản đã làm" : "Đóng xem thử") : "Xem thử"}</Button>
-              {video.review ? (
-                <a className={`btn ${reviewFirst ? "btn-primary" : "btn-plain"}`} href={reviewHash(video.id)}>
-                  {capital(words.review ?? "")}
+          <aside className="flex flex-col gap-4">
+            {working ? (
+              <SideCard title="Đang làm">
+                {job && isActive(job) ? (
+                  <>
+                    <div className="font-semibold">{job.title}</div>
+                    <JobProgress job={job} />
+                  </>
+                ) : (
+                  <div className="text-[15px] text-muted-foreground">Đang chờ tới lượt…</div>
+                )}
+                <a className={cn(LINK, "self-start text-[15px] text-primary-strong")} href="#/queue">
+                  Xem trong hàng đợi
                 </a>
-              ) : null}
-              <Button kind={!video.local.draft && !reviewFirst ? "primary" : "plain"} busy={busy === "draft"} disabled={working} onClick={() => render("draft")}>
-                {video.local.draft ? "Làm lại bản nháp" : "Làm bản nháp"}
-              </Button>
-              <Button
-                kind={video.local.draft && !video.local.final && !reviewFirst ? "primary" : "plain"}
-                busy={busy === "final"}
-                disabled={working || video.problems.length > 0}
-                onClick={() => render("final")}
-              >
-                {video.local.final ? "Làm lại bản đẹp (1080p)" : "Làm bản đẹp (1080p)"}
-              </Button>
-              {video.problems.length ? (
-                <p className="side-why">
-                  {/* in the review stage the problems are listed above */}
-                  {video.stage === "review" ? `Chưa làm được bản đẹp khi ${words.short} còn chỗ cần xem lại.` : `Chưa làm được bản đẹp: ${video.problems.join(" ")}`}
-                </p>
-              ) : null}
-              {working ? <p className="side-why">Đợi việc đang làm xong, hoặc huỷ nó trong hàng đợi.</p> : null}
-              <a className="btn btn-plain" href={more}>
-                Thêm bộ chữ khác cho {words.short} này
-              </a>
-              <span className="later">
-                <Button disabled>Đăng lên YouTube</Button>
-                <span className="later-note">sẽ có ở bản sau</span>
-              </span>
-            </div>
-          </div>
+              </SideCard>
+            ) : null}
 
-          <Files video={video} setTitle={setTitle} />
+            {video.stage === "review" ? (
+              // as the kit's Problem looks, with the list of what to fix between what happened and what to do
+              <div className="flex gap-3.5 rounded-md border border-[#f3caca] bg-destructive-soft px-5 py-4" role="alert">
+                <span className="grid size-7 flex-none place-items-center rounded-full bg-destructive font-bold text-white" aria-hidden>
+                  !
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="font-bold">{capital(words.short)} này còn chỗ cần xem lại</div>
+                  <ul className="mt-1 mb-1.5 list-disc pl-4.5">
+                    {toFix.map((p, i) => (
+                      <li key={i}>{p}</li>
+                    ))}
+                  </ul>
+                  {onlyPending ? (
+                    <Button asChild className="mt-1">
+                      <a href={reviewHash(video.id)}>{capital(words.review ?? "")}</a>
+                    </Button>
+                  ) : (
+                    <p className="mt-0.5">
+                      {video.review ? `Bấm "${capital(words.review ?? "")}" để sửa.` : `Nhờ chủ dự án sửa ${words.short} này.`}
+                    </p>
+                  )}
+                </div>
+              </div>
+            ) : null}
 
-          <Options video={video} defs={shownFlags(flags)} words={words} working={working} />
+            <SideCard title="Làm tiếp">
+              <div className="flex flex-col gap-2.5">
+                <Button variant="outline" className="w-full" onClick={() => setPreviewing((p) => !p)}>
+                  {previewing ? (hasFiles ? "Xem bản đã làm" : "Đóng xem thử") : "Xem thử"}
+                </Button>
+                {video.review ? (
+                  <Button asChild variant={reviewFirst ? "default" : "outline"} className="w-full">
+                    <a href={reviewHash(video.id)}>{capital(words.review ?? "")}</a>
+                  </Button>
+                ) : null}
+                <Button
+                  variant={!video.local.draft && !reviewFirst ? "default" : "outline"}
+                  className="w-full"
+                  busy={busy === "draft"}
+                  disabled={working}
+                  onClick={() => render("draft")}
+                >
+                  {video.local.draft ? "Làm lại bản nháp" : "Làm bản nháp"}
+                </Button>
+                <Button
+                  variant={video.local.draft && !video.local.final && !reviewFirst ? "default" : "outline"}
+                  className="w-full"
+                  busy={busy === "final"}
+                  disabled={working || video.problems.length > 0}
+                  onClick={() => render("final")}
+                >
+                  {video.local.final ? "Làm lại bản đẹp (1080p)" : "Làm bản đẹp (1080p)"}
+                </Button>
+                {video.problems.length ? (
+                  <p className={WHY}>
+                    {/* in the review stage the problems are listed above */}
+                    {video.stage === "review" ? `Chưa làm được bản đẹp khi ${words.short} còn chỗ cần xem lại.` : `Chưa làm được bản đẹp: ${video.problems.join(" ")}`}
+                  </p>
+                ) : null}
+                {working ? <p className={WHY}>Đợi việc đang làm xong, hoặc huỷ nó trong hàng đợi.</p> : null}
+                <Separator className="my-1" />
+                <Button asChild variant="outline" className={WIDE}>
+                  <a href={more}>Thêm bộ chữ khác cho {words.short} này</a>
+                </Button>
+                <span className="flex flex-col gap-1">
+                  <Button variant="outline" className="w-full" disabled>
+                    Đăng lên YouTube
+                  </Button>
+                  <span className="text-sm text-muted-foreground italic">sẽ có ở bản sau</span>
+                </span>
+              </div>
+            </SideCard>
 
-          <div className="card side-card">
-            <h2 className="side-title">Các chặng</h2>
-            <Stages video={video} words={words} />
-          </div>
+            <Files video={video} setTitle={setTitle} />
 
-          <Button kind="danger" busy={busy === "delete"} disabled={working} onClick={() => setAsking(true)}>
-            Xoá video trên máy
-          </Button>
-        </aside>
+            <Options video={video} defs={shownFlags(flags)} words={words} working={working} />
+
+            <SideCard title="Các chặng">
+              <Stages video={video} words={words} />
+            </SideCard>
+
+            <Button variant="destructive-outline" className="w-full" busy={busy === "delete"} disabled={working} onClick={() => setAsking(true)}>
+              Xoá video trên máy
+            </Button>
+          </aside>
+        </div>
       </div>
       <Confirm open={asking} title="Xoá video này trên máy?" yes="Xoá video" onYes={remove} onNo={() => setAsking(false)}>
-        <p style={{ margin: 0 }}>
+        <p>
           {hasFiles
             ? `Bản nháp và bản đẹp của video này sẽ bị xoá khỏi máy, không lấy lại được. Muốn xem lại thì phải làm lại. ${capital(words.script)} vẫn còn.`
             : `Video này sẽ bị bỏ khỏi bảng. ${capital(words.script)} vẫn còn.`}
         </p>
       </Confirm>
     </Page>
+  );
+}
+
+// While the video list loads: grey blocks where the title, the player and the side column will be.
+function Loading() {
+  return (
+    <main data-ui className="mx-auto max-w-[1160px] px-8 pt-9 pb-20" aria-busy>
+      <Skeleton className="mb-3 h-9 w-72" />
+      <Skeleton className="mb-6 h-6 w-48" />
+      <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-7">
+        <Skeleton className="aspect-video w-full rounded-lg" />
+        <div className="flex flex-col gap-4">
+          <Skeleton className="h-64 rounded-lg" />
+          <Skeleton className="h-40 rounded-lg" />
+        </div>
+      </div>
+    </main>
   );
 }
 
@@ -424,7 +520,7 @@ export function VideoPage({ id }: { id: string }) {
   const title = useSetTitles(video ? [video.format] : []);
   const failed = error ?? formats.error;
   if (failed && (!data || !formats.data)) return <Page title="Video">{<Problem {...asProblem(failed)} />}</Page>;
-  if (!data || !formats.data) return null;
+  if (!data || !formats.data) return <Loading />;
   if (!video) {
     return (
       <Page title="Video">
@@ -432,9 +528,9 @@ export function VideoPage({ id }: { id: string }) {
           what="Không tìm thấy video này."
           next="Có thể nó vừa bị xoá. Quay về bảng video để chọn video khác."
           action={
-            <a className="btn btn-plain" href="#/">
-              Về bảng video
-            </a>
+            <Button asChild variant="outline">
+              <a href="#/">Về bảng video</a>
+            </Button>
           }
         />
       </Page>

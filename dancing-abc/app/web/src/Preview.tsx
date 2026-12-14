@@ -39,11 +39,19 @@ class Guard extends React.Component<{ resetKey: unknown; fallback: React.ReactNo
   }
 }
 
-const unreadable = (
-  <div className="player player-empty">
-    <p>Không vẽ được video xem thử.</p>
-  </div>
-);
+// What stands in the player's place (16:9, dark, as wide as the player) while it loads or when it cannot draw.
+function Stand({ children }: { children: string }) {
+  return (
+    <div
+      data-ui
+      className="flex aspect-video w-full flex-col items-center justify-center rounded-lg bg-[#1f1d26] px-6 text-center text-[19px] font-semibold text-[#f1eee8]"
+    >
+      <p>{children}</p>
+    </div>
+  );
+}
+
+const unreadable = <Stand>Không vẽ được video xem thử.</Stand>;
 
 const Live = React.lazy(async () => {
   const [{ Player }, { FormatVideo }, { FPS, formatById }] = await Promise.all([
@@ -153,13 +161,7 @@ const Live = React.lazy(async () => {
 });
 
 export const Preview: React.FC<Props> = (props) => (
-  <Suspense
-    fallback={
-      <div className="player player-empty">
-        <p>Đang mở video xem thử…</p>
-      </div>
-    }
-  >
+  <Suspense fallback={<Stand>Đang mở video xem thử…</Stand>}>
     <Guard resetKey={props.script} fallback={unreadable}>
       <Live {...props} />
     </Guard>
