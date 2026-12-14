@@ -13,7 +13,7 @@ import { useTopic } from "../live";
 import { askToNotify } from "../notify";
 import { Preview } from "../Preview";
 import type { PreviewHandle } from "../Preview";
-import { Button, Confirm, Page, PageLoading, Problem } from "../ui";
+import { AskClaude, Button, Confirm, Page, PageLoading, Problem } from "../ui";
 import { Button as KitButton, Note, Section, Skeleton } from "@/ui";
 import { useWordPictures } from "../WordPictures";
 
@@ -326,6 +326,7 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
                 setMarked({ lines, tag: MARK });
               }}
             />
+            <AskClaude about={{ kind: "script", id: `${video.format}/${video.script}` }} label={`Hỏi Claude về ${words.short} này`} />
             <Section size="sm" title={current.problems.length ? `Chỗ cần sửa (${current.problems.length})` : "Không có chỗ nào cần sửa"}>
               {current.problems.length ? (
                 <ul className="m-0 list-disc space-y-1.5 pl-5 text-destructive">

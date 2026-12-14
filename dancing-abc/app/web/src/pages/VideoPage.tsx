@@ -9,7 +9,7 @@ import { capital, isActive, mediaUrl, pendingText, renameOf, reviewHash, reviewT
 import type { FlagDef, FormatWords, VideoView } from "../data";
 import { askToNotify } from "../notify";
 import { Preview } from "../Preview";
-import { Confirm, Page, PageLoading, Problem } from "../ui";
+import { AskClaude, Confirm, Page, PageLoading, Problem } from "../ui";
 import { JobProgress } from "./Queue";
 
 type Shown = { what: string; next: string; detail?: string };
@@ -465,6 +465,7 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
                   </Button>
                   <span className="text-sm text-muted-foreground italic">sẽ có ở bản sau</span>
                 </span>
+                <AskClaude about={{ kind: "video", id: video.id }} label="Hỏi Claude về video này" />
               </div>
             </Section>
 

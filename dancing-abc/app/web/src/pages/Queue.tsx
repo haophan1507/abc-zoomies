@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Badge, Button as KitButton, Card, cn, EmptyState, Skeleton, TextLink } from "@/ui";
 import { api, asProblem } from "../api";
-import { etaText, hasEnded, isActive, lengthText, STATE, timeText, useClaude, useFormats, useQueue, useStepFigure, videoHash } from "../data";
+import { askAboutHash, etaText, hasEnded, isActive, lengthText, STATE, timeText, useClaude, useFormats, useQueue, useStepFigure, videoHash } from "../data";
 import type { Job, JobState, Lane } from "../data";
 import { Button, Confirm, Details, Page, Problem, Progress } from "../ui";
 
@@ -112,6 +112,11 @@ function Explain({ job, asking }: { job: Job; asking?: Job }) {
         : job.explain
           ? said(timeText(job.explain.at), job.explain.text)
           : null}
+      {job.explain && !asking ? (
+        <KitButton variant="ghost" className="self-start" disabled={!ready} onClick={() => (location.hash = askAboutHash({ kind: "job", id: job.id }))}>
+          Hỏi tiếp về lỗi này
+        </KitButton>
+      ) : null}
       <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
         <Button disabled={!ready || !!asking} busy={busy} onClick={ask}>
           {job.explain ? "Nhờ Claude xem lại" : "Nhờ Claude xem lỗi này"}

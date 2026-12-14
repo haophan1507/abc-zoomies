@@ -93,6 +93,22 @@ export function useTopic(topic: string, fn: (data: unknown) => void): void {
   useEffect(() => subscribe(topic, (data) => ref.current(data), () => {}), [topic]);
 }
 
+// Calls `fn` each time the connection comes back after it was lost (messages sent meanwhile are lost: load again).
+export function useReconnect(fn: () => void): void {
+  const ref = useRef(fn);
+  useLayoutEffect(() => {
+    ref.current = fn;
+  });
+  useEffect(() => {
+    connect();
+    const r = () => ref.current();
+    reloads.add(r);
+    return () => {
+      reloads.delete(r);
+    };
+  }, []);
+}
+
 // What a topic's message does to the state: changes it (`merge`), or only says it changed, so the
 // whole state is loaded again ("reload").
 export type OnMessage<T> = ((state: T, data: unknown) => T) | "reload";

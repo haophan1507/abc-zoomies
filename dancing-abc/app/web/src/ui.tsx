@@ -15,8 +15,11 @@ import {
   Input,
   Progress as KitProgress,
   Skeleton,
+  TextLink,
 } from "@/ui";
 import { asProblem } from "./api";
+import { askAboutHash, useClaude } from "./data";
+import type { ChatAbout, ClaudeState } from "./data";
 
 export { Details, Problem } from "@/ui";
 
@@ -254,5 +257,34 @@ export function Confirm({
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
+  );
+}
+
+// Why a Claude button is greyed out, and where to fix it: "Máy này chưa có Claude Code: xem cách sửa ở Cài đặt."
+export function ClaudeMissing({ claude }: { claude: ClaudeState }) {
+  return (
+    <>
+      {claude.reason === "login" ? "Claude Code trên máy này chưa đăng nhập" : "Máy này chưa có Claude Code"}: xem cách sửa ở{" "}
+      <TextLink href="#/settings">Cài đặt</TextLink>.
+    </>
+  );
+}
+
+// "Hỏi Claude về …": opens a new chat with what it is about set (nothing is sent yet); greyed out, with where to fix it,
+// while Claude Code is missing or not logged in.
+export function AskClaude({ about, label, className }: { about: ChatAbout; label: string; className?: string }) {
+  const claude = useClaude();
+  const ready = claude?.ready === true;
+  return (
+    <span className={cn("flex flex-col gap-1", className)}>
+      <KitButton variant="ghost" className="w-full" disabled={!ready} onClick={() => (location.hash = askAboutHash(about))}>
+        {label}
+      </KitButton>
+      {claude && !ready ? (
+        <span className="text-sm text-muted-foreground">
+          <ClaudeMissing claude={claude} />
+        </span>
+      ) : null}
+    </span>
   );
 }

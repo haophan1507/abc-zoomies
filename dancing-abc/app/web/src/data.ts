@@ -1,9 +1,9 @@
 // What the pages read from the server: videos, jobs, formats, tracks and letter sets, the hooks
 // that keep them current, and the few ways of saying them in words.
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormatWords } from "../../../src/formats/cliTypes";
 import { api } from "./api";
-import { useLiveState } from "./live";
+import { useLiveState, useReconnect, useTopic } from "./live";
 import type { Rename } from "./ui";
 
 export type Stage = "review" | "ready" | "draft" | "final";
@@ -266,4 +266,137 @@ export function useStepFigure(job?: Job): number | undefined {
   }, [same, job?.id, job?.step, job?.pct]);
   if (!job || job.state !== "running" || !same || job.pct === undefined || job.pct === start.pct) return undefined;
   return job.pct;
+}
+
+// Chats with Claude (app/server/chats.ts): read only, each question a job of the "claude" lane.
+// about = what a question is about: a video's id, a script's "<format>/<script>", a job's id.
+export type ChatAbout = { kind: "video" | "script" | "job"; id: string };
+export type ChatTurnState = "waiting" | "writing" | "done" | "stopped" | "failed";
+export type ChatProblem = { text: string; fix?: string };
+export type ChatMessage =
+  // sent = what went along with the question, in plain words
+  | { role: "user"; text: string; at: number; about?: ChatAbout; sent?: string[] }
+  | { role: "claude"; text: string; at: number; state: ChatTurnState; steps: string[]; problem?: ChatProblem; jobId?: string };
+export type ChatInfo = { id: string; title: string; updatedAt: number; turns: number; busy: boolean };
+// full = the chat has had as many questions as one may (a new one is needed)
+export type Chat = ChatInfo & { messages: ChatMessage[]; full: boolean };
+// what the server says of the last Claude turn of chat `id` as it goes
+type ChatEvent = { id: string; at: number; delta?: string; step?: string; state?: ChatTurnState; problem?: ChatProblem };
+
+export const chatPath = (id: string) => `/api/chats/${encodeURIComponent(id)}`;
+export const chatHash = (id: string) => `#/claude/${encodeURIComponent(id)}`;
+// "Hỏi Claude về video này": a new chat with what it is about set
+export const askAboutHash = (a: ChatAbout) => `#/claude?about=${encodeURIComponent(`${a.kind}:${a.id}`)}`;
+export const isTurnActive = (s: ChatTurnState) => s === "waiting" || s === "writing";
+
+// The chats, newest first: read again whenever the server says the list changed.
+export function useChats() {
+  return useLiveState<ChatInfo[]>(() => api.get<ChatInfo[]>("/api/chats"), { chats: "reload" });
+}
+
+// What an event does to the open chat; null = the page does not have the turn it is about (a question sent from another
+// tab, a turn that started again): the chat is read again.
+function applyChatEvent(chat: Chat, e: ChatEvent): Chat | null {
+  const i = chat.messages.length - 1;
+  const last = chat.messages[i];
+  if (!last || last.role !== "claude") return null;
+  // a new turn starting while the page still shows the previous one as ended
+  if (!isTurnActive(last.state) && (e.delta !== undefined || e.step !== undefined || (e.state && isTurnActive(e.state)))) return null;
+  const next = { ...last };
+  if (e.delta) next.text += e.delta;
+  if (e.step) next.steps = [...next.steps, e.step];
+  if (e.state) next.state = e.state;
+  if (e.problem) next.problem = e.problem;
+  const messages = chat.messages.slice();
+  messages[i] = next;
+  return { ...chat, messages, busy: isTurnActive(next.state) };
+}
+
+// The messages read again, keeping the page's own copy of each one that did not change, so it is not drawn again.
+function keepSame(prev: Chat | undefined, next: Chat): Chat {
+  if (!prev) return next;
+  const same = (a: ChatMessage, b: ChatMessage) =>
+    a.role === b.role &&
+    a.at === b.at &&
+    a.text === b.text &&
+    (a.role === "user" || (b.role === "claude" && a.state === b.state && a.steps.length === b.steps.length && a.problem?.text === b.problem?.text));
+  const messages = next.messages.map((m, i) => (prev.messages[i] && same(prev.messages[i], m) ? prev.messages[i] : m));
+  return { ...next, messages };
+}
+
+// One chat, kept current by the "chat" events of its last turn. Read again on a turn the page does not have, once a turn
+// ends (the server's copy is the one kept), after a lost connection and when the tab comes back to the front.
+export function useChat(id: string): { data?: Chat; error?: unknown; reload: () => void } {
+  const [state, setState] = useState<{ data?: Chat; error?: unknown }>({});
+  // the chat as last set: several events may come before the page draws again
+  const data = useRef<Chat | undefined>(undefined);
+  const run = useRef({ loading: false, again: false, pending: [] as ChatEvent[], alive: true });
+  const set = useCallback((c: Chat) => {
+    data.current = c;
+    setState({ data: c });
+  }, []);
+
+  const reload = useCallback(() => {
+    const r = run.current;
+    if (r.loading) {
+      r.again = true;
+      return;
+    }
+    r.loading = true;
+    r.again = false;
+    r.pending = [];
+    api.get<Chat>(chatPath(id)).then(
+      (chat) => {
+        r.loading = false;
+        if (!r.alive) return;
+        if (r.again) return reload();
+        // events that came while it was read; one about a turn it does not have yet asks again
+        let c: Chat | null = chat;
+        for (const e of r.pending) c = c && applyChatEvent(c, e);
+        r.pending = [];
+        set(keepSame(data.current, c ?? chat));
+        if (!c) reload();
+      },
+      (error: unknown) => {
+        r.loading = false;
+        if (!r.alive) return;
+        if (r.again) return reload();
+        setState({ data: data.current, error });
+      },
+    );
+  }, [id, set]);
+
+  useEffect(() => {
+    const r = run.current;
+    r.alive = true;
+    reload();
+    const back = () => {
+      if (document.visibilityState === "visible") reload();
+    };
+    window.addEventListener("focus", back);
+    document.addEventListener("visibilitychange", back);
+    return () => {
+      r.alive = false;
+      window.removeEventListener("focus", back);
+      document.removeEventListener("visibilitychange", back);
+    };
+  }, [reload]);
+
+  useReconnect(reload);
+  useTopic("chat", (msg) => {
+    const e = msg as ChatEvent | null;
+    if (!e || e.id !== id) return;
+    const r = run.current;
+    if (r.loading) {
+      r.pending.push(e);
+      return;
+    }
+    if (!data.current) return;
+    const next = applyChatEvent(data.current, e);
+    if (!next) return reload();
+    set(next);
+    if (e.state && !isTurnActive(e.state)) reload();
+  });
+
+  return { ...state, reload };
 }

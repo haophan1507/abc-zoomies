@@ -38,6 +38,8 @@
    ChoiceTile      a choice as a tile in a grid (pressed, busy): ChoiceTileTitle, ChoiceTileHint
    Stand           the dark 16:9 frame of a video, or what it says while there is none (asChild for the <video>)
    TextLink        a link inside a line of text
+   RichText        Claude's answer as written (paragraphs, lists, bold, code, tables), safely: never HTML, links shown
+                   not followed except the app's own #/… pages; fine while the text is still being written
    cn              joins class names, later Tailwind classes winning */
 
 export { cn } from "cn";
@@ -123,3 +125,4 @@ export { Details, Problem } from "./problem";
 export { Note, Section } from "./section";
 export { Stand } from "./stand";
 export { TextLink } from "./text-link";
+export { RichText } from "./rich-text";

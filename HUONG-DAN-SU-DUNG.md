@@ -62,7 +62,7 @@ Cài xong mà trang Cài đặt vẫn báo đỏ ở ffmpeg hay git dù đã m�
 1. Mở ứng dụng như ở mục 2 dưới đây.
 2. Bấm **Cài đặt** ở thanh trên cùng. Mục "Máy này đã có đủ chưa" liệt kê từng thứ.
 3. Dòng **Node.js**, **ffmpeg** và **git** có dấu ✓ xanh là đã có. Dòng có dấu ✕ đỏ ghi ngay bên dưới cách sửa.
-4. Dòng **Claude Code** và **YouTube** là phần sẽ có sau. Chúng đỏ cũng không sao, bạn bỏ qua.
+4. Dòng **YouTube** là phần sẽ có sau, đỏ cũng không sao. Dòng **Claude Code** chỉ cần cho việc hỏi Claude (mục 5); chưa dùng thì đỏ cũng không sao.
 5. Dòng git xanh mà khối **Phiên bản** ghi `Bản ?` thì thư mục là bản tải dạng .zip: làm video bình thường, chỉ không tự cập nhật được.
 6. Cài thêm gì xong thì tắt ứng dụng, mở lại, rồi bấm **Kiểm tra lại**.
 
@@ -172,7 +172,42 @@ Trang **Hàng đợi** liệt kê mọi việc, mỗi việc một thẻ có ti�
 - **chi tiết**: bấm để xem nhật ký của việc. Khi nhờ chủ dự án xem lỗi, gửi phần này.
 - Nếu ứng dụng bị tắt giữa lúc làm, việc đó ghi "bị ngắt". Lần mở sau, các việc còn chờ đứng yên và trang ghi "Có N việc đang chờ từ lần trước." Bấm **Chạy tiếp** để máy làm tiếp.
 
-## 5. Cài đặt
+## 5. Hỏi Claude
+
+Mục **Claude** trên thanh trên cùng mở trang **Hỏi Claude**: bạn hỏi bằng tiếng Việt thường về dự án ("Bước tiếp theo của tôi là gì?", "Vì sao video này cần làm lại bản nháp?") và Claude trả lời ngay trong trang, chữ hiện ra dần.
+
+**Claude làm được gì, không làm gì**
+
+- Claude **đọc** các file của dự án (lời bài, bộ chữ, cách ứng dụng làm video) để trả lời, và chỉ cho bạn bấm nút nào trong trang.
+- Claude **không sửa gì**, không chạy lệnh, không xoá gì. Muốn đổi điều gì thì bạn tự bấm nút trong trang, hoặc nhờ chủ dự án.
+- Claude có thể sai. Thấy câu trả lời lạ thì hỏi lại cho rõ, hoặc hỏi chủ dự án.
+
+**Hỏi**
+
+1. Bấm **Claude** trên thanh trên cùng. Lần đầu trang có vài câu gợi ý; bấm một câu để đưa nó vào ô hỏi, hoặc tự gõ.
+2. Bấm **Enter** (hoặc nút **Gửi**) để gửi. Muốn xuống dòng thì bấm **Shift+Enter**. Gõ tiếng Việt (Telex, VNI) bình thường: Enter lúc đang gõ dở một chữ không gửi câu hỏi. Một câu hỏi tối đa 4.000 ký tự; gần tới giới hạn, dưới ô hỏi có số ký tự.
+3. Trong lúc chờ, trên câu trả lời có dòng Claude đang làm ("Đang đọc …", "Đang tìm …"). Nếu Claude đang bận việc khác, trang ghi "Đang chờ tới lượt…". Ô hỏi ghi "Claude đang trả lời…" cho tới khi xong.
+4. Muốn ngừng thì bấm **Dừng**. Phần đã viết được giữ, kèm chữ "đã dừng"; bấm **Hỏi lại** để Claude trả lời lại từ đầu. Nếu có lỗi (ví dụ hết lượt dùng), trang ghi lỗi ngay ở câu đó, kèm nút **Hỏi lại**.
+
+Các cuộc trò chuyện nằm ở cột bên trái, mới nhất ở trên; chấm cam là cuộc Claude đang trả lời. Bấm **Cuộc trò chuyện mới** để hỏi chuyện khác. Đưa chuột vào một cuộc (hoặc mở nó) sẽ hiện hai nút nhỏ: hình bút chì để **Đổi tên** (gõ tên mới rồi bấm Enter; Esc để thôi), hình thùng rác để **Xoá** (trang hỏi lại trước khi xoá, xoá rồi không lấy lại được). Cửa sổ hẹp thì danh sách nằm sau nút **Các cuộc trò chuyện**. Một cuộc hỏi được tối đa 40 câu; tới đó trang ghi "Cuộc trò chuyện này đã dài. Mở cuộc mới để hỏi tiếp."
+
+**Hỏi về một video, một bài, một lỗi**
+
+- Trang video, khối **Làm tiếp**: **Hỏi Claude về video này**.
+- Trang soát lời: **Hỏi Claude về bài này**.
+- Hàng đợi, dưới lời Claude giải thích một lỗi: **Hỏi tiếp về lỗi này**.
+
+Các nút này mở trang Hỏi Claude với dòng **Gửi kèm:** trên ô hỏi. Bấm **gửi những gì?** để xem đúng những gì sẽ gửi cho Claude cùng câu hỏi (ví dụ tên video, bộ chữ, trạng thái, và cho Claude đọc file lời của bài). Không muốn gửi kèm thì bấm dấu **×** để gỡ. Chưa bấm gửi thì chưa có gì được gửi đi.
+
+**Gửi đi những gì, lưu ở đâu**
+
+- Mỗi lần gửi, ứng dụng gửi cho Claude câu hỏi của bạn, phần trò chuyện trước đó trong cùng cuộc, và những gì ghi ở dòng **Gửi kèm**. Claude tự đọc thêm file của dự án khi cần. Thư mục dữ liệu của ứng dụng (hàng đợi, các cuộc trò chuyện) thì Claude không đọc.
+- Các cuộc trò chuyện được lưu trên máy này, trong thư mục dự án ở `dancing-abc` → `app` → `data` → `chats`. Chúng không được gửi đi đâu khác và không đi theo bản cập nhật.
+- **Mỗi câu hỏi dùng lượt của tài khoản Claude** đăng nhập trên máy này, như khi bạn dùng Claude ở chỗ khác. Hỏi nhiều thì lượt hết nhanh hơn.
+
+Nếu trang ghi "Máy này chưa có Claude Code" hoặc "Claude Code trên máy này chưa đăng nhập" thay cho ô hỏi, bấm **Cài đặt** trong dòng đó và làm theo dòng **Claude Code**. Các nút hỏi Claude ở trang khác cũng mờ đi cho tới khi xong.
+
+## 6. Cài đặt
 
 ### Số luồng render
 
@@ -209,7 +244,7 @@ Bản mới chỉ lấy về bằng nút **Cập nhật ứng dụng**, đừng 
 
 Khối **Remotion Studio** dành cho người biết code, bạn không cần dùng.
 
-## 6. Khi gặp trục trặc
+## 7. Khi gặp trục trặc
 
 | Bạn thấy gì | Làm gì |
 |---|---|

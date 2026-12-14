@@ -52,6 +52,7 @@ import {
   Note,
   Problem,
   Progress,
+  RichText,
   RadioGroup,
   RadioGroupItem,
   ScrollArea,
@@ -107,6 +108,31 @@ const STAGES = [
   ["bg-stage-draft", "có bản nháp"],
   ["bg-stage-final", "có bản đẹp"],
 ] as const;
+
+const RICH_SAMPLE = [
+  "Video này cần **làm lại bản nháp** vì *lời bài* đã được sửa sau lần làm trước.",
+  "",
+  "## Các bước",
+  "1. Mở trang video.",
+  "2. Bấm **Làm lại bản nháp**.",
+  "- Câu 3 có `endSec` sai.",
+  "  - mục con",
+  "",
+  "| Câu | Giờ | Lời |",
+  "|---|---|---|",
+  "| 1 | 0:06,9 | Zoom, zoom, A-B-C |",
+  "| 2 | 0:15,5 | A, A, apple |",
+  "",
+  "Chữ lạ vẫn là chữ: <script>alert(1)</script> <img src=x onerror=alert(2)> [link lạ](https://example.com) và [Hàng đợi](#/queue).",
+  "",
+  "```json",
+  '{ "letter": "A", "word": "apple", "endSec": 12.5 }',
+  "```",
+  "",
+  "Khối mã chưa đóng **đậm chưa đóng",
+  "```",
+  "dòng mã đang viết dở " + "x".repeat(200),
+].join("\n");
 
 export default function UiSample() {
   const [asking, setAsking] = useState(false);
@@ -556,6 +582,12 @@ export default function UiSample() {
           </ul>
         </Problem>
         <Details text="Một đoạn nhật ký dài…" />
+      </Group>
+
+      <Group name="RichText" note="Chữ Claude viết: đoạn, gạch đầu dòng, đậm, mã, bảng. Không bao giờ là HTML; link không bấm được trừ trang của ứng dụng (#/…). Chữ đang viết dở (``` hay ** chưa đóng) không làm vỡ khung.">
+        <div className="max-w-[760px] rounded-lg bg-card p-6">
+          <RichText text={RICH_SAMPLE} />
+        </div>
       </Group>
 
       <Group name="EmptyState">

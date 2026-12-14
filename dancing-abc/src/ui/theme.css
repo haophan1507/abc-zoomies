@@ -120,6 +120,10 @@
   body {
     min-width: 1000px;
   }
+  /* a page laid out for a narrow window too (Hỏi Claude) */
+  body:has([data-narrow]) {
+    min-width: 0;
+  }
 
   h1,
   h2,

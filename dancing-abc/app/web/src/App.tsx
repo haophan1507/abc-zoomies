@@ -2,10 +2,11 @@
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Toaster, TooltipProvider } from "@/ui";
 import { isActive, useQueue, videoHash } from "./data";
-import type { Job } from "./data";
+import type { ChatAbout, Job } from "./data";
 import { useConnected, useTopic } from "./live";
 import { notify } from "./notify";
 import { Board } from "./pages/Board";
+import { ChatPage } from "./pages/Chat";
 import { NewVideo } from "./pages/NewVideo";
 import { Queue } from "./pages/Queue";
 import { ReviewPage } from "./pages/Review";
@@ -21,12 +22,24 @@ type Route =
   | { name: "review"; id: string }
   | { name: "new"; format?: string; script?: string }
   | { name: "queue" }
+  // about: a new chat about a video, a script or a job (#/claude?about=video:<id>)
+  | { name: "claude"; id?: string; about?: ChatAbout }
   | { name: "settings" }
   | { name: "ui" };
 
-// Each part of the hash is encoded on its own: a video id has slashes in it.
+// "video:<id>" -> { kind: "video", id }
+function aboutOf(query: string): ChatAbout | undefined {
+  const v = new URLSearchParams(query).get("about");
+  const at = v?.indexOf(":") ?? -1;
+  if (!v || at < 1) return undefined;
+  const kind = v.slice(0, at);
+  return kind === "video" || kind === "script" || kind === "job" ? { kind, id: v.slice(at + 1) } : undefined;
+}
+
+// Each part of the hash is encoded on its own: a video id has slashes in it. A query (?…) only after the path.
 function parse(hash: string): Route {
-  const parts = hash
+  const [path, query = ""] = hash.split("?", 2);
+  const parts = path
     .replace(/^#\/?/, "")
     .split("/")
     .filter(Boolean)
@@ -40,6 +53,7 @@ function parse(hash: string): Route {
   if ((parts[0] === "video" || parts[0] === "review") && parts[1]) return { name: parts[0], id: parts[1] };
   if (parts[0] === "new") return { name: "new", format: parts[1], script: parts[2] };
   if (parts[0] === "queue" || parts[0] === "settings") return { name: parts[0] };
+  if (parts[0] === "claude") return { name: "claude", id: parts[1], about: parts[1] ? undefined : aboutOf(query) };
   if (UiSample && parts[0] === "ui") return { name: "ui" };
   return { name: "home" };
 }
@@ -128,6 +142,9 @@ function TopBar({ route }: { route: Route }) {
               </span>
             ) : null}
           </a>
+          <a className={NAV_LINK} href="#/claude" aria-current={current(route.name === "claude")}>
+            Claude
+          </a>
           <a className={NAV_LINK} href="#/settings" aria-current={current(route.name === "settings")}>
             Cài đặt
           </a>
@@ -170,6 +187,8 @@ function Body({ route }: { route: Route }) {
       return <NewVideo format={route.format} script={route.script} />;
     case "queue":
       return <Queue />;
+    case "claude":
+      return <ChatPage id={route.id} about={route.about} />;
     case "settings":
       return <Settings />;
     case "ui":
@@ -200,7 +219,8 @@ export function App() {
   return (
     <TooltipProvider>
       <TopBar route={route} />
-      <Body key={hash} route={route} />
+      {/* the chat page stays when another chat is opened: its list does not load again */}
+      <Body key={route.name === "claude" ? "claude" : hash} route={route} />
       <Toaster />
     </TooltipProvider>
   );
