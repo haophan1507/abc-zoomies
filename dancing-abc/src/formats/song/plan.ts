@@ -172,6 +172,8 @@ export const validateSong = (map: SongMap): { errors: string[]; warnings: string
     const at = `${l.start.toFixed(1)}s`;
     const end = k + 1 < map.lines.length ? map.lines[k + 1].start : map.endSec;
     if (k && l.start < map.lines[k - 1].start) errors.push(`câu ở ${at} bắt đầu trước câu ngay trên nó (start phải tăng dần)`);
+    // a letter named in a row ("L, M, N, O, P") is sung and comes on stage there: the song has it
+    if (l.kind === "recite") for (const r of l.letters) if (/^[A-Z]$/.test(r.letter)) have.add(r.letter);
     if (l.kind !== "letter") return;
     if (!/^[A-Z]$/.test(l.letter)) {
       errors.push(`câu ở ${at}: "${l.letter}" không phải một chữ A–Z`);
