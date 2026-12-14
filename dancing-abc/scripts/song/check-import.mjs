@@ -53,6 +53,17 @@ const CASES = [
   ["I go to school", ["group | I go to school"]],
   ["Zoom, zoom, A-B-C,", ["group | Zoom, zoom, A-B-C,"]],
   ["[Intro]\nHey, kids!\nReady? Let's go!\n\n[Outro]\nBye bye!", ["group | Hey, kids! / Ready? Let's go!", "group | Bye bye!"]],
+  ["B is for... banana!", ["letter B banana | B is for... banana!"]],
+  ["B is for—ball", ["letter B ball | B is for—ball"]],
+  ["B is for, ball", ["letter B ball | B is for, ball"]],
+  ["A-B-C is for you and me", ["recite ABC"]],
+  ["A is for apple (x2)", ["letter A apple | A is for apple (x2)"]],
+  ["E is for 'egg'", ["letter E egg | E is for 'egg'"]],
+  ['"A is for apple"', ["letter A apple | A is for apple"]],
+  ["T, T, T-Rex, stomp", ["letter T t-rex | T, T, T-Rex, stomp"]],
+  ["O, O, oh my", ["letter O - | O, O, oh my"]],
+  ["A goes ah", ["letter A - | A goes ah"]],
+  ["A B C D E F G\n\nH I J K L M N O P", ["recite ABCDEFG", "recite HIJKLMNOP"]],
 ];
 let failed = 0;
 for (const [sheet, want] of CASES) {
@@ -144,4 +155,81 @@ for (const id of songs) {
 }
 console.log();
 console.table(rows);
-process.exit(failed ? 1 : 0);
+
+// 3. what is sung, not when: songs whose old maps were importer output (fixtures/), and sung material changed on purpose
+const fixtures = path.join(import.meta.dirname, "fixtures");
+const json = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
+const build = (words, lyricsText, song) => buildSongMap({ words, lyricsText, ...song, audio: "x.mp3", relistened: [] });
+const lettersOf = (map) =>
+  map.lines
+    .filter((l) => l.kind === "letter")
+    .map((l) => l.letter)
+    .join("");
+const AZ = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const content = [];
+const expect = (name, ok, detail) => {
+  content.push(ok);
+  if (!ok || verbose) console.log(`${ok ? "ok  " : "SAI "} ${name}${ok ? "" : `: ${detail}`}`);
+};
+const fixture = (id) => {
+  const dir = path.join(fixtures, id);
+  return build(wordsOf(json(path.join(dir, "transcript.json"))), fs.readFileSync(path.join(dir, "lyrics.txt"), "utf8"), json(path.join(dir, "song.json")));
+};
+{
+  // a chorus of letter lines written once, sung four times more
+  const { map } = fixture("zoomies-theme");
+  const got = lettersOf(map);
+  const recites = map.lines.filter((l) => l.kind === "recite").length;
+  const want = "ABCDEFGHIABCJKLMNOPQABCRSTUVWXABCYZABC";
+  expect("zoomies-theme: 38 câu chữ đúng thứ tự, 1 câu đọc tên chữ", got === want && recites === 1, `${got.length} câu ${got}, ${recites} câu đọc`);
+}
+{
+  const { map } = fixture("zoomies-song");
+  expect("zoomies-song: 26 câu chữ A–Z", lettersOf(map) === AZ, lettersOf(map));
+}
+const base = path.join(srcRoot, "zoomies-sing-it");
+if (fs.existsSync(path.join(base, "transcript.json"))) {
+  const words = wordsOf(json(path.join(base, "transcript.json")));
+  const lyrics = fs.readFileSync(path.join(base, "lyrics.txt"), "utf8");
+  const hand = json(path.join(root, "src/formats/song/songs/zoomies-sing-it.json"));
+  const song = { bpm: hand.bpm, firstBeatSec: hand.firstBeatSec, endSec: hand.endSec };
+  {
+    // the audio played twice, the lyrics written once: every line twice, and the report says so
+    const shift = Math.round((hand.endSec + 0.5) / (60 / hand.bpm)) * (60 / hand.bpm);
+    const twice = [...words, ...words.map((w) => ({ ...w, start: w.start + shift, end: w.end + shift }))];
+    const { map, notes } = build(twice, lyrics, { ...song, endSec: hand.endSec + shift });
+    const again = notes.filter((n) => n.kind === "again").length;
+    expect(
+      "bài phát hai lần, lời viết một lần: 52 câu chữ A–Z hai lượt, có ghi chú",
+      lettersOf(map) === AZ + AZ && again > 0,
+      `${lettersOf(map)}, ${again} ghi chú`,
+    );
+  }
+  {
+    // the transcript has a hole (30–60 s): its lines are placed as guesses to be heard again, never dropped silently
+    const { map, notes, gaps } = build(
+      words.filter((w) => w.start < 30 || w.start >= 60),
+      lyrics,
+      song,
+    );
+    const lost = [...AZ].filter((c) => !lettersOf(map).includes(c) && !notes.some((n) => n.msg.includes(`"${c}, ${c},`)));
+    const guessed = map.lines.filter((l) => l.status === "guess").length;
+    expect(
+      "bản ghi có lỗ 30–60 s: các câu ở đó được đặt đoán (và nghe lại), không câu nào mất lặng lẽ",
+      !lost.length && guessed > 0 && gaps.length > 0,
+      `mất ${lost.join("") || "-"}, ${guessed} câu đoán, ${gaps.length} đoạn nghe lại`,
+    );
+  }
+  {
+    // lyrics of another song: nothing placed by guess, and a note
+    const { map, notes } = build(words, "A is for alligator snapping\nB is for butterfly flapping\nC is for crocodile napping", song);
+    expect(
+      "lời của bài khác: không đặt câu đoán, có ghi chú",
+      map.lines.every((l) => l.status !== "guess") && notes.some((n) => n.msg.includes("có đúng là của bài này")),
+      lettersOf(map),
+    );
+  }
+}
+const bad = content.filter((x) => !x).length;
+console.log(`Nội dung: ${content.length - bad}/${content.length} đúng`);
+process.exit(failed || bad ? 1 : 0);

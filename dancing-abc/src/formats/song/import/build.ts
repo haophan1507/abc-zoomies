@@ -30,20 +30,24 @@ const offBeat = (t: number, beatSec: number, firstBeatSec: number) => {
 const nearestBeat = (t: number, beatSec: number, firstBeatSec: number) => firstBeatSec + Math.round((t - firstBeatSec) / beatSec) * beatSec;
 /** the lag that fits this song's heard line starts best (ties: the one nearest LAG) */
 const lagOf = (starts: number[], beatSec: number, firstBeatSec: number): number => {
-  if (starts.length < 4) return LAG;
-  let best = LAG;
+  // a lag near a beat cannot be told from one a beat smaller (at 150 BPM a beat is 0.4 s): it stays under half a beat,
+  // so the measure never moves a whole song by a beat
+  const top = Math.min(MAX_LAG, 0.45 * beatSec);
+  const usual = Math.min(LAG, top);
+  if (starts.length < 4) return usual;
+  let best = usual;
   let most = -1;
-  for (let c = 0; c <= MAX_LAG * 100 + 1e-9; c++) {
+  for (let c = 0; c <= top * 100 + 1e-9; c++) {
     const lag = c / 100;
     const n = starts.filter((t) => offBeat(t - lag, beatSec, firstBeatSec) <= snapTol(beatSec)).length;
-    if (n > most || (n === most && Math.abs(lag - LAG) < Math.abs(best - LAG))) {
+    if (n > most || (n === most && Math.abs(lag - usual) < Math.abs(best - usual))) {
       most = n;
       best = lag;
     }
   }
   // the middle of the starts that fit, not the edge of the window that first takes them all
   const fit = starts.map((t) => t - nearestBeat(t - best, beatSec, firstBeatSec)).filter((r) => Math.abs(r - best) <= snapTol(beatSec));
-  return Math.min(MAX_LAG, Math.max(0, median(fit)));
+  return Math.min(top, Math.max(0, median(fit)));
 };
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 
@@ -108,6 +112,15 @@ const fillTimes = (at: (number | null)[], from: number, pace: number): number[] 
   });
 };
 
+/** lines sung again, short: "chữ A, B, C, đọc tên chữ A–Z và 2 câu chung" */
+const shortList = (fs: Found[]) => {
+  const letters = fs.filter((f) => f.unit.kind === "letter").map((f) => f.unit.letter);
+  const recites = fs.filter((f) => f.unit.kind === "recite");
+  const shared = fs.filter((f) => f.unit.kind === "group").length;
+  return [letters.length ? `chữ ${letters.join(", ")}` : "", recites.length ? lettersOf(recites) : "", shared ? `${shared} câu chung` : ""]
+    .filter(Boolean)
+    .join(" và ");
+};
 const lettersOf = (fs: Found[]) =>
   fs
     .map((f) =>
@@ -128,10 +141,19 @@ const fromLyrics = (o: { words: Word[]; lyricsText: string; bpm: number; firstBe
   );
   const words = [...o.words, ...extra].sort((a, b) => a.start - b.start);
   const units = parseLyrics(o.lyricsText);
-  const found = findUnits(units, words, beatSec);
+  const { found, doubts } = findUnits(units, words, beatSec);
 
-  // lines nobody heard: placed evenly in the stretch where they belong when it has room for them, else left out
-  const gaps = gapsOf(found, MIN_LETTER * beatSec, o.endSec);
+  // lines nobody heard: placed evenly in the stretch where they belong when it has room for them, else left out;
+  // when most of the sheet was not heard at all, it is probably the words of another song: nothing is placed
+  const heard = found.filter((f) => f.start !== null && !f.again).length;
+  const foreign = heard * 2 < units.length;
+  if (foreign)
+    notes.push({
+      at: 0,
+      kind: "unsung",
+      msg: `máy chỉ tìm thấy ${heard} trong ${units.length} câu của lời trong tiếng hát: lời này có đúng là của bài này không? Các câu không tìm thấy không được đưa vào bản đồ.`,
+    });
+  const gaps = foreign ? [] : gapsOf(found, MIN_LETTER * beatSec, o.endSec);
   for (const g of gaps) {
     const span = (g.to - g.from) / g.found.length;
     g.found.forEach((f, k) => {
@@ -153,12 +175,32 @@ const fromLyrics = (o: { words: Word[]; lyricsText: string; bpm: number; firstBe
         kind: "unsung",
         msg: `không tìm thấy câu "${f.unit.text}" trong tiếng hát: bản đồ không có câu này`,
       });
-  const again = found.filter((f) => f.relistened);
-  if (again.length)
+  const relistened = found.filter((f) => f.relistened);
+  if (relistened.length)
     notes.push({
-      at: again[0].start!,
+      at: relistened[0].start!,
       kind: "relistened",
-      msg: `nghe lại riêng đoạn máy bỏ sót: thấy ${lettersOf(again)}`,
+      msg: `nghe lại riêng đoạn máy bỏ sót: thấy ${lettersOf(relistened)}`,
+    });
+  // lines sung again where the sheet has them once: one note per run of them
+  for (let k = 0; k < found.length; k++) {
+    if (!found[k].again) continue;
+    let e = k;
+    while (e + 1 < found.length && found[e + 1].again) e++;
+    const run = found.slice(k, e + 1);
+    if (run.some((f) => f.unit.kind !== "group"))
+      notes.push({
+        at: run[0].start!,
+        kind: "again",
+        msg: `${r1(run[0].start!)}–${r1(run[run.length - 1].end!)}s: bài hát lại ${shortList(run)} mà lời chỉ viết một lần: đã thêm các câu này một lần nữa`,
+      });
+    k = e;
+  }
+  for (const d of doubts)
+    notes.push({
+      at: d.from,
+      kind: "doubt",
+      msg: `${r1(d.from)}–${r1(d.to)}s: tiếng hát ở đây nghe gần giống câu "${d.unit.text}" nhưng không chắc, nên chưa đưa vào bản đồ: hãy nghe thử đoạn này`,
     });
   for (const u of units)
     if (u.notWord)
@@ -212,25 +254,30 @@ const fromLyrics = (o: { words: Word[]; lyricsText: string; bpm: number; firstBe
     });
   lines = keepOrder(lines, beatSec, o.firstBeatSec);
 
-  // a row teaching several letters became one line each; when one of them is too short to show, the row stays one line
+  // a letter line too short to show (MIN_LETTER beats): a row teaching several letters stays one line; two rows sung in a
+  // rush become one line, of the first letter (a letter line just before a shared line or the end, of the letter before it)
   const endOf = (k: number) => (k + 1 < lines.length ? lines[k + 1].start : o.endSec);
-  const short = new Set<number>();
-  lines.forEach((l, k) => {
-    if (l.kind === "letter" && (l.parts ?? 1) > 1 && (endOf(k) - l.start) / beatSec < MIN_LETTER - 1e-6) short.add(l.row!);
-  });
-  for (const row of short) {
-    const parts = lines.filter((l) => l.kind === "letter" && l.row === row) as (LetterLine & Line)[];
-    const keep = parts[0];
-    keep.text = parts.map((p) => p.text).join(" ");
-    lines = lines.filter((l) => !parts.includes(l as LetterLine & Line) || l === keep);
+  const tooShort = (k: number) => lines[k].kind === "letter" && (endOf(k) - lines[k].start) / beatSec < MIN_LETTER - 1e-6;
+  for (let k = 0; k < lines.length; k++) {
+    if (!tooShort(k)) continue;
+    const l = lines[k] as LetterLine & Line;
+    const prev = lines[k - 1];
+    const next = lines[k + 1];
+    const sameRow = (x: Line | undefined) => x?.kind === "letter" && (x.parts ?? 1) > 1 && x.row === l.row;
+    let keep: LetterLine & Line;
+    let gone: LetterLine & Line;
+    if (sameRow(prev) && !sameRow(next)) [keep, gone] = [prev as LetterLine & Line, l];
+    else if (next?.kind === "letter") [keep, gone] = [l, next as LetterLine & Line];
+    else if (prev?.kind === "letter") [keep, gone] = [prev as LetterLine & Line, l];
+    else continue;
+    keep.text += ` ${gone.text}`;
+    lines.splice(lines.indexOf(gone), 1);
     notes.push({
       at: keep.start,
       kind: "merged",
-      msg: `${r1(keep.start)}s: câu "${keep.text}" dạy ${parts.length} chữ nhưng hát quá nhanh để mỗi chữ một cảnh (cần ít nhất ${MIN_LETTER} phách mỗi chữ): giữ một câu cho chữ ${keep.letter}; chữ ${parts
-        .slice(1)
-        .map((p) => p.letter)
-        .join(", ")} không có câu riêng`,
+      msg: `${r1(keep.start)}s: "${keep.text}" hát quá nhanh để mỗi chữ một cảnh (cần ít nhất ${MIN_LETTER} phách mỗi chữ): giữ một câu cho chữ ${keep.letter}; chữ ${gone.letter} ở đây không có câu riêng`,
     });
+    k = Math.max(-1, lines.indexOf(keep) - 1);
   }
 
   // a shared line too short to be a scene of its own ("Zoom!" at the very end) goes with the shared line before it
@@ -324,5 +371,6 @@ export const formatReport = (map: SongMap, notes: Note[]): string => {
     "",
     `Thiếu (chữ không có câu nào, kể cả câu đọc tên chữ): ${v.missing.length ? v.missing.join(", ") : "(không)"}`,
     `Câu đoán (nên nghe lại): ${map.lines.filter((l) => l.status === "guess").length}`,
+    `Đoạn nghe giống lời mà chưa đưa vào bản đồ (nên nghe thử): ${notes.filter((n) => n.kind === "doubt").length || "(không)"}`,
   ].join("\n");
 };

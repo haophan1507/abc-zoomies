@@ -65,7 +65,8 @@ dropThisRun = () => {
   fs.rmSync(audioPart, { force: true });
   // whisper writes its result to a temporary file before it becomes transcript.json
   // (and the clips heard a second time)
-  for (const f of fs.existsSync(srcDir) ? fs.readdirSync(srcDir) : []) if (/^\.remotion-transcribe-.*\.tmp$|^\.relisten-/.test(f)) fs.rmSync(path.join(srcDir, f), { force: true });
+  for (const f of fs.existsSync(srcDir) ? fs.readdirSync(srcDir) : [])
+    if (/^\.remotion-transcribe-.*\.tmp$|^\.relisten-/.test(f)) fs.rmSync(path.join(srcDir, f), { force: true });
   if (newSrcDir && fs.existsSync(srcDir) && !fs.readdirSync(srcDir).length) fs.rmdirSync(srcDir);
 };
 const onSignal = (signal) => {
@@ -147,9 +148,16 @@ else {
   const m = JSON.parse(pass1.slice(pass1.lastIndexOf("{"), pass1.lastIndexOf("}") + 1));
   temp(audioPart);
   await ffmpeg([
-    "-y", "-i", src,
-    "-af", `loudnorm=${TARGET}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`,
-    "-ar", "44100", "-b:a", "192k", audioPart,
+    "-y",
+    "-i",
+    src,
+    "-af",
+    `loudnorm=${TARGET}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`,
+    "-ar",
+    "44100",
+    "-b:a",
+    "192k",
+    audioPart,
   ]);
   say(`âm lượng: ${m.input_i} LUFS (đỉnh ${m.input_tp} dB) → -14 LUFS  →  public/${audioRel}`);
 }
@@ -218,6 +226,15 @@ let built = build();
 // the transcriber sometimes skips a stretch: lines of the sheet that belong there are listened for again, one clip each
 if (built.gaps.length) {
   const relistened = fs.existsSync(relistenFile) ? JSON.parse(fs.readFileSync(relistenFile, "utf8")) : [];
+  // written by this run: a stopped run drops it (what was heard again is kept only by a run that finishes)
+  if (!fs.existsSync(relistenFile)) {
+    temp(relistenFile);
+    const before = dropThisRun;
+    dropThisRun = () => {
+      fs.rmSync(relistenFile, { force: true });
+      before();
+    };
+  }
   const until = Date.now() + RELISTEN_SEC * 1000;
   for (const [k, gap] of built.gaps.entries()) {
     const left = until - Date.now();
@@ -233,15 +250,26 @@ if (built.gaps.length) {
     const out = path.join(srcDir, `.relisten-${k}.json`);
     temp(path.join(srcDir, ".relisten-"));
     const cut = await run("ffmpeg", ["-hide_banner", "-nostdin", "-y", "-ss", String(from), "-to", String(to), "-i", audio, "-ac", "1", "-ar", "16000", clip]);
-    let heard = [];
+    // null: not heard at all (the cut or the transcriber failed, or ran out of time): not kept, tried again next import
+    let heard = null;
     if (cut.status === 0) {
       const timer = setTimeout(() => child?.kill("SIGTERM"), left);
       const r = await run(process.execPath, [remotionBin(), "whisper", "transcribe", clip, "--raw", "--output", out, "-q"]);
       clearTimeout(timer);
-      if (r.status === 0 && fs.existsSync(out)) heard = wordsOf(JSON.parse(fs.readFileSync(out, "utf8"))).map((w) => ({ ...w, start: r3(from + w.start), end: r3(from + w.end) }));
+      if (r.status === 0 && fs.existsSync(out)) {
+        try {
+          heard = wordsOf(JSON.parse(fs.readFileSync(out, "utf8"))).map((w) => ({ ...w, start: r3(from + w.start), end: r3(from + w.end) }));
+        } catch {
+          heard = null;
+        }
+      }
     }
     for (const f of [clip, out]) fs.rmSync(f, { force: true });
-    say(heard.length ? `  nghe thêm được ${heard.length} từ` : "  không nghe thêm được gì");
+    if (heard === null) {
+      say("  không nghe lại được đoạn này (lỗi hoặc hết giờ): các câu ở đó được đặt đều theo nhịp (câu đoán); lần nhập sau sẽ thử lại");
+      continue;
+    }
+    say(heard.length ? `  nghe thêm được ${heard.length} từ` : "  nghe lại rồi mà vẫn không nghe thêm được gì");
     relistened.push({ from, to, words: heard });
     fs.writeFileSync(relistenFile, JSON.stringify(relistened, null, 1) + "\n");
   }
@@ -263,7 +291,9 @@ if (fs.existsSync(mapFile) && !force && fs.readFileSync(mapFile, "utf8") === jso
   const out = newFile;
   fs.writeFileSync(out, json);
   say(`\n=== Bản đồ hiện có (giữ nguyên): ${path.relative(root, mapFile)} ===\n${formatReport(current, [])}`);
-  say(`\n=== Kết quả mới (chưa dùng): ${path.relative(root, out)} — ${jsonMode ? "chọn 'nhập lại từ đầu' để ghi đè" : "thêm --force để ghi đè"} ===\n${formatReport(map, notes)}`);
+  say(
+    `\n=== Kết quả mới (chưa dùng): ${path.relative(root, out)} — ${jsonMode ? "chọn 'nhập lại từ đầu' để ghi đè" : "thêm --force để ghi đè"} ===\n${formatReport(map, notes)}`,
+  );
 } else {
   fs.writeFileSync(mapFile, json);
   fs.rmSync(newFile, { force: true });

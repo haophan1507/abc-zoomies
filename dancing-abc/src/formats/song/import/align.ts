@@ -6,7 +6,7 @@ import { norm, type Word } from "./parse.ts";
 
 export type Note = {
   at: number;
-  kind: "unsung" | "placed" | "relistened" | "merged" | "no-word";
+  kind: "unsung" | "placed" | "relistened" | "merged" | "no-word" | "again" | "doubt";
   msg: string;
 };
 
@@ -15,6 +15,8 @@ type Tok = { t: string; time: number; end: number; extra: boolean };
 /** a lyric unit as found in the sound; start = raw transcript time (seconds), null when it was not heard */
 export type Found = {
   unit: Unit;
+  /** sung again here, where the sheet has it only once */
+  again?: boolean;
   start: number | null;
   /** end of the last word heard for it */
   end: number | null;
@@ -36,6 +38,10 @@ export type Found = {
 const MAYBE = 0.3;
 /** a line matched less well than this is marked as a guess; a chorus sung again must match at least this well */
 const SURE = 0.5;
+/** a one-word line ("Zoom!") needs this much: "worm" is not it, wherever it is */
+const ONE_WORD = 0.75;
+/** a line taken to be sung again: well matched, a one-word line only when heard (nearly) as it is */
+const singsAgain = (sim: number, n: number) => sim >= (n > 1 ? SURE : ONE_WORD);
 /** first word heard this many beats or more before the rest of its line: the transcriber stretched it over a silence */
 const STRETCHED_BEATS = 4;
 
@@ -138,30 +144,39 @@ const simOf = (cost: number, n: number, len: number) => 1 - cost / Math.max(n, l
 /** what matching a unit of n tokens at this similarity is worth (negative below MAYBE) */
 const gain = (sim: number, n: number) => n * (sim - MAYBE);
 
-/** upto = where the words heard for it end, when that is past the window (a shared line sung twice in a row) */
+/** at most this many heard words between two windows of one line for them to be one line sung twice in a row */
+const ADJACENT = 2;
+/** b starts right after a ends */
+const next = (a: Step, b: Step) => b.p - (a.upto ?? a.p + a.len) <= ADJACENT;
+
+/** upto = where the words heard for it end, when that is past the window (a line sung twice in a row) */
 type Step = {
   kind: "match" | "again" | "skip";
   u: number;
   p: number;
   len: number;
   upto?: number;
+  /** where the line's words begin, when that is before the window */
+  open?: number;
 };
 
 /**
- * The best monotonic alignment: every unit, in the sheet's order, takes one window of the transcript, later than the
- * window before it, or is left out; a group unit (a chorus written once) may also take extra windows where it is sung again.
+ * The best monotonic alignment of tok[from, to): every unit, in the sheet's order, takes one window, later than the window
+ * before it, or is left out (a match counts only from `minSim` on). repeats: a group unit (a chorus written once) may also
+ * take extra windows where it is sung again.
  */
-const alignUnits = (units: Unit[], tok: Tok[]): Step[] => {
+const alignRange = (units: Unit[], tok: Tok[], from: number, to: number, minSim: number, repeats: boolean): Step[] => {
   const K = units.length;
-  const m = tok.length;
-  const maxLen = units.map((u) => Math.min(m, Math.ceil(u.tokens.length * 1.5) + 3));
-  // costs[u][p][j]
-  const costs = units.map((u, k) => Array.from({ length: m }, (_, p) => windowCosts(u.tokens, tok, p, Math.min(maxLen[k], m - p))));
-  const groups = units.map((u, k) => (u.kind === "group" ? k : -1)).filter((k) => k >= 0);
+  const m = to - from;
+  const maxLen = units.map((u) => Math.ceil(u.tokens.length * 1.5) + 3);
+  // costs[u][p - from][j]
+  const costs = units.map((u, k) => Array.from({ length: m }, (_, q) => windowCosts(u.tokens, tok, from + q, Math.min(maxLen[k], m - q))));
+  const groups = repeats ? units.map((u, k) => (u.kind === "group" ? k : -1)).filter((k) => k >= 0) : [];
   const best = Array.from({ length: K + 1 }, () => new Float64Array(m + 1));
   const choice: Step[][] = Array.from({ length: K + 1 }, () => new Array<Step>(m + 1));
   for (let u = K; u >= 0; u--) {
-    for (let p = m; p >= 0; p--) {
+    for (let q = m; q >= 0; q--) {
+      const p = from + q;
       let v = -Infinity;
       let c: Step = { kind: "skip", u, p, len: 0 };
       const offer = (val: number, s: Step) => {
@@ -170,57 +185,46 @@ const alignUnits = (units: Unit[], tok: Tok[]): Step[] => {
           c = s;
         }
       };
-      if (u < K && p < m) {
+      if (u < K && q < m) {
         const n = units[u].tokens.length;
-        const row = costs[u][p];
+        const row = costs[u][q];
         for (let j = 1; j < row.length; j++) {
           const sim = simOf(row[j], n, j);
-          if (sim > MAYBE)
-            offer(gain(sim, n) + best[u + 1][p + j], {
-              kind: "match",
-              u,
-              p,
-              len: j,
-            });
+          if (sim > (n > 1 ? minSim : Math.max(minSim, ONE_WORD - 1e-9))) offer(gain(sim, n) + best[u + 1][q + j], { kind: "match", u, p, len: j });
         }
       }
-      if (p < m)
+      // leave the unit out (unsung) or skip a heard word; on a tie the unit is left out here, right after the line before
+      // it, so a stretch nobody heard lies between that line and the next one (not after a chorus sung again)
+      if (u < K) offer(best[u + 1][q], { kind: "skip", u, p, len: 0 });
+      if (q < m)
         for (const g of groups) {
           const n = units[g].tokens.length;
-          const row = costs[g][p];
+          const row = costs[g][q];
           for (let j = 1; j < row.length; j++) {
             const sim = simOf(row[j], n, j);
-            if (sim >= SURE)
-              offer(gain(sim, n) + best[u][p + j], {
-                kind: "again",
-                u: g,
-                p,
-                len: j,
-              });
+            if (singsAgain(sim, n)) offer(gain(sim, n) + best[u][q + j], { kind: "again", u: g, p, len: j });
           }
         }
-      // skip a heard word, or leave the unit out (unsung); best[K][m] = 0
-      if (p < m) offer(best[u][p + 1], { kind: "skip", u: -1, p, len: 1 });
-      if (u < K) offer(best[u + 1][p], { kind: "skip", u, p, len: 0 });
-      if (u === K && p === m) v = 0;
-      best[u][p] = v;
-      choice[u][p] = c;
+      if (q < m) offer(best[u][q + 1], { kind: "skip", u: -1, p, len: 1 });
+      if (u === K && q === m) v = 0;
+      best[u][q] = v;
+      choice[u][q] = c;
     }
   }
   const steps: Step[] = [];
-  for (let u = 0, p = 0; u < K || p < m; ) {
-    const c = choice[u][p];
+  for (let u = 0, q = 0; u < K || q < m; ) {
+    const c = choice[u][q];
     if (c.kind === "match") {
       steps.push(c);
       u++;
-      p += c.len;
+      q += c.len;
     } else if (c.kind === "again") {
       // the same shared line sung twice in a row ("Bye bye! Bye bye! See you!") stays one line
       const prev = steps[steps.length - 1];
-      if (prev && prev.kind !== "skip" && prev.u === c.u) prev.upto = c.p + c.len;
+      if (prev && prev.kind !== "skip" && prev.u === c.u && next(prev, c)) prev.upto = c.p + c.len;
       else steps.push(c);
-      p += c.len;
-    } else if (c.u === -1) p++;
+      q += c.len;
+    } else if (c.u === -1) q++;
     else {
       steps.push(c);
       u++;
@@ -229,23 +233,86 @@ const alignUnits = (units: Unit[], tok: Tok[]): Step[] => {
   return steps;
 };
 
+/** fewest heard words left over that are worth looking at again for lines sung a second time */
+const LEFT_OVER = 3;
+
+/**
+ * The sheet against the whole transcript (alignRange); then what the song sings again that the sheet has only once (a
+ * chorus of letter lines, the whole song played twice): every stretch of heard words no line took is aligned again
+ * against the whole sheet. Lines that match it well (SURE) are sung again there; weaker matches are only reported.
+ */
+const alignUnits = (units: Unit[], tok: Tok[]): { steps: Step[]; doubts: Step[] } => {
+  const steps = alignRange(units, tok, 0, tok.length, MAYBE, true);
+  const taken = new Uint8Array(tok.length);
+  for (const s of steps) if (s.kind !== "skip") taken.fill(1, s.p, s.upto ?? s.p + s.len);
+  const doubts: Step[] = [];
+  for (let a = 0; a < tok.length; ) {
+    if (taken[a]) {
+      a++;
+      continue;
+    }
+    let b = a;
+    while (b < tok.length && !taken[b]) b++;
+    if (b - a >= LEFT_OVER) {
+      const got = alignRange(units, tok, a, b, MAYBE, false).filter((x) => x.kind !== "skip");
+      const simAt = (x: Step) => simOf(windowCosts(units[x.u].tokens, tok, x.p, x.len)[x.len], units[x.u].tokens.length, x.len);
+      const sure = got.map((x) => singsAgain(simAt(x), units[x.u].tokens.length));
+      got.forEach((x, k) => {
+        // in time order, before the first line of the first pass that comes after it
+        let at = steps.findIndex((y) => y.p > x.p);
+        if (at < 0) at = steps.length;
+        const prev = steps
+          .slice(0, at)
+          .reverse()
+          .find((y) => y.kind !== "skip");
+        // right after its own line it is the rest of that line ("E, E, egg" once more), as for a shared line sung twice
+        const after = steps.slice(at).find((y) => y.kind !== "skip");
+        if (prev && prev.u === x.u && next(prev, x)) prev.upto = x.p + x.len;
+        // right before it, the start of that line (the line's opening words heard once more before what matched best)
+        else if (after && after.u === x.u && after.kind !== "again" && next(x, after)) after.open = x.p;
+        // a weaker match counts when the line next to it in the sheet is sung again next to it (a section sung again)
+        else if (sure[k] || (k > 0 && sure[k - 1] && got[k - 1].u === x.u - 1) || (k + 1 < got.length && sure[k + 1] && got[k + 1].u === x.u + 1))
+          steps.splice(at, 0, { ...x, kind: "again" });
+        else doubts.push(x);
+      });
+    }
+    a = b;
+  }
+  return { steps, doubts };
+};
+
 const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);
   return s.length ? s[Math.floor(s.length / 2)] : 0;
 };
 
 /** Every unit of the sheet, in the order it is sung, with when it starts (null = not heard). */
-export const findUnits = (units: Unit[], words: (Word & { extra?: boolean })[], beatSec: number): Found[] => {
+export const findUnits = (
+  units: Unit[],
+  words: (Word & { extra?: boolean })[],
+  beatSec: number,
+): { found: Found[]; doubts: { from: number; to: number; unit: Unit }[] } => {
   const tok = tokensOf(words);
-  const steps = alignUnits(units, tok);
-  return steps.map((s): Found => {
+  const { steps: all, doubts } = alignUnits(units, tok);
+  // a line left out where the sheet has it but found sung elsewhere is not missing
+  const steps = all.filter((s) => s.kind !== "skip" || !all.some((x) => x.kind === "again" && x.u === s.u));
+  const taken = new Uint8Array(tok.length);
+  for (const s of steps) if (s.kind !== "skip") taken.fill(1, s.p, s.upto ?? s.p + s.len);
+  const found = steps.map((s): Found => {
     const unit = units[s.u];
     if (s.kind === "skip") return { unit, start: null, end: null, sim: 0, sure: false };
-    const pairs = pairsOf(unit.tokens, tok, s.p, s.len);
+    // the words of the line: its window, from where its opening words were heard when that is before it
+    const wp = s.open ?? s.p;
+    const pairs = pairsOf(unit.tokens, tok, wp, s.p + s.len - wp);
+    // "c c c brow" for "Z, Z, zebra", "I go zee" for "Y goes yawn": the line's letter name heard as another letter
+    // just before the window still opens the line (at most two names, within a beat, words no line took)
+    let open = wp;
+    if (/^[a-z]$/.test(unit.tokens[0]) && !pairs.some((x) => x.i === 0 && x.cost <= HEARD))
+      for (let k = wp - 1; k >= wp - 2 && k >= 0 && !taken[k] && /^[a-z]$/.test(tok[k].t) && tok[wp].time - tok[k].time <= 2 * beatSec; k--) open = k;
     const heard = pairs.filter((x) => x.cost <= HEARD);
     const sim = simOf(windowCosts(unit.tokens, tok, s.p, s.len)[s.len], unit.tokens.length, s.len);
     // the window opens on the line's first word, or on what was heard in its place ("BV then" for "V, V, van")
-    const anchors = [{ i: 0, k: s.p }, ...heard.filter((x) => x.k > s.p)];
+    const anchors = [{ i: 0, k: open }, ...heard.filter((x) => x.k > open)];
     const times = anchors.map((x) => tok[x.k].time);
     let start = times[0];
     // "A@5.50 is@10.70 for@11.00": the first word took the silence before it; count back from the rest
@@ -257,18 +324,19 @@ export const findUnits = (units: Unit[], words: (Word & { extra?: boolean })[], 
     // "G is for grapes, jj jj grapes": the rest misheard, but the line clearly starts here
     const opening = Math.min(3, unit.tokens.length);
     const sure = sim >= SURE || heard.filter((x) => x.i < opening).length === opening;
-    const out: Found = { unit, start, end: last.end, sim, sure };
+    const out: Found = { unit, start, end: last.end, sim, sure, ...(s.kind === "again" ? { again: true } : {}) };
     if (heard.length && heard.every((x) => tok[x.k].extra)) out.relistened = true;
     if (unit.kind === "recite") {
       // a letter name heard as another one ("U" for "Q") still tells when it was sung
       out.at = unit.letters!.map((l) => {
         const x = pairs.find((q) => q.i === l.tok && (q.cost <= 0.1 || /^[a-z]$/.test(tok[q.k].t)));
-        return !x ? null : x.k === s.p ? start : tok[x.k].time;
+        return !x ? null : x.k === open ? start : tok[x.k].time;
       });
       out.named = unit.letters!.filter((l) => pairs.some((q) => q.i === l.tok && q.cost <= 0.1)).length;
     }
     return out;
   });
+  return { found, doubts: doubts.map((d) => ({ from: tok[d.p].time, to: tok[d.p + d.len - 1].end, unit: units[d.u] })) };
 };
 
 /** stretches where lines of the sheet were not heard, with room for them: [from, to) seconds and the lines */

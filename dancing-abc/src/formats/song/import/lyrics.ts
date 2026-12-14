@@ -22,19 +22,35 @@ export type Unit = {
   letters?: { letter: string; tok: number }[];
 };
 
-/** what people put in front of a line: [Chorus], bullets, numbering, opening quotes */
-const clean = (l: string) =>
-  l
+/** quotes and brackets that come in pairs: one is taken off the ends of a row only when its partner is not in the row */
+const PAIRS: Record<string, string> = { '"': '"', "“": "”", "‘": "’", "'": "'", "«": "»", "(": ")" };
+const unpaired = (s: string, c: string, opening: boolean) => {
+  const other = opening ? PAIRS[c] : Object.keys(PAIRS).find((k) => PAIRS[k] === c);
+  if (other === undefined) return true;
+  // the same mark both ways ("egg"): an odd count has no partner
+  return other === c ? s.split(c).length % 2 === 0 : !s.slice(opening ? 1 : 0, opening ? undefined : -1).includes(other);
+};
+/** what people put in front of a line: [Chorus], bullets, numbering, opening quotes (and a closing quote or bracket left alone) */
+const clean = (l: string) => {
+  let s = l
     .replace(/^(\s*\[[^\]]*\])+/, "")
     .replace(/^\s*(?:\d+\s*[.)]|[-–—•*])\s+/, "")
-    .replace(/^[\s"“”‘’'«(]+|[\s"“”‘’'»)]+$/g, "");
+    .trim();
+  // a whole row in quotes or brackets
+  if (s.length > 1 && PAIRS[s[0]] === s[s.length - 1]) s = s.slice(1, -1).trim();
+  while (s && /["“”‘’'«(]/.test(s[0]) && unpaired(s, s[0], true)) s = s.slice(1).trim();
+  while (s && /["“”‘’'»)]/.test(s[s.length - 1]) && unpaired(s, s[s.length - 1], false)) s = s.slice(0, -1).trim();
+  return s;
+};
 
 const ALPHA = "abcdefghijklmnopqrstuvwxyz";
 /** fewest letter names in a row that make it a recital ("A-B-C", "N, O, P"); two could be anything ("A, A, apple") */
 const MIN_RUN = 3;
 
-/** little words that are never the taught word ("T, T, This is letter T!") */
-const FILLER = new Set("a an and are is it its the this that these those there then they them to too what with".split(" "));
+/** little words that are never the taught word ("T, T, This is letter T!"), and sounds ("O, O, oh my", "A goes ah") */
+const FILLER = new Set(
+  "a an and are is it its the this that these those there then they them to too what with oh ooh ah ahh aah eh uh oo aw ow hey ha yeah".split(" "),
+);
 
 /** The word a line teaches must start with its letter; X may end with it ("fox", "box"), as the sets do. */
 const teaches = (letter: string, word: string): boolean => {
@@ -57,7 +73,7 @@ const leadingRun = (tokens: string[]): { letter: string; tok: number }[] => {
 };
 
 /** "<letter> is for", "<letter> goes" anywhere in a row (not "<letter> go": "I go to school" is everyday speech) */
-const PHRASE = /(^|[^A-Za-z’'])([A-Za-z])[\s,.:–—-]+(is\s+for|goes)\s+["“‘']?/g;
+const PHRASE = /(^|[^A-Za-z’'])([A-Za-z])[\s,.:–—-]+(is\s+for|goes)[\s,.…:–—-]+["“‘']?/g;
 /** "A, A, apple", "B, b, ball": the letter's name two or three times, then the rest of the line */
 const REPEAT = /^([A-Za-z])(?:[\s,.!–—-]+\1){1,2}[\s,.!–—-]+["“‘']?/i;
 
@@ -74,7 +90,7 @@ const wordAfter = (rest: string, part: string, alone = false): string | undefine
     .replace(/^(?:a|an|the|my|your)\s+/i, "");
   const words = phrase.split(/\s+/).filter((w) => /[A-Za-z]/.test(w));
   if (!words.length || (alone && words.length > 3)) return undefined;
-  const first = words[0].replace(/[^A-Za-z'-]/g, "");
+  const first = words[0].replace(/[^A-Za-z'-]/g, "").replace(/^['-]+|['-]+$/g, "");
   if (words.length >= 2 && words.length <= 3) {
     const again = part.toLowerCase().split(phrase.toLowerCase()).length - 1;
     if (again >= 2) return words.join(" ").toLowerCase();
@@ -100,11 +116,14 @@ const tokensOf = (s: string) => norm(s).split(" ").filter(Boolean);
 
 const rowOf = (text: string, section: number): Row => {
   const tokens = tokensOf(text);
-  const found = [...text.matchAll(PHRASE)].map((m) => ({
-    at: m.index + m[1].length,
-    letter: m[2].toUpperCase(),
-    rest: text.slice(m.index + m[0].length),
-  }));
+  // (not "A-B-C is for you": a letter named right after another letter is a row of names, not a letter's line)
+  const found = [...text.matchAll(PHRASE)]
+    .filter((m) => !/(^|[^A-Za-z])[A-Za-z][\s,.–—-]+$/.test(text.slice(0, m.index + m[1].length)))
+    .map((m) => ({
+      at: m.index + m[1].length,
+      letter: m[2].toUpperCase(),
+      rest: text.slice(m.index + m[0].length),
+    }));
   if (found.length) {
     // a new part where the letter changes: "A is for apple, B is for bear," is two parts, "A is for Apple, A-A-Apple" one
     const starts = found.filter((f, k) => k === 0 || f.letter !== found[k - 1].letter);
@@ -123,7 +142,9 @@ const rowOf = (text: string, section: number): Row => {
   }
   const rep = REPEAT.exec(text);
   if (rep) {
-    const w = wordAfter(text.slice(rep[0].length), text, true);
+    // "T, T, T-Rex": the third name is the start of the word
+    const glued = /[A-Za-z]-$/.test(rep[0]) && /^[A-Za-z]/.test(text.slice(rep[0].length));
+    const w = wordAfter(text.slice(rep[0].length - (glued ? 2 : 0)), text, true);
     const letter = rep[1].toUpperCase();
     // "A, A, This is letter A!": no word is taught, and that is no mistake to report
     return {
@@ -173,8 +194,8 @@ export const parseLyrics = (text: string): Unit[] => {
     }
     if (r.kind === "recite") {
       const letters = r.run.map((x) => ({ letter: x.letter, tok: x.tok }));
-      // rows of letter names one after the other are one recital (the alphabet over four rows)
-      if (prev && prev.kind === "recite" && prevRow?.kind === "recite") {
+      // rows of letter names one after the other in one section are one recital (the alphabet over four rows)
+      if (prev && prev.kind === "recite" && prevRow?.kind === "recite" && prevRow.section === r.section) {
         const offset = prev.tokens.length;
         prev.text += ` / ${r.text}`;
         prev.tokens.push(...r.tokens);
