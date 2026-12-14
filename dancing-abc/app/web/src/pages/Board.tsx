@@ -354,7 +354,7 @@ export function Board() {
         {list?.length ? (
           <div>
             {/* the columns' names stay in view under the top bar */}
-            <div className="sticky top-[59px] z-5 grid grid-cols-4 gap-3.5 border-b border-border bg-background py-2.5">
+            <div className="sticky top-[65px] z-5 grid grid-cols-4 gap-3.5 border-b border-border bg-background py-2.5">
               {COLUMNS.map((c) => (
                 <div key={c.stage} className="flex items-center gap-2 text-[15px] font-bold text-muted-foreground">
                   <span className={cn("size-2.5 flex-none rounded-full", DOT[c.stage])} aria-hidden />

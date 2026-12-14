@@ -180,7 +180,7 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
     </KitButton>
   );
   const revertButton = saved?.hasOriginal || unreadable?.hasOriginal ? (
-    <Button busy={busy === "revert"} disabled={busy !== null || saved?.busy} onClick={() => setAsking("revert")}>
+    <Button busy={busy === "revert"} disabled={(busy !== null && busy !== "revert") || saved?.busy} onClick={() => setAsking("revert")}>
       Trả về bản {machine}
     </Button>
   ) : null;
@@ -269,7 +269,7 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
             <>
               <Note ok>{note}</Note>
               {video.local.draft ? (
-                <Button busy={busy === "draft"} disabled={busy !== null || Boolean(video.job)} onClick={redraft}>
+                <Button busy={busy === "draft"} disabled={(busy !== null && busy !== "draft") || Boolean(video.job)} onClick={redraft}>
                   Làm lại bản nháp
                 </Button>
               ) : null}
@@ -283,7 +283,7 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
           <Button disabled={!dirty || readOnly} onClick={discard}>
             Bỏ thay đổi
           </Button>
-          <Button kind="primary" busy={busy === "save"} disabled={!dirty || readOnly} onClick={() => save(false)}>
+          <Button kind="primary" busy={busy === "save"} disabled={!dirty || saved.busy || (busy !== null && busy !== "save")} onClick={() => save(false)}>
             Lưu
           </Button>
         </>

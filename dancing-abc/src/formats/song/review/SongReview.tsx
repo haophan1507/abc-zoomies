@@ -110,8 +110,8 @@ type RowProps = {
   deleting: boolean;
   /** the tag when an assist changed this line */
   tag?: string;
-  /** this line's problems, one per line of text ("" = none) */
-  problems: string;
+  /** this line's problems (none = NO_PROBLEMS, the same empty list each time) */
+  problems: readonly string[];
   pic: Pic | null;
   /** why this line's word can have no picture */
   noPicture: string | null;
@@ -121,19 +121,23 @@ type RowProps = {
 
 const samePic = (a: Pic | null, b: Pic | null) =>
   a === b || (a !== null && b !== null && (Object.keys(a) as (keyof Pic)[]).every((k) => a[k] === b[k]));
-/** a row is drawn again only when one of its values changes (its picture's state is a new object each time) */
-const sameRow = (a: RowProps, b: RowProps) => (Object.keys(a) as (keyof RowProps)[]).every((k) => (k === "pic" ? samePic(a.pic, b.pic) : a[k] === b[k]));
+const sameTexts = (a: readonly string[], b: readonly string[]) => a === b || (a.length === b.length && a.every((t, k) => t === b[k]));
+const NO_PROBLEMS: readonly string[] = [];
+/** a row is drawn again only when one of its values changes (its picture's state and its problems are new each time) */
+const sameRow = (a: RowProps, b: RowProps) =>
+  (Object.keys(a) as (keyof RowProps)[]).every((k) =>
+    k === "pic" ? samePic(a.pic, b.pic) : k === "problems" ? sameTexts(a.problems, b.problems) : a[k] === b[k],
+  );
 
 const Row = memo(function Row({ l, i, end, active, flash, deleting, tag, problems, pic, noPicture, rowRef, act }: RowProps) {
   const guess = isGuess(l);
-  const mine = problems ? problems.split("\n") : [];
   return (
     <div
       ref={(el) => rowRef(i, el)}
       className={cn(
         "flex cursor-pointer flex-col gap-2.5 rounded-lg border border-border bg-card px-4 py-3.5 transition-[box-shadow,border-color] duration-150",
         guess && "border-2 border-destructive bg-destructive-soft",
-        mine.length > 0 && "border-destructive",
+        problems.length > 0 && "border-destructive",
         active && "border-primary shadow-[0_0_0_3px_var(--accent),var(--shadow-card)]",
         flash && "animate-flash",
       )}
@@ -227,9 +231,9 @@ const Row = memo(function Row({ l, i, end, active, flash, deleting, tag, problem
         )}
       </div>
 
-      {mine.length ? (
+      {problems.length ? (
         <ul className="m-0 cursor-auto list-disc rounded-md bg-destructive-soft py-2 pr-3 pl-7 font-semibold text-destructive">
-          {mine.map((p, k) => (
+          {problems.map((p, k) => (
             <li key={k}>{p}</li>
           ))}
         </ul>
@@ -269,9 +273,9 @@ export const SongReview: React.FC<ReviewProps<SongMap>> = ({ script, onChange, p
   lines.forEach((l, k) => {
     if (l.start <= now && now < lineEnd(script, k)) active = k;
   });
-  // each line's problems, as one text per row
-  const byLine = new Map<number, string>();
-  for (const p of problems) if (p.line !== undefined) byLine.set(p.line, byLine.has(p.line) ? `${byLine.get(p.line)}\n${p.text}` : p.text);
+  // each line's problems
+  const byLine = new Map<number, string[]>();
+  for (const p of problems) if (p.line !== undefined) byLine.set(p.line, [...(byLine.get(p.line) ?? []), p.text]);
 
   const show = (i: number) => {
     const { script: s, only: o } = live.current;
@@ -424,7 +428,7 @@ export const SongReview: React.FC<ReviewProps<SongMap>> = ({ script, onChange, p
               flash={flash === i}
               deleting={deleting === i}
               tag={marks.has(l) ? marked?.tag : undefined}
-              problems={byLine.get(i) ?? ""}
+              problems={byLine.get(i) ?? NO_PROBLEMS}
               pic={picOf(l)}
               noPicture={pictures ? noPictureWhy(l) : null}
               rowRef={rowRef}
