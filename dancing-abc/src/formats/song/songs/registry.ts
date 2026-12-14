@@ -3,7 +3,6 @@
 import { songMapSchema, type SongMap } from "../types";
 import { PAIRING_ROWS } from "./pairings";
 import zoomiesSingItX2 from "./zoomies-sing-it-x2.json";
-import zoomiesSong from "./zoomies-song.json";
 import zoomiesTheme from "./zoomies-theme.json";
 
 export type Pairing = { song: string; map: SongMap; set: string; choreo: string; /** set when the map file could not be read */ problem?: string };
@@ -23,7 +22,6 @@ export const loadMap = (id: string, json: unknown): { map: SongMap; problem?: st
 /** the map files as they are on disk (unchecked) */
 export const MAPS: Record<string, unknown> = {
   "zoomies-theme": zoomiesTheme,
-  "zoomies-song": zoomiesSong,
   "zoomies-sing-it-x2": zoomiesSingItX2,
 };
 
