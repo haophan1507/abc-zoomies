@@ -12,7 +12,7 @@ Làm video từ trình duyệt, không cần gõ lệnh. Cách cài, mở và d�
 Cho người sửa code:
 - `Mo-ung-dung.command` (macOS) và `Mo-ung-dung.bat` (Windows, lưu UTF-8 không BOM, CRLF) kiểm Node (cần bản 24 trở lên; thiếu thì báo "Cần cài Node 24" và dừng), tự chạy `npm install` khi chưa có `node_modules` hoặc `package-lock.json` đã đổi (mỗi lúc một cửa sổ cài, giữ khoá `app/data/install.lock`; khoá quá 15 phút coi là bỏ dở), rồi chạy `npm run app`: trang mở ở `http://127.0.0.1:4173` (cổng bận thì 4174, 4175…).
 - Bấm đúp lần nữa khi ứng dụng đang chạy thì chỉ mở lại trang, không chạy thêm máy chủ thứ hai.
-- Cập nhật trong trang Cài đặt = `git pull --ff-only` rồi `npm install`, chỉ khi không có thay đổi chưa lưu (file đã theo dõi) và không có việc đang chạy hoặc chờ.
+- Cập nhật trong trang Cài đặt (`app/server/update.ts`, `changes.ts`): `git fetch`, rồi khi không có việc đang chạy hoặc chờ và mọi việc ghi của ứng dụng đã dừng: cất vào `app/data/kept/<giờ>/` những gì của máy mà bản mới đụng tới (bài đã sửa hay nhập lại mà bản mới cũng đổi; file riêng của máy nằm đúng chỗ bản mới thêm file, như một bài cùng tên), ghi danh sách đó (`pending.json`) trước khi đụng tới file nào, `git merge --ff-only`, trả lại từng bài, rồi `npm install`. Các file của một bài (bản đồ và `FormatCli.scriptFiles`: tiếng, lời, bản nghe) đi cùng nhau và không bao giờ bị hỏi như "file mã". Máy chủ bị tắt giữa chừng thì lần mở sau làm nốt. Sửa đổi mã khác thì hỏi trước khi bỏ (giữ một bản vá `changes.patch`). Các dòng báo cho người dùng nằm ở `app/data/update-notes.json` tới khi họ bấm "Đã đọc".
 
 Dữ liệu riêng của máy nằm ở `dancing-abc/app/data/` (không vào git): cài đặt (số luồng, cổng), hàng đợi và lịch sử việc, file nhạc vừa kéo thả (`inbox/`), `server.lock` (máy chủ đang chạy). Xoá thư mục này thì mất hàng đợi và cài đặt, không mất video hay bài đã nhập.
 
@@ -139,32 +139,8 @@ Bộ ảnh (zoomies, ocean, sprout) ghép được với bài bất kỳ nhưng 
 - `card`: dòng chữ bật lên khi câu đó bắt đầu ("One more time!").
 - `tailSec`: số giây hình còn giữ sau khi hết nhạc (mặc định 0,5).
 
-### Video "Zoomies Sing It" (bản dài, ~3:27)
-Bài gốc dài 1:56 được nối thành một bài liền 3:25: hát hết lượt 1 đến hết đoạn Y–Z, quay lại điệp khúc đầu, hát lượt 2 đến hết. Lượt 2 lệch đúng 164 phách nên mọi thứ vẫn khớp nhịp.
-
-```bash
-npm run loop -- zoomies-sing-it                                   # tạo public/songs/zoomies-sing-it-x2.mp3 và bản đồ zoomies-sing-it-x2.json
-npm run render -- song zoomies-sing-it-x2 --set zoomies --draft   # bản nháp 960×540
-npm run render -- song zoomies-sing-it-x2 --set zoomies           # bản 1080p
-npm run song:stills -- zoomies-sing-it-x2 zoomies zoom <thư mục> 20 b176.4   # ảnh tại giây 20 và phách 176,4
-```
-
-- Sửa lời hay mốc giờ ở **bản gốc** `zoomies-sing-it.json`, rồi chạy lại `npm run loop`. Không sửa tay file `-x2.json`: lệnh loop ghi đè nó.
-- Điểm cắt và điểm quay lại nằm trong `CUTS` của `scripts/song/loop.mjs` (cắt ở 95,09 s, quay lại 6,52 s, đệm 31 ms).
-
-| Giây (bản dài) | Đoạn | Nơi | Hình |
-|---|---|---|---|
-| 0 – 6,9 | Lời dạo "Ready, set… go!" | công viên, ngày | tên video, đếm 3-2-1, GO! |
-| 6,9 – 15,5 | Điệp khúc | công viên | A–H giới thiệu |
-| 15,5 – 32,8 | A–H | công viên | mỗi chữ 4 phách: tên chữ, từ, động tác |
-| 32,8 – 58,7 | Điệp khúc, I–P | rừng | |
-| 58,7 – 84,7 | Điệp khúc, Q–X | con phố | |
-| 84,7 – 95,5 | Y, Z | đồi sao | chậm, có đèn rọi |
-| 95,5 – 121,4 | "One more time!", điệp khúc, A–H lượt 2 | công viên, tối | hai bạn hát trước đó nhảy theo ở hai bên |
-| 121,4 – 147,3 | Điệp khúc, I–P lượt 2 | rừng, tối | |
-| 147,3 – 173,3 | Điệp khúc, Q–X lượt 2 | con phố, tối | |
-| 173,3 – 184,1 | Y, Z lượt 2 | đồi sao | |
-| 184,1 – 204,8 | Hai điệp khúc cuối, "Zoom!" | bữa tiệc | cả 26 chữ; "See you soon!" ở 199,2 s; lao đi ở 203,5 s; hình giữ thêm 2,5 s |
+### Bản dài của một bài (`npm run loop`)
+Dự án không còn đi kèm bản dài nào (bản "Zoomies Sing It" dài đã bị gỡ). Lệnh vẫn còn: `npm run loop -- zoomies-sing-it` nối bài thành một bài liền dài gần gấp đôi (hát hết lượt 1, quay lại điệp khúc đầu, hát lượt 2; lượt 2 lệch đúng một số phách nên vẫn khớp nhịp) và ghi `public/songs/zoomies-sing-it-x2.mp3` cùng bản đồ `src/formats/song/songs/zoomies-sing-it-x2.json`. Hai file đó là file riêng của máy (git không theo dõi): ứng dụng liệt kê chúng như một bài thêm trên máy. Sửa lời hay mốc giờ ở bản gốc rồi chạy lại lệnh (lệnh ghi đè file `-x2.json`). Điểm cắt và điểm quay lại của từng bài nằm trong `CUTS` của `scripts/song/loop.mjs`.
 
 ## Bộ chữ
 Mỗi bộ là một thư mục `src/sets/<bộ>/` có `set.ts` (26 chữ: từ, câu động tác, màu; kiểu nhân vật; bảng màu; lời chào) và `Background.tsx` (nền). Đăng ký trong `src/sets/registry.ts`.

@@ -6,8 +6,9 @@ rem pushd, not cd: it also works from a network folder (\\server\share), on a dr
 pushd "%~dp0dancing-abc"
 if errorlevel 1 goto :nofolder
 
-rem A merge left half done (a git pull or stash pop typed by hand) breaks the code: say so in plain
-rem words instead of a stack trace. No git, or not a git folder: nothing to check. Plain lines here,
+rem A merge left half done (a git pull or stash pop typed by hand) may break the code: say so in
+rem plain words, then try to start anyway, since the app's own update ends such a merge (keeping a
+rem copy of every change first). No git, or not a git folder: nothing to check. Plain lines here,
 rem outside any block; the echoed text has no parenthesis, percent, exclamation or redirection sign.
 where git >nul 2>nul
 if errorlevel 1 goto :mergeok
@@ -22,25 +23,22 @@ del "%MERGED%" 2>nul
 goto :mergeok
 
 :merged
-echo Mã của ứng dụng trên máy này đang dở một lần gộp chưa xong, nên ứng dụng không mở được.
+echo Mã của ứng dụng trên máy này đang dở một lần gộp chưa xong, nên ứng dụng có thể không mở được.
 echo File bị dở:
 set "SHOWN=0"
 for /f "usebackq delims=" %%f in ("%MERGED%") do call :mergefile "%%f"
 del "%MERGED%" 2>nul
 if %SHOWN% GTR 3 echo     và các file khác
 echo.
-echo Có hai cách:
-echo 1. Bỏ hết những chỗ đã sửa trong mã: mở cửa sổ dòng lệnh ở thư mục dự án,
-echo    là thư mục có file Mo-ung-dung.bat. Cách mở: mở thư mục đó, bấm vào thanh địa chỉ,
-echo    gõ cmd rồi bấm Enter. Trong cửa sổ hiện ra gõ dòng sau rồi bấm Enter:
-echo        git reset --hard origin/main
-echo    Lệnh này bỏ mọi chỗ đã sửa trong các file của dự án, kể cả lời đã sửa của các bài có sẵn;
-echo    video, bài mới thêm và dữ liệu của ứng dụng vẫn còn.
-echo 2. Hoặc nhờ người đã cài máy này giúp.
+echo Ứng dụng sẽ thử mở. Mở được thì vào Cài đặt, bấm 'Cập nhật ứng dụng' rồi chọn
+echo 'Bỏ sửa đổi và cập nhật': các sửa đổi được cất lại trên máy trước khi bỏ.
+echo Không mở được thì nhờ người đã cài máy này giúp; đừng tự gõ lệnh git.
+echo Dành cho người cài máy: chép riêng các file bài đã sửa trước khi gỡ lần gộp dở;
+echo đừng dùng git reset --hard, lệnh đó bỏ cả lời đã sửa của các bài có sẵn.
 echo.
-echo Ứng dụng chưa được mở.
-pause
-exit /b 1
+echo Bấm một phím để thử mở ứng dụng.
+pause >nul
+goto :mergeok
 
 rem One line of the list: the first three files are shown, the rest only counted.
 :mergefile

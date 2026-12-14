@@ -23,25 +23,26 @@ stop() {
   exit 1
 }
 
-# A merge left half done (a git pull or stash pop typed by hand) breaks the code: say so in plain
-# words instead of a stack trace. No git, or not a git folder: nothing to check.
+# A merge left half done (a git pull or stash pop typed by hand) may break the code: say so in plain
+# words, then try to start anyway, since the app's own update ends such a merge (keeping a copy of
+# every change first). No git, or not a git folder: nothing to check.
 if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   merged=$(git diff --name-only --diff-filter=U 2>/dev/null)
   [ -z "$merged" ] && merged=$(git grep -l -I --full-name -e '^<<<<<<< ' -- src app scripts 2>/dev/null)
   if [ -n "$merged" ]; then
-    echo "Mã của ứng dụng trên máy này đang dở một lần gộp chưa xong, nên ứng dụng không mở được."
+    echo "Mã của ứng dụng trên máy này đang dở một lần gộp chưa xong, nên ứng dụng có thể không mở được."
     echo "File bị dở:"
     echo "$merged" | head -n 3 | sed 's/^/    /'
     [ "$(echo "$merged" | wc -l)" -gt 3 ] && echo "    và các file khác"
     echo
-    echo "Có hai cách:"
-    echo "1. Bỏ hết những chỗ đã sửa trong mã: mở cửa sổ Terminal ở thư mục dự án,"
-    echo "   là thư mục có file Mo-ung-dung.command, gõ dòng sau rồi bấm Enter:"
-    echo "       git reset --hard origin/main"
-    echo "   Lệnh này bỏ mọi chỗ đã sửa trong các file của dự án, kể cả lời đã sửa của các bài có sẵn;"
-    echo "   video, bài mới thêm và dữ liệu của ứng dụng vẫn còn."
-    echo "2. Hoặc nhờ người đã cài máy này giúp."
-    stop "Ứng dụng chưa được mở."
+    echo "Ứng dụng sẽ thử mở. Mở được thì vào Cài đặt, bấm 'Cập nhật ứng dụng' rồi chọn"
+    echo "'Bỏ sửa đổi và cập nhật': các sửa đổi được cất lại trên máy trước khi bỏ."
+    echo "Không mở được thì nhờ người đã cài máy này giúp; đừng tự gõ lệnh git."
+    echo "(Dành cho người cài máy: chép riêng các file bài đã sửa trước khi gỡ lần gộp dở;"
+    echo " đừng dùng git reset --hard, lệnh đó bỏ cả lời đã sửa của các bài có sẵn.)"
+    echo
+    read -n 1 -s -r -p "Bấm một phím để thử mở ứng dụng."
+    echo
   fi
 fi
 

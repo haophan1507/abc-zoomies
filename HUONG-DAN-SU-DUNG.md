@@ -189,12 +189,19 @@ Khối **Dung lượng video** cho biết bản nháp và bản đẹp chiếm b
 ### Cập nhật ứng dụng
 
 1. Đợi máy làm xong mọi việc trong hàng đợi.
-2. Ở khối **Phiên bản**, bấm **Cập nhật ứng dụng**. Nút ghi "Đang cập nhật…", có thể mất vài phút.
+2. Ở khối **Phiên bản**, bấm **Cập nhật ứng dụng**. Nút ghi "Đang cập nhật…", có thể mất vài phút. Trong lúc đó đừng đóng cửa sổ đen. Ứng dụng cũng không nhận lưu bài, đổi tên, đổi hình hay thêm việc: trang ghi "Ứng dụng đang cập nhật." kèm "Đợi xong rồi làm lại."
 3. Nếu trang ghi "Đã tải bản mới.", tắt ứng dụng rồi bấm đúp lại file mở ứng dụng. Nếu ghi "Ứng dụng đang là bản mới nhất." thì không cần làm gì.
 
-Lời bài bạn đã sửa và lưu trong trang được giữ nguyên qua mỗi lần cập nhật. Nếu bản mới cũng sửa lời của bài đó, trang ghi "Bản cập nhật có lời mới cho bài "…"; ứng dụng vẫn giữ bản bạn đã sửa. Muốn dùng bản mới thì mở bài đó và bấm 'Trả về bản máy nghe'."
+Những gì bạn làm trong trang (lời bài đã sửa, bài đã thêm hay đã nhập lại) không mất khi cập nhật: hoặc vẫn ở chỗ cũ, hoặc được cất lại trong thư mục `kept` của dữ liệu ứng dụng và trang ghi rõ ở đâu. Khi có điều cần biết, khối **Phiên bản** ghi thành dòng và giữ các dòng đó (cả khi lần cập nhật bị lỗi) tới khi bạn bấm **Đã đọc** hoặc lần cập nhật sau xong:
 
-Nếu khối **Phiên bản** ghi "Có N file mã đã bị sửa trên máy này.", khi bấm cập nhật trang sẽ hỏi "Bỏ các sửa đổi đó và cập nhật?" kèm tên các file. Không ai nhờ sửa mã trên máy này thì bấm **Bỏ sửa đổi và cập nhật** (các sửa đổi vẫn được cất lại trên máy); không chắc thì bấm **Thôi** và hỏi chủ dự án.
+- "Bản cập nhật có lời mới cho bài “…”; ứng dụng vẫn giữ bản bạn đã sửa. Muốn dùng bản mới thì mở bài đó và bấm 'Trả về bản máy nghe'."
+- "Bản cập nhật có bản mới của bài “…”; ứng dụng vẫn giữ bài bạn đã nhập lại trên máy này. Muốn dùng bản mới thì nhờ Claude lấy từ bản cập nhật."
+- "Bản cập nhật có sẵn bài “…”; bài cùng tên trên máy này đã được cất lại trong thư mục …": bài bạn đã thêm trùng tên với một bài mới của dự án. Từ giờ tên đó là bài của dự án; bài của bạn nằm trong thư mục được ghi, cần lấy lại (dưới tên khác) thì nhờ Claude.
+- "Bài “…” đã được gỡ khỏi ứng dụng ở bản mới; bản bạn đã sửa được cất lại trong thư mục …": cần lấy lại thì nhờ Claude.
+- "Lần cập nhật trước bị dừng giữa chừng, …": cửa sổ đen đã bị đóng (hoặc máy tắt) khi đang cập nhật. Ứng dụng đã làm nốt khi mở lại; làm theo phần cuối của dòng đó.
+- "Chưa trả lại được …": nhờ Claude chép lại từ thư mục được ghi.
+
+Nếu khối **Phiên bản** ghi "Có N file mã đã bị sửa trên máy này.", khi bấm cập nhật trang sẽ hỏi "Bỏ các sửa đổi đó và cập nhật?" kèm tên các file. Không ai nhờ sửa mã trên máy này thì bấm **Bỏ sửa đổi và cập nhật** (các sửa đổi vẫn được cất lại trên máy); không chắc thì bấm **Thôi** và hỏi chủ dự án. Nếu danh sách file đổi khác trong lúc hộp đang mở, trang hỏi lại với danh sách mới.
 
 Máy chỉ dùng để làm video thì đừng sửa các file mã trong thư mục dự án.
 Bản mới chỉ lấy về bằng nút **Cập nhật ứng dụng**, đừng tự gõ lệnh git (như `git pull` hay `git stash`).
@@ -208,7 +215,7 @@ Khối **Remotion Studio** dành cho người biết code, bạn không cần d�
 | Cửa sổ đen ghi "Cần cài Node bản 24. Cách cài: bấm nút Start, gõ PowerShell rồi bấm Enter;" (Windows) hoặc "Cần cài Node 24: tải file .pkg ở https://nodejs.org/download/release/latest-v24.x/ rồi cài." (Mac) rồi dừng | Cài Node bản 24 như mục 1 (trên Windows cũng có thể làm đúng như cửa sổ đen ghi: gõ `winget install OpenJS.NodeJS.24` trong PowerShell), rồi bấm đúp lại file mở ứng dụng. |
 | Cửa sổ đen ghi "Cài gói bị lỗi" | Kiểm tra mạng, bấm một phím để đóng, rồi bấm đúp lại. Vẫn lỗi thì chụp màn hình cửa sổ đen gửi chủ dự án. |
 | Cửa sổ đen ghi "Ứng dụng đã dừng vì lỗi" | Chụp màn hình cửa sổ đen gửi chủ dự án. |
-| Cửa sổ đen ghi "Mã của ứng dụng trên máy này đang dở một lần gộp chưa xong, nên ứng dụng không mở được." rồi dừng | Có người đã tự gõ lệnh git trên máy này. Làm theo cách 1 cửa sổ đen ghi: mở cửa sổ dòng lệnh ở thư mục dự án, gõ `git reset --hard origin/main` rồi bấm Enter (bỏ mọi chỗ đã sửa trong các file của dự án, kể cả lời đã sửa của các bài có sẵn; video, bài mới thêm và dữ liệu của ứng dụng vẫn còn), rồi bấm đúp lại file mở ứng dụng. Không chắc thì nhờ người đã cài máy này. |
+| Cửa sổ đen ghi "Mã của ứng dụng trên máy này đang dở một lần gộp chưa xong, nên ứng dụng có thể không mở được." | Có người đã tự gõ lệnh git trên máy này. Bấm một phím: ứng dụng thử mở. Mở được thì vào Cài đặt, bấm **Cập nhật ứng dụng** rồi **Bỏ sửa đổi và cập nhật** (các sửa đổi được cất lại trên máy trước khi bỏ). Không mở được thì nhờ người đã cài máy này; đừng tự gõ lệnh git. |
 | Trang hiện dải "Ứng dụng đã tắt…" | Cửa sổ đen đã bị đóng. Bấm đúp lại file mở ứng dụng. |
 | Trang Cài đặt có dòng ffmpeg hay git đỏ | Cài như mục 1, tắt và mở lại ứng dụng, bấm **Kiểm tra lại**. Trên Windows vẫn đỏ thì đăng xuất rồi đăng nhập lại (hoặc khởi động lại máy). |
 | Cửa sổ lệnh báo "winget is not recognized" | Cài "App Installer" từ Microsoft Store (mục 1), rồi gõ lại. |
@@ -229,6 +236,11 @@ Khối **Remotion Studio** dành cho người biết code, bạn không cần d�
 | Cập nhật báo "Máy chưa có git nên chưa cập nhật được." | Cài git như mục 1, rồi bấm cập nhật lại. |
 | Cập nhật báo "Thư mục dự án không được lấy về bằng git nên không tự cập nhật được." | Thư mục là bản .zip. Khi có bản mới, hỏi chủ dự án. |
 | Cập nhật hỏi "Bỏ các sửa đổi đó và cập nhật?" | Xem mục Cập nhật ứng dụng ở trên. Không chắc thì bấm **Thôi** và hỏi chủ dự án. |
-| Cập nhật báo "Máy này có những thay đổi mã riêng đã được lưu lại, nên ứng dụng không tự cập nhật được." | Nhờ chủ dự án cập nhật giúp. |
+| Cập nhật báo "Không tải được bản mới." | Kiểm tra mạng rồi bấm cập nhật lại. Vẫn lỗi thì nhờ người cài máy xem. |
+| Cập nhật báo "Chưa cập nhật được." | Bấm cập nhật lại. Vẫn lỗi thì bấm **chi tiết**, chép phần đó gửi chủ dự án. |
+| Cập nhật báo "Một chương trình git khác đang làm việc trên thư mục dự án." | Đợi vài phút rồi bấm cập nhật lại (khoá do một lần cập nhật bị ngắt để lại sẽ tự được gỡ sau vài phút). Vẫn báo vậy thì nhờ người cài máy. |
+| Cập nhật báo "Máy này có những thay đổi mã riêng đã được lưu lại…", "Thư mục dự án đang dừng ở một bản cố định…", "Thư mục dự án không gắn với bản trên mạng…", "Bản trên mạng đã được làm lại…" hoặc "Nơi giữ bản mới không cho máy này tải về." | Máy này cần người cài máy sửa một lần. Nhờ chủ dự án cập nhật giúp. |
+| Cập nhật báo "Thư mục dự án có thay đổi chưa lưu, nên chưa cập nhật được." | Máy đang chạy bản cũ của ứng dụng (trước bản tự cất các bài đã sửa); bản cũ đó không tự cập nhật được khi có bài đã sửa. Nhờ chủ dự án cập nhật giúp một lần; từ bản mới trở đi nút cập nhật tự lo. |
+| Lưu bài, đổi tên hay đổi hình báo "Ứng dụng đang cập nhật." | Đợi nút **Cập nhật ứng dụng** xong rồi làm lại. |
 
 Khi nhờ chủ dự án, gửi kèm: bạn đã bấm gì, trang ghi gì, phần **chi tiết** của việc trong Hàng đợi, và ảnh chụp cửa sổ đen.
