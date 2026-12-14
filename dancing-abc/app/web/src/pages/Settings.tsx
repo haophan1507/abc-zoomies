@@ -12,7 +12,8 @@ export type System = {
   checks: Check[];
   machine: Machine;
   disk: { drafts: Size; finals: Size };
-  version: { commit: string; date: string; dirty: boolean };
+  // code = files of code changed on this machine; merging = a merge left unfinished (app/server/changes.ts)
+  version: { commit: string; date: string; code: number; merging: boolean };
 };
 type Shown = { what: string; next: string; detail?: string };
 
@@ -224,20 +225,35 @@ function Disk({ disk, onChanged }: { disk: System["disk"]; onChanged: () => void
   );
 }
 
+type Ask = { count: number; names: string[]; merging: boolean };
+
+// "a.ts, b.tsx và 3 file khác"
+const fileList = (a: Ask) => `${a.names.join(", ")}${a.count > a.names.length ? ` và ${a.count - a.names.length} file khác` : ""}`;
+
 function Version({ version }: { version: System["version"] }) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [notes, setNotes] = useState<string[]>([]);
+  const [ask, setAsk] = useState<Ask | null>(null);
   const [problem, setProblem] = useState<Shown | null>(null);
 
-  const update = async () => {
+  // discard = the user agreed to drop the code changed on this machine (the server keeps a patch of it first)
+  const update = async (discard: boolean) => {
+    setAsk(null);
     setBusy(true);
     setNote(null);
+    setNotes([]);
     setProblem(null);
     try {
-      const r = await api.post<{ changed: boolean }>("/api/system/update");
+      const r = await api.post<{ changed?: boolean; notes?: string[]; ask?: Ask }>("/api/system/update", { discard });
+      if (r.ask) {
+        setAsk(r.ask);
+        return;
+      }
       setNote(
         r.changed ? "Đã tải bản mới. Tắt ứng dụng rồi bấm đúp lại file mở ứng dụng để dùng bản mới." : "Ứng dụng đang là bản mới nhất.",
       );
+      setNotes(r.notes ?? []);
     } catch (e) {
       setProblem(asProblem(e));
     } finally {
@@ -253,18 +269,43 @@ function Version({ version }: { version: System["version"] }) {
       </div>
       <p className="hint">
         Bản <code>{version.commit || "?"}</code>
-        {date ? `, ngày ${date}` : ""}
-        {version.dirty ? ". Thư mục dự án có thay đổi chưa lưu." : "."}
+        {date ? `, ngày ${date}` : ""}.
+        {version.merging
+          ? " Mã trên máy này đang dở một lần gộp bản chưa xong."
+          : version.code
+            ? ` Có ${version.code} file mã đã bị sửa trên máy này.`
+            : ""}
       </p>
-      <Button kind="primary" busy={busy} onClick={update}>
+      <Button kind="primary" busy={busy} onClick={() => update(false)}>
         {busy ? "Đang cập nhật…" : "Cập nhật ứng dụng"}
       </Button>
       {note ? <div className="note note-ok">{note}</div> : null}
+      {notes.map((n) => (
+        <div key={n} className="note">
+          {n}
+        </div>
+      ))}
       {problem ? (
         <div style={{ marginTop: 16 }}>
           <Problem {...problem} />
         </div>
       ) : null}
+      <Confirm
+        open={ask !== null}
+        title={ask?.merging ? "Bỏ lần gộp dở đó và cập nhật?" : "Bỏ các sửa đổi đó và cập nhật?"}
+        yes="Bỏ sửa đổi và cập nhật"
+        onYes={() => void update(true)}
+        onNo={() => setAsk(null)}
+      >
+        {ask ? (
+          <p style={{ margin: 0 }}>
+            {ask.merging
+              ? `Mã trên máy này đang dở một lần gộp bản chưa xong${ask.count ? ` (${ask.count} file: ${fileList(ask)})` : ""}. `
+              : `Có ${ask.count} file mã đã bị sửa trên máy này: ${fileList(ask)}. `}
+            Các sửa đổi đó sẽ được cất lại trên máy trước khi bỏ, nên vẫn lấy lại được.
+          </p>
+        ) : null}
+      </Confirm>
     </section>
   );
 }

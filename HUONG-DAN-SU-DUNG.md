@@ -192,6 +192,10 @@ Khối **Dung lượng video** cho biết bản nháp và bản đẹp chiếm b
 2. Ở khối **Phiên bản**, bấm **Cập nhật ứng dụng**. Nút ghi "Đang cập nhật…", có thể mất vài phút.
 3. Nếu trang ghi "Đã tải bản mới.", tắt ứng dụng rồi bấm đúp lại file mở ứng dụng. Nếu ghi "Ứng dụng đang là bản mới nhất." thì không cần làm gì.
 
+Lời bài bạn đã sửa và lưu trong trang được giữ nguyên qua mỗi lần cập nhật. Nếu bản mới cũng sửa lời của bài đó, trang ghi "Bản cập nhật có lời mới cho bài "…"; ứng dụng vẫn giữ bản bạn đã sửa. Muốn dùng bản mới thì mở bài đó và bấm 'Trả về bản máy nghe'."
+
+Nếu khối **Phiên bản** ghi "Có N file mã đã bị sửa trên máy này.", khi bấm cập nhật trang sẽ hỏi "Bỏ các sửa đổi đó và cập nhật?" kèm tên các file. Không ai nhờ sửa mã trên máy này thì bấm **Bỏ sửa đổi và cập nhật** (các sửa đổi vẫn được cất lại trên máy); không chắc thì bấm **Thôi** và hỏi chủ dự án.
+
 Máy chỉ dùng để làm video thì đừng sửa các file mã trong thư mục dự án.
 Bản mới chỉ lấy về bằng nút **Cập nhật ứng dụng**, đừng tự gõ lệnh git (như `git pull` hay `git stash`).
 
@@ -224,6 +228,7 @@ Khối **Remotion Studio** dành cho người biết code, bạn không cần d�
 | Việc xong nhưng ghi "video mới được lưu thành file …-moi.mp4" | Video cũ đang mở lúc máy làm xong, nên bản mới nằm cạnh nó trong `dancing-abc` → `out` với tên có `-moi`. Đóng chương trình đang mở video cũ rồi làm lại, hoặc dùng luôn file `-moi`. |
 | Cập nhật báo "Máy chưa có git nên chưa cập nhật được." | Cài git như mục 1, rồi bấm cập nhật lại. |
 | Cập nhật báo "Thư mục dự án không được lấy về bằng git nên không tự cập nhật được." | Thư mục là bản .zip. Khi có bản mới, hỏi chủ dự án. |
-| Cập nhật báo "Thư mục dự án có thay đổi chưa lưu, nên chưa cập nhật được." | Nhờ chủ dự án xem. |
+| Cập nhật hỏi "Bỏ các sửa đổi đó và cập nhật?" | Xem mục Cập nhật ứng dụng ở trên. Không chắc thì bấm **Thôi** và hỏi chủ dự án. |
+| Cập nhật báo "Máy này có những thay đổi mã riêng đã được lưu lại, nên ứng dụng không tự cập nhật được." | Nhờ chủ dự án cập nhật giúp. |
 
 Khi nhờ chủ dự án, gửi kèm: bạn đã bấm gì, trang ghi gì, phần **chi tiết** của việc trong Hàng đợi, và ảnh chụp cửa sổ đen.
