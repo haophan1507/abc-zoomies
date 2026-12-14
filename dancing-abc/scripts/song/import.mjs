@@ -2,6 +2,8 @@
 //   node scripts/song/import.mjs <file.mp3> [--lyrics <lyrics.txt>] [--id <songId>] [--force] [--json]
 // Writes public/songs/<id>.mp3 and src/formats/song/songs/<id>.json (never overwrites an existing map without --force:
 // the new result goes to src/formats/song/songs/<id>.new.json instead). Needs ffmpeg and Node 24+.
+// Stretches of the song where lines of the sheet were not heard are heard again on their own (at most RELISTEN_SEC in all);
+// what that heard is kept in sets-src/songs/<id>/relisten.json next to the transcript.
 //   --json: progress as JSON lines on stdout (scripts/lib/events.mjs); steps loudness, tempo, listen, map (part 1..4 of 4);
 //           problems in words for the app (no command-line options in them); the files a stopped run removes are `temp` events
 // Stopped by Ctrl+C / SIGTERM: the sound and the words of this run are dropped, what was there before stays.
@@ -20,6 +22,10 @@ import { songCli, songIdOf } from "../../src/formats/song/cli.ts";
 import { buildSongMap, formatReport } from "../../src/formats/song/import/build.ts";
 import { formatFits, rankSets } from "../../src/formats/song/import/fit.ts";
 import { wordsOf } from "../../src/formats/song/import/parse.ts";
+
+const r3 = (v) => Math.round(v * 1000) / 1000;
+/** the most time the second listening may take, all stretches together (seconds) */
+const RELISTEN_SEC = 180;
 
 const root = path.resolve(import.meta.dirname, "../..");
 const args = process.argv.slice(2);
@@ -58,7 +64,8 @@ const newSrcDir = !fs.existsSync(srcDir);
 dropThisRun = () => {
   fs.rmSync(audioPart, { force: true });
   // whisper writes its result to a temporary file before it becomes transcript.json
-  for (const f of fs.existsSync(srcDir) ? fs.readdirSync(srcDir) : []) if (/^\.remotion-transcribe-.*\.tmp$/.test(f)) fs.rmSync(path.join(srcDir, f), { force: true });
+  // (and the clips heard a second time)
+  for (const f of fs.existsSync(srcDir) ? fs.readdirSync(srcDir) : []) if (/^\.remotion-transcribe-.*\.tmp$|^\.relisten-/.test(f)) fs.rmSync(path.join(srcDir, f), { force: true });
   if (newSrcDir && fs.existsSync(srcDir) && !fs.readdirSync(srcDir).length) fs.rmdirSync(srcDir);
 };
 const onSignal = (signal) => {
@@ -163,7 +170,10 @@ say(`nhịp: ${bpm} BPM, phách đầu ${firstBeatSec}s, hết tiếng ${endSec.
 // 3. words with timestamps (cached next to the lyric sheet); no percentage: whisper tells none
 emit({ t: "step", id: "listen", label: "nghe lời", part: 3, parts: 4 });
 const transcript = path.join(srcDir, "transcript.json");
+const relistenFile = path.join(srcDir, "relisten.json");
 if (!fs.existsSync(transcript) || !reuse) {
+  // what was heard again belongs to the old transcript
+  fs.rmSync(relistenFile, { force: true });
   say("đang nghe lời (lần đầu sẽ tải model ~590 MB)…");
   temp(path.join(srcDir, ".remotion-transcribe-"));
   // with --json what whisper prints becomes log lines (its progress rewrites a line with \r and colours it)
@@ -197,12 +207,50 @@ if (opt("--lyrics")) {
 }
 const lyricsText = fs.existsSync(lyricsFile) ? fs.readFileSync(lyricsFile, "utf8") : undefined;
 if (lyricsText === undefined) say("không có lời: mọi từ lấy theo máy nghe và đánh dấu ĐOÁN");
+const words = wordsOf(JSON.parse(fs.readFileSync(transcript, "utf8")));
+if (!words.length) fail("máy không nghe ra từ nào trong bài này");
+const build = () => {
+  const relistened = fs.existsSync(relistenFile) ? JSON.parse(fs.readFileSync(relistenFile, "utf8")) : [];
+  return buildSongMap({ words, lyricsText, bpm, firstBeatSec, endSec, audio: audioRel, relistened });
+};
+let built = build();
+
+// the transcriber sometimes skips a stretch: lines of the sheet that belong there are listened for again, one clip each
+if (built.gaps.length) {
+  const relistened = fs.existsSync(relistenFile) ? JSON.parse(fs.readFileSync(relistenFile, "utf8")) : [];
+  const until = Date.now() + RELISTEN_SEC * 1000;
+  for (const [k, gap] of built.gaps.entries()) {
+    const left = until - Date.now();
+    if (left < 15000) {
+      say(`hết giờ nghe lại: còn ${built.gaps.length - k} đoạn chưa nghe lại, các câu ở đó được đặt đều theo nhịp (câu đoán)`);
+      break;
+    }
+    // a little of the words around it too: the clip's first and last words are often cut
+    const from = r3(Math.max(0, gap.from - 0.5));
+    const to = r3(Math.min(durationSec, gap.to + 0.5));
+    say(`nghe lại riêng đoạn ${from.toFixed(1)}–${to.toFixed(1)}s, nơi lần đầu máy không nghe ra lời…`);
+    const clip = path.join(srcDir, `.relisten-${k}.wav`);
+    const out = path.join(srcDir, `.relisten-${k}.json`);
+    temp(path.join(srcDir, ".relisten-"));
+    const cut = await run("ffmpeg", ["-hide_banner", "-nostdin", "-y", "-ss", String(from), "-to", String(to), "-i", audio, "-ac", "1", "-ar", "16000", clip]);
+    let heard = [];
+    if (cut.status === 0) {
+      const timer = setTimeout(() => child?.kill("SIGTERM"), left);
+      const r = await run(process.execPath, [remotionBin(), "whisper", "transcribe", clip, "--raw", "--output", out, "-q"]);
+      clearTimeout(timer);
+      if (r.status === 0 && fs.existsSync(out)) heard = wordsOf(JSON.parse(fs.readFileSync(out, "utf8"))).map((w) => ({ ...w, start: r3(from + w.start), end: r3(from + w.end) }));
+    }
+    for (const f of [clip, out]) fs.rmSync(f, { force: true });
+    say(heard.length ? `  nghe thêm được ${heard.length} từ` : "  không nghe thêm được gì");
+    relistened.push({ from, to, words: heard });
+    fs.writeFileSync(relistenFile, JSON.stringify(relistened, null, 1) + "\n");
+  }
+  built = build();
+}
 
 // 4. the map
 emit({ t: "step", id: "map", label: "lập bản đồ", part: 4, parts: 4 });
-const words = wordsOf(JSON.parse(fs.readFileSync(transcript, "utf8")));
-if (!words.length) fail("máy không nghe ra từ nào trong bài này");
-const { map, notes } = buildSongMap({ words, lyricsText, bpm, firstBeatSec, endSec, audio: audioRel });
+const { map, notes } = built;
 fs.mkdirSync(path.dirname(mapFile), { recursive: true });
 const json = songCli.stringify(map);
 const newFile = mapFile.replace(/\.json$/, ".new.json");

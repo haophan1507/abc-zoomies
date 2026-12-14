@@ -1,45 +1,304 @@
 // Words heard (+ optional lyric sheet) -> song map and a report for the person checking it.
-import { validateSong } from "../plan.ts";
-import type { SongLine, SongMap } from "../types.ts";
-import { applyLyrics, type Note } from "./align.ts";
+// With a sheet, the sheet says what is sung (letter, word, text) and the sound only when; without one,
+// the lines are cut from what the machine heard and every letter line is a guess.
+import { MIN_LETTER, validateSong } from "../plan.ts";
+import type { GroupLine, LetterLine, ReciteLine, SongLine, SongMap } from "../types.ts";
+import { findUnits, gapsOf, type Found, type Gap, type Note } from "./align.ts";
 import { parseLyrics } from "./lyrics.ts";
-import { splitLines, type Draft, type Word } from "./parse.ts";
+import { splitLines, type Word } from "./parse.ts";
 
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
+const r1 = (v: number) => v.toFixed(1);
 
-/** Line starts move to the nearest beat; two lines landing on one beat keep their order one beat apart. */
-export const snapToBeats = (lines: SongLine[], bpm: number, firstBeatSec: number): SongLine[] => {
-  const beatSec = 60 / bpm;
+/**
+ * The transcriber's word times run late, by a steady amount within a song: in the four songs checked by hand the first
+ * word of a line came 0.0–0.5 s after the beat the line starts on, mostly 0.1–0.3 s, and the songs' own lags were
+ * 0.16, 0.16, 0.20 and 0.26 s. So each song measures its lag (the one, between 0 and MAX_LAG, that puts the most line
+ * starts within SNAP of a beat); with fewer than four lines heard it is LAG. A line then starts on the beat nearest
+ * (heard time - lag) when that beat is within SNAP of it, else at the time heard. Once the lag is taken off, nearly nine
+ * starts in ten lie within 0.15 s of a beat; a wider SNAP (never more than a third of a beat) would pick wrong beats.
+ */
+const LAG = 0.17;
+const MAX_LAG = 0.4;
+const SNAP = 0.15;
+
+const snapTol = (beatSec: number) => Math.min(SNAP, beatSec / 3);
+const offBeat = (t: number, beatSec: number, firstBeatSec: number) => {
+  const x = (t - firstBeatSec) / beatSec;
+  return Math.abs(x - Math.round(x)) * beatSec;
+};
+const nearestBeat = (t: number, beatSec: number, firstBeatSec: number) => firstBeatSec + Math.round((t - firstBeatSec) / beatSec) * beatSec;
+/** the lag that fits this song's heard line starts best (ties: the one nearest LAG) */
+const lagOf = (starts: number[], beatSec: number, firstBeatSec: number): number => {
+  if (starts.length < 4) return LAG;
+  let best = LAG;
+  let most = -1;
+  for (let c = 0; c <= MAX_LAG * 100 + 1e-9; c++) {
+    const lag = c / 100;
+    const n = starts.filter((t) => offBeat(t - lag, beatSec, firstBeatSec) <= snapTol(beatSec)).length;
+    if (n > most || (n === most && Math.abs(lag - LAG) < Math.abs(best - LAG))) {
+      most = n;
+      best = lag;
+    }
+  }
+  // the middle of the starts that fit, not the edge of the window that first takes them all
+  const fit = starts.map((t) => t - nearestBeat(t - best, beatSec, firstBeatSec)).filter((r) => Math.abs(r - best) <= snapTol(beatSec));
+  return Math.min(MAX_LAG, Math.max(0, median(fit)));
+};
+const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+
+/** a stretch of the song heard a second time on its own (scripts/song/import.mjs), in song seconds */
+export type Relisten = { from: number; to: number; words: Word[] };
+
+/** a line while it is built: row and parts say which lyric row a letter line came from and how many letters that row teaches */
+type Line = SongLine & { row?: number; parts?: number };
+/** only the fields of the song map */
+const strip = (l: Line & { end?: number; from?: number; to?: number; heard?: string }): SongLine => {
+  const out = { ...l };
+  for (const k of ["row", "parts", "end", "from", "to", "heard"] as const) delete out[k];
+  return out;
+};
+
+/** the beat a heard time belongs to, or the time itself when no beat is near */
+const snapHeard = (t: number, lag: number, beatSec: number, firstBeatSec: number) => {
+  const at = firstBeatSec + Math.round((t - lag - firstBeatSec) / beatSec) * beatSec;
+  return Math.abs(t - lag - at) <= snapTol(beatSec) ? at : t;
+};
+
+/** Starts in order and never equal: a line that would start on or before the one above it moves to the next beat after it, as a guess. */
+const keepOrder = (lines: Line[], beatSec: number, firstBeatSec: number): Line[] => {
   let last = -Infinity;
   return lines.map((l) => {
-    let b = Math.round((l.start - firstBeatSec) / beatSec);
-    const clash = b <= last;
-    if (clash) b = last + 1;
-    last = b;
-    const start = Math.max(0, r3(firstBeatSec + b * beatSec));
-    const out = { ...l, start, ...(clash ? { status: "guess" as const } : {}) };
-    return out.kind === "recite" ? { ...out, letters: out.letters.map((x) => ({ letter: x.letter, at: r3(Math.max(start, x.at)) })) } : out;
+    let start = Math.max(0, l.start);
+    let clash = false;
+    if (start <= last + 1e-6) {
+      start = firstBeatSec + (Math.floor((last - firstBeatSec) / beatSec + 1e-6) + 1) * beatSec;
+      clash = true;
+    }
+    last = start;
+    const out = {
+      ...l,
+      start: r3(start),
+      ...(clash ? { status: "guess" as const } : {}),
+    };
+    if (out.kind !== "recite") return out;
+    let prev = out.start;
+    return {
+      ...out,
+      letters: out.letters.map((x) => ({
+        letter: x.letter,
+        at: (prev = r3(Math.max(prev, x.at))),
+      })),
+    };
   });
 };
 
-const strip = (d: Draft): SongLine => {
-  const line: Partial<Draft> = { ...d };
-  delete line.end;
-  delete line.from;
-  delete line.to;
-  delete line.heard;
-  return line as SongLine;
+/** heard letter times (null = not heard) -> a time for every letter: between two heard ones evenly, outside them at the usual pace */
+const fillTimes = (at: (number | null)[], from: number, pace: number): number[] => {
+  const known = at.map((t, k) => (t === null ? -1 : k)).filter((k) => k >= 0);
+  if (!known.length) return at.map((_, k) => from + k * pace);
+  const steps = known.slice(1).map((k, j) => (at[k]! - at[known[j]]!) / (k - known[j]));
+  const usual = steps.length ? [...steps].sort((a, b) => a - b)[Math.floor(steps.length / 2)] : pace;
+  return at.map((t, k) => {
+    if (t !== null) return t;
+    const before = [...known].reverse().find((j) => j < k);
+    const after = known.find((j) => j > k);
+    if (before !== undefined && after !== undefined) return at[before]! + ((at[after]! - at[before]!) * (k - before)) / (after - before);
+    return before !== undefined ? at[before]! + (k - before) * usual : at[after!]! - (after! - k) * usual;
+  });
 };
 
-export const buildSongMap = (o: { words: Word[]; lyricsText?: string; bpm: number; firstBeatSec: number; endSec: number; audio: string }): { map: SongMap; notes: Note[] } => {
+const lettersOf = (fs: Found[]) =>
+  fs
+    .map((f) =>
+      f.unit.kind === "letter"
+        ? `chữ ${f.unit.letter}`
+        : f.unit.kind === "recite"
+          ? `đọc tên chữ ${f.unit.letters![0].letter}–${f.unit.letters![f.unit.letters!.length - 1].letter}`
+          : `"${f.unit.text}"`,
+    )
+    .join(", ");
+
+const fromLyrics = (o: { words: Word[]; lyricsText: string; bpm: number; firstBeatSec: number; endSec: number; relistened: Relisten[] }) => {
   const beatSec = 60 / o.bpm;
-  let drafts = splitLines(o.words, beatSec);
-  let notes: Note[] = [];
-  if (o.lyricsText !== undefined) ({ lines: drafts, notes } = applyLyrics(drafts, o.words, parseLyrics(o.lyricsText), beatSec));
+  const notes: Note[] = [];
+  // what the second listen heard where the first heard nothing (the clip overlaps the words around the stretch)
+  const extra = o.relistened.flatMap((r) =>
+    r.words.filter((w) => w.start >= r.from && w.start < r.to && !o.words.some((x) => Math.abs(x.start - w.start) < 0.3)).map((w) => ({ ...w, extra: true })),
+  );
+  const words = [...o.words, ...extra].sort((a, b) => a.start - b.start);
+  const units = parseLyrics(o.lyricsText);
+  const found = findUnits(units, words, beatSec);
+
+  // lines nobody heard: placed evenly in the stretch where they belong when it has room for them, else left out
+  const gaps = gapsOf(found, MIN_LETTER * beatSec, o.endSec);
+  for (const g of gaps) {
+    const span = (g.to - g.from) / g.found.length;
+    g.found.forEach((f, k) => {
+      f.start = nearestBeat(g.from + k * span, beatSec, o.firstBeatSec);
+      f.placed = true;
+      if (f.unit.kind === "recite") f.at = f.unit.letters!.map(() => null);
+    });
+    const covered = o.relistened.some((r) => r.from <= g.from + 0.5 && r.to >= g.to - 0.5);
+    notes.push({
+      at: g.from,
+      kind: "placed",
+      msg: `${r1(g.from)}–${r1(g.to)}s: máy không nghe ra ${lettersOf(g.found)}${covered ? ", kể cả khi nghe lại riêng đoạn này" : ""}. Đã đặt các câu đó đều vào khoảng này, đúng nhịp, và đánh dấu đoán: hãy nghe thử từng câu và chỉnh giờ bắt đầu.`,
+    });
+  }
+  for (const f of found)
+    if (f.start === null)
+      notes.push({
+        at: 0,
+        kind: "unsung",
+        msg: `không tìm thấy câu "${f.unit.text}" trong tiếng hát: bản đồ không có câu này`,
+      });
+  const again = found.filter((f) => f.relistened);
+  if (again.length)
+    notes.push({
+      at: again[0].start!,
+      kind: "relistened",
+      msg: `nghe lại riêng đoạn máy bỏ sót: thấy ${lettersOf(again)}`,
+    });
+  for (const u of units)
+    if (u.notWord)
+      notes.push({
+        at: 0,
+        kind: "no-word",
+        msg: `câu "${u.text}": "${u.notWord}" không bắt đầu bằng chữ ${u.letter}, nên câu này không dạy từ nào (không có thẻ từ)`,
+      });
+
+  const lag = lagOf(
+    found.filter((f) => f.start !== null && !f.placed).map((f) => f.start!),
+    beatSec,
+    o.firstBeatSec,
+  );
+  let lines: Line[] = found
+    .filter((f) => f.start !== null)
+    .map((f): Line => {
+      const u = f.unit;
+      const start = f.placed ? f.start! : snapHeard(f.start!, lag, beatSec, o.firstBeatSec);
+      const guess = f.placed || !f.sure ? { status: "guess" as const } : {};
+      if (u.kind === "letter")
+        return {
+          kind: "letter",
+          start,
+          letter: u.letter!,
+          ...(u.word ? { word: u.word } : {}),
+          text: u.text,
+          ...guess,
+          row: u.row,
+          parts: u.parts,
+        } satisfies LetterLine & { row: number; parts: number };
+      if (u.kind === "group")
+        return {
+          kind: "group",
+          start,
+          text: u.text,
+          ...guess,
+        } satisfies GroupLine;
+      const heard = f.at!.map((t) => (t === null ? null : t - lag));
+      const few = (f.named ?? 0) * 2 < heard.length;
+      const at = fillTimes(heard, start, beatSec);
+      return {
+        kind: "recite",
+        start,
+        letters: u.letters!.map((l, k) => ({
+          letter: l.letter,
+          at: r3(at[k]),
+        })),
+        ...(f.placed || few || !f.sure ? { status: "guess" as const } : {}),
+      } satisfies ReciteLine;
+    });
+  lines = keepOrder(lines, beatSec, o.firstBeatSec);
+
+  // a row teaching several letters became one line each; when one of them is too short to show, the row stays one line
+  const endOf = (k: number) => (k + 1 < lines.length ? lines[k + 1].start : o.endSec);
+  const short = new Set<number>();
+  lines.forEach((l, k) => {
+    if (l.kind === "letter" && (l.parts ?? 1) > 1 && (endOf(k) - l.start) / beatSec < MIN_LETTER - 1e-6) short.add(l.row!);
+  });
+  for (const row of short) {
+    const parts = lines.filter((l) => l.kind === "letter" && l.row === row) as (LetterLine & Line)[];
+    const keep = parts[0];
+    keep.text = parts.map((p) => p.text).join(" ");
+    lines = lines.filter((l) => !parts.includes(l as LetterLine & Line) || l === keep);
+    notes.push({
+      at: keep.start,
+      kind: "merged",
+      msg: `${r1(keep.start)}s: câu "${keep.text}" dạy ${parts.length} chữ nhưng hát quá nhanh để mỗi chữ một cảnh (cần ít nhất ${MIN_LETTER} phách mỗi chữ): giữ một câu cho chữ ${keep.letter}; chữ ${parts
+        .slice(1)
+        .map((p) => p.letter)
+        .join(", ")} không có câu riêng`,
+    });
+  }
+
+  // a shared line too short to be a scene of its own ("Zoom!" at the very end) goes with the shared line before it
+  lines = lines.filter((l, k) => {
+    const prev = lines[k - 1];
+    if (l.kind !== "group" || !prev || prev.kind !== "group" || (endOf(k) - l.start) / beatSec >= 2) return true;
+    prev.text += ` / ${l.text}`;
+    return false;
+  });
+  // worth hearing again: a stretch where the transcriber heard (next to) nothing, not one full of words that are not the sheet's
+  const hole = (g: Gap) => words.filter((w) => w.start > g.from && w.start < g.to).length <= g.found.length;
+  const missing = gaps
+    .filter((g) => hole(g) && !o.relistened.some((r) => r.from <= g.from + 0.5 && r.to >= g.to - 0.5))
+    .map((g) => ({ from: g.from, to: g.to }));
+  return {
+    lines: lines.map(strip),
+    notes: notes.sort((a, b) => a.at - b.at),
+    gaps: missing,
+  };
+};
+
+/**
+ * gaps = stretches where lines of the sheet were not heard and that were not heard again yet: the import listens to
+ * them once more on their own and builds again with what it heard as `relistened`.
+ */
+export const buildSongMap = (o: {
+  words: Word[];
+  lyricsText?: string;
+  bpm: number;
+  firstBeatSec: number;
+  endSec: number;
+  audio: string;
+  relistened?: Relisten[];
+}): { map: SongMap; notes: Note[]; gaps: { from: number; to: number }[] } => {
+  const beatSec = 60 / o.bpm;
+  const head = {
+    audio: o.audio,
+    bpm: o.bpm,
+    firstBeatSec: o.firstBeatSec,
+    endSec: r3(o.endSec),
+  };
+  if (o.lyricsText !== undefined && parseLyrics(o.lyricsText).length) {
+    const { lines, notes, gaps } = fromLyrics({
+      ...o,
+      lyricsText: o.lyricsText,
+      relistened: o.relistened ?? [],
+    });
+    return { map: { ...head, lines }, notes, gaps };
+  }
   // no lyric sheet: every word is only what the machine heard
-  else drafts = drafts.map((d) => (d.kind === "letter" ? { ...d, status: "guess" as const } : d));
-  const lines = snapToBeats(drafts.map(strip), o.bpm, o.firstBeatSec);
-  return { map: { audio: o.audio, bpm: o.bpm, firstBeatSec: o.firstBeatSec, endSec: r3(o.endSec), lines }, notes };
+  const split = splitLines(o.words, beatSec);
+  const lag = lagOf(
+    split.map((d) => d.start),
+    beatSec,
+    o.firstBeatSec,
+  );
+  const drafts = split.map((d) =>
+    strip({
+      ...d,
+      start: snapHeard(d.start, lag, beatSec, o.firstBeatSec),
+      ...(d.kind === "letter" ? { status: "guess" as const } : {}),
+    }),
+  );
+  return {
+    map: { ...head, lines: keepOrder(drafts, beatSec, o.firstBeatSec) },
+    notes: [],
+    gaps: [],
+  };
 };
 
 export const formatReport = (map: SongMap, notes: Note[]): string => {
@@ -52,7 +311,7 @@ export const formatReport = (map: SongMap, notes: Note[]): string => {
       (l.kind === "letter" ? l.letter : "-").padEnd(2),
       (l.kind === "letter" ? (l.word ?? "") : "").padEnd(10),
       (l.status === "guess" ? "ĐOÁN" : "ok").padEnd(4),
-      l.kind === "recite" ? `đọc ${l.letters.length} chữ` : l.text,
+      l.kind === "recite" ? `đọc tên ${l.letters.map((x) => x.letter).join(" ")}` : l.text,
     ].join("  "),
   );
   const v = validateSong(map);
@@ -60,10 +319,10 @@ export const formatReport = (map: SongMap, notes: Note[]): string => {
     `${map.audio} · ${map.bpm} BPM · phách đầu ${map.firstBeatSec}s · hết tiếng ${map.endSec}s`,
     "   giây  phách  loại    chữ từ          t.thái lời",
     ...rows,
-    ...(notes.length ? ["", "Ghi chú:", ...notes.map((n) => `  [${n.kind}] ${n.msg}`)] : []),
+    ...(notes.length ? ["", "Ghi chú:", ...notes.map((n) => `  ${n.msg}`)] : []),
     ...(v.errors.length ? ["", "LỖI:", ...v.errors.map((e) => `  ${e}`)] : []),
     "",
-    `Thiếu: ${v.missing.length ? v.missing.join(", ") : "(không)"}`,
-    `Câu đoán: ${map.lines.filter((l) => l.status === "guess").length}`,
+    `Thiếu (chữ không có câu nào, kể cả câu đọc tên chữ): ${v.missing.length ? v.missing.join(", ") : "(không)"}`,
+    `Câu đoán (nên nghe lại): ${map.lines.filter((l) => l.status === "guess").length}`,
   ].join("\n");
 };

@@ -1,294 +1,299 @@
-// Lyrics as a dictionary for the transcript: the audio decides what is sung and when,
-// the lyric sheet fixes misheard words and letters and finds lines the transcript lost.
-import type { LetterLine } from "../types.ts";
-import type { Lyric } from "./lyrics.ts";
-import { norm, type Draft, type Word } from "./parse.ts";
+// Lyric sheet + words heard -> when each line of the sheet is sung. The sheet says what is sung, in order;
+// the transcript only says when. Lines are matched to the transcript in order (a sequence alignment), so a song
+// that walks the alphabet twice never gives verse 1's sound to verse 2's line.
+import type { Unit } from "./lyrics.ts";
+import { norm, type Word } from "./parse.ts";
 
 export type Note = {
   at: number;
-  kind: "fixed-word" | "fixed-letter" | "inserted" | "unsung" | "extra";
+  kind: "unsung" | "placed" | "relistened" | "merged" | "no-word";
   msg: string;
 };
 
-const SURE = 0.5;
-const MAYBE = 0.3;
-const SAME_LETTER = 0.15;
-const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+/** a token of the transcript: one word, or one piece of a word the transcriber glued ("A-is-for", "QQ") */
+type Tok = { t: string; time: number; end: number; extra: boolean };
+/** a lyric unit as found in the sound; start = raw transcript time (seconds), null when it was not heard */
+export type Found = {
+  unit: Unit;
+  start: number | null;
+  /** end of the last word heard for it */
+  end: number | null;
+  /** 0–1: how well the words heard match the sheet */
+  sim: number;
+  /** its words were heard well enough, or at least its opening words were, to trust its start */
+  sure: boolean;
+  /** recite: second each letter name was heard (null = not heard) */
+  at?: (number | null)[];
+  /** recite: how many letter names were heard as themselves */
+  named?: number;
+  /** placed in a stretch where nothing was heard: a guess */
+  placed?: boolean;
+  /** found only in a stretch heard a second time */
+  relistened?: boolean;
+};
 
-/** 1 = same words, 0 = nothing in common (edit distance over words) */
-export const similarity = (a: string[], b: string[]): number => {
-  if (!a.length || !b.length) return 0;
+/** below this a match does more harm than good */
+const MAYBE = 0.3;
+/** a line matched less well than this is marked as a guess; a chorus sung again must match at least this well */
+const SURE = 0.5;
+/** first word heard this many beats or more before the rest of its line: the transcriber stretched it over a silence */
+const STRETCHED_BEATS = 4;
+
+const HOMOPHONES: Record<string, string[]> = {
+  b: ["bee", "be"],
+  c: ["see", "sea", "si"],
+  d: ["dee", "du"],
+  e: ["ee"],
+  g: ["gee", "jee"],
+  i: ["eye", "aye"],
+  j: ["jay"],
+  k: ["kay"],
+  o: ["oh", "owe"],
+  p: ["pee", "pea"],
+  q: ["queue", "cue", "kyu"],
+  r: ["are", "ar"],
+  t: ["tee", "tea"],
+  u: ["you", "yoo"],
+  v: ["vee"],
+  w: ["double"],
+  x: ["ex"],
+  y: ["why", "wye"],
+  z: ["zee", "zed"],
+};
+
+const lev = (a: string, b: string): number => {
   let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
     const cur = [i];
     for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
     prev = cur;
   }
-  return 1 - prev[b.length] / Math.max(a.length, b.length);
+  return prev[b.length];
 };
 
-/** words for comparing; a glued doubled letter name ("QQ") counts as the two names it is */
-const tokensOf = (s: string) =>
-  norm(s)
-    .split(" ")
-    .filter(Boolean)
-    .flatMap((t) => (/^([a-z])\1$/.test(t) ? [t[0], t[0]] : [t]));
-const at = (l: Draft) => `${l.start.toFixed(1)}s`;
+/** cost of hearing `b` where the sheet says `a`: 0 = same word, 1 = another word */
+const sub = (a: string, b: string): number => {
+  if (a === b) return 0;
+  if (a.length === 1 && HOMOPHONES[a]?.includes(b)) return 0.1;
+  if (b.length === 1 && HOMOPHONES[b]?.includes(a)) return 0.1;
+  if (a.length < 3 || b.length < 3) return 1;
+  // "inch" for "inchworm", "eggg" for "egg", "kingeroo" for "kangaroo"
+  if (a.startsWith(b) || b.startsWith(a)) return 0.3;
+  const s = 1 - lev(a, b) / Math.max(a.length, b.length);
+  return s >= 0.5 ? 1 - s : 1;
+};
+/** a pair aligned at this cost or less was heard */
+const HEARD = 0.5;
 
-export const applyLyrics = (lines: Draft[], words: Word[], lyrics: Lyric[], beatSec: number): { lines: Draft[]; notes: Note[] } => {
-  const notes: Note[] = [];
-  const used = new Set<Lyric>();
-  // a shared line as heard may cover several lines of the sheet (a whole chorus): runs of up to 6 shared lyric lines
-  type Cand = {
-    parts: Lyric[];
-    tokens: string[];
-    text: string;
-    letter?: string;
-    word?: string;
-  };
-  const cands: Cand[] = [];
-  lyrics.forEach((ly, s) => {
-    if (ly.recite) return;
-    cands.push({
-      parts: [ly],
-      tokens: ly.tokens,
-      text: ly.text,
-      letter: ly.letter,
-      word: ly.word,
-    });
-    if (ly.letter) return;
-    for (let e = s + 1; e < lyrics.length && e < s + 6 && !lyrics[e].letter && !lyrics[e].recite; e++) {
-      const parts = lyrics.slice(s, e + 1);
-      cands.push({
-        parts,
-        tokens: parts.flatMap((p) => p.tokens),
-        text: parts.map((p) => p.text).join(" / "),
-      });
-    }
+const tokensOf = (words: (Word & { extra?: boolean })[]): Tok[] =>
+  words.flatMap((w) => {
+    // "QQ", "jj", "CCC": a letter name sung two or three times, heard as one word
+    const parts = norm(w.text)
+      .split(" ")
+      .filter(Boolean)
+      .flatMap((t) => (/^([a-z])\1{1,2}$/.test(t) ? t.split("") : [t]));
+    const step = parts.length > 1 ? Math.max(0, w.end - w.start) / parts.length : 0;
+    return parts.map((t, k) => ({
+      t,
+      time: w.start + k * step,
+      end: k + 1 < parts.length ? w.start + (k + 1) * step : w.end,
+      extra: !!w.extra,
+    }));
   });
-  /** furthest letter of the alphabet a sure letter line has reached so far */
-  let verseMax = -1;
-  let out: Draft[] = lines.map((line) => {
-    const heard = tokensOf(line.heard);
-    if (line.kind === "recite") {
-      const ly = lyrics.find((l) => l.recite);
-      if (!ly) return line;
-      used.add(ly);
-      const sure = { ...line };
-      delete sure.status;
-      return sure;
-    }
-    let best: Cand | null = null;
-    let score = 0;
-    const doubted = line.kind === "letter" && line.status === "guess";
-    for (const ly of cands) {
-      if (ly.parts.length > 1 && line.kind !== "group") continue;
-      // a letter name the parser trusts counts for its own line; one it doubts counts for the letter that is due next
-      const hint = line.kind !== "letter" || !ly.letter ? false : doubted ? ly.letter === ALPHA[verseMax + 1] : ly.letter === line.letter;
-      // a letter line as heard may run on into words that belong to the next line: its opening words count too
-      const head =
-        line.kind === "letter" && heard.length > ly.tokens.length
-          ? Math.max(similarity(heard.slice(0, ly.tokens.length), ly.tokens), similarity(heard.slice(0, ly.tokens.length + 1), ly.tokens))
-          : 0;
-      const s = Math.max(similarity(heard, ly.tokens), head) + (hint ? SAME_LETTER : 0);
-      if (s > score) {
-        best = ly;
-        score = s;
-      }
-    }
-    if (!best || score < MAYBE) {
-      notes.push({
-        at: line.start,
-        kind: "extra",
-        msg: `${at(line)}: không thấy trong lời, giữ như máy nghe: "${line.heard}"`,
-      });
-      return { ...line, status: "guess" as const };
-    }
-    for (const p of best.parts) used.add(p);
-    if (best.letter) verseMax = Math.max(verseMax, ALPHA.indexOf(best.letter));
-    const flag = score < SURE ? { status: "guess" as const } : {};
-    const place = {
-      start: line.start,
-      end: line.end,
-      from: line.from,
-      to: line.to,
-      heard: line.heard,
-      ...(line.scene ? { scene: line.scene } : {}),
-    };
-    if (!best.letter) {
-      if (line.kind !== "letter") return { ...place, kind: "group", text: best.text, ...flag };
-      // heard as a letter line, but the sheet has a shared line here: keep the sheet, and say so
-      notes.push({
-        at: line.start,
-        kind: "fixed-letter",
-        msg: `${at(line)}: nghe là câu của chữ ${line.letter} ("${line.heard}") nhưng lời là câu chung ("${best.text}")`,
-      });
-      return {
-        ...place,
-        kind: "group",
-        text: best.text,
-        status: "guess" as const,
+
+/** edit distances of `u` against every window tok[p..p+j), j = 0..len (one row per lyric token, the last row returned) */
+const windowCosts = (u: string[], tok: Tok[], p: number, len: number): number[] => {
+  let prev = Array.from({ length: len + 1 }, () => 0);
+  // a window starts at p: leading heard words are not free
+  for (let j = 0; j <= len; j++) prev[j] = j;
+  for (let i = 1; i <= u.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= len; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + sub(u[i - 1], tok[p + j - 1].t));
+    prev = cur;
+  }
+  return prev;
+};
+
+/** which lyric token went with which heard token (the same word, a near one or another one), for one chosen window */
+const pairsOf = (u: string[], tok: Tok[], p: number, len: number): { i: number; k: number; cost: number }[] => {
+  const d = [Array.from({ length: len + 1 }, (_, j) => j)];
+  for (let i = 1; i <= u.length; i++) {
+    d[i] = [i];
+    for (let j = 1; j <= len; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + sub(u[i - 1], tok[p + j - 1].t));
+  }
+  const out: { i: number; k: number; cost: number }[] = [];
+  for (let i = u.length, j = len; i > 0 && j > 0; ) {
+    const c = sub(u[i - 1], tok[p + j - 1].t);
+    if (d[i][j] === d[i - 1][j - 1] + c) {
+      out.push({ i: i - 1, k: p + j - 1, cost: c });
+      i--;
+      j--;
+    } else if (d[i][j] === d[i - 1][j] + 1) i--;
+    else j--;
+  }
+  return out.reverse();
+};
+
+const simOf = (cost: number, n: number, len: number) => 1 - cost / Math.max(n, len);
+/** what matching a unit of n tokens at this similarity is worth (negative below MAYBE) */
+const gain = (sim: number, n: number) => n * (sim - MAYBE);
+
+/** upto = where the words heard for it end, when that is past the window (a shared line sung twice in a row) */
+type Step = {
+  kind: "match" | "again" | "skip";
+  u: number;
+  p: number;
+  len: number;
+  upto?: number;
+};
+
+/**
+ * The best monotonic alignment: every unit, in the sheet's order, takes one window of the transcript, later than the
+ * window before it, or is left out; a group unit (a chorus written once) may also take extra windows where it is sung again.
+ */
+const alignUnits = (units: Unit[], tok: Tok[]): Step[] => {
+  const K = units.length;
+  const m = tok.length;
+  const maxLen = units.map((u) => Math.min(m, Math.ceil(u.tokens.length * 1.5) + 3));
+  // costs[u][p][j]
+  const costs = units.map((u, k) => Array.from({ length: m }, (_, p) => windowCosts(u.tokens, tok, p, Math.min(maxLen[k], m - p))));
+  const groups = units.map((u, k) => (u.kind === "group" ? k : -1)).filter((k) => k >= 0);
+  const best = Array.from({ length: K + 1 }, () => new Float64Array(m + 1));
+  const choice: Step[][] = Array.from({ length: K + 1 }, () => new Array<Step>(m + 1));
+  for (let u = K; u >= 0; u--) {
+    for (let p = m; p >= 0; p--) {
+      let v = -Infinity;
+      let c: Step = { kind: "skip", u, p, len: 0 };
+      const offer = (val: number, s: Step) => {
+        if (val > v + 1e-9) {
+          v = val;
+          c = s;
+        }
       };
-    }
-    if (line.kind !== "letter" || line.letter !== best.letter)
-      notes.push({
-        at: line.start,
-        kind: "fixed-letter",
-        msg: `${at(line)}: nghe "${line.heard}" → lời chữ ${best.letter} ("${best.text}")`,
-      });
-    else if (line.word !== best.word)
-      notes.push({
-        at: line.start,
-        kind: "fixed-word",
-        msg: `${at(line)} ${best.letter}: nghe "${line.word}" → lấy theo lời "${best.word}"`,
-      });
-    return {
-      ...place,
-      kind: "letter",
-      letter: best.letter,
-      word: best.word,
-      text: best.text,
-      ...flag,
-    };
-  });
-
-  // letters the lyric sheet has but the audio never started a line for
-  const has = (c: string) => out.some((l) => l.kind === "letter" && l.letter === c);
-  for (const ly of lyrics) {
-    if (!ly.letter || used.has(ly) || has(ly.letter)) continue;
-    const i = ALPHA.indexOf(ly.letter);
-    // the line it must hide in: the verse line of the nearest earlier letter that is followed by a later letter
-    // (the closest letter before it in the alphabet wins, at its first such place: U hosts V, not the C of a later chorus)
-    let host = -1;
-    let hostLetter = -1;
-    for (let k = 0; k < out.length; k++) {
-      const l = out[k];
-      if (l.kind !== "letter") continue;
-      const li = ALPHA.indexOf(l.letter);
-      if (li >= i || li <= hostLetter) continue;
-      const next = out.slice(k + 1).find((x) => x.kind === "letter") as (Draft & LetterLine) | undefined;
-      if (!next || ALPHA.indexOf(next.letter) > i || ALPHA.indexOf(next.letter) < li) {
-        host = k;
-        hostLetter = li;
-      }
-    }
-    // where to look: that line and the shared lines after it, up to the next letter line
-    // (no earlier letter at all: the shared lines before the first letter line)
-    let until = out.findIndex((x, k) => k > host && x.kind === "letter");
-    if (until < 0) until = out.length;
-    let cut = -1;
-    let hk = -1;
-    // best window of heard words that sounds like the lyric line
-    let bestS = MAYBE;
-    for (let j = Math.max(host, 0); j < until; j++) {
-      const c = out[j];
-      if (c.kind === "recite") continue;
-      for (let k = c.from + (c.kind === "letter" ? 3 : 1); k + 2 < c.to; k++) {
-        const win = words.slice(k, Math.min(c.to, k + ly.tokens.length)).flatMap((w) => tokensOf(w.text));
-        const s = similarity(win, ly.tokens);
-        if (s > bestS) {
-          bestS = s;
-          cut = k;
-          hk = j;
+      if (u < K && p < m) {
+        const n = units[u].tokens.length;
+        const row = costs[u][p];
+        for (let j = 1; j < row.length; j++) {
+          const sim = simOf(row[j], n, j);
+          if (sim > MAYBE)
+            offer(gain(sim, n) + best[u + 1][p + j], {
+              kind: "match",
+              u,
+              p,
+              len: j,
+            });
         }
       }
+      if (p < m)
+        for (const g of groups) {
+          const n = units[g].tokens.length;
+          const row = costs[g][p];
+          for (let j = 1; j < row.length; j++) {
+            const sim = simOf(row[j], n, j);
+            if (sim >= SURE)
+              offer(gain(sim, n) + best[u][p + j], {
+                kind: "again",
+                u: g,
+                p,
+                len: j,
+              });
+          }
+        }
+      // skip a heard word, or leave the unit out (unsung); best[K][m] = 0
+      if (p < m) offer(best[u][p + 1], { kind: "skip", u: -1, p, len: 1 });
+      if (u < K) offer(best[u + 1][p], { kind: "skip", u, p, len: 0 });
+      if (u === K && p === m) v = 0;
+      best[u][p] = v;
+      choice[u][p] = c;
     }
-    const sure = cut >= 0 && bestS >= SURE;
-    // nothing recognisable, but the letter before it runs for two lines: give the second half to the lost letter
-    const hl = host >= 0 ? out[host] : null;
-    if (cut < 0 && hl && hl.end - hl.start >= 12 * beatSec) {
-      const mid = (hl.start + hl.end) / 2;
-      cut = words.findIndex((w, k) => k > hl.from && k < hl.to && w.start >= mid);
-      hk = host;
+  }
+  const steps: Step[] = [];
+  for (let u = 0, p = 0; u < K || p < m; ) {
+    const c = choice[u][p];
+    if (c.kind === "match") {
+      steps.push(c);
+      u++;
+      p += c.len;
+    } else if (c.kind === "again") {
+      // the same shared line sung twice in a row ("Bye bye! Bye bye! See you!") stays one line
+      const prev = steps[steps.length - 1];
+      if (prev && prev.kind !== "skip" && prev.u === c.u) prev.upto = c.p + c.len;
+      else steps.push(c);
+      p += c.len;
+    } else if (c.u === -1) p++;
+    else {
+      steps.push(c);
+      u++;
     }
-    if (cut < 0) {
-      notes.push({
-        at: hl ? hl.start : 0,
-        kind: "unsung",
-        msg: `chữ ${ly.letter}: không tìm thấy câu "${ly.text}" trong tiếng hát`,
+  }
+  return steps;
+};
+
+const median = (xs: number[]) => {
+  const s = [...xs].sort((a, b) => a - b);
+  return s.length ? s[Math.floor(s.length / 2)] : 0;
+};
+
+/** Every unit of the sheet, in the order it is sung, with when it starts (null = not heard). */
+export const findUnits = (units: Unit[], words: (Word & { extra?: boolean })[], beatSec: number): Found[] => {
+  const tok = tokensOf(words);
+  const steps = alignUnits(units, tok);
+  return steps.map((s): Found => {
+    const unit = units[s.u];
+    if (s.kind === "skip") return { unit, start: null, end: null, sim: 0, sure: false };
+    const pairs = pairsOf(unit.tokens, tok, s.p, s.len);
+    const heard = pairs.filter((x) => x.cost <= HEARD);
+    const sim = simOf(windowCosts(unit.tokens, tok, s.p, s.len)[s.len], unit.tokens.length, s.len);
+    // the window opens on the line's first word, or on what was heard in its place ("BV then" for "V, V, van")
+    const anchors = [{ i: 0, k: s.p }, ...heard.filter((x) => x.k > s.p)];
+    const times = anchors.map((x) => tok[x.k].time);
+    let start = times[0];
+    // "A@5.50 is@10.70 for@11.00": the first word took the silence before it; count back from the rest
+    if (anchors.length >= 3 && times[1] - times[0] >= STRETCHED_BEATS * beatSec) {
+      const gap = median(times.slice(2).map((t, k) => (t - times[k + 1]) / Math.max(1, anchors[k + 2].i - anchors[k + 1].i)));
+      start = times[1] - gap * Math.max(1, anchors[1].i);
+    }
+    const last = tok[(s.upto ?? s.p + s.len) - 1];
+    // "G is for grapes, jj jj grapes": the rest misheard, but the line clearly starts here
+    const opening = Math.min(3, unit.tokens.length);
+    const sure = sim >= SURE || heard.filter((x) => x.i < opening).length === opening;
+    const out: Found = { unit, start, end: last.end, sim, sure };
+    if (heard.length && heard.every((x) => tok[x.k].extra)) out.relistened = true;
+    if (unit.kind === "recite") {
+      // a letter name heard as another one ("U" for "Q") still tells when it was sung
+      out.at = unit.letters!.map((l) => {
+        const x = pairs.find((q) => q.i === l.tok && (q.cost <= 0.1 || /^[a-z]$/.test(tok[q.k].t)));
+        return !x ? null : x.k === s.p ? start : tok[x.k].time;
       });
+      out.named = unit.letters!.filter((l) => pairs.some((q) => q.i === l.tok && q.cost <= 0.1)).length;
+    }
+    return out;
+  });
+};
+
+/** stretches where lines of the sheet were not heard, with room for them: [from, to) seconds and the lines */
+export type Gap = { from: number; to: number; found: Found[] };
+
+/**
+ * Runs of letter or recite lines nobody heard, between the lines around them. A run fits when the stretch gives each of
+ * its lines at least `minSec`; one that does not fit is left out (and reported).
+ */
+export const gapsOf = (found: Found[], minSec: number, endSec: number): Gap[] => {
+  const out: Gap[] = [];
+  for (let k = 0; k < found.length; ) {
+    if (found[k].start !== null) {
+      k++;
       continue;
     }
-    const h = out[hk];
-    const added: Draft = {
-      kind: "letter",
-      letter: ly.letter,
-      word: ly.word,
-      text: ly.text,
-      ...(sure ? {} : { status: "guess" as const }),
-      start: words[cut].start,
-      end: h.end,
-      from: cut,
-      to: h.to,
-      heard: words
-        .slice(cut, h.to)
-        .map((w) => w.text)
-        .join(" "),
-    };
-    h.end = added.start;
-    h.to = cut;
-    h.heard = words
-      .slice(h.from, cut)
-      .map((w) => w.text)
-      .join(" ");
-    out = [...out.slice(0, hk + 1), added, ...out.slice(hk + 1)];
-    used.add(ly);
-    notes.push({
-      at: added.start,
-      kind: "inserted",
-      msg: `${at(added)}: chèn chữ ${ly.letter} ("${ly.text}") theo lời${sure ? "" : ", mốc là phỏng đoán"}`,
-    });
+    let e = k;
+    while (e < found.length && found[e].start === null) e++;
+    const run = found.slice(k, e);
+    const prev = [...found.slice(0, k)].reverse().find((f) => f.end !== null);
+    const next = found.slice(e).find((f) => f.start !== null);
+    const from = prev?.end ?? 0;
+    const to = next?.start ?? endSec;
+    if (run.some((f) => f.unit.kind !== "group") && to - from >= run.length * minSec) out.push({ from, to, found: run });
+    k = e;
   }
-  // a letter line that runs on into shared lines of the sheet (an outro the parser could not tell apart): cut them off
-  for (let j = 0; j < out.length; j++) {
-    const l = out[j];
-    if (l.kind !== "letter") continue;
-    const own = tokensOf(l.text).length;
-    if (l.to - l.from < own + 3) continue;
-    // the run of sheet lines that explains the most heard words wins
-    let bestS = 0;
-    let cut = -1;
-    let pick: Cand | null = null;
-    for (const c of cands) {
-      if (c.letter) continue;
-      for (let k = l.from + Math.max(2, own - 2); k < l.to - 1 && k <= l.from + own + 3; k++) {
-        const win = words.slice(k, Math.min(l.to, k + c.tokens.length)).flatMap((w) => tokensOf(w.text));
-        const sim = similarity(win, c.tokens);
-        const s = sim * c.tokens.length;
-        if (sim >= SURE && s > bestS) {
-          bestS = s;
-          cut = k;
-          pick = c;
-        }
-      }
-    }
-    if (!pick) continue;
-    const heardOf = (a: number, b: number) =>
-      words
-        .slice(a, b)
-        .map((w) => w.text)
-        .join(" ");
-    const tail: Draft = {
-      kind: "group",
-      text: pick.text,
-      start: words[cut].start,
-      end: l.end,
-      from: cut,
-      to: l.to,
-      heard: heardOf(cut, l.to),
-    };
-    l.end = tail.start;
-    l.to = cut;
-    l.heard = heardOf(l.from, cut);
-    out = [...out.slice(0, j + 1), tail, ...out.slice(j + 1)];
-    for (const p of pick.parts) used.add(p);
-  }
-  for (const ly of lyrics)
-    if (!used.has(ly) && !ly.letter)
-      notes.push({
-        at: 0,
-        kind: "unsung",
-        msg: `không tìm thấy câu "${ly.text}" trong tiếng hát`,
-      });
-  return { lines: out, notes: notes.sort((a, b) => a.at - b.at) };
+  return out;
 };

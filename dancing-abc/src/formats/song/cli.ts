@@ -99,7 +99,7 @@ export const songCli: FormatCli<SongMap> = {
     text: {
       flag: "--lyrics",
       label: "Lời bài hát",
-      hint: "Có lời thì máy nghe đúng hơn. Lần đầu thêm bài, máy phải tải bộ nghe khoảng 590 MB nên sẽ lâu hơn.",
+      hint: "Có lời thì bản đồ đúng hơn nhiều: lời cho biết hát gì, máy chỉ nghe xem hát lúc nào. Lần đầu thêm bài, máy phải tải bộ nghe khoảng 590 MB nên sẽ lâu hơn.",
       placeholder: "Dán lời bài hát vào đây, mỗi câu một dòng.",
     },
     steps: "nghe bài, dò nhịp",

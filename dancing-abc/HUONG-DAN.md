@@ -70,6 +70,7 @@ Hai luật cần giữ: `kit/` và `sets/` không dùng gì của `formats/`; d�
 | `npm run song -- <file.mp3> [--lyrics …] [--id …] [--force]` | chỉ nhập bài hát |
 | `npm run loop -- <songId>` | nối bài thành bản dài |
 | `npm run song:stills -- <songId> <bộ> <biên đạo> <thư mục> <mốc…>` | xuất ảnh của video bài hát tại vài thời điểm |
+| `npm run song:check [-- -v] [songId…]` | kiểm cách nhập bài (không nghe lại): bộ đọc lời trên các mẫu câu, rồi lập lại bản đồ của mỗi bài có lời và lời máy nghe trong `sets-src/songs/` và so với bản đồ đã soát tay (`-v`: liệt kê từng chỗ khác) |
 | `npm run lint` | kiểm tra kiểu và lỗi code |
 | `npm run measure`, `npm run sheets`, `npm run cut:set` | công cụ làm bộ chữ (xem mục "Bộ chữ") |
 
@@ -101,14 +102,18 @@ npm run make -- song <file.mp3> --lyrics <lyrics.txt>
 npm run song -- <file.mp3> --id <songId> --lyrics <lyrics.txt>
 ```
 - Chuẩn hoá âm lượng về −14 LUFS → `public/songs/<songId>.mp3`; dò BPM, phách đầu, chỗ hết tiếng.
-- Nghe lời, tách thành từng câu, đối chiếu với lời → ghi `src/formats/song/songs/<songId>.json` và in bảng báo cáo.
-- Lời (`--lyrics`) không cần khớp hoàn toàn: tiếng hát quyết định câu nào được hát và lúc nào, lời chỉ dùng để sửa từ máy nghe sai. Dòng trống và nhãn `[Chorus]` bị bỏ qua; điệp khúc viết một lần là đủ. Không có lời vẫn chạy, nhưng mọi từ bị đánh dấu ĐOÁN.
+- Nghe lời (kết quả ở `sets-src/songs/<songId>/transcript.json`), dò từng câu của lời trong đó → ghi `src/formats/song/songs/<songId>.json` và in bảng báo cáo.
+- Có lời (`--lyrics`) thì **lời quyết định hát gì** (chữ, từ, câu chữ), tiếng hát chỉ cho biết **lúc nào**. Các câu của lời được dò theo đúng thứ tự trong lời máy nghe, nên bài đi qua bảng chữ cái hai lần không bao giờ lấy tiếng của lượt 1 cho câu của lượt 2. Dòng trống và nhãn `[Chorus]` ngắt đoạn; điệp khúc viết một lần mà hát nhiều lần thì mỗi lần hát thành một câu chung. Không có lời vẫn chạy, nhưng mọi câu của chữ bị đánh dấu ĐOÁN.
+- Câu có trong lời mà máy không nghe ra (máy hay bỏ sót cả một đoạn): máy nghe lại riêng đoạn đó (vài giây mỗi đoạn, tối đa 3 phút cả bài; kết quả ở `sets-src/songs/<songId>/relisten.json`). Vẫn không ra thì các câu đó được đặt đều vào chỗ trống, đúng nhịp, và đánh dấu ĐOÁN. Chỗ trống không đủ dài cho chúng (mỗi câu ít nhất 2 phách) thì bảng báo cáo ghi "không tìm thấy câu …".
+- Giờ bắt đầu: lời máy nghe thường trễ chừng 0,1–0,3 giây, mỗi bài một mức đều. Máy tự đo mức trễ của bài rồi đặt mỗi câu vào phách gần nhất (khi có phách cách không quá 0,15 giây); không có phách nào gần thì giữ giờ máy nghe.
 - Chạy lại lệnh **không ghi đè** bản đồ đã có (kết quả mới ra `<songId>.new.json`); thêm `--force` để ghi đè. Nếu file nhạc đã đổi mà trùng `--id`, lệnh dừng lại và không đụng vào gì: dùng `--force` để nhập lại từ đầu hoặc `--id` khác.
 
 **2. Kiểm tra và sửa tay:** khai một cặp ghép cho bài (bước 3), chạy `npm run dev`, mở `song-<songId>-<bộ>` và bật `debug`. Câu máy đoán hiện nền đỏ. Sửa thẳng trong file bản đồ, Studio tự nạp lại:
 - `start` (giây) của từng câu, `letter`, `word`; sửa xong thì xoá `"status": "guess"`.
-- Máy nhận ra các kiểu câu của chữ: "A is for apple", "A goes…", và "A, A, apple…". Chữ nào máy nghe sai tên thì lời sẽ kéo lại đúng chỗ; bảng báo cáo ghi rõ từng chỗ đã sửa hoặc chèn.
-- 3 loại câu: `recite` (đọc liền A→Z), `letter` (câu của một chữ), `group` (câu chung, ví dụ "Let's all shout…").
+- Máy nhận ra các kiểu câu của chữ trong lời: "A is for apple", "A goes…", "A, A, apple…". Một dòng dạy nhiều chữ ("A is for apple, B is for bear,") thành mỗi chữ một câu với phần lời của nó (nếu hát quá nhanh, dưới 2 phách mỗi chữ, thì giữ một câu và bảng báo cáo ghi lại); một dòng nhắc một chữ nhiều lần ("A is for Apple, A-A-Apple…") là một câu.
+- Từ của câu là từ đứng sau tên chữ, chỉ khi nó bắt đầu bằng chữ đó (riêng X: từ có chữ x, như "fox"); từ hai chữ được nhắc lại trong dòng giữ nguyên ("ice cream", "xmas tree"). "A, A, This is letter A!" hay "D is for goat." thì câu không có từ.
+- 3 loại câu: `recite` (đọc tên các chữ liền nhau, ví dụ "L, M, N, O, P" hay cả A→Z; các dòng đọc tên chữ liền nhau gộp thành một câu; mỗi chữ có giờ riêng, chữ máy không nghe ra thì chia đều giữa hai chữ bên cạnh), `letter` (câu của một chữ), `group` (câu chung, ví dụ "Let's all shout…"; các dòng chung liền nhau trong một đoạn gộp thành một câu).
+- Chữ được đọc tên trong câu `recite` cũng tính là bài đã hát chữ đó ("Thiếu" chỉ kể chữ không có ở câu nào).
 - Sửa sai thì biết ngay: câu sai thứ tự, câu của chữ ngắn hơn 2 phách, hoặc trường viết sai sẽ hiện băng đỏ ngay trên khung hình, ghi rõ chỗ cần sửa. Một bản đồ hỏng không làm mất các composition khác.
 - Ép kiểu cảnh cho một câu: thêm `"scene": "slide"`.
 

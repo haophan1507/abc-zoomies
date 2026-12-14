@@ -104,7 +104,7 @@ Nếu đang làm video mà tắt ứng dụng, việc đó dừng lại và ghi 
 2. Ở bước **Bài hát**, bấm **Bài mới**.
 3. Kéo file nhạc thả vào khung "Kéo file nhạc thả vào đây", hoặc bấm **Chọn file nhạc**. Máy nhận file .mp3, .wav hoặc .m4a. Khi xong, khung ghi cỡ file và chữ "đã nhận".
 4. Ô **Tên bài** đã điền sẵn theo tên file. Sửa lại nếu muốn: tên này hiện trên bảng video, dấu tiếng Việt sẽ được bỏ đi.
-5. Nếu có lời bài hát, dán vào ô **Lời bài hát**, mỗi câu một dòng. Có lời thì máy nghe đúng hơn nhiều. Không có lời cũng được, nhưng bạn sẽ phải soát lại nhiều câu hơn.
+5. Nếu có lời bài hát, dán vào ô **Lời bài hát**, mỗi câu một dòng. Có lời thì máy làm đúng hơn nhiều: lời cho biết hát những gì (chữ nào, từ nào), máy chỉ nghe xem hát lúc nào. Không có lời cũng được, nhưng bạn sẽ phải soát lại nhiều câu hơn.
 
 Muốn làm thêm video cho bài đã thêm từ trước, bấm **Bài đã có** rồi chọn bài trong danh sách.
 
@@ -125,7 +125,7 @@ Máy làm lần lượt: chỉnh âm lượng, tìm nhịp, nghe lời, lập b�
 
 ### Bước 4: Soát lời
 
-Máy nghe bài không phải lúc nào cũng đúng. Khi còn câu máy đoán, thẻ trên bảng có dòng "Còn N câu cần xem." (hoặc "Bản nháp xong; còn N câu cần xem."). Bài có chỗ sai thì dòng đó ghi thêm "bài có N chỗ sai".
+Máy nghe bài không phải lúc nào cũng đúng. Máy đánh dấu "đoán" những câu nó không chắc: câu nghe không rõ, câu có trong lời mà máy không nghe ra (máy nghe lại riêng đoạn đó; vẫn không ra thì đặt các câu đều vào chỗ trống, đúng nhịp), và câu đọc tên chữ mà máy nghe ra chưa được một nửa số chữ. Khi còn câu máy đoán, thẻ trên bảng có dòng "Còn N câu cần xem." (hoặc "Bản nháp xong; còn N câu cần xem."). Bài có chỗ sai thì dòng đó ghi thêm "bài có N chỗ sai".
 
 1. Bấm nút **Soát lời** trên thẻ (hoặc dòng nhỏ "Soát lời →").
 2. Trang soát mở ra: bên trái là danh sách câu, bên phải là khung xem thử video. Câu máy đoán có nhãn "máy đoán" và tô đỏ.

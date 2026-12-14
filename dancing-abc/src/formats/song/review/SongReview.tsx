@@ -166,7 +166,7 @@ const Row = memo(function Row({ l, i, end, active, flash, deleting, tag, problem
 
       {l.kind === "recite" ? (
         <div className="flex flex-col gap-1">
-          <strong>{fullAlphabet(l) ? "Đọc A→Z (26 chữ)" : `Đọc bảng chữ cái: máy nghe được ${l.letters.length} chữ`}</strong>
+          <strong>{fullAlphabet(l) ? "Đọc A→Z (26 chữ)" : `Đọc tên ${l.letters.length} chữ: ${l.letters.map((x) => x.letter).join(", ")}`}</strong>
           <span className="text-sm text-muted-foreground">Đổi giờ bắt đầu thì cả câu dời theo. Cần chỉnh từng chữ thì nhờ người biết code.</span>
         </div>
       ) : (
