@@ -9,6 +9,7 @@ import type { Format, FormatWords, ScriptChoice, SetChoice, VideoView } from "..
 import { useTopic } from "../live";
 import { askToNotify } from "../notify";
 import { Confirm, Page } from "../ui";
+import { setWhere } from "../where";
 import { Badge, Button, ChoiceTile, ChoiceTileHint, ChoiceTileTitle, cn, Field, Input, Problem, Segment, Segmented, Textarea } from "@/ui";
 import { ChoiceField } from "./VideoPage";
 
@@ -433,6 +434,26 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   };
   const auto = chosen.has(AUTO);
   const count = auto ? 1 : chosen.size;
+
+  // the step that is open and what is chosen so far, for a question asked from the Claude bubble (the hash has none)
+  const step = !pickedDone ? "script" : count === 0 ? "set" : "draft";
+  const chosenKey = [...chosen].sort().join(",");
+  const pickedKey = JSON.stringify(
+    Object.entries(picked)
+      .filter(([, v]) => v)
+      .sort(),
+  );
+  useEffect(() => {
+    const q = new URLSearchParams({ step });
+    if (formatId) q.set("format", formatId);
+    if (mode) q.set("mode", mode);
+    if (mode === "old" && script) q.set("script", script);
+    if (step !== "script" && chosenKey) q.set("set", chosenKey);
+    // the options chosen in the drafts' step (a choreography), as flag.<name>=<value>
+    for (const [k, v] of JSON.parse(pickedKey) as [string, string][]) q.set(`flag.${k}`, v);
+    setWhere(q.toString());
+  }, [step, formatId, mode, script, chosenKey, pickedKey]);
+  useEffect(() => () => setWhere(""), []);
 
   // A track the project has: the videos, then a draft of each.
   const makeOld = async () => {

@@ -47,7 +47,7 @@ export type Rename = { label: string; save: (name: string) => Promise<unknown> }
 
 // Every page's frame: the title (actions on the right), sub = a line under it (whose video, how much is left), then
 // the content. stickyHead = the head (title and actions, Lưu) stays in view under the top bar (65px) while the
-// window scrolls.
+// window scrolls. The room under the content keeps the Claude bubble (bottom right, 80px high) off its last buttons.
 export function Page({
   title,
   actions,
@@ -67,7 +67,7 @@ export function Page({
     document.title = `${title} · Xưởng video ABC`;
   }, [title]);
   return (
-    <main className="mx-auto max-w-[1160px] px-8 pt-9 pb-20">
+    <main className="mx-auto max-w-[1160px] px-8 pt-9 pb-28">
       <div className={cn("mb-6 flex items-center gap-4", stickyHead && "sticky top-[65px] z-5 -mx-8 bg-background px-8 py-2")}>
         {rename ? <TitleEdit title={title} rename={rename} /> : <PageTitle>{title}</PageTitle>}
         {actions ? <div className="ml-auto flex gap-2.5">{actions}</div> : null}
@@ -82,7 +82,7 @@ export function Page({
 // column will be.
 export function PageLoading() {
   return (
-    <main className="mx-auto max-w-[1160px] px-8 pt-9 pb-20" aria-busy>
+    <main className="mx-auto max-w-[1160px] px-8 pt-9 pb-28" aria-busy>
       <Skeleton className="mb-3 h-9 w-72" />
       <Skeleton className="mb-6 h-6 w-48" />
       <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-6">

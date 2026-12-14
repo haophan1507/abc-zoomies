@@ -14,11 +14,32 @@ let source: EventSource | null = null;
 let connected = true;
 let opened = false;
 let retry: ReturnType<typeof setTimeout> | null = null;
+// The server restarts itself after Claude changed its code: it says so first ("restarting"), and a stream that drops
+// soon after a Claude turn ended is taken for the same. Over once the stream is back.
+let restarting = false;
+let turnEnded = 0;
+const RESTART_AFTER_TURN = 30_000;
 
 function setConnected(v: boolean) {
   if (connected === v) return;
   connected = v;
   for (const w of watchers) w();
+}
+
+function setRestarting(v: boolean) {
+  if (restarting === v) return;
+  restarting = v;
+  for (const w of watchers) w();
+}
+
+// a chat turn that ended (the server may restart right after it)
+function onChat(e: MessageEvent<string>) {
+  try {
+    const d = JSON.parse(e.data) as { state?: string } | null;
+    if (d?.state && d.state !== "waiting" && d.state !== "writing") turnEnded = Date.now();
+  } catch {
+    // not one of the server's messages
+  }
 }
 
 function dispatch(e: MessageEvent<string>) {
@@ -36,13 +57,17 @@ function connect() {
   const s = new EventSource("/api/events");
   source = s;
   for (const t of topics.keys()) s.addEventListener(t, dispatch);
+  s.addEventListener("restarting", () => setRestarting(true));
+  s.addEventListener("chat", onChat);
   s.onopen = () => {
     const again = opened;
     opened = true;
     setConnected(true);
+    setRestarting(false);
     if (again) for (const r of reloads) r();
   };
   s.onerror = () => {
+    if (Date.now() - turnEnded < RESTART_AFTER_TURN) setRestarting(true);
     setConnected(false);
     // The browser retries a dropped stream by itself; a refused one (CLOSED) it gives up on.
     if (s.readyState === EventSource.CLOSED) {
@@ -81,6 +106,18 @@ export function useConnected(): boolean {
       return () => watchers.delete(cb);
     },
     () => connected,
+  );
+}
+
+// Whether the server is restarting itself (after Claude changed it): the page waits for it, then reads everything again.
+export function useRestarting(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      connect();
+      watchers.add(cb);
+      return () => watchers.delete(cb);
+    },
+    () => restarting,
   );
 }
 

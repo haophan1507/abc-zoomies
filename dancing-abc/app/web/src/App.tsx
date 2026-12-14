@@ -1,9 +1,11 @@
 // The page frame: top bar, the "app has stopped" band, and routing by location.hash.
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Loader2Icon } from "lucide-react";
 import { Toaster, TooltipProvider } from "@/ui";
+import { ClaudeBubble } from "./ClaudeBubble";
 import { chatHash, isActive, useQueue, videoHash } from "./data";
 import type { ChatAbout, Job } from "./data";
-import { useConnected, useTopic } from "./live";
+import { useConnected, useRestarting, useTopic } from "./live";
 import { notify } from "./notify";
 import { Board } from "./pages/Board";
 import { ChatPage } from "./pages/Chat";
@@ -12,6 +14,7 @@ import { Queue } from "./pages/Queue";
 import { ReviewPage } from "./pages/Review";
 import { loadSystem, Settings } from "./pages/Settings";
 import { VideoPage } from "./pages/VideoPage";
+import { shownInPanel } from "./where";
 
 // The kit's sample page (#/ui), for whoever builds a page: only under `npm run app:dev`, not in the built page.
 const UiSample = import.meta.env.DEV ? lazy(() => import("./UiSample")) : null;
@@ -114,6 +117,7 @@ const NAV_LINK =
 
 function TopBar({ route }: { route: Route }) {
   const connected = useConnected();
+  const restarting = useRestarting();
   const { data: queue } = useQueue();
   const active = queue?.jobs.filter(isActive).length ?? 0;
   const videos = route.name === "home" || route.name === "video" || route.name === "review" || route.name === "new";
@@ -150,7 +154,7 @@ function TopBar({ route }: { route: Route }) {
           </a>
         </nav>
       </div>
-      {connected ? null : (
+      {connected || restarting ? null : (
         <div className="bg-destructive px-6 py-3 text-center font-semibold text-white" role="alert">
           Ứng dụng đã tắt. Bấm đúp lại file mở ứng dụng.
         </div>
@@ -164,7 +168,8 @@ function TopBar({ route }: { route: Route }) {
 function claudeNotice(j: Job): { title: string; body: string; hash?: string; quiet?: boolean } | null {
   if (j.kind === "chat" && j.about) {
     const hash = chatHash(j.about);
-    if (location.hash === hash && document.visibilityState === "visible" && document.hasFocus()) return null;
+    const inFront = location.hash === hash || shownInPanel() === j.about;
+    if (inFront && document.visibilityState === "visible" && document.hasFocus()) return null;
     return j.state === "done"
       ? { title: "Claude đã trả lời", body: j.title, hash, quiet: true }
       : { title: "Claude không trả lời được", body: `${j.title}. Mở cuộc trò chuyện để hỏi lại.`, hash };
@@ -192,6 +197,33 @@ function useJobNotices() {
       notify(`Lỗi: ${j.title}`, j.problems[0] ?? "Mở hàng đợi để xem chuyện gì xảy ra.", "#/queue");
     }
   });
+}
+
+// While the server restarts itself after Claude changed its code: the page waits, then reads everything again (live.ts).
+// Past a minute and a half it says what to do, as the band of a stopped app does.
+function Restarting() {
+  const restarting = useRestarting();
+  const [long, setLong] = useState(false);
+  useEffect(() => {
+    setLong(false);
+    if (!restarting) return;
+    const t = setTimeout(() => setLong(true), 90_000);
+    return () => clearTimeout(t);
+  }, [restarting]);
+  if (!restarting) return null;
+  return (
+    <div className="fixed inset-0 z-[60] grid place-items-center bg-background/80 backdrop-blur-[3px]" role="status" aria-live="polite">
+      <div className="flex max-w-110 items-center gap-3.5 rounded-lg border border-border bg-card px-6 py-5 shadow-dialog">
+        <Loader2Icon className="size-6 flex-none text-primary motion-safe:animate-spin" aria-hidden />
+        <div>
+          <div className="font-bold">Đang khởi động lại ứng dụng…</div>
+          <div className="text-[15px] text-muted-foreground">
+            {long ? "Lâu hơn thường lệ. Nếu cửa sổ đen đã đóng, bấm đúp lại file mở ứng dụng." : "Claude vừa sửa ứng dụng. Trang sẽ tự nối lại sau vài giây."}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function Body({ route }: { route: Route }) {
@@ -240,6 +272,8 @@ export function App() {
       <TopBar route={route} />
       {/* the chat page stays when another chat is opened: its list does not load again */}
       <Body key={route.name === "claude" ? "claude" : hash} route={route} />
+      {route.name === "claude" ? null : <ClaudeBubble />}
+      <Restarting />
       <Toaster />
     </TooltipProvider>
   );

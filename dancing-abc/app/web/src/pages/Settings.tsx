@@ -1,9 +1,13 @@
 // Cài đặt: what this machine has installed, the render thread count, disk used by videos, the
-// app's version and update, and Remotion Studio. Written for the project owner.
+// app's version and update, the changes Claude made to the app (each can be undone), and Remotion Studio.
+// Written for the project owner.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { ChoiceTile, ChoiceTileHint, ChoiceTileTitle, cn, Input, Label, Note, Section, Skeleton } from "@/ui";
 import { api, asProblem } from "../api";
+import { StateBadge } from "../ChangeCard";
+import { changePath, chatHash, timeText, useChanges } from "../data";
+import type { Change } from "../data";
 import { Button, Confirm, Page, Problem } from "../ui";
 
 type CheckId = "node" | "ffmpeg" | "git" | "claude" | "youtube";
@@ -332,6 +336,81 @@ function Version({ version }: { version: System["version"] }) {
   );
 }
 
+// What Claude changed in the app and was sent to everyone, newest first; one that was sent can be undone (the server
+// adds a change that takes it back, and sends that).
+function ClaudeChanges() {
+  const { data, error } = useChanges();
+  return (
+    <Section title="Thay đổi của Claude">
+      <Hint>
+        Những gì Claude đã sửa trong ứng dụng khi được nhờ, và đã gửi lên GitHub của dự án. “Hoàn tác” bỏ một thay đổi khỏi ứng dụng
+        và gửi việc bỏ đó lên cho mọi người.
+      </Hint>
+      {error && !data ? <Problem {...asProblem(error)} /> : null}
+      {data ? (
+        data.length ? (
+          <ul className="m-0 list-none divide-y divide-border p-0">
+            {data.map((c) => (
+              <ChangeRow key={c.id} change={c} />
+            ))}
+          </ul>
+        ) : (
+          <p className="m-0 text-muted-foreground">Claude chưa gửi lên thay đổi nào.</p>
+        )
+      ) : error ? null : (
+        <Skeleton className="h-16 rounded-md" aria-hidden />
+      )}
+    </Section>
+  );
+}
+
+function ChangeRow({ change }: { change: Change }) {
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<Shown | null>(null);
+  const undo = async () => {
+    setAsking(false);
+    setBusy(true);
+    setProblem(null);
+    try {
+      await api.post(`${changePath(change.id)}/undo`);
+    } catch (e) {
+      setProblem(asProblem(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <li className="flex flex-col gap-2.5 py-3.5 first:pt-1 last:pb-0">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="min-w-0 flex-1">
+          <div className="font-semibold">{change.summary || "Claude đã sửa ứng dụng."}</div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-muted-foreground">
+            <span>{timeText(change.at)}</span>
+            <span>{change.files.length} file</span>
+            <a className="font-semibold text-primary-strong" href={chatHash(change.chatId)}>
+              Mở cuộc trò chuyện
+            </a>
+          </div>
+        </div>
+        <StateBadge change={change} />
+        {change.state === "pushed" ? (
+          <Button busy={busy} onClick={() => setAsking(true)}>
+            Hoàn tác
+          </Button>
+        ) : null}
+      </div>
+      {problem ? <Problem {...problem} /> : null}
+      <Confirm open={asking} title="Hoàn tác thay đổi này?" yes="Hoàn tác" onYes={() => void undo()} onNo={() => setAsking(false)}>
+        <p className="m-0">
+          “{change.summary}” sẽ bị bỏ khỏi ứng dụng, và việc bỏ đó được gửi lên GitHub của dự án cho mọi người. Những gì sửa sau nó
+          vẫn giữ nguyên.
+        </p>
+      </Confirm>
+    </li>
+  );
+}
+
 function Studio() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -399,6 +478,7 @@ export function Settings() {
               <Disk disk={sys.disk} onChanged={() => load(true)} />
               <Version version={sys.version} />
             </div>
+            <ClaudeChanges />
             <Studio />
           </>
         ) : checking ? (

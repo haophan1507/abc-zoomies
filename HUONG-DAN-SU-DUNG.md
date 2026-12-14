@@ -174,22 +174,48 @@ Trang **Hàng đợi** liệt kê mọi việc, mỗi việc một thẻ có ti�
 
 ## 5. Hỏi Claude
 
-Mục **Claude** trên thanh trên cùng mở trang **Hỏi Claude**: bạn hỏi bằng tiếng Việt thường về dự án ("Bước tiếp theo của tôi là gì?", "Vì sao video này cần làm lại bản nháp?") và Claude trả lời ngay trong trang, chữ hiện ra dần.
+Claude là trợ lý trong lúc làm video. Bạn hỏi bằng tiếng Việt thường ("Bước tiếp theo của tôi là gì?") và Claude trả lời ngay trong trang, chữ hiện ra dần. Khi bạn **nhờ làm, đổi hay thêm** điều gì ("Làm bài này nhanh hơn", "Tạo một bộ chữ mới"), Claude **sửa luôn ứng dụng** trên máy này, rồi đưa thay đổi ra cho bạn xem trước khi giữ.
 
-**Claude làm được gì, không làm gì**
+Có hai chỗ hỏi:
 
-- Claude **đọc** các file của dự án (lời bài, bộ chữ, cách ứng dụng làm video) để trả lời, và chỉ cho bạn bấm nút nào trong trang.
-- Claude **không sửa gì**, không chạy lệnh, không xoá gì. Muốn đổi điều gì thì bạn tự bấm nút trong trang, hoặc nhờ chủ dự án.
-- Claude có thể sai. Thấy câu trả lời lạ thì hỏi lại cho rõ, hoặc hỏi chủ dự án.
+- **Bong bóng Claude** (nút tròn màu cam ở góc phải dưới mọi trang). Bấm vào để mở khung trò chuyện ngay trên trang đang làm; Claude biết bạn đang ở trang nào, bước nào của "Làm video mới", đã chọn bài, bộ chữ, kiểu dàn cảnh nào. Bấm dấu **×** hoặc phím **Esc** để đóng; chữ đang gõ dở vẫn còn khi mở lại. Nút **Cuộc trò chuyện mới** để hỏi chuyện khác, nút hình hai mũi tên để mở trang Claude đầy đủ. Trên bong bóng có chấm xanh khi Claude đang làm, và số **1** đỏ khi có một thay đổi đang chờ bạn quyết.
+- **Trang Claude** (mục **Claude** trên thanh trên cùng): các cuộc trò chuyện nằm ở cột bên trái, mới nhất ở trên.
+
+**Nên hỏi gì ở từng bước làm video**
+
+Khung trống luôn có vài câu gợi ý hợp với trang đang mở; bấm một câu để đưa nó vào ô hỏi, sửa thêm nếu muốn, rồi gửi.
+
+- Bước bài hát: "Làm bài này nhanh hơn", "Hát hai lượt", "Ghép hai bài".
+- Bước bộ chữ: "Tạo một bộ chữ mới".
+- Bước bản nháp, kiểu dàn cảnh: "Thêm một kiểu dàn cảnh mới", "Cho chữ … một hoạt cảnh riêng".
+- Trang nào cũng được: "Trang này làm gọn hơn được không?", hoặc hỏi vì sao, làm sao.
+
+Chỉ hỏi thì Claude chỉ trả lời. Muốn Claude sửa thì nói rõ là nhờ làm, đổi hay thêm.
 
 **Hỏi**
 
-1. Bấm **Claude** trên thanh trên cùng. Lần đầu trang có vài câu gợi ý; bấm một câu để đưa nó vào ô hỏi, hoặc tự gõ.
-2. Bấm **Enter** (hoặc nút **Gửi**) để gửi. Muốn xuống dòng thì bấm **Shift+Enter**. Gõ tiếng Việt (Telex, VNI) bình thường: Enter lúc đang gõ dở một chữ không gửi câu hỏi. Một câu hỏi tối đa 4.000 ký tự; gần tới giới hạn, dưới ô hỏi có số ký tự.
-3. Trong lúc chờ, trên câu trả lời có dòng Claude đang làm ("Đang đọc …", "Đang tìm …"). Nếu Claude đang bận việc khác, trang ghi "Đang chờ tới lượt…". Ô hỏi ghi "Claude đang trả lời…" cho tới khi xong.
-4. Muốn ngừng thì bấm **Dừng**. Phần đã viết được giữ, kèm chữ "đã dừng"; bấm **Hỏi lại** để Claude trả lời lại từ đầu. Nếu có lỗi (ví dụ hết lượt dùng), trang ghi lỗi ngay ở câu đó, kèm nút **Hỏi lại**.
+1. Gõ vào ô hỏi rồi bấm **Enter** (hoặc nút **Gửi**). Muốn xuống dòng thì bấm **Shift+Enter**. Gõ tiếng Việt (Telex, VNI) bình thường: Enter lúc đang gõ dở một chữ không gửi câu hỏi. Một câu hỏi tối đa 4.000 ký tự.
+2. Trong lúc chờ, trên câu trả lời có dòng Claude đang làm ("Đang đọc …", "Đang sửa …"). Nếu Claude đang bận việc khác, trang ghi "Đang chờ tới lượt…".
+3. Muốn ngừng thì bấm **Dừng**. Phần đã viết được giữ, kèm chữ "đã dừng"; bấm **Hỏi lại** để Claude làm lại từ đầu. Nếu có lỗi (ví dụ hết lượt dùng), trang ghi lỗi ngay ở câu đó, kèm nút **Hỏi lại**.
 
-Các cuộc trò chuyện nằm ở cột bên trái, mới nhất ở trên; chấm cam là cuộc Claude đang trả lời. Bấm **Cuộc trò chuyện mới** để hỏi chuyện khác. Đưa chuột vào một cuộc (hoặc mở nó) sẽ hiện hai nút nhỏ: hình bút chì để **Đổi tên** (gõ tên mới rồi bấm Enter; Esc để thôi), hình thùng rác để **Xoá** (trang hỏi lại trước khi xoá, xoá rồi không lấy lại được). Cửa sổ hẹp thì danh sách nằm sau nút **Các cuộc trò chuyện**. Một cuộc hỏi được tối đa 40 câu; tới đó trang ghi "Cuộc trò chuyện này đã dài. Mở cuộc mới để hỏi tiếp."
+**Khi Claude đã sửa: giữ hay bỏ**
+
+Sau khi sửa, dưới câu trả lời có một khung ghi một câu tóm tắt và **Claude đã sửa N file** (bấm vào để xem tên các file). Trang đang mở thường đổi theo ngay, nên bạn xem thử được luôn. Nếu Claude sửa phần chạy ngầm của ứng dụng, trang ghi **Đang khởi động lại ứng dụng…** vài giây rồi tự nối lại; khung trò chuyện và chữ đang gõ vẫn còn.
+
+- Hài lòng thì bấm **Giữ và gửi lên**. Ứng dụng kiểm tra mã, rồi gửi thay đổi lên GitHub của dự án cho mọi người (khung ghi "Đang kiểm tra và gửi lên…", xong thì **Đã gửi lên**).
+- Không muốn thì bấm **Bỏ hết** (trang hỏi lại): mọi file trở về như trước khi nhờ, file Claude mới thêm bị xoá.
+- Muốn Claude sửa thêm thì cứ hỏi tiếp trong cùng cuộc: các lần sửa gộp vào cùng một thay đổi.
+- Khi còn một thay đổi chưa quyết, các cuộc khác không gửi được câu hỏi; trang ghi "Còn một thay đổi của Claude chưa quyết. Mở cuộc đó để giữ hoặc bỏ." kèm nút **Mở cuộc đó**.
+
+Nếu gửi lên chưa được, khung ghi lý do bằng lời thường và thay đổi vẫn nằm trên máy:
+
+- Kiểm tra mã báo lỗi: bấm **Nhờ Claude sửa cho qua kiểm tra** (lỗi được gửi cho Claude như một câu hỏi), xong thì bấm **Giữ và gửi lên** lần nữa; hoặc **Bỏ hết**.
+- Thấy trong phần thêm có thứ trông như khoá bí mật, email hay đường dẫn riêng: nhờ Claude bỏ phần đó, hoặc **Bỏ hết**.
+- Không vào được GitHub (mất mạng, máy chưa đăng nhập git): thay đổi đã được giữ trên máy; bấm **Thử gửi lại** khi có mạng.
+
+**Hoàn tác**
+
+Vào **Cài đặt**, khối **Thay đổi của Claude**: danh sách những gì Claude đã gửi lên (tóm tắt, ngày, link **Mở cuộc trò chuyện**). Bấm **Hoàn tác** ở một thay đổi (trang hỏi lại) để bỏ nó khỏi ứng dụng; việc bỏ đó cũng được gửi lên cho mọi người. Những gì sửa sau nó vẫn giữ nguyên.
 
 **Hỏi về một video, một bài, một lỗi**
 
@@ -197,13 +223,19 @@ Các cuộc trò chuyện nằm ở cột bên trái, mới nhất ở trên; ch
 - Trang soát lời: **Hỏi Claude về bài này**.
 - Hàng đợi, dưới lời Claude giải thích một lỗi: **Hỏi tiếp về lỗi này**.
 
-Các nút này mở trang Hỏi Claude với dòng **Gửi kèm:** trên ô hỏi. Bấm **gửi những gì?** để xem đúng những gì sẽ gửi cho Claude cùng câu hỏi (ví dụ tên video, bộ chữ, trạng thái, và cho Claude đọc file lời của bài). Không muốn gửi kèm thì bấm dấu **×** để gỡ. Chưa bấm gửi thì chưa có gì được gửi đi.
+Các nút này mở trang Claude với dòng **Gửi kèm:** trên ô hỏi. Bấm **gửi những gì?** để xem đúng những gì sẽ gửi cho Claude cùng câu hỏi. Không muốn gửi kèm thì bấm dấu **×** để gỡ. Chưa bấm gửi thì chưa có gì được gửi đi.
+
+**Các cuộc trò chuyện**
+
+Ở trang Claude, đưa chuột vào một cuộc (hoặc mở nó) sẽ hiện hai nút nhỏ: hình bút chì để **Đổi tên**, hình thùng rác để **Xoá** (trang hỏi lại, xoá rồi không lấy lại được). Cửa sổ hẹp thì danh sách nằm sau nút **Các cuộc trò chuyện**. Một cuộc hỏi được tối đa 40 câu; tới đó trang ghi "Cuộc trò chuyện này đã dài. Mở cuộc trò chuyện mới để hỏi tiếp."
 
 **Gửi đi những gì, lưu ở đâu**
 
-- Mỗi lần gửi, ứng dụng gửi cho Claude câu hỏi của bạn, phần trò chuyện trước đó trong cùng cuộc, và những gì ghi ở dòng **Gửi kèm**. Claude tự đọc thêm file của dự án khi cần. Thư mục dữ liệu của ứng dụng (hàng đợi, các cuộc trò chuyện) thì Claude không đọc.
-- Các cuộc trò chuyện được lưu trên máy này, trong thư mục dự án ở `dancing-abc` → `app` → `data` → `chats`. Chúng không được gửi đi đâu khác và không đi theo bản cập nhật.
-- **Mỗi câu hỏi dùng lượt của tài khoản Claude** đăng nhập trên máy này, như khi bạn dùng Claude ở chỗ khác. Hỏi nhiều thì lượt hết nhanh hơn.
+- **Thay đổi đã giữ là công khai**: chúng nằm trên GitHub của dự án, ai xem dự án cũng thấy. Đừng nhờ Claude đưa vào ứng dụng điều riêng tư (mật khẩu, khoá, email, số điện thoại, tên thật của trẻ).
+- Mỗi lần gửi, ứng dụng gửi cho Claude câu hỏi của bạn, phần trò chuyện trước đó trong cùng cuộc, trang bạn đang ở và những gì ghi ở dòng **Gửi kèm**. Claude tự đọc thêm file của dự án khi cần. Thư mục dữ liệu của ứng dụng (hàng đợi, các cuộc trò chuyện) thì Claude không đọc.
+- Các cuộc trò chuyện được lưu trên máy này, trong thư mục dự án ở `dancing-abc` → `app` → `data` → `chats`. Chúng không được gửi đi đâu khác.
+- **Mỗi câu hỏi dùng lượt của tài khoản Claude** đăng nhập trên máy này. Nhờ sửa thường tốn nhiều lượt hơn hỏi.
+- Claude có thể sai. Luôn xem thử trước khi bấm **Giữ và gửi lên**; không chắc thì **Bỏ hết** hoặc hỏi chủ dự án.
 
 Nếu trang ghi "Máy này chưa có Claude Code" hoặc "Claude Code trên máy này chưa đăng nhập" thay cho ô hỏi, bấm **Cài đặt** trong dòng đó và làm theo dòng **Claude Code**. Các nút hỏi Claude ở trang khác cũng mờ đi cho tới khi xong.
 
@@ -220,6 +252,10 @@ Nhiều luồng thì nhanh hơn, nhưng máy nóng và chậm trong lúc chờ. 
 ### Dung lượng video
 
 Khối **Dung lượng video** cho biết bản nháp và bản đẹp chiếm bao nhiêu chỗ. Bấm **Xoá bản nháp** để dọn mọi bản nháp; bản đẹp không bị đụng tới.
+
+### Thay đổi của Claude
+
+Khối này liệt kê những gì Claude đã sửa và gửi lên, mỗi cái có nút **Hoàn tác** (xem mục 5, phần **Hoàn tác**).
 
 ### Cập nhật ứng dụng
 

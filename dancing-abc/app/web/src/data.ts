@@ -276,7 +276,8 @@ export type ChatProblem = { text: string; fix?: string };
 export type ChatMessage =
   // sent = what went along with the question, in plain words
   | { role: "user"; text: string; at: number; about?: ChatAbout; sent?: string[] }
-  | { role: "claude"; text: string; at: number; state: ChatTurnState; steps: string[]; problem?: ChatProblem; jobId?: string };
+  // change = what Claude changed in the app, on the last turn of that change (app/server/edits.ts)
+  | { role: "claude"; text: string; at: number; state: ChatTurnState; steps: string[]; problem?: ChatProblem; jobId?: string; change?: Change };
 export type ChatInfo = { id: string; title: string; updatedAt: number; turns: number; busy: boolean };
 // full = the chat has had as many questions as one may (a new one is needed)
 export type Chat = ChatInfo & { messages: ChatMessage[]; full: boolean };
@@ -330,7 +331,12 @@ function keepSame(prev: Chat | undefined, next: Chat): Chat {
     a.role === b.role &&
     a.at === b.at &&
     a.text === b.text &&
-    (a.role === "user" || (b.role === "claude" && a.state === b.state && a.steps.length === b.steps.length && a.problem?.text === b.problem?.text));
+    (a.role === "user" ||
+      (b.role === "claude" &&
+        a.state === b.state &&
+        a.steps.length === b.steps.length &&
+        a.problem?.text === b.problem?.text &&
+        JSON.stringify(a.change) === JSON.stringify(b.change)));
   const messages = next.messages.map((m, i) => (prev.messages[i] && same(prev.messages[i], m) ? prev.messages[i] : m));
   return { ...next, messages };
 }
@@ -408,6 +414,55 @@ export function useChat(id: string): { data?: Chat; error?: unknown; reload: () 
     set(next);
     if (e.state && !isTurnActive(e.state)) reload();
   });
+  // a change kept, sent, dropped or undone: its card is on a message of a chat
+  useTopic("change", () => reload());
 
   return { ...state, reload };
+}
+
+// What Claude changed in the app from a chat (app/server/edits.ts). pending = shown, waiting for "Giữ và gửi lên" or
+// "Bỏ hết"; checking = being checked and sent; local = kept on this machine, not sent (problem says why).
+export type ChangeFile = { path: string; label: string; kind: "added" | "changed" | "removed" };
+export type ChangeState = "pending" | "checking" | "pushed" | "local" | "discarded" | "undone";
+export type ChangeProblem = { text: string; fix?: string; kind: "lint" | "secret" | "push" | "other" };
+export type Change = {
+  id: string;
+  chatId: string;
+  summary: string;
+  files: ChangeFile[];
+  state: ChangeState;
+  at: number;
+  commit?: string;
+  problem?: ChangeProblem;
+  notes?: string[];
+};
+export const changePath = (id: string) => `/api/changes/${encodeURIComponent(id)}`;
+
+// The change still waiting for a decision, if there is one: while it waits, no other chat can ask Claude.
+export function usePendingChange() {
+  return useLiveState<Change | null>(() => api.get<Change | null>("/api/changes/pending"), { change: "reload", chats: "reload" });
+}
+
+// The changes sent (and undone), newest first.
+export function useChanges() {
+  return useLiveState<Change[]>(() => api.get<Change[]>("/api/changes"), { change: "reload" });
+}
+
+// The hints of the empty chat for the page the question is asked from (where = its #/… with what the page adds).
+export type Hints = { hints: string[]; label: string };
+export function useHints(where: string | undefined): Hints | undefined {
+  const [hints, setHints] = useState<{ where: string; hints: Hints }>();
+  useEffect(() => {
+    if (where === undefined) return;
+    let live = true;
+    api.get<Hints>(`/api/chats/hints?where=${encodeURIComponent(where)}`).then(
+      (h) => live && setHints({ where, hints: h }),
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [where]);
+  // the last ones until the new ones come: the box does not jump while they load
+  return where === undefined ? undefined : hints?.hints;
 }
