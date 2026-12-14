@@ -2,8 +2,9 @@
 // Apart from registry.ts on purpose: nothing the Remotion render bundle reaches (Root.tsx, registry.ts) may import
 // this file, so the review screens and their CSS stay out of renders and the Studio.
 import type React from "react";
+import { SongReview } from "./song/review/SongReview";
 import type { ReviewProps } from "./types";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- formats differ in their script types
-export const REVIEWS: Record<string, React.FC<ReviewProps<any>>> = {};
+export const REVIEWS: Record<string, React.FC<ReviewProps<any>>> = { song: SongReview };
 
