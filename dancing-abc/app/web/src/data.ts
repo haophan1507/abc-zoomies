@@ -47,7 +47,9 @@ export type Job = {
 };
 export type Queue = { jobs: Job[]; paused: Lane[] };
 
-export type Format = { id: string; prepare: { usage: string } | null };
+// valued = takes a value; otherwise a switch, on or off
+export type FlagDef = { name: string; valued: boolean; help: string };
+export type Format = { id: string; flags: FlagDef[]; prepare: { usage: string } | null };
 export type ScriptChoice = { id: string; title: string };
 export type SetKind = "sprite" | "glyph" | "solid";
 export type SetChoice = { id: string; title: string; kind: SetKind; suggested: boolean; mismatches: string[] };
@@ -58,7 +60,23 @@ export const hasEnded = (s: JobState) => s !== "waiting" && s !== "running";
 // A video id has slashes in it: always one part of a path or a hash.
 export const videoHash = (id: string) => `#/video/${encodeURIComponent(id)}`;
 export const videoPath = (id: string) => `/api/videos/${encodeURIComponent(id)}`;
+export const reviewHash = (id: string) => `#/review/${encodeURIComponent(id)}`;
 export const mediaUrl = (f: VideoFile) => `/media/${encodeURIComponent(f.file)}?v=${Math.round(f.at)}`;
+
+// The words for a format's review step and its script, all here: a later change takes them from the format.
+export const REVIEW_WORDS = {
+  step: "Soát lời",
+  pending: (n: number) => `còn ${n} câu cần xem`,
+  problems: (n: number) => `bài có ${n} chỗ sai`,
+  edited: "lời được sửa",
+};
+
+// "còn 3 câu cần xem, bài có 1 chỗ sai"; null when there is nothing left to review.
+export function reviewText(r?: VideoView["review"]): string | null {
+  if (!r) return null;
+  const parts = [r.pending > 0 ? REVIEW_WORDS.pending(r.pending) : null, r.problems > 0 ? REVIEW_WORDS.problems(r.problems) : null];
+  return parts.filter(Boolean).join(", ") || null;
+}
 
 function mergeJob(q: Queue, data: unknown): Queue {
   const j = data as Job | null;

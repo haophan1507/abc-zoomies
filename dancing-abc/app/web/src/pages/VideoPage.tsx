@@ -1,9 +1,9 @@
 // Trang video: the player (the 1080p version first, the draft a click away), the stages this
 // video has passed, and every action on it.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, asProblem } from "../api";
-import { isActive, mediaUrl, timeText, useQueue, useSetTitles, useVideos, videoPath } from "../data";
-import type { VideoView } from "../data";
+import { isActive, loadFormats, mediaUrl, REVIEW_WORDS, reviewHash, reviewText, timeText, useQueue, useSetTitles, useVideos, videoPath } from "../data";
+import type { FlagDef, VideoView } from "../data";
 import { askToNotify } from "../notify";
 import { Button, Confirm, Page, Problem } from "../ui";
 import { JobProgress } from "./Queue";
@@ -48,9 +48,11 @@ function Player({ video }: { video: VideoView }) {
 }
 
 function Stages({ video }: { video: VideoView }) {
-  const items: { name: string; done: boolean; note?: string }[] = [
+  const toReview = reviewText(video.review);
+  const items: { name: string; done: boolean; note?: string; href?: string }[] = [
     { name: "Thêm bài hát", done: true },
-    { name: "Soát lời", done: video.stage !== "review", note: video.stage === "review" ? "còn chỗ cần xem lại" : undefined },
+    // only a format with a review step has this stage
+    ...(video.review ? [{ name: REVIEW_WORDS.step, done: !toReview, note: toReview ?? undefined, href: reviewHash(video.id) }] : []),
     { name: "Bản nháp", done: Boolean(video.local.draft), note: video.local.draft ? timeText(video.local.draft.at) : undefined },
     { name: "Bản đẹp (1080p)", done: Boolean(video.local.final), note: video.local.final ? timeText(video.local.final.at) : undefined },
     { name: "Đăng lên YouTube", done: false, note: "sẽ có ở bản sau" },
@@ -62,11 +64,61 @@ function Stages({ video }: { video: VideoView }) {
           <span className="stage-dot" aria-hidden>
             {s.done ? "✓" : ""}
           </span>
-          <span className="stage-name">{s.name}</span>
+          {s.href ? (
+            <a className="stage-name" href={s.href}>
+              {s.name}
+            </a>
+          ) : (
+            <span className="stage-name">{s.name}</span>
+          )}
           {s.note ? <span className="stage-note">{s.note}</span> : null}
         </li>
       ))}
     </ol>
+  );
+}
+
+// The format's switches (its options without a value), each a checkbox labelled with its help.
+function Options({ video, working }: { video: VideoView; working: boolean }) {
+  const [defs, setDefs] = useState<FlagDef[]>([]);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [problem, setProblem] = useState<Shown | null>(null);
+  useEffect(() => {
+    loadFormats().then(
+      (list) => setDefs(list.find((f) => f.id === video.format)?.flags.filter((f) => !f.valued) ?? []),
+      (e: unknown) => setProblem(asProblem(e)),
+    );
+  }, [video.format]);
+  if (!defs.length && !problem) return null;
+  const toggle = async (name: string, on: boolean) => {
+    setBusy(name);
+    setProblem(null);
+    try {
+      // the server keeps exactly the options sent: the others go along as they are
+      await api.put(`${videoPath(video.id)}/flags`, { flags: { ...video.flags, [name]: on } });
+    } catch (e) {
+      setProblem(asProblem(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+  return (
+    <div className="card side-card">
+      <h2 className="side-title">Tuỳ chọn</h2>
+      {defs.map((d) => (
+        <label key={d.name} className="option">
+          <input
+            type="checkbox"
+            checked={video.flags[d.name] === true}
+            disabled={working || busy !== null}
+            onChange={(e) => void toggle(d.name, e.target.checked)}
+          />
+          <span>{d.help[0].toUpperCase() + d.help.slice(1)}</span>
+        </label>
+      ))}
+      {working && defs.length ? <p className="side-why">Đợi việc đang làm xong rồi đổi tuỳ chọn.</p> : null}
+      {problem ? <Problem {...problem} /> : null}
+    </div>
   );
 }
 
@@ -99,6 +151,8 @@ function Video({ video, setTitle }: { video: VideoView; setTitle: string }) {
     setAsking(false);
     if (await act("delete", () => api.del(`${videoPath(video.id)}?files=1`))) location.hash = "#/";
   };
+  // the review step leads while places are left to check and there is no 1080p version yet
+  const reviewFirst = Boolean(video.review?.pending) && !video.local.final;
   const more = `#/new/${encodeURIComponent(video.format)}/${encodeURIComponent(video.script)}`;
   const hasFiles = Boolean(video.local.draft || video.local.final);
 
@@ -109,6 +163,18 @@ function Video({ video, setTitle }: { video: VideoView; setTitle: string }) {
       <div className="video-layout">
         <div className="video-main">
           <Player video={video} />
+          {(["draft", "final"] as const)
+            .filter((q) => video.stale[q])
+            .map((q) => (
+              <div key={q} className="stale">
+                <span>
+                  {q === "draft" ? "Bản nháp" : "Bản đẹp (1080p)"} này làm trước khi {REVIEW_WORDS.edited}.
+                </span>
+                <Button busy={busy === q} disabled={working || (q === "final" && video.problems.length > 0)} onClick={() => render(q)}>
+                  {q === "draft" ? "Làm lại bản nháp" : "Làm lại bản đẹp (1080p)"}
+                </Button>
+              </div>
+            ))}
           {video.warnings.length ? (
             <div className="notes">
               <div className="notes-title">Ghi chú</div>
@@ -151,7 +217,9 @@ function Video({ video, setTitle }: { video: VideoView; setTitle: string }) {
                     <li key={i}>{p}</li>
                   ))}
                 </ul>
-                <p className="problem-next">Soát lời trong trang sẽ có ở bản sau; hiện nhờ chủ dự án sửa.</p>
+                <p className="problem-next">
+                  {video.review ? `Bấm "${REVIEW_WORDS.step}" để sửa.` : "Nhờ chủ dự án sửa bài này."}
+                </p>
               </div>
             </div>
           ) : null}
@@ -159,18 +227,28 @@ function Video({ video, setTitle }: { video: VideoView; setTitle: string }) {
           <div className="card side-card">
             <h2 className="side-title">Làm tiếp</h2>
             <div className="side-actions">
-              <Button kind={video.local.draft ? "plain" : "primary"} busy={busy === "draft"} disabled={working} onClick={() => render("draft")}>
+              {video.review ? (
+                <a className={`btn ${reviewFirst ? "btn-primary" : "btn-plain"}`} href={reviewHash(video.id)}>
+                  {REVIEW_WORDS.step}
+                </a>
+              ) : null}
+              <Button kind={!video.local.draft && !reviewFirst ? "primary" : "plain"} busy={busy === "draft"} disabled={working} onClick={() => render("draft")}>
                 {video.local.draft ? "Làm lại bản nháp" : "Làm bản nháp"}
               </Button>
               <Button
-                kind={video.local.draft && !video.local.final ? "primary" : "plain"}
+                kind={video.local.draft && !video.local.final && !reviewFirst ? "primary" : "plain"}
                 busy={busy === "final"}
                 disabled={working || video.problems.length > 0}
                 onClick={() => render("final")}
               >
                 {video.local.final ? "Làm lại bản đẹp (1080p)" : "Làm bản đẹp (1080p)"}
               </Button>
-              {video.problems.length ? <p className="side-why">Chưa làm được bản đẹp khi bài còn chỗ cần xem lại.</p> : null}
+              {video.problems.length ? (
+                <p className="side-why">
+                  {/* in the review stage the problems are listed above */}
+                  {video.stage === "review" ? "Chưa làm được bản đẹp khi bài còn chỗ cần xem lại." : `Chưa làm được bản đẹp: ${video.problems.join(" ")}`}
+                </p>
+              ) : null}
               {working ? <p className="side-why">Đợi việc đang làm xong, hoặc huỷ nó trong hàng đợi.</p> : null}
               <a className="btn btn-plain" href={more}>
                 Thêm bộ chữ khác cho bài này
@@ -181,6 +259,8 @@ function Video({ video, setTitle }: { video: VideoView; setTitle: string }) {
               </span>
             </div>
           </div>
+
+          <Options video={video} working={working} />
 
           <div className="card side-card">
             <h2 className="side-title">Các chặng</h2>

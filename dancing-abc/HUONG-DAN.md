@@ -19,7 +19,13 @@ Bốn trang:
 - **Hàng đợi**: các việc nhập bài và render, mỗi lúc chạy một việc; tiến độ, thời gian còn lại, huỷ, chạy lại, nhật ký ("chi tiết"). Tắt ứng dụng giữa lúc đang render thì việc đó thành "bị ngắt"; lần mở sau các việc còn chờ đứng yên cho tới khi bấm "chạy tiếp".
 - **Cài đặt**: kiểm Node, ffmpeg, Claude kèm cách sửa; số luồng render; dung lượng video và nút xoá bản nháp; phiên bản và nút cập nhật (`git pull` rồi `npm install`, chỉ khi không có thay đổi chưa lưu và không có việc đang chạy); nút mở Remotion Studio.
 
-Soát lời ngay trong trang, đăng lên YouTube và nhờ Claude xem lỗi sẽ có ở bản sau (nút đã hiện nhưng tắt). Video ở cột "Cần xem lại" hiện vẫn phải sửa bản đồ bằng tay (xem "Kiểm tra và sửa tay").
+**Soát lời.** Máy nghe bài không phải lúc nào cũng đúng: câu nào máy còn đoán thì thẻ trên bảng ghi "còn N câu cần xem", bài có chỗ sai (thiếu chữ, câu sai) thì ghi "bài có N chỗ sai".
+- Ở cột "Cần xem lại", nút chính của thẻ là **Soát lời**; ở các cột khác là dòng nhỏ "Soát lời →". Trang video cũng có nút "Soát lời" (trong "Làm tiếp") và chặng "Soát lời" (trong "Các chặng"), bấm vào là tới.
+- Trong trang soát: câu máy đoán tô đỏ; sửa câu thuộc chữ nào, từ gì, bắt đầu lúc nào; nghe đúng đoạn đó; video chạy thử ngay bên cạnh, không cần đợi render. Xong bấm "Lưu"; lỡ tay thì trả về bản máy nghe lúc nhập bài.
+- Lưu xong, bản nháp làm trước đó ghi "Bản nháp này làm trước khi lời được sửa." kèm nút làm lại: bấm để có bản nháp theo lời mới.
+- Bài không hát đủ 26 chữ thì chưa làm được bản đẹp; nếu vẫn muốn làm, đánh dấu "Cho làm bản đẹp dù bài không hát đủ 26 chữ" ở khối "Tuỳ chọn" của trang video.
+
+Đăng lên YouTube và nhờ Claude xem lỗi sẽ có ở bản sau (nút đã hiện nhưng tắt).
 
 Dữ liệu riêng của máy nằm ở `dancing-abc/app/data/` (không vào git): cài đặt (số luồng, cổng), hàng đợi và lịch sử việc, file nhạc vừa kéo thả (`inbox/`), `server.lock` (máy chủ đang chạy). Xoá thư mục này thì mất hàng đợi và cài đặt, không mất video hay bài đã nhập.
 

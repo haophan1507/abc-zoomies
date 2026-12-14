@@ -2,7 +2,7 @@
 // on one row. Each card has one main button, the next thing to do with that video.
 import { useState } from "react";
 import { api, asProblem } from "../api";
-import { isActive, useQueue, useSetTitles, useVideos, videoHash, videoPath } from "../data";
+import { isActive, REVIEW_WORDS, reviewHash, reviewText, useQueue, useSetTitles, useVideos, videoHash, videoPath } from "../data";
 import type { Job, Queue, Stage, VideoView } from "../data";
 import { askToNotify } from "../notify";
 import { Button, Page, Problem } from "../ui";
@@ -46,6 +46,15 @@ function lastFailure(v: VideoView, jobs: Job[]): Job | undefined {
   return j && (j.state === "failed" || j.state === "interrupted") && (j.endedAt ?? 0) > newest && !mineMade ? j : undefined;
 }
 
+// The job that just made this video's draft, while it is the video's last job and the script
+// still has places to review: its "done" note offers the review step beside the draft.
+function doneWithReview(v: VideoView, jobs: Job[]): Job | undefined {
+  if (!v.review?.pending || !v.local.draft || v.stale.draft) return undefined;
+  const j = jobs.filter((x) => x.videoIds.includes(v.id) && x.endedAt).sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0))[0];
+  const draft = v.local.draft.file;
+  return j?.state === "done" && j.files.some((p) => p.split(/[\\/]/).pop() === draft) ? j : undefined;
+}
+
 // How long a prepare job that ended badly with no video stays on the board (it stays in the queue).
 const ENDED_COMING_MS = 24 * 60 * 60 * 1000;
 
@@ -76,6 +85,13 @@ function Card({
   const [busy, setBusy] = useState(false);
   const job = video.job ? queue?.jobs.find((j) => j.id === video.job) : undefined;
   const failed = !video.job && queue ? lastFailure(video, queue.jobs) : undefined;
+  const toReview = reviewText(video.review);
+  const done = !video.job && queue ? doneWithReview(video, queue.jobs) : undefined;
+  const reviewButton = (
+    <a className="btn btn-primary" href={reviewHash(video.id)}>
+      {REVIEW_WORDS.step}
+    </a>
+  );
 
   const draft = async () => {
     askToNotify();
@@ -93,6 +109,16 @@ function Card({
 
   let main = null;
   if (video.job) main = job && isActive(job) ? <JobProgress job={job} /> : <div className="job-step">Đang chờ tới lượt…</div>;
+  else if (video.stage === "review") main = video.review ? reviewButton : null;
+  else if (done)
+    main = (
+      <div className="vcard-pair">
+        <a className="btn btn-plain" href={videoHash(video.id)}>
+          Xem bản nháp
+        </a>
+        {reviewButton}
+      </div>
+    );
   else if (video.stage === "ready")
     main = (
       <Button kind="primary" busy={busy} onClick={draft}>
@@ -125,8 +151,20 @@ function Card({
               <li key={i}>{p}</li>
             ))}
           </ul>
-          <p>Soát lời trong trang sẽ có ở bản sau; hiện nhờ chủ dự án sửa.</p>
+          {video.review ? null : <p>Nhờ chủ dự án sửa bài này.</p>}
         </div>
+      ) : null}
+      {toReview ? (
+        <p className="vcard-todo">
+          {done ? `Bản nháp xong; ${toReview}.` : `${toReview[0].toUpperCase()}${toReview.slice(1)}.`}
+          {/* in the review column the main button already leads there */}
+          {done || video.stage === "review" ? null : (
+            <>
+              {" "}
+              <a href={reviewHash(video.id)}>{REVIEW_WORDS.step} →</a>
+            </>
+          )}
+        </p>
       ) : null}
       {failed ? (
         <p className="vcard-failed">
