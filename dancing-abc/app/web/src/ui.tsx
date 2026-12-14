@@ -1,6 +1,6 @@
 // The small pieces every page is built from: the kit's components (src/ui) under the names and props the pages
 // have always used.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import {
   AlertDialog,
@@ -185,7 +185,9 @@ function TitleEdit({ title, rename }: { title: string; rename: Rename }) {
 }
 
 // Asks once more before something that cannot be undone. Shown while `open` is true; Esc or `no` = onNo. The focus
-// starts on `no` and goes back, after, to where it was before the question.
+// starts on `no` and goes back, after, to where it was before the question (unless the answer has put it somewhere
+// else, as "Đặt tên khác" does). One answer per question: once yes or no is given, the rest (a double click, a held
+// Enter) is ignored until the question is asked again.
 export function Confirm({
   open,
   title,
@@ -204,11 +206,21 @@ export function Confirm({
   onNo: () => void;
 }) {
   const back = useRef<HTMLElement | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const answered = useRef(false);
+  useLayoutEffect(() => {
+    if (open) answered.current = false;
+  }, [open]);
+  const answer = (then: () => void) => {
+    if (answered.current || !open) return;
+    answered.current = true;
+    then();
+  };
   return (
     <AlertDialog
       open={open}
       onOpenChange={(o) => {
-        if (!o) onNo();
+        if (!o) answer(onNo);
       }}
     >
       <AlertDialogContent
@@ -219,9 +231,11 @@ export function Confirm({
         onOpenAutoFocus={() => {
           back.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         }}
+        ref={box}
         onCloseAutoFocus={(e) => {
           e.preventDefault();
-          back.current?.focus();
+          const now = document.activeElement;
+          if (!now || now === document.body || box.current?.contains(now)) back.current?.focus();
         }}
       >
         <AlertDialogHeader>
@@ -234,7 +248,7 @@ export function Confirm({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{no}</AlertDialogCancel>
-          <KitButton variant="destructive" onClick={onYes}>
+          <KitButton variant="destructive" onClick={() => answer(onYes)}>
             {yes}
           </KitButton>
         </AlertDialogFooter>
