@@ -43,13 +43,15 @@ function token(): Promise<string> {
   return session;
 }
 
+// A Blob goes as it is (a file upload); anything else as JSON.
 async function send<T>(method: string, path: string, body: unknown, retry: boolean): Promise<T> {
   const headers: Record<string, string> = {};
   if (method !== "GET") headers["x-app-token"] = await token().catch((e: unknown) => Promise.reject(unreachable(String(e))));
-  if (body !== undefined) headers["content-type"] = "application/json";
+  const raw = body instanceof Blob;
+  if (body !== undefined) headers["content-type"] = raw ? "application/octet-stream" : "application/json";
   let res: Response;
   try {
-    res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    res = await fetch(path, { method, headers, body: body === undefined ? undefined : raw ? body : JSON.stringify(body) });
   } catch (e) {
     throw unreachable(String(e));
   }
@@ -81,6 +83,8 @@ export const api = {
   post: <T>(path: string, body?: unknown) => send<T>("POST", path, body, true),
   put: <T>(path: string, body: unknown) => send<T>("PUT", path, body, true),
   del: <T = unknown>(path: string) => send<T>("DELETE", path, undefined, true),
+  // The file itself is the request body (PUT).
+  upload: <T>(path: string, file: Blob) => send<T>("PUT", path, file, true),
 };
 
 // Any thrown value as the two parts every message on the page has.

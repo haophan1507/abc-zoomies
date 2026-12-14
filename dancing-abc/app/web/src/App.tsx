@@ -1,16 +1,38 @@
 // The page frame: top bar, the "app has stopped" band, and routing by location.hash.
-import { useEffect, useSyncExternalStore } from "react";
-import { api, ApiError } from "./api";
-import { useConnected, useLive } from "./live";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { isActive, useQueue, videoHash } from "./data";
+import type { Job } from "./data";
+import { useConnected, useTopic } from "./live";
+import { notify } from "./notify";
+import { Board } from "./pages/Board";
+import { NewVideo } from "./pages/NewVideo";
+import { Queue } from "./pages/Queue";
 import { loadSystem, Settings } from "./pages/Settings";
-import { Page } from "./ui";
+import { VideoPage } from "./pages/VideoPage";
 
-type Route = { name: "home" } | { name: "video"; id: string } | { name: "new" } | { name: "queue" } | { name: "settings" };
+type Route =
+  | { name: "home" }
+  | { name: "video"; id: string }
+  | { name: "new"; format?: string; script?: string }
+  | { name: "queue" }
+  | { name: "settings" };
 
+// Each part of the hash is encoded on its own: a video id has slashes in it.
 function parse(hash: string): Route {
-  const parts = hash.replace(/^#\/?/, "").split("/").filter(Boolean);
-  if (parts[0] === "video" && parts[1]) return { name: "video", id: decodeURIComponent(parts[1]) };
-  if (parts[0] === "new" || parts[0] === "queue" || parts[0] === "settings") return { name: parts[0] };
+  const parts = hash
+    .replace(/^#\/?/, "")
+    .split("/")
+    .filter(Boolean)
+    .map((p) => {
+      try {
+        return decodeURIComponent(p);
+      } catch {
+        return p;
+      }
+    });
+  if (parts[0] === "video" && parts[1]) return { name: "video", id: parts[1] };
+  if (parts[0] === "new") return { name: "new", format: parts[1], script: parts[2] };
+  if (parts[0] === "queue" || parts[0] === "settings") return { name: parts[0] };
   return { name: "home" };
 }
 
@@ -24,31 +46,10 @@ function useHash(): string {
   );
 }
 
-// The minimal shape of a job the top bar needs.
-type Job = { id: string; state: string };
-
-async function loadJobs(): Promise<Job[]> {
-  try {
-    const r = await api.get<Job[] | { jobs: Job[] }>("/api/jobs");
-    return Array.isArray(r) ? r : r.jobs;
-  } catch (e) {
-    // No queue on the server yet: nothing to count.
-    if (e instanceof ApiError && e.status === 404) return [];
-    throw e;
-  }
-}
-
-function mergeJob(jobs: Job[], data: unknown): Job[] {
-  const j = data as Job | null;
-  if (!j || typeof j.id !== "string") return jobs;
-  const i = jobs.findIndex((x) => x.id === j.id);
-  return i === -1 ? [...jobs, j] : jobs.map((x, k) => (k === i ? j : x));
-}
-
 function TopBar({ route }: { route: Route }) {
   const connected = useConnected();
-  const jobs = useLive("job", loadJobs, mergeJob);
-  const active = jobs?.filter((j) => j.state === "running" || j.state === "waiting").length ?? 0;
+  const { data: queue } = useQueue();
+  const active = queue?.jobs.filter(isActive).length ?? 0;
   const videos = route.name === "home" || route.name === "video" || route.name === "new";
   const current = (on: boolean) => (on ? ("page" as const) : undefined);
   return (
@@ -86,25 +87,32 @@ function TopBar({ route }: { route: Route }) {
   );
 }
 
-// Pages that come in a later step.
-function Later({ title }: { title: string }) {
-  return (
-    <Page title={title}>
-      <div className="card placeholder">Sẽ có ở bước sau</div>
-    </Page>
-  );
+// A job that ends tells the person, whichever page is open. Each job once.
+function useJobNotices() {
+  const told = useRef(new Set<string>());
+  useTopic("job", (data) => {
+    const j = data as Job | null;
+    if (!j || told.current.has(j.id) || (j.state !== "done" && j.state !== "failed")) return;
+    told.current.add(j.id);
+    if (j.state === "done") {
+      const one = j.videoIds.length === 1 ? videoHash(j.videoIds[0]) : "#/";
+      notify(`Xong: ${j.title}`, "Video đã sẵn sàng để xem.", one);
+    } else {
+      notify(`Lỗi: ${j.title}`, j.problems[0] ?? "Mở hàng đợi để xem chuyện gì xảy ra.", "#/queue");
+    }
+  });
 }
 
 function Body({ route }: { route: Route }) {
   switch (route.name) {
     case "home":
-      return <Later title="Video" />;
+      return <Board />;
     case "video":
-      return <Later title="Video" />;
+      return <VideoPage id={route.id} />;
     case "new":
-      return <Later title="Thêm bài hát" />;
+      return <NewVideo format={route.format} script={route.script} />;
     case "queue":
-      return <Later title="Hàng đợi" />;
+      return <Queue />;
     case "settings":
       return <Settings />;
   }
@@ -113,6 +121,7 @@ function Body({ route }: { route: Route }) {
 export function App() {
   const hash = useHash();
   const route = parse(hash);
+  useJobNotices();
 
   // Without Node or ffmpeg nothing else works: open on Settings, which says how to fix it.
   useEffect(() => {

@@ -90,6 +90,7 @@ export function Confirm({
   title,
   children,
   yes,
+  no = "Thôi",
   onYes,
   onNo,
 }: {
@@ -97,6 +98,7 @@ export function Confirm({
   title: string;
   children?: ReactNode;
   yes: string;
+  no?: string;
   onYes: () => void;
   onNo: () => void;
 }) {
@@ -113,7 +115,7 @@ export function Confirm({
       {children}
       <div className="dialog-actions">
         <Button onClick={onNo} autoFocus>
-          Thôi
+          {no}
         </Button>
         <Button kind="danger" className="btn-solid" onClick={onYes}>
           {yes}

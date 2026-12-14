@@ -84,6 +84,89 @@ export function useConnected(): boolean {
   );
 }
 
+// Calls `fn` with every message on `topic` while the component is shown.
+export function useTopic(topic: string, fn: (data: unknown) => void): void {
+  const ref = useRef(fn);
+  useLayoutEffect(() => {
+    ref.current = fn;
+  });
+  useEffect(() => subscribe(topic, (data) => ref.current(data), () => {}), [topic]);
+}
+
+// What a topic's message does to the state: changes it (`merge`), or only says it changed, so the
+// whole state is loaded again ("reload").
+export type OnMessage<T> = ((state: T, data: unknown) => T) | "reload";
+
+// Like useLive, for several topics, and with the error of the last load: state from `initial()`,
+// changed by each topic's message as `on` says. Loads asked for while one runs come as one more load.
+export function useLiveState<T>(initial: () => Promise<T>, on: Record<string, OnMessage<T>>): { data?: T; error?: unknown } {
+  const [state, setState] = useState<{ data?: T; error?: unknown }>({});
+  const fns = useRef({ initial, on });
+  useLayoutEffect(() => {
+    fns.current = { initial, on };
+  });
+  const key = Object.keys(on).sort().join(",");
+
+  useEffect(() => {
+    let alive = true;
+    let loading = false;
+    let again = false;
+    let pending: [string, unknown][] = [];
+    const apply = (s: T, topic: string, data: unknown): T => {
+      const m = fns.current.on[topic];
+      return typeof m === "function" ? m(s, data) : s;
+    };
+
+    const load = () => {
+      if (loading) {
+        again = true;
+        return;
+      }
+      loading = true;
+      again = false;
+      pending = [];
+      const done = () => {
+        loading = false;
+        if (again) load();
+        return !again;
+      };
+      fns.current.initial().then(
+        (v) => {
+          if (!alive || !done()) return;
+          const queued = pending;
+          pending = [];
+          setState({ data: queued.reduce<T>((s, [t, d]) => apply(s, t, d), v) });
+        },
+        (error: unknown) => {
+          if (alive && done()) setState((s) => ({ data: s.data, error }));
+        },
+      );
+    };
+
+    const offs = key
+      .split(",")
+      .filter(Boolean)
+      .map((topic) =>
+        subscribe(
+          topic,
+          (data) => {
+            if (fns.current.on[topic] === "reload") load();
+            else if (loading) pending.push([topic, data]);
+            else setState((s) => (s.data === undefined ? s : { ...s, data: apply(s.data, topic, data) }));
+          },
+          load,
+        ),
+      );
+    load();
+    return () => {
+      alive = false;
+      for (const off of offs) off();
+    };
+  }, [key]);
+
+  return state;
+}
+
 // State that starts from `initial()` and changes with every message on `topic`. Messages that
 // come while `initial()` is still loading are applied once it has.
 export function useLive<T>(topic: string, initial: () => Promise<T>, merge: (state: T, data: unknown) => T): T | undefined {

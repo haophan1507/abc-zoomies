@@ -1,0 +1,253 @@
+// Bảng video: every video of this machine in the column of its stage, the videos of one track
+// on one row. Each card has one main button, the next thing to do with that video.
+import { useState } from "react";
+import { api, asProblem } from "../api";
+import { isActive, useQueue, useSetTitles, useVideos, videoHash, videoPath } from "../data";
+import type { Job, Queue, Stage, VideoView } from "../data";
+import { askToNotify } from "../notify";
+import { Button, Page, Problem } from "../ui";
+import { JobProgress } from "./Queue";
+
+type Shown = { what: string; next: string; detail?: string };
+
+const COLUMNS: { stage: Stage; title: string }[] = [
+  { stage: "review", title: "Cần xem lại" },
+  { stage: "ready", title: "Sẵn sàng làm nháp" },
+  { stage: "draft", title: "Có bản nháp" },
+  { stage: "final", title: "Có bản đẹp" },
+];
+
+// The videos of one track (each format's tracks are rows of their own).
+type Row = { key: string; title: string; videos: VideoView[] };
+
+function rows(videos: VideoView[]): Row[] {
+  const by = new Map<string, Row>();
+  for (const v of videos) {
+    const key = `${v.format}/${v.script}`;
+    let r = by.get(key);
+    if (!r) {
+      r = { key, title: v.title, videos: [] };
+      by.set(key, r);
+    }
+    r.videos.push(v);
+  }
+  // the track worked on last first
+  const last = (r: Row) => Math.max(...r.videos.map((v) => Math.max(v.createdAt, v.local.draft?.at ?? 0, v.local.final?.at ?? 0)));
+  return [...by.values()].sort((a, b) => last(b) - last(a));
+}
+
+// The last job of a video that ended badly, unless a file came after it.
+function lastFailure(v: VideoView, jobs: Job[]): Job | undefined {
+  const mine = jobs.filter((j) => j.videoIds.includes(v.id) && j.endedAt).sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0));
+  const j = mine[0];
+  const newest = Math.max(v.local.draft?.at ?? 0, v.local.final?.at ?? 0);
+  return j && (j.state === "failed" || j.state === "interrupted") && (j.endedAt ?? 0) > newest ? j : undefined;
+}
+
+function Card({
+  video,
+  setTitle,
+  queue,
+  onProblem,
+}: {
+  video: VideoView;
+  setTitle: string;
+  queue?: Queue;
+  onProblem: (p: Shown | null) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const job = video.job ? queue?.jobs.find((j) => j.id === video.job) : undefined;
+  const failed = !video.job && queue ? lastFailure(video, queue.jobs) : undefined;
+
+  const draft = async () => {
+    askToNotify();
+    setBusy(true);
+    onProblem(null);
+    try {
+      await api.post(`${videoPath(video.id)}/render`, { quality: "draft" });
+    } catch (e) {
+      const p = asProblem(e);
+      onProblem({ ...p, what: `${video.title}, bộ ${setTitle}: ${p.what}` });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  let main = null;
+  if (video.job) main = job && isActive(job) ? <JobProgress job={job} /> : <div className="job-step">Đang chờ tới lượt…</div>;
+  else if (video.stage === "ready")
+    main = (
+      <Button kind="primary" busy={busy} onClick={draft}>
+        Làm bản nháp
+      </Button>
+    );
+  else if (video.stage === "draft")
+    main = (
+      <a className="btn btn-primary" href={videoHash(video.id)}>
+        Xem bản nháp
+      </a>
+    );
+  else if (video.stage === "final")
+    main = (
+      <a className="btn btn-primary" href={videoHash(video.id)}>
+        Xem video
+      </a>
+    );
+
+  return (
+    <article className={`vcard vcard-${video.stage}`}>
+      <a className="vcard-link" href={videoHash(video.id)}>
+        <span className="vcard-set">{setTitle}</span>
+        <span className="vcard-sub">{video.title}</span>
+      </a>
+      {video.stage === "review" && !video.job ? (
+        <div className="vcard-problems">
+          <ul>
+            {video.problems.map((p, i) => (
+              <li key={i}>{p}</li>
+            ))}
+          </ul>
+          <p>Soát lời trong trang sẽ có ở bản sau; hiện nhờ chủ dự án sửa.</p>
+        </div>
+      ) : null}
+      {failed ? (
+        <p className="vcard-failed">
+          Lần làm trước {failed.state === "failed" ? "bị lỗi" : "bị ngắt"}. <a href="#/queue">Xem trong hàng đợi</a>
+        </p>
+      ) : null}
+      {main ? <div className="vcard-main">{main}</div> : null}
+    </article>
+  );
+}
+
+function QueueLine({ queue }: { queue?: Queue }) {
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<Shown | null>(null);
+  const running = queue?.jobs.find((j) => j.state === "running");
+  const waiting = queue?.jobs.filter((j) => j.state === "waiting") ?? [];
+  // waiting jobs of a lane paused at start-up do not run until asked
+  const held = waiting.some((j) => queue?.paused.includes(j.lane));
+  if (!running && !waiting.length) return null;
+  const resume = async () => {
+    setBusy(true);
+    setProblem(null);
+    try {
+      await api.post("/api/jobs/resume");
+    } catch (e) {
+      setProblem(asProblem(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <div className={`queue-line ${held ? "queue-line-held" : ""}`}>
+        {running ? (
+          <span>
+            Đang làm: <strong>{running.title}</strong>
+          </span>
+        ) : null}
+        {held ? (
+          <span>
+            <strong>{waiting.length} việc đang chờ.</strong> Hàng đợi đang dừng từ lúc ứng dụng mở lại.
+          </span>
+        ) : waiting.length ? (
+          <span>{waiting.length} việc đang chờ</span>
+        ) : null}
+        <span className="queue-line-go">
+          {held ? (
+            <Button kind="primary" busy={busy} onClick={resume}>
+              Chạy tiếp
+            </Button>
+          ) : null}
+          <a href="#/queue">Mở hàng đợi →</a>
+        </span>
+      </div>
+      {problem ? <Problem {...problem} /> : null}
+    </>
+  );
+}
+
+// A new track being made with "let the app choose" has no video yet: its job stands in for it.
+function Coming({ jobs }: { jobs: Job[] }) {
+  if (!jobs.length) return null;
+  return (
+    <div className="coming">
+      {jobs.map((j) => (
+        <article key={j.id} className="vcard coming-card">
+          <span className="vcard-set">{j.title}</span>
+          <span className="vcard-sub">Video sẽ hiện trên bảng khi máy nghe xong bài và chọn được bộ chữ.</span>
+          <div className="vcard-main">
+            <JobProgress job={j} />
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+export function Board() {
+  const videos = useVideos();
+  const { data: queue } = useQueue();
+  const title = useSetTitles((videos.data ?? []).map((v) => v.format));
+  const [problem, setProblem] = useState<Shown | null>(null);
+
+  const add = (
+    <a className="btn btn-primary" href="#/new">
+      Làm video mới
+    </a>
+  );
+  const list = videos.data;
+  const coming = queue?.jobs.filter((j) => isActive(j) && !j.videoIds.length) ?? [];
+  return (
+    <Page title="Video" actions={list?.length ? add : undefined}>
+      {videos.error ? <Problem {...asProblem(videos.error)} /> : null}
+      {problem ? <Problem {...problem} /> : null}
+      <QueueLine queue={queue} />
+      <Coming jobs={coming} />
+      {list && !list.length && !coming.length ? (
+        <div className="card empty empty-big">
+          <div className="empty-mark" aria-hidden>
+            ♪
+          </div>
+          <p className="empty-title">Chưa có video nào trên máy này.</p>
+          <p className="hint">Chọn một bài hát và một vài bộ chữ, ứng dụng sẽ làm bản nháp để bạn xem trước.</p>
+          {add}
+        </div>
+      ) : null}
+      {list?.length ? (
+        <div className="board">
+          <div className="board-head">
+            {COLUMNS.map((c) => (
+              <div key={c.stage} className={`board-col-title stage-${c.stage}`}>
+                {c.title}
+                <span className="board-count">{list.filter((v) => v.stage === c.stage).length}</span>
+              </div>
+            ))}
+          </div>
+          {rows(list).map((r) => (
+            <section key={r.key} className="board-row">
+              <h2 className="board-row-title">
+                {r.title}
+                <span className="board-row-sub">
+                  {r.videos.length} video
+                </span>
+              </h2>
+              <div className="board-cells">
+                {COLUMNS.map((c) => (
+                  <div key={c.stage} className="board-cell">
+                    {r.videos
+                      .filter((v) => v.stage === c.stage)
+                      .map((v) => (
+                        <Card key={v.id} video={v} setTitle={title(v.format, v.set)} queue={queue} onProblem={setProblem} />
+                      ))}
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      ) : null}
+    </Page>
+  );
+}

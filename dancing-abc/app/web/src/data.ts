@@ -1,0 +1,163 @@
+// What the pages read from the server: videos, jobs, formats, tracks and letter sets, the hooks
+// that keep them current, and the few ways of saying them in words.
+import { useEffect, useState } from "react";
+import { api } from "./api";
+import { useLiveState } from "./live";
+
+export type Stage = "review" | "ready" | "draft" | "final";
+export type VideoFile = { file: string; at: number };
+export type VideoView = {
+  id: string;
+  format: string;
+  script: string;
+  set: string;
+  flags: Record<string, string | boolean>;
+  createdAt: number;
+  title: string;
+  local: { draft?: VideoFile; final?: VideoFile };
+  stage: Stage;
+  problems: string[];
+  warnings: string[];
+  job?: string;
+};
+
+export type JobState = "waiting" | "running" | "done" | "failed" | "cancelled" | "interrupted";
+export type Lane = "machine" | "net";
+export type Job = {
+  id: string;
+  lane: Lane;
+  title: string;
+  videoIds: string[];
+  state: JobState;
+  step?: string;
+  pct?: number;
+  frame?: number;
+  frames?: number;
+  etaSec?: number;
+  problems: string[];
+  files: string[];
+  log: string[];
+  createdAt: number;
+  startedAt?: number;
+  endedAt?: number;
+};
+export type Queue = { jobs: Job[]; paused: Lane[] };
+
+export type Format = { id: string; prepare: { usage: string } | null };
+export type ScriptChoice = { id: string; title: string };
+export type SetKind = "sprite" | "glyph" | "solid";
+export type SetChoice = { id: string; title: string; kind: SetKind; suggested: boolean; mismatches: string[] };
+
+export const isActive = (j: Job) => j.state === "waiting" || j.state === "running";
+export const hasEnded = (s: JobState) => s !== "waiting" && s !== "running";
+
+// A video id has slashes in it: always one part of a path or a hash.
+export const videoHash = (id: string) => `#/video/${encodeURIComponent(id)}`;
+export const videoPath = (id: string) => `/api/videos/${encodeURIComponent(id)}`;
+export const mediaUrl = (f: VideoFile) => `/media/${encodeURIComponent(f.file)}?v=${Math.round(f.at)}`;
+
+function mergeJob(q: Queue, data: unknown): Queue {
+  const j = data as Job | null;
+  if (!j || typeof j.id !== "string") return q;
+  const i = q.jobs.findIndex((x) => x.id === j.id);
+  return { ...q, jobs: i === -1 ? [...q.jobs, j] : q.jobs.map((x, k) => (k === i ? j : x)) };
+}
+
+const loadQueue = () => api.get<Queue>("/api/jobs");
+const loadVideos = () => api.get<VideoView[]>("/api/videos");
+
+// The queue: one job changes with each "job" message, the whole list is read again on "jobs".
+export function useQueue() {
+  return useLiveState<Queue>(loadQueue, { job: mergeJob, jobs: "reload" });
+}
+
+// The videos are read again whenever the server says they changed.
+export function useVideos() {
+  return useLiveState<VideoView[]>(loadVideos, { videos: "reload" });
+}
+
+// The formats and their sets change only with the project: asked once per page load.
+let formats: Promise<Format[]> | null = null;
+export function loadFormats(): Promise<Format[]> {
+  formats ??= api.get<Format[]>("/api/formats");
+  formats.catch(() => (formats = null));
+  return formats;
+}
+
+const sets = new Map<string, Promise<SetChoice[]>>();
+// Every set of a format; with a track, which one fits it and what does not.
+export function loadSets(format: string, script?: string): Promise<SetChoice[]> {
+  const q = `/api/sets?format=${encodeURIComponent(format)}${script ? `&script=${encodeURIComponent(script)}` : ""}`;
+  // only the plain list is kept: a track's fit changes when the track is edited
+  if (script) return api.get<SetChoice[]>(q);
+  let p = sets.get(format);
+  if (!p) {
+    p = api.get<SetChoice[]>(q);
+    sets.set(format, p);
+    p.catch(() => sets.delete(format));
+  }
+  return p;
+}
+
+// The names of the sets of the formats in `formatIds`, by format and set id.
+export function useSetTitles(formatIds: string[]): (format: string, set: string) => string {
+  const [titles, setTitles] = useState<Record<string, Record<string, string>>>({});
+  const key = [...new Set(formatIds)].sort().join(",");
+  useEffect(() => {
+    for (const f of key.split(",").filter(Boolean)) {
+      loadSets(f).then(
+        (list) => setTitles((t) => ({ ...t, [f]: Object.fromEntries(list.map((s) => [s.id, s.title])) })),
+        () => {},
+      );
+    }
+  }, [key]);
+  return (format, set) => titles[format]?.[set] ?? set;
+}
+
+export const KIND: Record<SetKind, string> = {
+  sprite: "nhân vật vẽ tay",
+  glyph: "chữ cái hoạt hình",
+  solid: "chữ cái khối",
+};
+
+export const STATE: Record<JobState, string> = {
+  waiting: "đang chờ",
+  running: "đang làm",
+  done: "xong",
+  failed: "lỗi",
+  cancelled: "đã huỷ",
+  interrupted: "bị ngắt",
+};
+
+// "còn khoảng 3 phút"
+export function etaText(sec?: number): string | null {
+  if (sec === undefined || !Number.isFinite(sec)) return null;
+  if (sec < 60) return "còn chưa tới 1 phút";
+  return `còn khoảng ${Math.round(sec / 60)} phút`;
+}
+
+export function timeText(at: number): string {
+  const d = new Date(at);
+  const today = new Date().toDateString() === d.toDateString();
+  const time = d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+  return today ? `lúc ${time}` : `lúc ${time} ngày ${d.toLocaleDateString("vi-VN", { day: "numeric", month: "numeric" })}`;
+}
+
+export function lengthText(ms: number): string {
+  const min = Math.round(ms / 60_000);
+  if (min < 1) return "chưa tới 1 phút";
+  if (min < 60) return `${min} phút`;
+  return `${Math.floor(min / 60)} giờ ${min % 60} phút`;
+}
+
+// A job's step stays without a figure while it tells none: the bar then just moves. The step
+// counts as having a figure once the job's share grows after the step started.
+export function useStepFigure(job?: Job): number | undefined {
+  const [start, setStart] = useState<{ id?: string; step?: string; pct?: number }>({});
+  const same = start.id === job?.id && start.step === job?.step;
+  useEffect(() => {
+    if (!same) setStart({ id: job?.id, step: job?.step, pct: job?.pct });
+  }, [same, job?.id, job?.step, job?.pct]);
+  if (!job || job.state !== "running" || !same || job.pct === undefined || job.pct === start.pct) return undefined;
+  return job.pct;
+}
