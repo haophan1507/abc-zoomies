@@ -1,15 +1,15 @@
 // Làm video mới: three steps on one page, each opening once the one before is done: the track
 // (a new one from the format's source file, or one the project has), the letter sets, then the drafts.
 // Every word about the format (its scripts, its file, its text box) comes from the format (data.ts Format).
-import { cloneElement, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import type { DragEvent, ReactElement, ReactNode, RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { DragEvent, ReactNode, RefObject } from "react";
 import { api, ApiError, asProblem } from "../api";
 import { capital, KIND, loadFormats, loadSets, orList, videoPath } from "../data";
 import type { Format, FormatWords, ScriptChoice, SetChoice, VideoView } from "../data";
 import { useTopic } from "../live";
 import { askToNotify } from "../notify";
 import { Confirm, Page } from "../ui";
-import { Badge, Button, cn, Input, Label, Problem, Textarea } from "@/ui";
+import { Badge, Button, ChoiceTile, ChoiceTileHint, ChoiceTileTitle, cn, Field, Input, Problem, Segment, Segmented, Textarea } from "@/ui";
 import { ChoiceField } from "./VideoPage";
 
 type Shown = { what: string; next: string; detail?: string };
@@ -77,61 +77,9 @@ function ListenButton({ on, name, onClick, className }: { on: boolean; name: str
   );
 }
 
-// A few buttons side by side, one of them pressed (the kind of script, the format).
-// Should move to src/ui: the board and the video page have the same group.
-function Segmented({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
-  return (
-    <div role="group" aria-label={label} className={cn("inline-flex w-fit gap-1 rounded-[12px] bg-muted p-1", className)}>
-      {children}
-    </div>
-  );
-}
-
-function SegmentedButton({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={onClick}
-      className="min-h-10 cursor-pointer rounded-[9px] px-4.5 font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/35 aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-[0_1px_3px_rgba(42,40,51,0.12)]"
-    >
-      {children}
-    </button>
-  );
-}
-
-// One choice among tiles (a script, a letter set): pressed = chosen. Should move to src/ui: Settings has the same box.
-const tileClass =
-  "flex min-h-16 min-w-0 cursor-pointer flex-col items-start gap-0.5 rounded-md border-2 border-border bg-card px-4 py-3 text-left text-foreground outline-none hover:border-[#d8cfc2] focus-visible:ring-3 focus-visible:ring-ring/35 aria-pressed:border-primary aria-pressed:bg-accent";
-const tileName = "font-bold";
-const tileSub = "text-[15px] text-muted-foreground";
+// The tiles of a step: as many side by side as fit.
 const tilesClass = "grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3";
 const hintClass = "m-0 text-muted-foreground";
-
-// The kit's Field, with the hint as a line of text rather than a paragraph (the page's text stays as it was).
-// Should move to src/ui: Field could take this as an option.
-function TextField({
-  label,
-  hint,
-  children,
-}: {
-  label: string;
-  hint?: string;
-  children: ReactElement<{ id?: string; "aria-describedby"?: string }>;
-}) {
-  const id = useId();
-  return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      {cloneElement(children, { id, "aria-describedby": hint ? `${id}-hint` : undefined })}
-      {hint ? (
-        <span id={`${id}-hint`} className="text-sm text-muted-foreground">
-          {hint}
-        </span>
-      ) : null}
-    </div>
-  );
-}
 
 const sizeText = (n: number) =>
   n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} MB`;
@@ -267,12 +215,12 @@ function NewTrack({
       </div>
       {problem ? <Problem {...problem} /> : null}
 
-      <TextField label={`Tên ${words.short}`} hint="Tên hiện trên bảng video. Dấu tiếng Việt sẽ được bỏ đi.">
+      <Field label={`Tên ${words.short}`} hint="Tên hiện trên bảng video. Dấu tiếng Việt sẽ được bỏ đi.">
         <Input ref={nameRef} value={name} onChange={(e) => onName(e.target.value)} placeholder={`Ví dụ: ${latin(capital(words.script))} ABC`} />
-      </TextField>
+      </Field>
 
       {prepare.text ? (
-        <TextField label={prepare.text.label} hint={prepare.text.hint || undefined}>
+        <Field label={prepare.text.label} hint={prepare.text.hint || undefined}>
           <Textarea
             className="field-sizing-fixed resize-y leading-[1.45]"
             value={text}
@@ -280,7 +228,7 @@ function NewTrack({
             rows={8}
             placeholder={prepare.text.placeholder}
           />
-        </TextField>
+        </Field>
       ) : null}
     </div>
   );
@@ -314,10 +262,10 @@ function TrackList({
       {scripts.map((s) => (
         // a choice with a sound to hear before choosing it: the play button sits in the tile's corner
         <div key={s.id} className="relative grid min-w-0">
-          <button type="button" className={cn(tileClass, s.listen && "pb-14")} aria-pressed={chosen === s.id} onClick={() => onChoose(s.id)}>
-            <span className={tileName}>{s.title}</span>
-            {s.seconds ? <span className={tileSub}>{clock(s.seconds)}</span> : null}
-          </button>
+          <ChoiceTile className={cn(s.listen && "pb-14")} pressed={chosen === s.id} onClick={() => onChoose(s.id)}>
+            <ChoiceTileTitle>{s.title}</ChoiceTileTitle>
+            {s.seconds ? <ChoiceTileHint>{clock(s.seconds)}</ChoiceTileHint> : null}
+          </ChoiceTile>
           {s.listen ? (
             <ListenButton
               className="absolute right-2.5 bottom-2.5"
@@ -355,23 +303,23 @@ function SetGrid({
         {fresh ? ` Bộ hợp với ${words.short} mới sẽ biết được sau khi ${words.machine} xong ${words.short}.` : ""}
       </p>
       <div className={tilesClass}>
-        <button type="button" className={cn(tileClass, "border-dashed")} aria-pressed={chosen.has(AUTO)} onClick={() => onToggle(AUTO)}>
-          <span className={tileName}>Để ứng dụng chọn</span>
-          <span className={tileSub}>một bộ hợp với {words.short} nhất</span>
-        </button>
+        <ChoiceTile className="border-dashed" pressed={chosen.has(AUTO)} onClick={() => onToggle(AUTO)}>
+          <ChoiceTileTitle>Để ứng dụng chọn</ChoiceTileTitle>
+          <ChoiceTileHint>một bộ hợp với {words.short} nhất</ChoiceTileHint>
+        </ChoiceTile>
         {ordered.map((s) => (
-          <button key={s.id} type="button" className={tileClass} aria-pressed={chosen.has(s.id)} onClick={() => onToggle(s.id)}>
+          <ChoiceTile key={s.id} pressed={chosen.has(s.id)} onClick={() => onToggle(s.id)}>
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className={tileName}>{s.title}</span>
+              <ChoiceTileTitle>{s.title}</ChoiceTileTitle>
               {s.suggested ? <Badge variant="success">hợp với {words.short}</Badge> : null}
             </span>
-            <span className={tileSub}>{KIND[s.kind] ?? ""}</span>
+            <ChoiceTileHint>{KIND[s.kind] ?? ""}</ChoiceTileHint>
             {s.mismatches.length ? (
               <span className="mt-1 line-clamp-3 text-[13px] leading-[1.35] text-destructive" title={s.mismatches.join("\n")}>
                 hình khác {words.content} ở: {mismatchText(s.mismatches)}
               </span>
             ) : null}
-          </button>
+          </ChoiceTile>
         ))}
       </div>
     </>
@@ -570,9 +518,9 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
         {formats && formats.length > 1 ? (
           <Segmented label="Dạng video">
             {formats.map((f) => (
-              <SegmentedButton key={f.id} on={f.id === formatId} onClick={() => pickFormat(f.id)}>
+              <Segment key={f.id} pressed={f.id === formatId} onClick={() => pickFormat(f.id)}>
                 {f.title}
-              </SegmentedButton>
+              </Segment>
             ))}
           </Segmented>
         ) : null}
@@ -583,12 +531,12 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
               {/* a format with no prepare step has only the scripts it has: nothing to choose between */}
               {prepare ? (
                 <Segmented label={capital(words.script)}>
-                  <SegmentedButton on={mode === "new"} onClick={() => setMode("new")}>
+                  <Segment pressed={mode === "new"} onClick={() => setMode("new")}>
                     {capital(words.short)} mới
-                  </SegmentedButton>
-                  <SegmentedButton on={mode === "old"} onClick={() => setMode("old")}>
+                  </Segment>
+                  <Segment pressed={mode === "old"} onClick={() => setMode("old")}>
                     {capital(words.short)} đã có
-                  </SegmentedButton>
+                  </Segment>
                 </Segmented>
               ) : null}
               {mode === null && prepare ? (

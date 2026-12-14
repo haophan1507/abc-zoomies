@@ -4,10 +4,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { WordPictures } from "../../../src/formats/types";
 import { api, asProblem } from "./api";
-import { SETTINGS_LINK } from "./Assist";
 import { hasEnded, useClaude, useQueue } from "./data";
 import type { Job } from "./data";
 import { useLiveState } from "./live";
+import { TextLink } from "@/ui";
 
 // GET /api/words: word -> its file in public/words (with ?v=<time>; null = taken away) and whether a previous one is kept
 type Entry = { file: string | null; previous: boolean };
@@ -109,9 +109,7 @@ export function useWordPictures(): { pictures: WordPictures; stamp: number } {
       claude && !claude.ready ? (
         <>
           {claude.reason === "login" ? "Claude Code trên máy này chưa đăng nhập" : "Máy này chưa có Claude Code"}: xem cách sửa ở{" "}
-          <a className={SETTINGS_LINK} href="#/settings">
-            Cài đặt
-          </a>
+          <TextLink href="#/settings">Cài đặt</TextLink>
           .
         </>
       ) : null,

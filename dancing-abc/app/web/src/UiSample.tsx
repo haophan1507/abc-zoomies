@@ -23,6 +23,9 @@ import {
   CardHeader,
   CardTitle,
   Checkbox,
+  ChoiceTile,
+  ChoiceTileHint,
+  ChoiceTileTitle,
   Details,
   Dialog,
   DialogClose,
@@ -45,11 +48,16 @@ import {
   Field,
   Input,
   Label,
+  NativeSelect,
+  Note,
   Problem,
   Progress,
   RadioGroup,
   RadioGroupItem,
   ScrollArea,
+  Section,
+  Segment,
+  Segmented,
   Select,
   SelectContent,
   SelectItem,
@@ -57,11 +65,13 @@ import {
   SelectValue,
   Separator,
   Skeleton,
+  Stand,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
   Textarea,
+  TextLink,
   toast,
   Tooltip,
   TooltipContent,
@@ -69,7 +79,7 @@ import {
 } from "@/ui";
 import { Confirm } from "./ui";
 
-function Section({ name, note, children }: { name: string; note?: string; children: ReactNode }) {
+function Group({ name, note, children }: { name: string; note?: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-4 border-t border-border py-8">
       <div>
@@ -112,7 +122,7 @@ export default function UiSample() {
         src/ui/index.ts.
       </p>
 
-      <Section name="Màu" note="Nền kem, nhấn cam, đỏ = có vấn đề, xanh = xong; bốn màu cột của bảng.">
+      <Group name="Màu" note="Nền kem, nhấn cam, đỏ = có vấn đề, xanh = xong; bốn màu cột của bảng.">
         <div className="flex flex-wrap gap-3">
           {["bg-background", "bg-card", "bg-muted", "bg-accent", "bg-primary", "bg-primary-strong", "bg-destructive", "bg-destructive-soft", "bg-success", "bg-success-soft"].map((c) => (
             <div key={c} className="flex flex-col items-center gap-1">
@@ -127,9 +137,9 @@ export default function UiSample() {
             </div>
           ))}
         </div>
-      </Section>
+      </Group>
 
-      <Section name="Button" note="variant × trạng thái. busy = đang chạy (quay, không bấm được). Nút chỉ có biểu tượng phải có aria-label.">
+      <Group name="Button" note="variant × trạng thái. busy = đang chạy (quay, không bấm được). Nút chỉ có biểu tượng phải có aria-label.">
         {VARIANTS.map((v) => (
           <Row key={v} label={v}>
             <Button variant={v}>Làm bản nháp</Button>
@@ -169,9 +179,9 @@ export default function UiSample() {
             buttonVariants
           </a>
         </Row>
-      </Section>
+      </Group>
 
-      <Section name="Badge">
+      <Group name="Badge">
         <Row label="variant">
           <Badge>mặc định</Badge>
           <Badge variant="secondary">secondary</Badge>
@@ -179,9 +189,17 @@ export default function UiSample() {
           <Badge variant="destructive">lỗi</Badge>
           <Badge variant="outline">outline</Badge>
         </Row>
-      </Section>
+        <Row label="việc (hàng đợi)">
+          <Badge variant="muted">đang chờ</Badge>
+          <Badge variant="accent">đang làm</Badge>
+          <Badge variant="success">xong</Badge>
+          <Badge variant="destructive">lỗi</Badge>
+          <Badge variant="muted">đã huỷ</Badge>
+          <Badge variant="destructive">bị ngắt</Badge>
+        </Row>
+      </Group>
 
-      <Section name="Card">
+      <Group name="Card">
         <div className="grid grid-cols-2 gap-5">
           <Card>
             <CardHeader>
@@ -208,9 +226,9 @@ export default function UiSample() {
             </CardContent>
           </Card>
         </div>
-      </Section>
+      </Group>
 
-      <Section name="Field, Input, Textarea, Label" note="Field nối nhãn, gợi ý và lỗi với ô (cho trình đọc màn hình). Lỗi: error=…">
+      <Group name="Field, Input, Textarea, Label" note="Field nối nhãn, gợi ý và lỗi với ô (cho trình đọc màn hình). Lỗi: error=…">
         <div className="grid grid-cols-2 gap-6">
           <Field label="Tên bài" hint="Tối đa 60 chữ.">
             <Input value={name} placeholder="Ví dụ: Zoomies Theme" onChange={(e) => setName(e.target.value)} />
@@ -241,6 +259,29 @@ export default function UiSample() {
               </Select>
             )}
           </Field>
+          <Field label="Kiểu dàn cảnh (NativeSelect)" hint="Danh sách của trình duyệt: các lựa chọn nằm trong chữ của trang.">
+            <NativeSelect className="w-full" defaultValue="">
+              <option value="">Theo mặc định của bài</option>
+              <option value="classic">Cổ điển</option>
+              <option value="mix">Pha trộn</option>
+            </NativeSelect>
+          </Field>
+          <div className="flex flex-wrap gap-2.5">
+            <Field size="sm" label="Chữ (size sm)">
+              <NativeSelect size="sm" defaultValue="A">
+                <option value="A">A</option>
+                <option value="B">B</option>
+              </NativeSelect>
+            </Field>
+            <Field size="sm" label="Từ">
+              <Input className="h-10 w-[140px] px-2.5" defaultValue="apple" />
+            </Field>
+            <Field size="sm" label="Đang lưu (aria-disabled)">
+              <NativeSelect size="sm" aria-disabled defaultValue="A">
+                <option value="A">giữ tiêu điểm</option>
+              </NativeSelect>
+            </Field>
+          </div>
           <Field label="Select lỗi / tắt" error="Chọn một kiểu.">
             {(control) => (
               <div className="flex gap-3">
@@ -264,9 +305,9 @@ export default function UiSample() {
             )}
           </Field>
         </div>
-      </Section>
+      </Group>
 
-      <Section name="Checkbox, RadioGroup">
+      <Group name="Checkbox, RadioGroup">
         <Row label="Checkbox">
           <div className="flex items-center gap-2">
             <Checkbox id="s-c1" checked={checked} onCheckedChange={(v) => setChecked(v === true)} />
@@ -295,9 +336,9 @@ export default function UiSample() {
             ))}
           </RadioGroup>
         </Row>
-      </Section>
+      </Group>
 
-      <Section name="Tabs">
+      <Group name="Tabs">
         <Tabs defaultValue="all">
           <TabsList>
             <TabsTrigger value="all">Tất cả</TabsTrigger>
@@ -315,9 +356,9 @@ export default function UiSample() {
             <TabsTrigger value="b">Thứ hai</TabsTrigger>
           </TabsList>
         </Tabs>
-      </Section>
+      </Group>
 
-      <Section name="Dialog, AlertDialog, Confirm" note="AlertDialog cho việc không hoàn tác được (không dùng window.confirm). Confirm (app/web/src/ui.tsx) là AlertDialog với tên và tham số cũ. Esc = thôi; tiêu điểm quay về nút đã mở.">
+      <Group name="Dialog, AlertDialog, Confirm" note="AlertDialog cho việc không hoàn tác được (không dùng window.confirm). Confirm (app/web/src/ui.tsx) là AlertDialog với tên và tham số cũ. Esc = thôi; tiêu điểm quay về nút đã mở.">
         <Row label="mở">
           <Dialog>
             <DialogTrigger asChild>
@@ -357,18 +398,18 @@ export default function UiSample() {
             <p>Máy sẽ có thêm 120 MB trống. Bản nháp đã xoá không lấy lại được.</p>
           </Confirm>
         </Row>
-      </Section>
+      </Group>
 
-      <Section name="Progress" note="value 0..100; không có value = chạy mà không có con số.">
+      <Group name="Progress" note="value 0..100; không có value = chạy mà không có con số.">
         <div className="flex max-w-xl flex-col gap-3">
           <Progress value={0} aria-label="0%" />
           <Progress value={42} aria-label="42%" />
           <Progress value={100} aria-label="100%" />
           <Progress aria-label="chưa biết bao lâu" />
         </div>
-      </Section>
+      </Group>
 
-      <Section name="Tooltip, DropdownMenu">
+      <Group name="Tooltip, DropdownMenu">
         <Row label="Tooltip">
           <Tooltip>
             <TooltipTrigger asChild>
@@ -403,9 +444,9 @@ export default function UiSample() {
             </DropdownMenuContent>
           </DropdownMenu>
         </Row>
-      </Section>
+      </Group>
 
-      <Section name="Separator, ScrollArea, Skeleton">
+      <Group name="Separator, ScrollArea, Skeleton">
         <div className="flex items-center gap-4">
           <span>Trái</span>
           <Separator orientation="vertical" className="h-6" />
@@ -428,9 +469,9 @@ export default function UiSample() {
             <Skeleton className="h-4 w-40" />
           </div>
         </div>
-      </Section>
+      </Group>
 
-      <Section name="Toast" note="Thông báo ngắn ở góc; chưa trang nào dùng (kết quả vẫn hiện ngay trên trang).">
+      <Group name="Toast" note="Thông báo ngắn ở góc; chưa trang nào dùng (kết quả vẫn hiện ngay trên trang).">
         <Row label="toast()">
           <Button variant="outline" onClick={() => toast("Đã lưu.")}>
             toast
@@ -445,9 +486,62 @@ export default function UiSample() {
             loading
           </Button>
         </Row>
-      </Section>
+      </Group>
 
-      <Section name="Problem, Details" note="Mỗi lỗi: chuyện gì xảy ra + làm gì tiếp; chữ kỹ thuật chỉ sau “chi tiết”.">
+      <Group name="Section, Note" note="Một phần của trang trong hộp trắng: tên, nút bên cạnh, nội dung. size sm cho cột bên. Note: một dòng nói việc vừa làm.">
+        <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-6">
+          <Section title="Phiên bản" action={<Button variant="outline">Kiểm tra lại</Button>}>
+            <p className="m-0 text-muted-foreground">Bản abc1234, ngày 14 tháng 12, 2026.</p>
+            <div>
+              <Button>Cập nhật ứng dụng</Button>
+            </div>
+            <Note ok>Ứng dụng đang là bản mới nhất.</Note>
+            <Note>Studio đã đang chạy rồi.</Note>
+          </Section>
+          <Section size="sm" title="Làm tiếp">
+            <Button variant="outline" className="w-full">
+              Xem thử
+            </Button>
+            <Button className="w-full">Làm bản nháp</Button>
+          </Section>
+        </div>
+      </Group>
+
+      <Group name="Segmented, ChoiceTile" note="Chọn bằng cách bấm: nút có aria-pressed. ChoiceTile busy = đang lưu: giữ tiêu điểm, không nhận bấm.">
+        <Row label="Segmented">
+          <Segmented label="Bài hát">
+            <Segment pressed>Bài mới</Segment>
+            <Segment pressed={false}>Bài đã có</Segment>
+          </Segmented>
+        </Row>
+        <div className="grid grid-cols-3 gap-3">
+          <ChoiceTile pressed={false}>
+            <ChoiceTileTitle>Máy yếu</ChoiceTileTitle>
+            <ChoiceTileHint>2 luồng</ChoiceTileHint>
+          </ChoiceTile>
+          <ChoiceTile pressed>
+            <ChoiceTileTitle>Vừa</ChoiceTileTitle>
+            <ChoiceTileHint>4 luồng</ChoiceTileHint>
+          </ChoiceTile>
+          <ChoiceTile pressed={false} busy>
+            <ChoiceTileTitle>Mạnh (busy)</ChoiceTileTitle>
+            <ChoiceTileHint>6 luồng</ChoiceTileHint>
+          </ChoiceTile>
+        </div>
+      </Group>
+
+      <Group name="Stand, TextLink" note="Khung tối 16:9 của video (asChild cho thẻ video); liên kết trong một dòng chữ.">
+        <div className="grid grid-cols-2 gap-6">
+          <Stand>
+            <p>Chưa có bản nào để xem.</p>
+          </Stand>
+          <p className="text-muted-foreground">
+            Máy này chưa có Claude Code: xem cách sửa ở <TextLink href="#/settings">Cài đặt</TextLink>.
+          </p>
+        </div>
+      </Group>
+
+      <Group name="Problem, Details" note="Mỗi lỗi: chuyện gì xảy ra + làm gì tiếp; chữ kỹ thuật chỉ sau “chi tiết”.">
         <Problem what="Không đọc được bài." next="Chọn lại file nhạc rồi thử lần nữa." />
         <Problem
           what="Render bị lỗi."
@@ -455,10 +549,16 @@ export default function UiSample() {
           action={<Button size="sm">Chạy lại</Button>}
           detail={"Error: ffmpeg exited with code 1\n    at render (scripts/render.mjs:120:11)"}
         />
+        <Problem what="Bài này còn chỗ cần xem lại" next="Bấm &quot;Soát lời&quot; để sửa.">
+          <ul className="mt-1 mb-1.5 list-disc pl-4.5">
+            <li>Bài chưa có câu cho chữ N, O, P.</li>
+            <li>Câu 3 quá ngắn.</li>
+          </ul>
+        </Problem>
         <Details text="Một đoạn nhật ký dài…" />
-      </Section>
+      </Group>
 
-      <Section name="EmptyState">
+      <Group name="EmptyState">
         <Card>
           <EmptyState mark="🎬" title="Chưa có video nào trên máy này." big action={<Button>Làm video mới</Button>}>
             Bắt đầu bằng một bài hát: file nhạc của bạn hay một bài đã có.
@@ -467,7 +567,7 @@ export default function UiSample() {
         <Card>
           <EmptyState title="Máy đang rảnh." />
         </Card>
-      </Section>
+      </Group>
     </main>
   );
 }

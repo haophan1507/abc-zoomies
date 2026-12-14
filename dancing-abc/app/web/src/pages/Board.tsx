@@ -2,7 +2,7 @@
 // on one row. Each card has one main button, the next thing to do with that video.
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Badge, Button, Card, EmptyState, Skeleton, cn } from "@/ui";
+import { Badge, Button, Card, cn, EmptyState, Segment, Segmented, Skeleton, TextLink } from "@/ui";
 import { api, asProblem } from "../api";
 import { capital, isActive, orList, reviewHash, reviewText, useFormats, useQueue, useSetTitles, useVideos, videoHash, videoPath, wordsOf } from "../data";
 import type { Format, FormatWords, Job, Queue, Stage, VideoView } from "../data";
@@ -73,10 +73,6 @@ function endedComing(jobs: Job[]): Job[] {
   );
 }
 
-// A link in a line of text (the kit's preflight leaves links in the text's colour).
-const LINK =
-  "rounded-sm text-accent-foreground underline underline-offset-3 outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/35";
-
 // The stage's colour: a card's top edge, a column's dot.
 const EDGE: Record<Stage, string> = {
   review: "border-t-stage-review",
@@ -94,11 +90,6 @@ const DOT: Record<Stage, string> = {
 // A card on the board (a video, or a job standing in for one): the kit's card look, smaller, the stage's colour on top.
 function BoardCard({ edge, children }: { edge: string; children: ReactNode }) {
   return <article className={cn("flex min-w-0 flex-col gap-3 rounded-md border border-t-4 border-border bg-card p-4 shadow-card", edge)}>{children}</article>;
-}
-
-// "Đang chờ tới lượt…" as the queue's own job lines say it.
-function Waiting() {
-  return <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-sm text-muted-foreground">Đang chờ tới lượt…</div>;
 }
 
 function VideoCard({
@@ -144,7 +135,12 @@ function VideoCard({
   };
 
   let main = null;
-  if (video.job) main = <div className="w-full">{job && isActive(job) ? <JobProgress job={job} /> : <Waiting />}</div>;
+  if (video.job)
+    main = (
+      <div className="w-full">
+        <JobProgress job={job && isActive(job) ? job : undefined} />
+      </div>
+    );
   else if (video.stage === "review") main = video.review ? reviewButton : null;
   else if (done)
     main = (
@@ -204,9 +200,7 @@ function VideoCard({
           {done || video.stage === "review" ? null : (
             <>
               {" "}
-              <a className={LINK} href={reviewHash(video.id)}>
-                {step} →
-              </a>
+              <TextLink href={reviewHash(video.id)}>{step} →</TextLink>
             </>
           )}
         </p>
@@ -214,9 +208,7 @@ function VideoCard({
       {failed ? (
         <p className="text-sm text-destructive">
           Lần làm trước {failed.state === "failed" ? "bị lỗi" : "bị ngắt"}.{" "}
-          <a className={LINK} href="#/queue">
-            Xem trong hàng đợi
-          </a>
+          <TextLink href="#/queue">Xem trong hàng đợi</TextLink>
         </p>
       ) : null}
       {main ? <div className="mt-auto flex flex-wrap gap-2">{main}</div> : null}
@@ -269,9 +261,9 @@ function QueueLine({ queue }: { queue?: Queue }) {
               Chạy tiếp
             </Button>
           ) : null}
-          <a className={cn(LINK, "inline-flex min-h-9 items-center px-1 font-semibold no-underline hover:underline")} href="#/queue">
+          <TextLink className="inline-flex min-h-9 items-center px-1 no-underline hover:underline" href="#/queue">
             Mở hàng đợi →
-          </a>
+          </TextLink>
         </span>
       </div>
       {problem ? <Problem {...problem} /> : null}
@@ -342,19 +334,13 @@ export function Board() {
         <QueueLine queue={queue} />
         {formats.data ? <Coming jobs={coming} ended={endedHere} all={queue?.jobs ?? []} formats={formats.data} /> : null}
         {several && all?.length ? (
-          <div className="inline-flex w-fit gap-1 rounded-lg bg-muted p-1" role="group" aria-label="Dạng video">
+          <Segmented label="Dạng video">
             {[{ id: "", title: "Tất cả" }, ...(formats.data ?? [])].map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                aria-pressed={only === f.id}
-                onClick={() => setOnly(f.id)}
-                className="min-h-10 cursor-pointer rounded-md px-4.5 font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/35 aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-[0_1px_3px_rgba(42,40,51,0.12)]"
-              >
+              <Segment key={f.id} pressed={only === f.id} onClick={() => setOnly(f.id)}>
                 {f.title}
-              </button>
+              </Segment>
             ))}
-          </div>
+          </Segmented>
         ) : null}
         {/* while the videos and their formats load: where the board will be */}
         {!all && !videos.error && !formats.error ? <Skeleton className="h-60 w-full" aria-hidden /> : null}

@@ -12,6 +12,10 @@ const badgeVariants = cva(
         secondary:
           "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
         success: "bg-success-soft text-success",
+        // waiting or stepped back (a job waiting, cancelled)
+        muted: "bg-muted text-muted-foreground",
+        // under way, or Claude's (a job running, Claude's words)
+        accent: "bg-accent text-accent-foreground",
         destructive:
           "bg-destructive-soft text-destructive focus-visible:ring-destructive/20 [a]:hover:bg-destructive/20",
         outline:

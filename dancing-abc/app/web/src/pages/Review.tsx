@@ -14,7 +14,7 @@ import { askToNotify } from "../notify";
 import { Preview } from "../Preview";
 import type { PreviewHandle } from "../Preview";
 import { Button, Confirm, Page, Problem } from "../ui";
-import { buttonVariants, Card, cn, Skeleton } from "@/ui";
+import { Button as KitButton, Note, Section, Skeleton } from "@/ui";
 import { useWordPictures } from "../WordPictures";
 
 type Shown = { what: string; next: string; detail?: string };
@@ -36,10 +36,6 @@ const LivePreview = memo(Preview);
 
 // the two columns: the format's screen, and the preview with what helps it; one column under 1100px, the preview on top
 const LAYOUT = "grid grid-cols-[minmax(0,1fr)_minmax(0,480px)] items-start gap-6 max-[1100px]:grid-cols-1";
-// The page's head (title, Lưu) stays in view under the top bar (65px) while the window scrolls: set from here, on the
-// head of the Page that holds this page's content ([data-page]:has(this) [data-page-head]).
-const STICKY_HEAD =
-  "[[data-page]:has(&)_[data-page-head]]:sticky [[data-page]:has(&)_[data-page-head]]:top-[65px] [[data-page]:has(&)_[data-page-head]]:z-5 [[data-page]:has(&)_[data-page-head]]:-mx-8 [[data-page]:has(&)_[data-page-head]]:mb-6 [[data-page]:has(&)_[data-page-head]]:bg-background [[data-page]:has(&)_[data-page-head]]:px-8 [[data-page]:has(&)_[data-page-head]]:py-2";
 
 function Review({ video, words, assists }: { video: VideoView; words: FormatWords; assists: Assist[] }) {
   const { short, machine } = words;
@@ -179,9 +175,9 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
   };
 
   const back = (
-    <a className={buttonVariants({ variant: "outline" })} href={videoHash(video.id)}>
-      Về trang video
-    </a>
+    <KitButton asChild variant="outline">
+      <a href={videoHash(video.id)}>Về trang video</a>
+    </KitButton>
   );
   const revertButton = saved?.hasOriginal || unreadable?.hasOriginal ? (
     <Button busy={busy === "revert"} disabled={busy !== null || saved?.busy} onClick={() => setAsking("revert")}>
@@ -264,6 +260,7 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
     <Page
       title={video.title}
       rename={renameOf(video, words)}
+      stickyHead
       actions={
         <>
           {revertButton}
@@ -276,14 +273,14 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
         </>
       }
     >
-      <div data-ui className={cn(STICKY_HEAD, "flex flex-col gap-5")}>
+      <div data-ui className="flex flex-col gap-5">
         <div className="-mt-5 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2">
           <span className={current.pending ? "font-bold text-destructive" : "font-semibold text-success"}>
             {current.pending ? pendingText(words, current.pending) : `không còn ${words.line ?? "chỗ"} nào cần xem`}
           </span>
           {note && !dirty ? (
             <>
-              <span className="font-semibold text-success">{note}</span>
+              <Note ok>{note}</Note>
               {video.local.draft ? (
                 <Button busy={busy === "draft"} disabled={busy !== null || Boolean(video.job)} onClick={redraft}>
                   Làm lại bản nháp
@@ -328,8 +325,7 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
                 setMarked({ lines, tag: MARK });
               }}
             />
-            <Card className="gap-3 px-5 py-4.5">
-              <h2 className="m-0 text-[17px] font-bold">{current.problems.length ? `Chỗ cần sửa (${current.problems.length})` : "Không có chỗ nào cần sửa"}</h2>
+            <Section size="sm" title={current.problems.length ? `Chỗ cần sửa (${current.problems.length})` : "Không có chỗ nào cần sửa"}>
               {current.problems.length ? (
                 <ul className="m-0 list-disc space-y-1.5 pl-5 text-destructive">
                   {current.problems.map((p, i) => (
@@ -349,7 +345,7 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
                   ))}
                 </ul>
               ) : null}
-            </Card>
+            </Section>
           </aside>
         </div>
       </div>
@@ -375,9 +371,9 @@ export function ReviewPage({ id }: { id: string }) {
           what="Không tìm thấy video này."
           next="Có thể nó vừa bị xoá. Quay về bảng video để chọn video khác."
           action={
-            <a className={buttonVariants({ variant: "outline" })} href="#/">
-              Về bảng video
-            </a>
+            <KitButton asChild variant="outline">
+              <a href="#/">Về bảng video</a>
+            </KitButton>
           }
         />
       </Page>

@@ -1,7 +1,7 @@
 // Hàng đợi: every job of this machine, by lane, newest work first; cancel, run again, remove, ask
 // Claude why a job failed. After the app was closed with jobs waiting, a band asks before they run on.
 import { useState } from "react";
-import { Badge, Button as KitButton, Card, EmptyState, Skeleton, cn } from "@/ui";
+import { Badge, Button as KitButton, Card, cn, EmptyState, Skeleton, TextLink } from "@/ui";
 import { api, asProblem } from "../api";
 import { etaText, hasEnded, isActive, lengthText, STATE, timeText, useClaude, useFormats, useQueue, useStepFigure, videoHash } from "../data";
 import type { Job, JobState, Lane } from "../data";
@@ -9,16 +9,21 @@ import { Button, Confirm, Details, Page, Problem, Progress } from "../ui";
 
 type Shown = { what: string; next: string; detail?: string };
 
-// The bar, the step and the time left of a waiting or running job.
-export function JobProgress({ job }: { job: Job }) {
-  const figure = useStepFigure(job);
-  if (job.state === "waiting") {
+// The bar, the step and the time left of a running job; "Đang chờ tới lượt…" for one that waits, or that the queue
+// has not shown yet (job undefined). The same size on the board, the queue and the video page.
+export function JobProgress({ job }: { job?: Job }) {
+  if (!job || job.state === "waiting") {
     return (
       <div data-ui className="text-[15px] text-muted-foreground">
         Đang chờ tới lượt…
       </div>
     );
   }
+  return <Running job={job} />;
+}
+
+function Running({ job }: { job: Job }) {
+  const figure = useStepFigure(job);
   const eta = etaText(job.etaSec);
   return (
     <div data-ui className="flex flex-col gap-2">
@@ -32,15 +37,15 @@ export function JobProgress({ job }: { job: Job }) {
   );
 }
 
-// A job's state as a small label, in the colour of the state.
-const BADGE: Record<JobState, string> = {
-  waiting: "bg-muted text-muted-foreground",
-  running: "bg-accent text-accent-foreground",
-  done: "bg-success-soft text-success",
-  failed: "bg-destructive-soft text-destructive",
-  cancelled: "bg-muted text-muted-foreground",
-  interrupted: "bg-destructive-soft text-destructive",
-};
+// A job's state as a small label, in the colour of the state (the kit's Badge variants).
+const BADGE = {
+  waiting: "muted",
+  running: "accent",
+  done: "success",
+  failed: "destructive",
+  cancelled: "muted",
+  interrupted: "destructive",
+} as const satisfies Record<JobState, string>;
 
 // A note in a grey box under a job (where its file went, why it stopped).
 const NOTE = "m-0 rounded-[8px] bg-muted px-3.5 py-2.5";
@@ -66,7 +71,11 @@ function ended(job: Job): string {
 }
 
 function ClaudeLabel() {
-  return <Badge className="bg-accent px-2 text-[13px] leading-5 text-accent-foreground">Claude</Badge>;
+  return (
+    <Badge variant="accent" className="px-2 text-[13px]">
+      Claude
+    </Badge>
+  );
 }
 
 // Under a failed job: Claude's explanation, if asked for, and the button that asks (again).
@@ -113,9 +122,7 @@ function Explain({ job, asking }: { job: Job; asking?: Job }) {
             <>
               {" "}
               {claude.reason === "login" ? "Claude Code trên máy này chưa đăng nhập" : "Máy này chưa có Claude Code"}: xem cách sửa ở{" "}
-              <a className="font-semibold text-primary-strong underline underline-offset-3 hover:text-primary" href="#/settings">
-                Cài đặt
-              </a>
+              <TextLink href="#/settings">Cài đặt</TextLink>
               .
             </>
           ) : null}
@@ -153,7 +160,7 @@ export function JobCard({ job, explaining }: { job: Job; explaining?: Job }) {
       <Card className={cn("gap-3.5 px-6 py-5", quiet && "bg-card/60 shadow-none")}>
         <div className="flex items-center gap-3.5">
           <div className="min-w-0 flex-1 text-lg font-bold">{job.title}</div>
-          <Badge className={cn("px-3 py-0.5 text-sm", BADGE[job.state])}>{STATE[job.state]}</Badge>
+          <Badge variant={BADGE[job.state]} className="px-3 py-0.5 text-sm">{STATE[job.state]}</Badge>
         </div>
 
         {done ? null : <JobProgress job={job} />}

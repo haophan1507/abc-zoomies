@@ -3,6 +3,7 @@
 // loaded only when a preview is first shown, so the page's main bundle stays small. The page lists the script's
 // mistakes itself: the banner FormatVideo draws over renders is left out here.
 import React, { Suspense, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { Stand } from "@/ui";
 
 export type PreviewHandle = {
   seek(sec: number): void;
@@ -40,18 +41,11 @@ class Guard extends React.Component<{ resetKey: unknown; fallback: React.ReactNo
 }
 
 // What stands in the player's place (16:9, dark, as wide as the player) while it loads or when it cannot draw.
-function Stand({ children }: { children: string }) {
-  return (
-    <div
-      data-ui
-      className="flex aspect-video w-full flex-col items-center justify-center rounded-lg bg-[#1f1d26] px-6 text-center text-[19px] font-semibold text-[#f1eee8]"
-    >
-      <p>{children}</p>
-    </div>
-  );
-}
-
-const unreadable = <Stand>Không vẽ được video xem thử.</Stand>;
+const unreadable = (
+  <Stand>
+    <p>Không vẽ được video xem thử.</p>
+  </Stand>
+);
 
 const Live = React.lazy(async () => {
   const [{ Player }, { FormatVideo }, { FPS, formatById }] = await Promise.all([
@@ -161,7 +155,13 @@ const Live = React.lazy(async () => {
 });
 
 export const Preview: React.FC<Props> = (props) => (
-  <Suspense fallback={<Stand>Đang mở video xem thử…</Stand>}>
+  <Suspense
+    fallback={
+      <Stand>
+        <p>Đang mở video xem thử…</p>
+      </Stand>
+    }
+  >
     <Guard resetKey={props.script} fallback={unreadable}>
       <Live {...props} />
     </Guard>

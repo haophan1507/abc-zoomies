@@ -3,7 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import type { ReactNode } from "react";
 import { Download, FolderOpen } from "lucide-react";
-import { Button, Card, Checkbox, Separator, Skeleton, cn } from "@/ui";
+import { Button, Checkbox, cn, Field, NativeSelect, Section, Segment, Segmented, Separator, Skeleton, Stand, TextLink } from "@/ui";
 import { api, asProblem } from "../api";
 import { capital, isActive, mediaUrl, pendingText, renameOf, reviewHash, reviewText, timeText, useFormats, useQueue, useSetTitles, useVideos, videoPath, wordsOf } from "../data";
 import type { FlagDef, FormatWords, VideoView } from "../data";
@@ -14,24 +14,8 @@ import { JobProgress } from "./Queue";
 
 type Shown = { what: string; next: string; detail?: string };
 
-// The dark 16:9 frame the player sits in, and what it says while there is nothing to play.
-const FRAME = "block aspect-video w-full rounded-lg bg-[#1f1d26]";
-const EMPTY = cn(FRAME, "flex flex-col items-center justify-center px-6 text-center text-[19px] font-semibold text-[#f1eee8]");
-
-// A box of the side column: its title, then what it holds.
-function SideCard({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <Card className="gap-3 px-5 py-4.5">
-      <h2 className="text-[17px] leading-tight font-bold">{title}</h2>
-      {children}
-    </Card>
-  );
-}
-
 // Why a button above cannot be used now.
 const WHY = "-mt-1 text-sm text-muted-foreground";
-// A link in a line of text.
-const LINK = "rounded-sm underline underline-offset-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/35";
 // A button whose label may run over two lines in the narrow side column.
 const WIDE = "h-auto min-h-11 w-full px-3 py-2 text-center whitespace-normal";
 
@@ -42,27 +26,29 @@ function Player({ video }: { video: VideoView }) {
   const isFinal = shown === final;
   if (!shown) {
     return (
-      <div className={EMPTY}>
+      <Stand>
         <p>Chưa có bản nào để xem.</p>
         <p className="mt-1 font-normal text-[#b9b4c2]">Làm bản nháp để xem video này trong vài phút.</p>
-      </div>
+      </Stand>
     );
   }
   return (
     <div>
-      {/* a plain page, not a Remotion composition: the browser's own player */}
-      {/* eslint-disable-next-line @remotion/warn-native-media-tag */}
-      <video key={shown.file + shown.at} className={FRAME} src={mediaUrl(shown)} controls preload="metadata" />
+      <Stand asChild>
+        {/* a plain page, not a Remotion composition: the browser's own player */}
+        {/* eslint-disable-next-line @remotion/warn-native-media-tag */}
+        <video key={shown.file + shown.at} src={mediaUrl(shown)} controls preload="metadata" />
+      </Stand>
       <PlayerBar>
         {draft && final ? (
-          <div className="inline-flex gap-1 rounded-[12px] bg-muted p-1" role="group" aria-label="Bản đang xem">
+          <Segmented label="Bản đang xem">
             <Segment pressed={isFinal} onClick={() => setWhich("final")}>
               Bản đẹp (1080p)
             </Segment>
             <Segment pressed={!isFinal} onClick={() => setWhich("draft")}>
               Bản nháp
             </Segment>
-          </div>
+          </Segmented>
         ) : (
           <span className="font-bold">{isFinal ? "Bản đẹp (1080p)" : "Bản nháp"}</span>
         )}
@@ -75,20 +61,6 @@ function Player({ video }: { video: VideoView }) {
 // Under the player: which version it plays, and when that was made.
 function PlayerBar({ children }: { children: ReactNode }) {
   return <div className="mt-3 flex min-h-10 items-center gap-3.5">{children}</div>;
-}
-
-// One of the two versions to play: pressed = the one playing.
-function Segment({ pressed, onClick, children }: { pressed: boolean; onClick: () => void; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      onClick={onClick}
-      className="min-h-10 cursor-pointer rounded-[9px] px-4.5 font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/35 aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-[0_1px_3px_rgba(42,40,51,0.12)]"
-    >
-      {children}
-    </button>
-  );
 }
 
 function Stages({ video, words }: { video: VideoView; words: FormatWords }) {
@@ -112,9 +84,9 @@ function Stages({ video, words }: { video: VideoView; words: FormatWords }) {
             {s.done ? "✓" : ""}
           </span>
           {s.href ? (
-            <a className={cn(LINK, "justify-self-start text-inherit hover:text-primary-strong")} href={s.href}>
+            <TextLink className="justify-self-start font-normal text-inherit hover:text-primary-strong" href={s.href}>
               {s.name}
-            </a>
+            </TextLink>
           ) : (
             <span>{s.name}</span>
           )}
@@ -149,23 +121,16 @@ export function ChoiceField({
   const hint = def.choices?.find((c) => c.value === value)?.hint;
   // the browser's own list (not the kit's Select): every choice stays in the page's text, and the keys work as ever
   return (
-    <label data-ui className="flex flex-col gap-1.5">
-      {def.label ? <span className="font-bold">{def.label}</span> : null}
-      <select
-        className="h-11 w-full min-w-0 cursor-pointer rounded-md border border-input bg-card px-3.5 text-base text-foreground shadow-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/35 disabled:cursor-not-allowed disabled:opacity-50"
-        value={value}
-        disabled={disabled}
-        onChange={(e) => onChange(e.target.value)}
-      >
+    <Field label={def.label} hint={hint}>
+      <NativeSelect className="w-full" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
         <option value="">Theo mặc định của {short}</option>
         {def.choices?.map((c) => (
           <option key={c.value} value={c.value}>
             {c.label}
           </option>
         ))}
-      </select>
-      {hint ? <span className="text-sm text-muted-foreground">{hint}</span> : null}
-    </label>
+      </NativeSelect>
+    </Field>
   );
 }
 
@@ -182,9 +147,9 @@ function LivePreview({ video }: { video: VideoView }) {
   if (problem) return <Problem {...problem} />;
   if (script === undefined) {
     return (
-      <div className={EMPTY}>
+      <Stand>
         <p>Đang mở video xem thử…</p>
-      </div>
+      </Stand>
     );
   }
   return <Preview format={video.format} script={script} set={video.set} options={video.options} />;
@@ -209,7 +174,7 @@ function Options({ video, defs, words, working }: { video: VideoView; defs: Flag
     }
   };
   return (
-    <SideCard title="Tuỳ chọn">
+    <Section size="sm" title="Tuỳ chọn">
       {defs.map((d) =>
         d.valued ? (
           <ChoiceField
@@ -232,7 +197,7 @@ function Options({ video, defs, words, working }: { video: VideoView; defs: Flag
       )}
       {working && defs.length ? <p className={WHY}>Đợi việc đang làm xong rồi đổi tuỳ chọn.</p> : null}
       {problem ? <Problem {...problem} /> : null}
-    </SideCard>
+    </Section>
   );
 }
 
@@ -270,7 +235,7 @@ function Files({ video, setTitle }: { video: VideoView; setTitle: string }) {
     }
   };
   return (
-    <SideCard title="File trên máy">
+    <Section size="sm" title="File trên máy">
       <div className="flex flex-col gap-4">
         {files.map(({ q, f, label }) => {
           const name = `${video.title} - bộ ${setTitle} - ${q === "draft" ? "bản nháp" : "1080p"}.mp4`;
@@ -292,7 +257,7 @@ function Files({ video, setTitle }: { video: VideoView; setTitle: string }) {
         })}
       </div>
       {problem ? <Problem {...problem} /> : null}
-    </SideCard>
+    </Section>
   );
 }
 
@@ -382,7 +347,7 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
 
           <aside className="flex flex-col gap-4">
             {working ? (
-              <SideCard title="Đang làm">
+              <Section size="sm" title="Đang làm">
                 {job && isActive(job) ? (
                   <>
                     <div className="font-semibold">{job.title}</div>
@@ -391,39 +356,35 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
                 ) : (
                   <div className="text-[15px] text-muted-foreground">Đang chờ tới lượt…</div>
                 )}
-                <a className={cn(LINK, "self-start text-[15px] text-primary-strong")} href="#/queue">
+                <TextLink className="self-start text-[15px]" href="#/queue">
                   Xem trong hàng đợi
-                </a>
-              </SideCard>
+                </TextLink>
+              </Section>
             ) : null}
 
             {video.stage === "review" ? (
-              // as the kit's Problem looks, with the list of what to fix between what happened and what to do
-              <div className="flex gap-3.5 rounded-md border border-[#f3caca] bg-destructive-soft px-5 py-4" role="alert">
-                <span className="grid size-7 flex-none place-items-center rounded-full bg-destructive font-bold text-white" aria-hidden>
-                  !
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="font-bold">{capital(words.short)} này còn chỗ cần xem lại</div>
-                  <ul className="mt-1 mb-1.5 list-disc pl-4.5">
-                    {toFix.map((p, i) => (
-                      <li key={i}>{p}</li>
-                    ))}
-                  </ul>
-                  {onlyPending ? (
-                    <Button asChild className="mt-1">
+              // the list of what to fix between what happened and what to do next; with only places left to check, the
+              // step that checks them
+              <Problem
+                what={`${capital(words.short)} này còn chỗ cần xem lại`}
+                next={onlyPending ? undefined : video.review ? `Bấm "${capital(words.review ?? "")}" để sửa.` : `Nhờ chủ dự án sửa ${words.short} này.`}
+                action={
+                  onlyPending ? (
+                    <Button asChild>
                       <a href={reviewHash(video.id)}>{capital(words.review ?? "")}</a>
                     </Button>
-                  ) : (
-                    <p className="mt-0.5">
-                      {video.review ? `Bấm "${capital(words.review ?? "")}" để sửa.` : `Nhờ chủ dự án sửa ${words.short} này.`}
-                    </p>
-                  )}
-                </div>
-              </div>
+                  ) : undefined
+                }
+              >
+                <ul className="mt-1 mb-1.5 list-disc pl-4.5">
+                  {toFix.map((p, i) => (
+                    <li key={i}>{p}</li>
+                  ))}
+                </ul>
+              </Problem>
             ) : null}
 
-            <SideCard title="Làm tiếp">
+            <Section size="sm" title="Làm tiếp">
               <div className="flex flex-col gap-2.5">
                 <Button variant="outline" className="w-full" onClick={() => setPreviewing((p) => !p)}>
                   {previewing ? (hasFiles ? "Xem bản đã làm" : "Đóng xem thử") : "Xem thử"}
@@ -469,15 +430,15 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
                   <span className="text-sm text-muted-foreground italic">sẽ có ở bản sau</span>
                 </span>
               </div>
-            </SideCard>
+            </Section>
 
             <Files video={video} setTitle={setTitle} />
 
             <Options video={video} defs={shownFlags(flags)} words={words} working={working} />
 
-            <SideCard title="Các chặng">
+            <Section size="sm" title="Các chặng">
               <Stages video={video} words={words} />
-            </SideCard>
+            </Section>
 
             <Button variant="destructive-outline" className="w-full" busy={busy === "delete"} disabled={working} onClick={() => setAsking(true)}>
               Xoá video trên máy

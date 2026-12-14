@@ -24,18 +24,21 @@ export function Details({ text, className }: { text: string; className?: string 
   );
 }
 
-// action = a button or link for the next step, beside "chi tiết".
+// action = a button or link for the next step, beside "chi tiết"; children = what is listed between what happened
+// and what to do next (the places to fix), for a problem that is a list.
 export function Problem({
   what,
   next,
   detail,
   action,
+  children,
   className,
 }: {
   what: string;
-  next: string;
+  next?: string;
   detail?: string;
   action?: ReactNode;
+  children?: ReactNode;
   className?: string;
 }) {
   return (
@@ -50,7 +53,8 @@ export function Problem({
       </span>
       <div className="min-w-0 flex-1">
         <div className="font-bold">{what}</div>
-        <p className="mt-0.5">{next}</p>
+        {children}
+        {next ? <p className="mt-0.5">{next}</p> : null}
         {action || detail ? (
           <div className="mt-2.5 flex items-center gap-3">
             {action}

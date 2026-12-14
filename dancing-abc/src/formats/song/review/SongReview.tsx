@@ -4,7 +4,7 @@
 // Each row is memoised on plain values (its line object, its place, its problems, its picture's state) and acts through
 // one set of handlers that never changes, so typing in a row, or the preview playing, redraws only the rows it touches.
 import React, { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Badge, Button, cn, Input } from "@/ui";
+import { Badge, Button, cn, Field, Input, NativeSelect } from "@/ui";
 import type { ReviewProps, WordPictures } from "../../types";
 import type { SongLine, SongMap } from "../types";
 import { confirm, insertAfter, lineEnd, remove, setKind, setLetter, setStart, setText, setWord } from "./edit";
@@ -56,13 +56,8 @@ const reveal = (row: HTMLElement | null | undefined, top: HTMLElement | null, ho
 /** the recited alphabet in full and in order */
 const fullAlphabet = (l: SongLine) => l.kind === "recite" && l.letters.length === 26 && l.letters.every((x, k) => x.letter === LETTERS[k]);
 
-/** a native list (its options stay in the page's text, and 60 rows of them cost nothing), in the kit's look */
-const SELECT =
-  "h-10 cursor-pointer rounded-md border border-input bg-card px-2.5 text-base text-foreground shadow-xs outline-none focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-ring/35 disabled:cursor-default disabled:opacity-55";
 /** the filter's two buttons: the one chosen in the orange tint */
 const FILTER = "aria-pressed:border-primary aria-pressed:bg-accent aria-pressed:text-accent-foreground";
-/** a row's labelled box: the name small and grey above it */
-const FIELD = "flex cursor-auto flex-col gap-1 text-sm text-muted-foreground";
 
 /** a time box: typing is kept until Enter or leaving the box, so the row does not move while the time is being typed */
 const TimeField: React.FC<{ value: number; onSet: (sec: number) => void }> = ({ value, onSet }) => {
@@ -142,7 +137,7 @@ const Row = memo(function Row({ l, i, end, active, flash, deleting, tag, problem
       )}
       onClick={(e) => {
         // a click on the row itself, not on one of its boxes or buttons, moves the preview there
-        if (!(e.target as HTMLElement).closest("input, select, textarea, button, label")) act.seek(l.start);
+        if (!(e.target as HTMLElement).closest("input, select, textarea, button, label, [data-slot=field]")) act.seek(l.start);
       }}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -170,36 +165,33 @@ const Row = memo(function Row({ l, i, end, active, flash, deleting, tag, problem
         </div>
       ) : (
         <div className="flex flex-wrap gap-2.5">
-          <label className={FIELD}>
-            <span>Loại câu</span>
-            <select className={SELECT} value={l.kind} onChange={(e) => act.edit((m) => setKind(m, i, e.target.value as "letter" | "group"))}>
+          {/* native lists: their options stay in the page's text, and 60 rows of them cost nothing */}
+          <Field size="sm" className="cursor-auto" label="Loại câu">
+            <NativeSelect size="sm" value={l.kind} onChange={(e) => act.edit((m) => setKind(m, i, e.target.value as "letter" | "group"))}>
               <option value="letter">câu của một chữ</option>
               <option value="group">câu chung</option>
-            </select>
-          </label>
+            </NativeSelect>
+          </Field>
           {l.kind === "letter" ? (
             <>
-              <label className={FIELD}>
-                <span>Chữ</span>
-                <select className={cn(SELECT, "min-w-32")} value={l.letter} onChange={(e) => act.edit((m) => setLetter(m, i, e.target.value))}>
+              <Field size="sm" className="cursor-auto" label="Chữ">
+                <NativeSelect size="sm" className="min-w-32" value={l.letter} onChange={(e) => act.edit((m) => setLetter(m, i, e.target.value))}>
                   <option value="">(chưa chọn)</option>
                   {LETTERS.map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
                   ))}
-                </select>
-              </label>
-              <label className={FIELD}>
-                <span>Từ</span>
+                </NativeSelect>
+              </Field>
+              <Field size="sm" className="cursor-auto" label="Từ">
                 <Input className="h-10 w-[140px] px-2.5" value={l.word ?? ""} placeholder="(không có từ)" onChange={(e) => act.edit((m) => setWord(m, i, e.target.value))} />
-              </label>
+              </Field>
             </>
           ) : null}
-          <label className={cn(FIELD, "min-w-0 flex-[1_1_260px]")}>
-            <span>Lời câu hát</span>
+          <Field size="sm" className="min-w-0 flex-[1_1_260px] cursor-auto" label="Lời câu hát">
             <Input className="h-10 px-2.5" value={l.text} onChange={(e) => act.edit((m) => setText(m, i, e.target.value))} />
-          </label>
+          </Field>
         </div>
       )}
       {pic ? <WordSlot {...pic} act={act} /> : noPicture ? <span className="text-sm text-muted-foreground">{noPicture}</span> : null}

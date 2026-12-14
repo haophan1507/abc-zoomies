@@ -11,6 +11,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   Button as KitButton,
+  cn,
   Input,
   Progress as KitProgress,
 } from "@/ui";
@@ -40,14 +41,26 @@ export function Progress({ pct, label }: { pct?: number; label?: string }) {
 // (a refusal is shown under the box, in the server's words).
 export type Rename = { label: string; save: (name: string) => Promise<unknown> };
 
-// data-page and data-page-head: what theme.css still places by (the review page's head that stays in view).
-export function Page({ title, actions, rename, children }: { title: string; actions?: ReactNode; rename?: Rename; children: ReactNode }) {
+// stickyHead = the head (title and actions, Lưu) stays in view under the top bar (65px) while the window scrolls.
+export function Page({
+  title,
+  actions,
+  rename,
+  stickyHead = false,
+  children,
+}: {
+  title: string;
+  actions?: ReactNode;
+  rename?: Rename;
+  stickyHead?: boolean;
+  children: ReactNode;
+}) {
   useEffect(() => {
     document.title = `${title} · Xưởng video ABC`;
   }, [title]);
   return (
     <main data-page className="mx-auto max-w-[1160px] px-8 pt-9 pb-20">
-      <div data-page-head className="mb-6 flex items-center gap-4">
+      <div data-page-head className={cn("mb-6 flex items-center gap-4", stickyHead && "sticky top-[65px] z-5 -mx-8 bg-background px-8 py-2")}>
         {rename ? <TitleEdit title={title} rename={rename} /> : <PageTitle>{title}</PageTitle>}
         {actions ? <div className="ml-auto flex gap-2.5">{actions}</div> : null}
       </div>

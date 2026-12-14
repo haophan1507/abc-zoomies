@@ -8,14 +8,11 @@ import { api, asProblem } from "./api";
 import { capital, hasEnded, useClaude, useQueue } from "./data";
 import type { Assist, FormatWords } from "./data";
 import { Button, Confirm, Problem, Progress } from "./ui";
-import { Card, Textarea } from "@/ui";
+import { Card, Field, Note, Textarea, TextLink } from "@/ui";
 
 type Shown = { what: string; next: string; detail?: string };
 // the job's result (app/server/scripts.ts): the script it was sent, the script back, the lines that changed in it
 type Result = { sent: unknown; script: unknown; changed: number[] };
-
-/** the link to Cài đặt in a line of grey text */
-export const SETTINGS_LINK = "font-semibold text-primary-strong underline underline-offset-3 hover:no-underline";
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -136,9 +133,7 @@ export function Assists({
       <>
         {" "}
         {claude.reason === "login" ? "Claude Code trên máy này chưa đăng nhập" : "Máy này chưa có Claude Code"}: xem cách sửa ở{" "}
-        <a className={SETTINGS_LINK} href="#/settings">
-          Cài đặt
-        </a>
+        <TextLink href="#/settings">Cài đặt</TextLink>
         .
       </>
     ) : null;
@@ -149,10 +144,9 @@ export function Assists({
         <div key={a.id} className="flex flex-col gap-2.5">
           <h2 className="m-0 text-[17px] font-bold">{a.label}</h2>
           {open === a.id ? (
-            <label className="flex flex-col gap-1.5">
-              <span className="font-bold">{a.inputLabel}</span>
+            <Field label={a.inputLabel}>
               <Textarea className="resize-y leading-[1.45] field-sizing-fixed" rows={8} value={text} onChange={(e) => setText(e.target.value)} />
-            </label>
+            </Field>
           ) : null}
           <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
             {open === a.id ? (
@@ -194,7 +188,7 @@ export function Assists({
           </div>
         </div>
       ) : null}
-      {note && (dirty || !note.whileDirty) ? <p className="m-0 font-semibold text-success">{note.text}</p> : null}
+      {note && (dirty || !note.whileDirty) ? <Note ok>{note.text}</Note> : null}
       {problem ? <Problem {...problem} /> : null}
       <Confirm
         open={asking !== null && !disabled}

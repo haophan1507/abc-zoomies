@@ -2,7 +2,7 @@
 // app's version and update, and Remotion Studio. Written for the project owner.
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Card, CardAction, CardContent, CardHeader, Input, Label, Skeleton, cn } from "@/ui";
+import { ChoiceTile, ChoiceTileHint, ChoiceTileTitle, cn, Input, Label, Note, Section, Skeleton } from "@/ui";
 import { api, asProblem } from "../api";
 import { Button, Confirm, Page, Problem } from "../ui";
 
@@ -60,31 +60,9 @@ function bytes(n: number): string {
   return `${v.toLocaleString("vi-VN", { maximumFractionDigits: i >= 3 ? 1 : 0 })} ${units[i]}`;
 }
 
-// A part of the page: its title (with a button beside it, if any), then what it says and its controls.
-function Section({ title, action, children, className }: { title: string; action?: ReactNode; children: ReactNode; className?: string }) {
-  return (
-    <Card className={cn("gap-2.5 py-6", className)}>
-      <CardHeader className="items-center px-7">
-        <h2 className="m-0 text-[21px] leading-tight font-bold">{title}</h2>
-        {action ? <CardAction className="row-span-1 self-center">{action}</CardAction> : null}
-      </CardHeader>
-      <CardContent className="gap-4 px-7">{children}</CardContent>
-    </Card>
-  );
-}
-
 // the grey text under a part's title
 function Hint({ children }: { children: ReactNode }) {
   return <p className="m-0 text-muted-foreground">{children}</p>;
-}
-
-// a short line under an action: what it did (ok = it went well)
-function Note({ ok = false, children }: { ok?: boolean; children: ReactNode }) {
-  return (
-    <div role="status" className={cn("text-[15px]", ok ? "font-semibold text-success" : "text-muted-foreground")}>
-      {children}
-    </div>
-  );
 }
 
 const MARK = {
@@ -166,17 +144,10 @@ function Threads({ machine }: { machine: Machine }) {
       </Hint>
       <div className="grid grid-cols-3 gap-3">
         {LEVELS.map((l) => (
-          <button
-            key={l.n}
-            type="button"
-            aria-pressed={saved === l.n}
-            disabled={busy}
-            onClick={() => save(l.n)}
-            className="flex min-h-18 cursor-pointer flex-col items-start gap-0.5 rounded-md border-2 border-border bg-card px-4 py-3 text-left outline-none hover:border-[#d8cfc2] focus-visible:ring-3 focus-visible:ring-ring/35 disabled:cursor-default disabled:opacity-55 aria-pressed:border-primary aria-pressed:bg-accent"
-          >
-            <span className="font-bold">{l.name}</span>
-            <span className="text-[15px] text-muted-foreground">{l.n} luồng</span>
-          </button>
+          <ChoiceTile key={l.n} className="min-h-18" pressed={saved === l.n} disabled={busy} onClick={() => save(l.n)}>
+            <ChoiceTileTitle>{l.name}</ChoiceTileTitle>
+            <ChoiceTileHint>{l.n} luồng</ChoiceTileHint>
+          </ChoiceTile>
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-3">

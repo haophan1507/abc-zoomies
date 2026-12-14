@@ -9,11 +9,13 @@
                    destructive-outline | link; size default (44px) | sm | lg | xs | inline | icon*; busy; asChild for a link
    buttonVariants  the Button's classes, for an element that only looks like one
    Card            a white box: CardHeader (CardTitle, CardDescription, CardAction), CardContent, CardFooter
-   Badge           a small label: variant default | secondary | success | destructive | outline | ghost | link
+   Badge           a small label: variant default | secondary | success | destructive | muted | accent | outline |
+                   ghost | link (a job's state: waiting/cancelled muted, running accent, done success, failed destructive)
    Input           a one-line text box
    Textarea        a text box of several lines
    Label           a control's name (Field puts one in for you)
-   Select          a list to choose one from: SelectTrigger (SelectValue), SelectContent, SelectItem, SelectGroup…
+   NativeSelect    the browser's own list in the kit's look (size default | sm): its choices stay in the page's text
+   Select          a list to choose one from, as a menu: SelectTrigger (SelectValue), SelectContent, SelectItem…
    Checkbox        a tick box (checked, onCheckedChange)
    RadioGroup      one choice of a few: RadioGroupItem
    Tabs            panels behind tabs: TabsList (TabsTrigger), TabsContent
@@ -29,7 +31,13 @@
    Problem         what happened + what to do next, with action and "chi tiết" (detail)
    Details         "chi tiết": a technical text, hidden until asked for
    EmptyState      nothing here yet: mark, title, hint, action
-   Field           label + control + hint + error, tied together for screen readers
+   Field           label + control + hint + error, tied together for screen readers (size sm: a dense row's field)
+   Section         a part of the page in a white box: title, a button beside it, content (size sm: a side column's)
+   Note            the line under an action saying what it did (ok = green)
+   Segmented       buttons side by side, one pressed: Segment (pressed)
+   ChoiceTile      a choice as a tile in a grid (pressed, busy): ChoiceTileTitle, ChoiceTileHint
+   Stand           the dark 16:9 frame of a video, or what it says while there is none (asChild for the <video>)
+   TextLink        a link inside a line of text
    cn              joins class names, later Tailwind classes winning */
 
 export { cn } from "cn";
@@ -84,6 +92,7 @@ export {
 } from "./components/dropdown-menu";
 export { Input } from "./components/input";
 export { Label } from "./components/label";
+export { NativeSelect } from "./components/native-select";
 export { Progress } from "./components/progress";
 export { RadioGroup, RadioGroupItem } from "./components/radio-group";
 export { ScrollArea, ScrollBar } from "./components/scroll-area";
@@ -106,7 +115,11 @@ export { Tabs, TabsContent, TabsList, TabsTrigger, tabsListVariants } from "./co
 export { Textarea } from "./components/textarea";
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./components/tooltip";
 
+export { ChoiceTile, ChoiceTileHint, ChoiceTileTitle, Segment, Segmented } from "./choice";
 export { EmptyState } from "./empty-state";
 export { Field } from "./field";
 export type { FieldControl } from "./field";
 export { Details, Problem } from "./problem";
+export { Note, Section } from "./section";
+export { Stand } from "./stand";
+export { TextLink } from "./text-link";
