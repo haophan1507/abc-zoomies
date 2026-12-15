@@ -402,7 +402,7 @@ function SetGrid({
 export function NewVideo({ format: askedFormat, script: askedScript }: { format?: string; script?: string }) {
   const [formats, setFormats] = useState<Format[]>();
   const [formatId, setFormatId] = useState<string | null>(null);
-  const [mode, setMode] = useState<"new" | "old" | null>(askedScript ? "old" : null);
+  const [mode, setMode] = useState<"new" | "old" | null>("old");
   const [scripts, setScripts] = useState<ScriptChoice[]>();
   const [script, setScript] = useState<string | null>(askedScript ?? null);
   const [upload, setUpload] = useState<Upload | null>(null);
@@ -432,10 +432,14 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   useEffect(() => {
     if (format && !format.prepare) setMode("old");
   }, [format]);
+  // the step opens on the songs there are; with none yet, on adding one
+  useEffect(() => {
+    if (scripts && scripts.length === 0 && format?.prepare) setMode((m) => (m === "old" ? "new" : m));
+  }, [scripts, format]);
   const pickFormat = (id: string) => {
     if (id === formatId) return;
     setFormatId(id);
-    setMode(null);
+    setMode("old");
     setScript(null);
     setUpload(null);
     setName("");
