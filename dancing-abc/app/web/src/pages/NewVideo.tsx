@@ -12,6 +12,7 @@ import { Confirm, Page } from "../ui";
 import { setWhere } from "../where";
 import { Badge, Button, ChoiceTile, ChoiceTileHint, ChoiceTileTitle, cn, Field, Input, Problem, Segment, Segmented, Textarea } from "@/ui";
 import { FormatOptions, shownFlags, type FlagValues } from "../FormatOptions";
+import { useSuggestion } from "../useSuggestion";
 
 type Shown = { what: string; next: string; detail?: string };
 
@@ -509,6 +510,8 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   const applied = Object.fromEntries(
     Object.entries(appliedSets[0]?.applied ?? {}).filter(([k, v]) => appliedSets.every((s) => s.applied?.[k] === v)),
   );
+  // a look not yet used with the one set chosen (none with several), until the user chooses by hand
+  const suggestion = useSuggestion(formatId, mode === "old" ? script : null, pickedDone && appliedSets.length === 1 ? appliedSets[0].id : null, setPicked);
 
   // the step that is open and what is chosen so far, for a question asked from the Claude bubble (the hash has none)
   const step = !pickedDone ? "script" : count === 0 ? "set" : "draft";
@@ -669,7 +672,18 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
         </Step>
 
         <Step n={3} title="Bản nháp" open={pickedDone && count > 0} done={false}>
-          <FormatOptions defs={offered} values={picked} applied={applied} short={words?.short ?? ""} switches={false} onChange={setPicked} />
+          <FormatOptions
+            defs={offered}
+            values={picked}
+            applied={applied}
+            short={words?.short ?? ""}
+            switches={false}
+            note={suggestion.why ?? undefined}
+            onChange={(v) => {
+              suggestion.byHand();
+              setPicked(v);
+            }}
+          />
           <p className={hintClass}>
             {mode === "new" && prepare ? `Máy sẽ ${prepare.steps} rồi làm ` : "Máy sẽ làm "}
             {auto ? "bản nháp với bộ chữ hợp nhất" : `${count} bản nháp`}. Mỗi bản nháp mất vài phút; bạn có thể đóng trang này, việc vẫn chạy.

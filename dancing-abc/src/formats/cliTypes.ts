@@ -198,4 +198,11 @@ export type FormatCli<Script = unknown> = {
     text?: { flag: string; label: string; hint?: string; placeholder?: string };
     steps: string;
   };
+  /**
+   * For a new video of a script with a set that videos of this machine already have (`videos`: this format's, of that set,
+   * any script, with their options): option values the drafts' step starts from so the new one looks unlike them, and why
+   * in one plain sentence. Only a pre-selection the user may change; values = flag name -> value, an option left at its
+   * default absent. scriptId = null for a script not made yet. null = nothing to suggest.
+   */
+  suggest?: (a: { scriptId: string | null; set: SetInfo; videos: { scriptId: string; flags: Flags }[] }) => { values: Record<string, string>; why: string } | null;
 };
