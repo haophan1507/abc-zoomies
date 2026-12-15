@@ -19,6 +19,22 @@ const readParts = (value: string): Record<string, string[]> =>
       .filter(Boolean)
       .map((p) => [p.split(":")[0], (p.split(":")[1] ?? "").split("+").filter(Boolean)]),
   );
+/**
+ * A parts option's value for one video of several made together: a `single` part that holds several choices (offered
+ * with "Mỗi video một kiểu khác nhau") keeps one, the nth in turn. Any other value comes back as it is.
+ */
+export const onePerVideo = (d: FlagDef, value: string, nth: number): string => {
+  const own = readParts(value);
+  return Object.entries(own)
+    .map(([key, list]) => `${key}:${(d.parts?.find((p) => p.key === key)?.single && list.length > 1 ? [list[nth % list.length]] : list).join("+")}`)
+    .join(",");
+};
+/** the `single` parts of a parts option's value that hold several choices, with how many */
+export const sharedParts = (d: FlagDef, value: string): { label: string; count: number }[] =>
+  (d.parts ?? []).flatMap((p) => {
+    const n = p.single ? (readParts(value)[p.key]?.length ?? 0) : 0;
+    return n > 1 ? [{ label: p.label, count: n }] : [];
+  });
 // the list's own entry for a refined preset (no option value can start with a NUL)
 const CUSTOM = "\u0000custom";
 const sameList = (a: string[] = [], b: string[] = []) => a.length === b.length && a.every((x) => b.includes(x));
@@ -118,8 +134,10 @@ export function Switch({
 
 // One part of a parts option: its choices as tiles with their picture, any number pressed but never none (a `single`
 // part: exactly one, a tap replaces it). The chosen ones are kept in the choices' own order, whatever the order of taps.
-function PartTiles({ part, chosen, disabled, busy, onChange }: { part: FlagPart; chosen: string[]; disabled?: boolean; busy?: boolean; onChange: (next: string[]) => void }) {
+// share = several videos are made together, each with a look of its own: a `single` part takes several too, one a video.
+function PartTiles({ part, chosen, share, disabled, busy, onChange }: { part: FlagPart; chosen: string[]; share?: boolean; disabled?: boolean; busy?: boolean; onChange: (next: string[]) => void }) {
   const id = useId();
+  const one = part.single && !share;
   return (
     <div role="group" aria-labelledby={`${id}-name`} aria-describedby={`${id}-hint`} className="flex flex-col gap-1.5">
       <div>
@@ -129,6 +147,7 @@ function PartTiles({ part, chosen, disabled, busy, onChange }: { part: FlagPart;
         <div id={`${id}-hint`} className="text-sm text-muted-foreground">
           {part.hint}
           {chosen.length > 1 && !part.single ? " Các kiểu đã chọn thay phiên nhau." : ""}
+          {part.single && share ? (chosen.length > 1 ? " Mỗi video lấy một kiểu trong các kiểu đã chọn, lần lượt." : " Chọn được nhiều kiểu: mỗi video lấy một kiểu, lần lượt.") : ""}
         </div>
       </div>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(132px,1fr))] gap-2">
@@ -145,7 +164,7 @@ function PartTiles({ part, chosen, disabled, busy, onChange }: { part: FlagPart;
               className="min-h-0 gap-1 p-1.5"
               onClick={() => {
                 if (last) return;
-                if (part.single) return onChange([c.value]);
+                if (one) return onChange([c.value]);
                 const next = on ? chosen.filter((x) => x !== c.value) : [...chosen, c.value];
                 onChange(part.choices.map((x) => x.value).filter((v) => next.includes(v)));
               }}
@@ -167,6 +186,7 @@ function PartTiles({ part, chosen, disabled, busy, onChange }: { part: FlagPart;
  * default is left out). applied = what applies for an option left at its default, by option name (a video's page
  * knows it from the video's options: FlagDef.option). switches = also show the
  * switches outside "Tuỳ chỉnh" (the drafts' step shows only the choices there). note = a quiet line under the main options.
+ * share = the options are for several videos made together, each with a look of its own (PartTiles).
  */
 export function FormatOptions({
   defs,
@@ -176,6 +196,7 @@ export function FormatOptions({
   busy,
   switches = true,
   note,
+  share,
   onChange,
 }: {
   defs: FlagDef[];
@@ -185,6 +206,7 @@ export function FormatOptions({
   busy?: boolean;
   switches?: boolean;
   note?: string;
+  share?: boolean;
   onChange: (next: FlagValues) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -279,7 +301,7 @@ export function FormatOptions({
                     <div key={d.name} className="flex flex-col gap-3">
                       {d.hint ? <p className="m-0 text-sm text-muted-foreground">{d.hint}</p> : null}
                       {d.parts.map((p) => (
-                        <PartTiles key={p.key} part={p} chosen={now(p.key)} disabled={disabled} busy={busy} onChange={(list) => change(p.key, list)} />
+                        <PartTiles key={p.key} part={p} chosen={now(p.key)} share={share} disabled={disabled} busy={busy} onChange={(list) => change(p.key, list)} />
                       ))}
                     </div>
                   );

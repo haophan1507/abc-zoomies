@@ -133,9 +133,13 @@ Chọn bài xong, dưới danh sách có các lựa chọn (không bắt buộc)
    - **Đổi nơi theo đoạn**: mỗi lần tới điệp khúc, nền đổi sang nơi khác.
    - **Động tác của chữ**: chọn "Mặc định" (chỉ chữ nào đã có động tác mới làm) hoặc **Tự thêm cho mọi chữ** (chữ nào được hát tới cũng làm một động tác).
    - Bật/tắt: **Đếm ngược mở đầu**, **Thẻ từ minh hoạ**, **Dải chữ A–Z phía trên**, **Dòng lời hát** (câu đang hát ở cuối khung).
-3. Bấm **Làm bản nháp**.
-4. Trình duyệt có thể hỏi có cho trang gửi thông báo không. Bấm Cho phép: khi việc xong, máy báo "Xong: …" dù bạn đang làm việc khác.
-5. Trang quay về bảng Video. Bài mới hiện dạng một thẻ đang chạy, ghi "Video sẽ hiện trên bảng khi máy nghe xong bài và chọn được bộ chữ."
+3. Không bắt buộc, khi làm từ 2 bộ chữ trở lên: tích **Mỗi video một kiểu khác nhau**. Máy chia cho mỗi video một kiểu dàn cảnh và một nơi chốn riêng, để các video không giống nhau.
+   - Mục nào bạn tự chọn (ví dụ chọn hẳn một nơi chốn) thì mọi video theo bạn chọn; máy chỉ chia những mục bạn để nguyên.
+   - Khi đã tích ô này, trong **Tuỳ chỉnh**, phần **Mở đầu video** và **Kết video** chọn được nhiều kiểu: mỗi video lấy một kiểu, lần lượt.
+   - Nhiều video hơn số lựa chọn thì máy dùng lại từ đầu. Sau đó vẫn sửa được ở trang từng video.
+4. Bấm **Làm bản nháp**.
+5. Trình duyệt có thể hỏi có cho trang gửi thông báo không. Bấm Cho phép: khi việc xong, máy báo "Xong: …" dù bạn đang làm việc khác.
+6. Trang quay về bảng Video. Bài mới hiện dạng một thẻ đang chạy, ghi "Video sẽ hiện trên bảng khi máy nghe xong bài và chọn được bộ chữ."
 
 Máy làm lần lượt: chỉnh âm lượng, tìm nhịp, nghe lời, lập bản đồ, rồi làm bản nháp. **Lần đầu thêm bài, máy phải tải bộ nghe khoảng 590 MB**, nên lâu hơn hẳn; những lần sau không phải tải nữa. **Bản nháp đầu tiên trên máy còn tải thêm một phần trình duyệt khoảng 100 MB** (cần mạng): thanh tiến độ có thể đứng ở "Đang đóng gói" vài phút, rồi tự chạy tiếp. Mỗi bản nháp mất vài phút. Bạn có thể đóng trang, việc vẫn chạy (miễn cửa sổ đen còn mở).
 
