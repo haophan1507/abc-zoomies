@@ -4,10 +4,12 @@
 import { clamp01, REST, smooth, type Motion } from "./motion";
 import { W } from "./stage";
 import { moreMoveAt } from "./moreMoves";
-import type { MoreMoveKind, MorePropKind } from "./moveNames";
+import type { MoreMoveKind, MorePropKind, MoreMove3Kind, MoreProp3Kind } from "./moveNames";
+import { isMove3 } from "./moveNames";
+import { moreMoves3At } from "./moreMoves3";
 
-export type MoveKind = "reach" | "bounce" | "tuck" | "run" | "shake" | "spin" | "swing" | "stomp" | MoreMoveKind;
-export type PropKind = "glint" | "dust" | "zz" | "wave" | "beep" | MorePropKind;
+export type MoveKind = "reach" | "bounce" | "tuck" | "run" | "shake" | "spin" | "swing" | "stomp" | MoreMoveKind | MoreMove3Kind;
+export type PropKind = "glint" | "dust" | "zz" | "wave" | "beep" | MorePropKind | MoreProp3Kind;
 export type MoveDef = {
   kind: MoveKind;
   /** run / roll / lunge direction: -1 left, 1 right (default 1) */
@@ -115,6 +117,7 @@ export const moveAt = (def: MoveDef, u: number, len: number): MoveOut => {
       return { ...REST_MOVE, dx: lunge, m: { h: 70 * air * Math.min(1, each), sx: 1 + 0.16 * thud * env, sy: 1 - 0.16 * thud * env, scale: 1 }, shake: 10 * thud, hits };
     }
     default:
+      if (isMove3(def.kind)) return moreMoves3At({ ...def, kind: def.kind }, u, len);
       return moreMoveAt({ ...def, kind: def.kind }, u, len);
   }
 };

@@ -114,6 +114,64 @@ const BY_WORD: Record<string, MoveDef> = {
   hat: { kind: "bow" },
 };
 
+/** hints for the newer moves; they win over BY_WORD above */
+const BY_WORD3: Record<string, MoveDef> = {
+  rain: { kind: "shiver", prop: "raindrops" },
+  rainy: { kind: "shiver", prop: "raindrops" },
+  snow: { kind: "shiver", prop: "snowflakes" },
+  snowman: { kind: "shiver", prop: "snowflakes" },
+  cold: { kind: "shiver", prop: "snowflakes" },
+  winter: { kind: "shiver", prop: "snowflakes" },
+  boat: { kind: "rock" },
+  ship: { kind: "rock" },
+  cradle: { kind: "rock" },
+  baby: { kind: "rock", prop: "hearts" },
+  tree: { kind: "sway", prop: "leaves" },
+  leaf: { kind: "sway", prop: "leaves" },
+  leaves: { kind: "sway", prop: "leaves" },
+  autumn: { kind: "sway", prop: "leaves" },
+  party: { kind: "cheer", prop: "confetti" },
+  birthday: { kind: "cheer", prop: "confetti" },
+  confetti: { kind: "cheer", prop: "confetti" },
+  hooray: { kind: "cheer", prop: "confetti" },
+  cheer: { kind: "cheer", prop: "confetti" },
+  balloon: { kind: "float", prop: "balloons" },
+  balloons: { kind: "float", prop: "balloons" },
+  star: { kind: "tiptoe", prop: "sparkles" },
+  stars: { kind: "tiptoe", prop: "sparkles" },
+  sparkle: { kind: "tiptoe", prop: "sparkles" },
+  twinkle: { kind: "tiptoe", prop: "sparkles" },
+  soldier: { kind: "march" },
+  march: { kind: "march" },
+  parade: { kind: "march", prop: "notes" },
+  drum: { kind: "march", prop: "notes" },
+  clock: { kind: "pendulum" },
+  bell: { kind: "pendulum", prop: "notes" },
+  swing: { kind: "pendulum" },
+  grow: { kind: "stretch" },
+  stretch: { kind: "stretch" },
+  zigzag: { kind: "zigzag" },
+  walk: { kind: "zigzag" },
+  penguin: { kind: "zigzag" },
+  duck: { kind: "zigzag", prop: "bubbles" },
+  squash: { kind: "squash" },
+  spring: { kind: "squash" },
+  jelly: { kind: "squash" },
+  tumble: { kind: "tumble" },
+  roll: { kind: "tumble" },
+  somersault: { kind: "tumble" },
+  tilt: { kind: "lean" },
+  lean: { kind: "lean" },
+  tower: { kind: "lean" },
+  twirl: { kind: "twirlJump", prop: "stars" },
+  ballerina: { kind: "twirlJump", prop: "sparkles" },
+  dancer: { kind: "twirlJump", prop: "sparkles" },
+  bunny: { kind: "hopForward", prop: "dust" },
+  rabbit: { kind: "hopForward", prop: "dust" },
+  hello: { kind: "hopForward" },
+  surprise: { kind: "hopForward" },
+};
+
 /** the turn of a letter whose words suggest nothing: calm ones on the spot, one after another along the alphabet */
 const TURN: MoveDef[] = [
   { kind: "nod", prop: "notes" },
@@ -132,12 +190,27 @@ const TURN: MoveDef[] = [
   { kind: "swing", prop: "notes" },
   { kind: "flip" },
   { kind: "spin", prop: "stars" },
+  // the newer moves: 28 turns in all, and 5 is coprime to 28, so the 26 letters get 26 different ones
+  { kind: "twirlJump", prop: "sparkles" },
+  { kind: "march" },
+  { kind: "rock" },
+  { kind: "shiver", prop: "snowflakes" },
+  { kind: "stretch" },
+  { kind: "squash" },
+  { kind: "zigzag", prop: "leaves" },
+  { kind: "lean" },
+  { kind: "pendulum", prop: "notes" },
+  { kind: "hopForward", prop: "confetti" },
+  { kind: "tumble" },
+  { kind: "cheer", prop: "balloons" },
 ];
 
 const words = (s: string | undefined) => (s ?? "").toLowerCase().split(/[^a-z]+/).filter(Boolean);
 
 /** the move for letter i (0–25) with its word and line text; round = how many lines that letter had before (0 = first) */
 export const autoMove = (i: number, word: string | undefined, text: string | undefined, round = 0): MoveDef => {
-  for (const w of [...words(word), ...words(text)]) if (Object.hasOwn(BY_WORD, w)) return BY_WORD[w];
+  const ws = [...words(word), ...words(text)];
+  for (const w of ws) if (Object.hasOwn(BY_WORD3, w)) return BY_WORD3[w];
+  for (const w of ws) if (Object.hasOwn(BY_WORD, w)) return BY_WORD[w];
   return TURN[(i * 5 + round * 3) % TURN.length];
 };
