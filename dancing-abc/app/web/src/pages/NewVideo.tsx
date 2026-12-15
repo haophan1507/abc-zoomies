@@ -1,10 +1,10 @@
 // Làm video mới: three steps on one page, each opening once the one before is done: the script the project has
 // (a new one is added on the page of scripts, scripts.tsx), the letter sets, then the drafts.
 // Every word about the format (its scripts) comes from the format (data.ts Format).
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { api, asProblem } from "../api";
-import { capital, clock, KIND, loadFormats, loadSets, videoPath } from "../data";
+import { capital, clock, KIND, loadFormats, loadSets, useVideos, videoPath } from "../data";
 import type { FlagDef, Format, FormatWords, ScriptChoice, SetChoice, VideoView } from "../data";
 import { ListenButton, useListen } from "../Listen";
 import { useTopic } from "../live";
@@ -187,31 +187,38 @@ function SetGrid({
   words,
   sets,
   chosen,
+  made,
   onToggle,
   children,
 }: {
   words: FormatWords;
   sets?: SetChoice[];
   chosen: Set<string>;
+  // the sets that have a video of the script already: marked, and not to be chosen again
+  made: Set<string>;
   onToggle: (id: string) => void;
   children?: ReactNode;
 }) {
   if (!sets) return <p className={hintClass}>Đang đọc các bộ chữ…</p>;
-  const ordered = [...sets].sort((a, b) => Number(b.suggested) - Number(a.suggested));
+  // the suggested set first, the sets that have a video already last
+  const ordered = [...sets].sort((a, b) => Number(made.has(a.id)) - Number(made.has(b.id)) || Number(b.suggested) - Number(a.suggested));
+  const suggestedMade = sets.some((s) => s.suggested && made.has(s.id));
   return (
     <>
       <p className={hintClass}>
         Chọn một hay nhiều bộ: mỗi bộ thành một video.
+        {made.size ? ` Bộ ghi "Đã có video" đã có video của ${words.short} này nên không chọn lại được; muốn làm lại thì mở video đó ở trang Video.` : ""}
       </p>
       <div className={tilesClass}>
-        <ChoiceTile className="border-dashed" pressed={chosen.has(AUTO)} onClick={() => onToggle(AUTO)}>
+        <ChoiceTile className="border-dashed" pressed={chosen.has(AUTO)} disabled={suggestedMade} onClick={() => onToggle(AUTO)}>
           <ChoiceTileTitle>Để ứng dụng chọn</ChoiceTileTitle>
-          <ChoiceTileHint>một bộ hợp với {words.short} nhất</ChoiceTileHint>
+          <ChoiceTileHint>{suggestedMade ? `bộ hợp với ${words.short} nhất đã có video` : `một bộ hợp với ${words.short} nhất`}</ChoiceTileHint>
         </ChoiceTile>
         {ordered.map((s) => (
-          <ChoiceTile key={s.id} pressed={chosen.has(s.id)} onClick={() => onToggle(s.id)}>
+          <ChoiceTile key={s.id} pressed={chosen.has(s.id)} disabled={made.has(s.id)} onClick={() => onToggle(s.id)}>
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <ChoiceTileTitle>{s.title}</ChoiceTileTitle>
+              {made.has(s.id) ? <Badge variant="muted">Đã có video</Badge> : null}
               {s.suggested ? <Badge variant="success">hợp với {words.short}</Badge> : null}
             </span>
             <ChoiceTileHint>{KIND[s.kind] ?? ""}</ChoiceTileHint>
@@ -292,6 +299,20 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
     setChosen(new Set());
     loadSets(formatId, script).then(setSets, (e: unknown) => setProblem(asProblem(e)));
   }, [formatId, script]);
+
+  // the sets that have a video of the script chosen (one video a script and a set): not made a second time from here
+  const videos = useVideos();
+  const madeKey = (videos.data ?? [])
+    .filter((v) => v.format === formatId && v.script === script)
+    .map((v) => v.set)
+    .sort()
+    .join(",");
+  const made = useMemo(() => new Set(madeKey ? madeKey.split(",") : []), [madeKey]);
+  // a set chosen before its video was known (or made meanwhile) is let go
+  useEffect(() => {
+    const suggestedMade = (sets ?? []).some((s) => s.suggested && made.has(s.id));
+    setChosen((c) => ([...c].some((id) => made.has(id) || (id === AUTO && suggestedMade)) ? new Set([...c].filter((id) => !made.has(id) && !(id === AUTO && suggestedMade))) : c));
+  }, [made, sets]);
 
   const toggle = (id: string) => {
     // the mixed set chosen: every set it can mix and a seed of its own, until changed
@@ -426,7 +447,7 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
 
         <Step n={2} title="Bộ chữ" open={pickedDone} done={pickedDone && count > 0}>
           {words ? (
-            <SetGrid words={words} sets={sets} chosen={chosen} onToggle={toggle}>
+            <SetGrid words={words} sets={sets} chosen={chosen} made={made} onToggle={toggle}>
               {sets && chosen.has(MIX) ? <MixPicker sets={sets} values={picked} onChange={setPicked} /> : null}
             </SetGrid>
           ) : null}

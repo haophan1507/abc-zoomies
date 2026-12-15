@@ -133,6 +133,7 @@ Chọn bài xong, dưới danh sách có các lựa chọn (không bắt buộc)
 2. Không biết chọn bộ nào thì bấm **Để ứng dụng chọn**: máy chọn một bộ hợp với bài nhất.
 3. Bộ có nhãn "hợp với bài" là bộ máy gợi ý. Bộ có dòng "hình khác lời ở: …" là bộ có hình vẽ không khớp từ trong bài ở những chữ đó. Dòng này chỉ là lời báo: video vẫn làm được.
 4. Ô **Trộn bộ** (cuối danh sách): mỗi chữ lấy nhân vật từ một bộ khác nhau. Bấm vào ô này thì bên dưới có ô đánh dấu các bộ được trộn (bộ thiếu chữ thì không trộn được, trang ghi rõ), nút **Trộn kiểu khác** để chia lại chữ cho các bộ, và hình 26 chữ sẽ ra sao. Ở trang video, khối **Tuỳ chọn** cũng có các ô này; đổi ở đó thì phải làm lại bản nháp.
+5. Bộ có nhãn **Đã có video** (mờ, nằm cuối danh sách) là bộ đã có video của bài này trên trang Video. Bộ đó không chọn lại được, để một bài với một bộ chữ chỉ có một video. Muốn làm lại thì mở video đó ở trang Video. Nếu bộ hợp với bài nhất đã có video thì ô **Để ứng dụng chọn** cũng không bấm được.
 
 ### Bước 3: Kiểu dàn cảnh và bản nháp
 
