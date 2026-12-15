@@ -5,7 +5,7 @@ import type { FlagDef, Flags, FormatCli, SetInfo } from "../cliTypes.ts";
 import { CHOREOS, type ShotKind } from "./choreo.ts";
 import { ALLOW_MISSING, renderGate, reviewProblems, wordMismatches } from "./import/check.ts";
 import { pickSet } from "./import/fit.ts";
-import { KINDS, MOVES, optionProblems, parseScenes, PLACES, PLAIN, SHARED_PLACES, STYLES, TIMES, type SongOptions } from "./options.ts";
+import { KINDS, MOVES, optionProblems, parseScenes, PICTURES, PLACES, PLAIN, SHARED_PLACES, STYLES, TIMES, type SongOptions } from "./options.ts";
 import { relyricApply, relyricPrompt } from "./relyric.ts";
 import { PAIRING_ROWS } from "./songs/pairings.ts";
 import { suggestLook } from "./suggest.ts";
@@ -61,6 +61,8 @@ const flagOptions = (flags: Flags): Omit<SongOptions, "choreo"> => {
     ...(flags.flag("--lyric-line") ? { lyric: true } : {}),
     ...(flags.opt("--moves") ? { moves: flags.opt("--moves") as SongOptions["moves"] } : {}),
     ...(flags.flag("--place-cycle") ? { cycle: true } : {}),
+    // set 1 is what a video shows anyway
+    ...(flags.opt("--pictures") && flags.opt("--pictures") !== PICTURES[0].id ? { pictures: flags.opt("--pictures") } : {}),
   };
 };
 /** what is wrong with the song's flags, in words */
@@ -185,6 +187,18 @@ const MORE_FLAGS: FlagDef[] = [
     hint: "Trời sáng, chiều hay tối. Phải chọn một nơi chốn trước thì mới đổi được (bộ Zoomies thì không cần).",
     more: true,
     choices: TIMES.map((t) => ({ value: t.id, label: t.label })),
+  },
+  {
+    name: "--pictures",
+    valued: true,
+    help: `bộ hình minh hoạ của các từ: ${PICTURES.map((p) => p.id).join(", ")} (mặc định: ${PICTURES[0].id})`,
+    label: "Bộ hình minh hoạ",
+    hint: "Mỗi từ trong bài có ba hình vẽ khác nhau. Chọn bộ nào thì video hiện hình của bộ đó; từ nào bộ đó chưa có hình thì hiện hình của Bộ 1.",
+    more: true,
+    none: `Mặc định: ${PICTURES[0].label}`,
+    // several videos made together: each takes another set
+    spread: PICTURES.map((p) => p.id),
+    choices: PICTURES.map((p) => ({ value: p.id, label: p.label })),
   },
   { name: "--no-word-card", valued: false, negated: true, more: true, label: "Thẻ từ minh hoạ", help: "không hiện thẻ từ và hình của từ cạnh chữ" },
   { name: "--no-strip", valued: false, negated: true, more: true, label: "Dải chữ A–Z phía trên", help: "không hiện dải 26 chữ phía trên" },

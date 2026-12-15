@@ -5,7 +5,7 @@
 // bundles the videos (the app's server, render, stills, Studio, the page's build) and by `npm run lint`.
 import fs from "node:fs";
 import path from "node:path";
-import { WORD_DIR, WORD_EXTS, WORD_HIDDEN, WORD_INDEX, WORD_LOCAL, wordKey, wordOfFile } from "../../src/kit/wordKey.ts";
+import { WORD_DIR, WORD_EXTS, WORD_HIDDEN, WORD_INDEX, WORD_LOCAL, WORD_SET_IDS, WORD_SETS, wordKey, wordOfFile } from "../../src/kit/wordKey.ts";
 import { writeAtomic } from "./files.mjs";
 
 // remotion.config.ts is bundled as CommonJS, where import.meta is empty: it runs from the project root
@@ -13,6 +13,7 @@ const root = import.meta.dirname ? path.resolve(import.meta.dirname, "../..") : 
 const dir = path.join(root, "public", WORD_DIR);
 const localDir = path.join(dir, WORD_LOCAL);
 const indexFile = path.join(root, "public", WORD_INDEX);
+const setsFile = path.join(root, "public", WORD_SETS);
 
 /**
  * The pictures of one folder: word -> file name (a word with both a .svg and a .png keeps the .svg), the words taken
@@ -26,7 +27,7 @@ function readFolder(folder, local) {
   const entries = fs.existsSync(folder) ? fs.readdirSync(folder, { withFileTypes: true }) : [];
   for (const e of entries.sort((a, b) => (a.name < b.name ? -1 : 1))) {
     const name = e.name;
-    if (name.startsWith(".") || !e.isFile() || (!local && name === path.basename(indexFile))) continue;
+    if (name.startsWith(".") || !e.isFile() || (!local && (name === path.basename(indexFile) || name === path.basename(setsFile)))) continue;
     if (local && name.endsWith(WORD_HIDDEN)) {
       const word = name.slice(0, -WORD_HIDDEN.length);
       if (wordKey(word) === word) marks.add(word);
@@ -68,5 +69,15 @@ export function writeWordIndex() {
     fs.mkdirSync(dir, { recursive: true });
     writeAtomic(indexFile, text);
   }
-  return { index: sorted, skipped: [...shipped.skipped, ...local.skipped], changed: before !== text };
+  // the further sets of pictures (public/words/2, /3): { "<set>": { "<word>": "<set>/<file>" } }, written the same way
+  const sets = {};
+  const setSkipped = [];
+  for (const id of WORD_SET_IDS) {
+    const read = readFolder(path.join(dir, id), false);
+    sets[id] = Object.fromEntries([...read.pics].sort(([a], [b]) => (a < b ? -1 : 1)).map(([word, name]) => [word, `${id}/${name}`]));
+    setSkipped.push(...read.skipped.map((s) => ({ ...s, file: `${id}/${s.file}` })));
+  }
+  const setsText = JSON.stringify(sets, null, 2) + "\n";
+  if ((fs.existsSync(setsFile) ? fs.readFileSync(setsFile, "utf8") : null) !== setsText) writeAtomic(setsFile, setsText);
+  return { index: sorted, skipped: [...shipped.skipped, ...local.skipped, ...setSkipped], changed: before !== text };
 }

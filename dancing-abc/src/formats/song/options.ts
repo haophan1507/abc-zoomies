@@ -174,7 +174,16 @@ export type SongOptions = {
   moves?: "auto";
   /** move on to the next place at each part the whole group sings (off when absent) */
   cycle?: boolean;
+  /** the set of word pictures ("2", "3"; absent = set 1): kit/wordKey.ts */
+  pictures?: string;
 };
+
+/** the sets of word pictures a video can ask for; the first is the one a video without the option shows */
+export const PICTURES = [
+  { id: "1", label: "Bộ 1" },
+  { id: "2", label: "Bộ 2" },
+  { id: "3", label: "Bộ 3" },
+];
 
 /** "intro:countdown,letter:drop+balloon" -> the styles per kind, or the mistake in words */
 export const parseScenes = (text: string): { scenes: Partial<Record<ShotKind, string[]>> } | { problem: string } => {
@@ -203,6 +212,7 @@ export const optionProblems = (o: Partial<SongOptions>): string[] => {
   if (o.place !== undefined && o.place !== PLAIN && !PLACES.some((p) => p.id === o.place) && !isSharedPlace(o.place))
     out.push(`không có nơi "${o.place}". Đang có: ${[PLAIN, ...SHARED_PLACES.map((p) => p.id), ...PLACES.map((p) => p.id)].join(", ")}`);
   if (o.moves !== undefined && !MOVES.some((m) => m.id === o.moves)) out.push(`không có cách động tác "${o.moves}". Đang có: ${MOVES.map((m) => m.id).join(", ")}`);
+  if (o.pictures !== undefined && !PICTURES.some((p) => p.id === o.pictures)) out.push(`không có bộ hình "${o.pictures}". Đang có: ${PICTURES.map((p) => p.id).join(", ")}`);
   if (o.time !== undefined && !TIMES.some((t) => t.id === o.time)) out.push(`không có buổi "${o.time}". Đang có: ${TIMES.map((t) => t.id).join(", ")}`);
   return out;
 };

@@ -11,6 +11,14 @@ export const WORD_DIR = "words";
 export const WORD_LOCAL = "local";
 export const WORD_INDEX = `${WORD_DIR}/index.json`;
 export const WORD_EXTS = [".svg", ".png"];
+/**
+ * Further pictures of the same words, so that videos of one song need not all show the same apple: the project's
+ * folders WORD_DIR/2 and WORD_DIR/3 hold a second and a third picture of a word ("<word>.svg" or ".png" as in WORD_DIR,
+ * which is set 1). A video asks for a set; a word the set has no picture of shows the one of set 1, and a picture of
+ * this machine (WORD_LOCAL) wins over every set. WORD_SETS lists them, from both folders, as WORD_INDEX lists set 1.
+ */
+export const WORD_SET_IDS = ["2", "3"];
+export const WORD_SETS = `${WORD_DIR}/sets.json`;
 /** "<word>.none" in the WORD_LOCAL folder: this machine took away the project's picture of the word */
 export const WORD_HIDDEN = ".none";
 

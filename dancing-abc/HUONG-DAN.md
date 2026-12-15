@@ -193,7 +193,8 @@ Một kho hình chung cho mọi dạng và mọi bộ chữ: `public/words/<từ
 
 - Hai lớp: hình của dự án nằm ở `public/words/` (đi theo git, ứng dụng không bao giờ ghi vào); hình vẽ, chọn hay bỏ trong ứng dụng nằm ở `public/words/local/` của từng máy (git bỏ qua) và thắng hình cùng tên của dự án. "Bỏ hình" một hình của dự án chỉ để lại `local/<từ>.none`. Nhờ vậy cập nhật ứng dụng không bao giờ vướng hình của máy.
 - `public/words/index.json` là danh sách các từ đã có hình, gộp hai lớp (hình của máy ghi là `local/<file>`). Git bỏ qua file này: máy chủ ứng dụng, `npm run render`, `npm run song:stills`, Remotion Studio/`npx remotion …`, việc build trang và `npm run lint` tự ghi lại nó trước khi dùng. Thêm, thay hay bỏ hình bằng tay xong thì chạy `npm run words` để ghi lại danh sách (file sai luật tên ở cả hai lớp được báo và bỏ qua).
-- Có sẵn 26 hình vẽ bằng tay cho các từ của `src/sets/basicWords.ts` (khung 512, nét đậm bo tròn, nền trong suốt); thay cái nào không ưng bằng file cùng tên.
+- Có sẵn hình vẽ bằng tay cho các từ của `src/sets/basicWords.ts` và cho các từ trong những bài hát đi kèm dự án (khung 512, nét đậm bo tròn, nền trong suốt); thay cái nào không ưng bằng file cùng tên.
+- **Ba bộ hình:** `public/words/` là bộ 1; `public/words/2/` và `public/words/3/` là hình thứ hai và thứ ba của cùng từ (cùng luật đặt tên). Video bài hát chọn bộ bằng `--pictures 2|3` (tuỳ chọn `pictures`); từ nào bộ đó chưa có hình thì dùng hình bộ 1, và hình của máy (`local/`) thắng mọi bộ. Danh sách hai bộ này là `public/words/sets.json`, được ghi cùng lúc với `index.json` và git cũng bỏ qua. Thêm một từ mới thì nên vẽ đủ ba hình.
 - Video làm trước khi hình của một từ trong bài được đổi (hoặc trước khi một hình được thêm hay bỏ) được trang video đánh dấu "làm trước khi hình của từ được đổi".
 
 ## Thêm một dạng video

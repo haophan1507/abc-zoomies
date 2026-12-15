@@ -21,3 +21,4 @@ app/web/dist/
 # the word pictures of this machine (drawn, chosen or taken away in the app), and the list made from both folders
 public/words/local/
 public/words/index.json
+public/words/sets.json

@@ -15,6 +15,7 @@ import { sceneFor } from "./scenes/registry";
 import { LyricLine } from "./scenes/LyricLine";
 import { SongOverlay } from "./scenes/SongOverlay";
 import { Strip } from "./scenes/Strip";
+import { WordPictures } from "../../kit/WordArt.tsx";
 import { cardsAt } from "./scenes/zoomMarks";
 import { shotColorKeys } from "./stageColor";
 import { bannerHold, planStrip } from "./strip";
@@ -71,7 +72,9 @@ export const SongVideo: React.FC<{ set: SetDef; map: SongMap; choreo: Choreo; op
   const keys = useMemo(() => shotColorKeys(shots, set.letters.map((l) => l.stageColor ?? l.color), set.palette.neutralStage), [shots, set]);
   return (
     <Show set={set} bpm={map.bpm} firstBeatSec={map.firstBeatSec} audio={map.audio || null} stageColor={(beat) => colorAt(keys, beat)} place={(beat) => placeAt(map, beat)}>
-      <SongStage map={map} choreo={choreo} shots={shots} strip={options.strip !== false} lyric={options.lyric === true} showCues={showCues} />
+      <WordPictures.Provider value={options.pictures}>
+        <SongStage map={map} choreo={choreo} shots={shots} strip={options.strip !== false} lyric={options.lyric === true} showCues={showCues} />
+      </WordPictures.Provider>
     </Show>
   );
 };
