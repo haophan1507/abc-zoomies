@@ -1,7 +1,7 @@
-// Hàng đợi: every job of this machine, by lane, newest work first; cancel, run again, remove, ask
+// Hàng đợi: every job of this machine, by lane; filter by state and name, sort, ten a page; cancel, run again, remove, ask
 // Claude why a job failed. After the app was closed with jobs waiting, a band asks before they run on.
-import { useState } from "react";
-import { Badge, Button as KitButton, Card, cn, EmptyState, Skeleton, TextLink } from "@/ui";
+import { useEffect, useMemo, useState } from "react";
+import { Badge, Button as KitButton, Card, cn, EmptyState, Input, NativeSelect, Segment, Segmented, Skeleton, TextLink } from "@/ui";
 import { compilationHash } from "./Compilations";
 import { api, asProblem } from "../api";
 import { askAboutHash, etaText, hasEnded, isActive, lengthText, STATE, timeText, useClaude, useFormats, useQueue, useStepFigure, videoHash } from "../data";
@@ -60,6 +60,64 @@ const LANES: { lane: Lane; title: string; always: boolean }[] = [
 function order(jobs: Job[]): Job[] {
   const rank = (j: Job) => (j.state === "running" ? 0 : j.state === "waiting" ? 1 : 2);
   return [...jobs].sort((a, b) => rank(a) - rank(b) || (rank(a) === 2 ? (b.endedAt ?? 0) - (a.endedAt ?? 0) : a.createdAt - b.createdAt));
+}
+
+// --- filter, sorting, pages ---
+
+type Show = "all" | "active" | "done" | "failed" | "cancelled";
+const SHOWS: { id: Show; label: string; has: (j: Job) => boolean }[] = [
+  { id: "all", label: "Tất cả", has: () => true },
+  { id: "active", label: "Đang chạy, đang chờ", has: (j) => !hasEnded(j.state) },
+  { id: "done", label: "Đã xong", has: (j) => j.state === "done" },
+  { id: "failed", label: "Lỗi", has: (j) => j.state === "failed" || j.state === "interrupted" },
+  { id: "cancelled", label: "Đã huỷ", has: (j) => j.state === "cancelled" },
+];
+type Sort = "run" | "newest" | "oldest" | "name";
+const SORTS: { id: Sort; label: string }[] = [
+  { id: "run", label: "Đang chạy trước" },
+  { id: "newest", label: "Mới nhất trước" },
+  { id: "oldest", label: "Cũ nhất trước" },
+  { id: "name", label: "Theo tên A → Z" },
+];
+const when = (j: Job) => j.endedAt ?? j.startedAt ?? j.createdAt;
+function sorted(jobs: Job[], sort: Sort): Job[] {
+  if (sort === "run") return order(jobs);
+  if (sort === "name") return [...jobs].sort((a, b) => a.title.localeCompare(b.title, "vi") || when(b) - when(a));
+  return [...jobs].sort((a, b) => (sort === "newest" ? when(b) - when(a) : when(a) - when(b)));
+}
+const PER_PAGE = 10;
+// without accents and case, so "nhap" finds "nháp"
+const plain = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
+
+// One lane's jobs, ten a page, with "Trước / Sau" when there are more.
+function Pages({ jobs, all, resetOn }: { jobs: Job[]; all: Job[]; resetOn: string }) {
+  const [page, setPage] = useState(0);
+  useEffect(() => setPage(0), [resetOn]);
+  const pages = Math.max(1, Math.ceil(jobs.length / PER_PAGE));
+  const at = Math.min(page, pages - 1);
+  const shown = jobs.slice(at * PER_PAGE, at * PER_PAGE + PER_PAGE);
+  return (
+    <>
+      <ul className="m-0 flex list-none flex-col gap-3 p-0">
+        {shown.map((j) => (
+          <JobCard key={j.id} job={j} explaining={all.find((a) => a.kind === "explain" && a.about === j.id && isActive(a))} />
+        ))}
+      </ul>
+      {pages > 1 ? (
+        <nav className="mt-3 flex items-center gap-3" aria-label="Các trang của danh sách">
+          <KitButton variant="outline" size="sm" disabled={at === 0} onClick={() => setPage(at - 1)}>
+            Trước
+          </KitButton>
+          <span className="text-sm text-muted-foreground tabular-nums">
+            Trang {at + 1} / {pages} · {at * PER_PAGE + 1}–{at * PER_PAGE + shown.length} trong {jobs.length} việc
+          </span>
+          <KitButton variant="outline" size="sm" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>
+            Sau
+          </KitButton>
+        </nav>
+      ) : null}
+    </>
+  );
 }
 
 function ended(job: Job): string {
@@ -282,26 +340,73 @@ export function Queue() {
   const { data, error } = useQueue();
   const formats = useFormats();
   // the kinds of job there are: drafts, final versions, and the prepare step of each format that has one
+  const [show, setShow] = useState<Show>("all");
+  const [sort, setSort] = useState<Sort>("run");
+  const [find, setFind] = useState("");
+  const needle = plain(find.trim());
+  const picked = useMemo(() => {
+    const has = SHOWS.find((x) => x.id === show)?.has ?? (() => true);
+    return (data?.jobs ?? []).filter((j) => has(j) && (!needle || plain(j.title).includes(needle)));
+  }, [data, show, needle]);
+  const filtering = show !== "all" || needle !== "";
   const kinds = ["làm bản nháp", "bản đẹp", ...new Set((formats.data ?? []).filter((f) => f.prepare).map((f) => `thêm ${f.words.short}`))];
   return (
     <Page title="Hàng đợi">
       <div className="flex flex-col gap-8">
         {error ? <Problem {...asProblem(error)} /> : null}
+        {data && data.jobs.length ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <Segmented label="Lọc theo trạng thái">
+              {SHOWS.map((x) => {
+                const n = x.id === "all" ? data.jobs.length : data.jobs.filter(x.has).length;
+                return (
+                  <Segment key={x.id} pressed={show === x.id} onClick={() => setShow(x.id)}>
+                    {x.label} <span className="text-muted-foreground tabular-nums">{n}</span>
+                  </Segment>
+                );
+              })}
+            </Segmented>
+            <Input className="w-64" type="search" value={find} placeholder="Tìm theo tên việc" aria-label="Tìm theo tên việc" onChange={(e) => setFind(e.target.value)} />
+            <NativeSelect className="ml-auto" aria-label="Sắp xếp" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+              {SORTS.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.label}
+                </option>
+              ))}
+            </NativeSelect>
+          </div>
+        ) : null}
+        {data && filtering && !picked.length ? (
+          <Card className="py-0">
+            <EmptyState
+              title="Không có việc nào khớp."
+              action={
+                <KitButton
+                  variant="outline"
+                  onClick={() => {
+                    setShow("all");
+                    setFind("");
+                  }}
+                >
+                  Bỏ lọc
+                </KitButton>
+              }
+            />
+          </Card>
+        ) : null}
         {data ? (
           LANES.map(({ lane, title, always }) => {
-            const jobs = order(data.jobs.filter((j) => j.lane === lane));
-            if (!jobs.length && !always) return null;
+            const jobs = sorted(picked.filter((j) => j.lane === lane), sort);
+            if (!jobs.length && (!always || filtering)) return null;
             const waiting = jobs.filter((j) => j.state === "waiting").length;
             return (
               <section key={lane}>
-                <h2 className="mb-3 text-lg leading-tight font-semibold">{title}</h2>
+                <h2 className="mb-3 text-lg leading-tight font-semibold">
+                  {title} <span className="text-sm font-normal text-muted-foreground tabular-nums">{jobs.length} việc</span>
+                </h2>
                 {data.paused.includes(lane) && waiting ? <Paused count={waiting} /> : null}
                 {jobs.length ? (
-                  <ul className="m-0 flex list-none flex-col gap-3 p-0">
-                    {jobs.map((j) => (
-                      <JobCard key={j.id} job={j} explaining={data.jobs.find((a) => a.kind === "explain" && a.about === j.id && isActive(a))} />
-                    ))}
-                  </ul>
+                  <Pages jobs={jobs} all={data.jobs} resetOn={`${show}|${sort}|${needle}`} />
                 ) : (
                   <Card className="py-0">
                     <EmptyState
