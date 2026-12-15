@@ -9,6 +9,9 @@ out
 # song import: a re-run never overwrites a map, it writes this instead
 src/formats/song/songs/*.new.json
 
+# songs as a video's options make them (sung faster, or twice): made from the songs when needed (scripts/lib/derive.mjs)
+public/variants/
+
 # per-machine data (settings, queue, history)
 app/data/
 

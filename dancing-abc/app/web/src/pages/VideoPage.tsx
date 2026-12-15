@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { Download, FolderOpen } from "lucide-react";
 import { Button, cn, Section, Segment, Segmented, Separator, Stand, TextLink } from "@/ui";
 import { api, asProblem } from "../api";
-import { capital, isActive, mediaUrl, pendingText, renameOf, reviewHash, reviewText, timeText, useFormats, useQueue, useSetTitles, useVideos, videoPath, wordsOf } from "../data";
+import { capital, clock, isActive, mediaUrl, pendingText, renameOf, reviewHash, reviewText, timeText, useFormats, useQueue, useSetTitles, useVideos, videoPath, wordsOf } from "../data";
 import type { FlagDef, FormatWords, VideoView } from "../data";
 import { askToNotify } from "../notify";
 import { FormatOptions, shownFlags } from "../FormatOptions";
@@ -101,16 +101,20 @@ function Stages({ video, words }: { video: VideoView; words: FormatWords }) {
 // ["a", "b", "c"] -> "a, b và c"
 const andList = (items: string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} và ${items[items.length - 1]}`);
 
-// A live preview of the video as it is now (its script and options), without a render.
+// A live preview of the video as it is now (its script as its options make it, and its options), without a render.
 function LivePreview({ video }: { video: VideoView }) {
   const [script, setScript] = useState<unknown>(undefined);
   const [problem, setProblem] = useState<Shown | null>(null);
+  // the options that make the script (a song sung faster, or twice): a change asks for it again
+  const flagsKey = JSON.stringify(video.flags);
   useEffect(() => {
-    api.get<{ script: unknown }>(`/api/scripts/${encodeURIComponent(video.format)}/${encodeURIComponent(video.script)}`).then(
+    setScript(undefined);
+    setProblem(null);
+    api.get<{ script: unknown }>(`${videoPath(video.id)}/script`).then(
       (r) => setScript(r.script),
       (e: unknown) => setProblem(asProblem(e)),
     );
-  }, [video.format, video.script]);
+  }, [video.id, flagsKey]);
   if (problem) return <Problem {...problem} />;
   if (script === undefined) {
     return (
@@ -237,7 +241,16 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
   const hasFiles = Boolean(video.local.draft || video.local.final);
 
   return (
-    <Page title={video.title} rename={renameOf(video, words)} sub={<p className="text-[19px]">Bộ chữ {setTitle}</p>}>
+    <Page
+      title={video.title}
+      rename={renameOf(video, words)}
+      sub={
+        <p className="text-[19px]">
+          Bộ chữ {setTitle}
+          {video.seconds ? <span className="text-muted-foreground"> · dài {clock(video.seconds)}</span> : null}
+        </p>
+      }
+    >
       <div className="flex flex-col gap-5">
         {problem ? <Problem {...problem} /> : null}
         <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-6">
@@ -258,7 +271,7 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
                   <span className="min-w-[200px] flex-1 font-semibold">
                     {q === "draft" ? "Bản nháp" : "Bản đẹp (1080p)"} này làm trước khi{" "}
                     {andList(
-                      [video.stale[q] ? `${words.content} được sửa` : null, video.staleAssets[q] ? "hình của từ được đổi" : null, video.staleOptions[q] ? "đổi tuỳ chọn" : null].filter(
+                      [video.stale[q] ? `${words.content} được sửa` : null, video.staleAssets[q] ? "hình của từ được đổi" : null, video.staleOptions[q] ? `đổi tuỳ chọn (${andList(video.staleOptions[q])})` : null].filter(
                         (x): x is string => Boolean(x),
                       ),
                     )}

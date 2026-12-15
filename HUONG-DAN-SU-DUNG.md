@@ -108,6 +108,12 @@ Nếu đang làm video mà tắt ứng dụng, việc đó dừng lại và ghi 
 
 Muốn làm thêm video cho bài đã thêm từ trước, bấm **Bài đã có** rồi chọn bài trong danh sách.
 
+Chọn bài xong, dưới danh sách có hai lựa chọn (không bắt buộc):
+- **Tốc độ**: Chậm (0,85), Nhanh (1,15), Nhanh hơn (1,25). Giọng hát vẫn như cũ, chỉ nhanh hay chậm hơn.
+- **Hát hai lượt**: hát hết bài, hiện "One more time!" rồi hát lại từ câu đầu; câu chào cuối bài chỉ hát một lần, ở cuối. Bài có nơi chốn (Zoomies) thì lượt hai là buổi tối.
+
+Đã chọn bài có sẵn thì bấm **Nghe thử** cạnh hai lựa chọn này để nghe đúng bản sẽ dùng (lần đầu máy mất vài giây để làm), dòng bên cạnh ghi video dài khoảng bao lâu. Bài gốc không đổi: danh sách bài và trang Soát lời vẫn là bài gốc. Đổi hai lựa chọn này sau khi có bản nháp (ở trang video, khối **Tuỳ chọn**) thì phải làm lại bản nháp.
+
 ### Bước 2: Chọn bộ chữ
 
 1. Ở bước **Bộ chữ**, bấm một hay nhiều bộ. Mỗi bộ thành một video riêng.
@@ -116,7 +122,7 @@ Muốn làm thêm video cho bài đã thêm từ trước, bấm **Bài đã có
 
 ### Bước 3: Kiểu dàn cảnh và bản nháp
 
-1. Ở bước **Bản nháp**, ô **Kiểu dàn cảnh** để mặc định là "Theo mặc định của bài". Có thể đổi sang **Cổ điển**, **Nhân vật diễn giữa sân khấu**, **Pha trộn** hoặc **Lễ hội** (bóng bay, vòng tròn, diễu hành, pháo hoa); chọn xong, dưới ô có một dòng giải thích kiểu đó.
+1. Ở bước **Bản nháp**, ô **Kiểu dàn cảnh** để mặc định là "Theo bài: …" (kèm tên kiểu bài đó dùng, ví dụ "Theo bài: Pha trộn"). Có thể đổi sang **Cổ điển**, **Nhân vật diễn theo lời**, **Pha trộn** hoặc **Lễ hội** (bóng bay, vòng tròn, diễu hành, pháo hoa); chọn xong, dưới ô có một dòng giải thích kiểu đó.
 2. Không bắt buộc: bấm **Tuỳ chỉnh** để mở thêm lựa chọn.
    - Với mỗi loại câu (Mở đầu, Đọc tên các chữ, Mỗi chữ, Câu hát chung, Kết): bấm vào ảnh nhỏ để chọn một hay nhiều kiểu cảnh; chọn nhiều thì các kiểu thay phiên nhau. Sửa ở đây thì ô Kiểu dàn cảnh ghi "Tuỳ chỉnh"; chọn lại một kiểu trong ô đó thì bỏ phần đã sửa.
    - **Nơi chốn** và **Buổi** (ban ngày, ban đêm) của nền. Hiện chỉ bộ chữ Zoomies vẽ được nơi chốn; bộ khác giữ nền riêng.
@@ -147,7 +153,7 @@ Lỡ tay thì bấm **Bỏ thay đổi** (bỏ những gì chưa lưu), hoặc *
 
 1. Trên bảng Video, bấm **Xem bản nháp** trên thẻ. Trang video mở ra, video phát ngay trong trang.
 2. Khối **Làm tiếp** bên phải có các nút: **Xem thử** (chạy thử ngay trên trang theo lời hiện tại, không cần đợi), **Soát lời**, **Làm lại bản nháp**, **Làm bản đẹp (1080p)**, **Thêm bộ chữ khác cho bài này**.
-3. Khối **Tuỳ chọn** có ô **Kiểu dàn cảnh** để đổi kiểu, ô đánh dấu "Cho làm bản đẹp dù bài không hát đủ 26 chữ", và **Tuỳ chỉnh** như ở bước Bản nháp. Đổi tuỳ chọn sau khi đã có bản nháp thì trang ghi "Bản nháp này làm trước khi đổi tuỳ chọn." và nút **Làm lại bản nháp**.
+3. Khối **Tuỳ chọn** có ô **Kiểu dàn cảnh** để đổi kiểu, ô đánh dấu "Cho làm bản đẹp dù bài không hát đủ 26 chữ", và **Tuỳ chỉnh** như ở bước Bản nháp. Đổi tuỳ chọn sau khi đã có bản nháp thì trang ghi "Bản nháp này làm trước khi đổi tuỳ chọn (…)" kèm tên tuỳ chọn đã đổi, và nút **Làm lại bản nháp**.
 4. Nếu bản nháp ghi "Bản nháp này làm trước khi lời được sửa." thì bấm **Làm lại bản nháp** bên cạnh.
 
 ### Bước 6: Làm bản đẹp và lấy file
@@ -201,7 +207,7 @@ Có hai chỗ hỏi:
 
 Khung trống luôn có vài câu gợi ý hợp với trang đang mở; bấm một câu để đưa nó vào ô hỏi, sửa thêm nếu muốn, rồi gửi.
 
-- Bước bài hát: "Làm bài này nhanh hơn", "Hát hai lượt", "Ghép hai bài".
+- Bước bài hát: "Ghép hai bài thành một", "Chỗ nối của bản hát hai lượt chưa êm", "Cắt bớt nhạc dạo đầu bài". (Tốc độ và hát hai lượt thì tự chọn ngay ở bước này, không cần hỏi.)
 - Bước bộ chữ: "Tạo một bộ chữ mới".
 - Bước bản nháp, kiểu dàn cảnh: "Thêm một kiểu dàn cảnh mới", "Cho chữ … một hoạt cảnh riêng".
 - Trang nào cũng được: "Trang này làm gọn hơn được không?", hoặc hỏi vì sao, làm sao.

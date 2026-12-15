@@ -24,13 +24,15 @@ const CUSTOM = "\u0000custom";
 const sameList = (a: string[] = [], b: string[] = []) => a.length === b.length && a.every((x) => b.includes(x));
 
 // A valued option as a list of its choices; the first, "" = no value: the format picks as it does by itself
-// (`short` = how the format names a script: "Theo mặc định của bài"). custom = the option's value has been refined
-// elsewhere: the list says so on a choice of its own. busy = a change is being saved: the list keeps the focus and
-// ignores changes meanwhile.
+// (`short` = how the format names a script). applied = the choice that applies then, when the page knows it: the first
+// says which ("Theo bài: Pha trộn"), else "Theo mặc định của bài". custom = the option's value has been refined
+// elsewhere: the list says so on a choice of its own. The hint of the choice that applies is always shown under the list.
+// busy = a change is being saved: the list keeps the focus and ignores changes meanwhile.
 export function ChoiceField({
   def,
   short,
   value,
+  applied,
   custom,
   disabled,
   busy = false,
@@ -39,12 +41,14 @@ export function ChoiceField({
   def: FlagDef;
   short: string;
   value: string;
+  applied?: string;
   custom?: string;
   disabled?: boolean;
   busy?: boolean;
   onChange: (value: string) => void;
 }) {
-  const hint = custom ? undefined : (def.choices?.find((c) => c.value === value)?.hint ?? def.hint);
+  const defaultChoice = def.choices?.find((c) => c.value === applied);
+  const hint = def.choices?.find((c) => c.value === (value || applied))?.hint ?? def.hint;
   // the browser's own list (not the kit's Select): every choice stays in the page's text, and the keys work as ever
   return (
     <Field label={def.label} hint={hint}>
@@ -59,7 +63,7 @@ export function ChoiceField({
         }}
       >
         {custom ? <option value={CUSTOM}>{custom}</option> : null}
-        <option value="">Theo mặc định của {short}</option>
+        <option value="">{def.none ?? (defaultChoice ? `Theo ${short}: ${defaultChoice.label}` : `Theo mặc định của ${short}`)}</option>
         {def.choices?.map((c) => (
           <option key={c.value} value={c.value}>
             {c.label}
@@ -233,9 +237,27 @@ export function FormatOptions({
     <div className="flex flex-col gap-3">
       {main.map((d) =>
         d.valued ? (
-          <ChoiceField key={d.name} def={d} short={short} value={str(d.name)} custom={customOf(d)} disabled={disabled} busy={busy} onChange={(v) => set(d.name, v)} />
+          <ChoiceField
+            key={d.name}
+            def={d}
+            short={short}
+            value={str(d.name)}
+            applied={applied[d.name]}
+            custom={customOf(d)}
+            disabled={disabled}
+            busy={busy}
+            onChange={(v) => set(d.name, v)}
+          />
         ) : (
-          <Switch key={d.name} label={d.label ?? d.help[0].toUpperCase() + d.help.slice(1)} checked={values[d.name] === true} disabled={disabled} busy={busy} onChange={(on) => set(d.name, on)} />
+          <Switch
+            key={d.name}
+            label={d.label ?? d.help[0].toUpperCase() + d.help.slice(1)}
+            hint={d.hint}
+            checked={values[d.name] === true}
+            disabled={disabled}
+            busy={busy}
+            onChange={(on) => set(d.name, on)}
+          />
         ),
       )}
       {more.length ? (
@@ -261,7 +283,7 @@ export function FormatOptions({
                     </div>
                   );
                 }
-                if (d.valued) return <ChoiceField key={d.name} def={d} short={short} value={str(d.name)} disabled={disabled} busy={busy} onChange={(v) => set(d.name, v)} />;
+                if (d.valued) return <ChoiceField key={d.name} def={d} short={short} value={str(d.name)} applied={applied[d.name]} disabled={disabled} busy={busy} onChange={(v) => set(d.name, v)} />;
                 return null;
               })}
               <div className="flex flex-col">

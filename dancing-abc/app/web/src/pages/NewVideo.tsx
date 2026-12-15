@@ -4,8 +4,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { DragEvent, ReactNode, RefObject } from "react";
 import { api, ApiError, asProblem } from "../api";
-import { capital, KIND, loadFormats, loadSets, orList, videoPath } from "../data";
-import type { Format, FormatWords, ScriptChoice, SetChoice, VideoView } from "../data";
+import { capital, clock, KIND, loadFormats, loadSets, orList, videoPath } from "../data";
+import type { FlagDef, Format, FormatWords, ScriptChoice, SetChoice, VideoView } from "../data";
 import { useTopic } from "../live";
 import { askToNotify } from "../notify";
 import { Confirm, Page } from "../ui";
@@ -27,9 +27,6 @@ const latin = (s: string) =>
     .replace(/đ/g, "d")
     .replace(/Đ/g, "D")
     .trim();
-
-// 95.4 -> "1:35"
-const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
 
 // One sound at a time, heard before choosing: `player` is its element, `playing` the key of what plays.
 // It stops when the component that holds it goes away (another branch, another format, another page).
@@ -282,6 +279,76 @@ function TrackList({
   );
 }
 
+// How the chosen script is made into a video (the format's options offered with it, FlagDef.at "script": a song's speed,
+// singing it twice), how long its video lasts so, and that version to hear (made by the server the first time).
+function ScriptWay({
+  format,
+  script,
+  defs,
+  values,
+  onChange,
+}: {
+  format: Format;
+  script: string | null;
+  defs: FlagDef[];
+  values: FlagValues;
+  onChange: (next: FlagValues) => void;
+}) {
+  const listen = useListen();
+  const [seconds, setSeconds] = useState<number | null>(null);
+  const [making, setMaking] = useState(false);
+  const [problem, setProblem] = useState<Shown | null>(null);
+  // only the options of this step change the script
+  const own = Object.fromEntries(Object.entries(values).filter(([k]) => defs.some((d) => d.name === k)));
+  const ownKey = JSON.stringify(own);
+  const url = script ? `/api/scripts/${encodeURIComponent(format.id)}/${encodeURIComponent(script)}/variant` : null;
+  const { stop } = listen;
+  useEffect(() => {
+    stop();
+    setProblem(null);
+    setSeconds(null);
+    if (!url || ownKey === "{}") return;
+    let live = true;
+    api.post<{ seconds?: number }>(url, { flags: JSON.parse(ownKey), make: false }).then(
+      (r) => live && setSeconds(r.seconds ?? null),
+      (e: unknown) => live && setProblem(asProblem(e)),
+    );
+    return () => {
+      live = false;
+    };
+  }, [url, ownKey, stop]);
+  const hear = async () => {
+    if (!url) return;
+    if (listen.playing) return listen.stop();
+    setMaking(true);
+    setProblem(null);
+    try {
+      const r = await api.post<{ listen?: string; seconds?: number }>(url, { flags: own, make: true });
+      if (r.listen) listen.toggle(ownKey, r.listen);
+    } catch (e) {
+      setProblem(asProblem(e));
+    } finally {
+      setMaking(false);
+    }
+  };
+  if (!defs.length) return null;
+  return (
+    <div className="flex flex-col gap-3 rounded-md border border-border p-4">
+      <FormatOptions defs={defs} values={values} short={format.words.short} onChange={onChange} />
+      {script && ownKey !== "{}" ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <ListenButton on={listen.playing === ownKey} name={`${format.words.short} theo lựa chọn này`} onClick={() => void hear()} />
+          <span className={hintClass} aria-live="polite">
+            {making ? "Đang làm bản nghe thử…" : seconds ? `Video dài khoảng ${clock(seconds)}.` : ""}
+          </span>
+        </div>
+      ) : null}
+      {problem ? <Problem {...problem} /> : null}
+      {listen.player}
+    </div>
+  );
+}
+
 function SetGrid({
   words,
   sets,
@@ -372,12 +439,14 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
     setFileProblem(null);
     setProblem(null);
   };
-  // the options this step offers: the choices, and everything under "Tuỳ chỉnh" (not the other switches)
-  const offered = shownFlags(format?.flags ?? []).filter((f) => f.valued || f.more);
+  // the options the drafts' step offers: the choices, and everything under "Tuỳ chỉnh" (not the other switches)
+  const offered = shownFlags(format?.flags ?? []).filter((f) => !f.at && (f.valued || f.more));
+  // the options offered with the script (how it is made into a video)
+  const scriptDefs = shownFlags(format?.flags ?? []).filter((f) => f.at === "script");
   // the options sent with the videos: the values chosen, over `base` (the options a video has already)
   const withPicked = (base: FlagValues) => {
     const out = { ...base };
-    for (const d of offered) {
+    for (const d of [...scriptDefs, ...offered]) {
       if (picked[d.name] !== undefined) out[d.name] = picked[d.name];
       else delete out[d.name];
     }
@@ -435,6 +504,11 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   };
   const auto = chosen.has(AUTO);
   const count = auto ? 1 : chosen.size;
+  // what applies to the options left at their default: the same for every set chosen, or nothing said
+  const appliedSets = (sets ?? []).filter((s) => (auto ? s.suggested : chosen.has(s.id)));
+  const applied = Object.fromEntries(
+    Object.entries(appliedSets[0]?.applied ?? {}).filter(([k, v]) => appliedSets.every((s) => s.applied?.[k] === v)),
+  );
 
   // the step that is open and what is chosen so far, for a question asked from the Claude bubble (the hash has none)
   const step = !pickedDone ? "script" : count === 0 ? "set" : "draft";
@@ -583,6 +657,9 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
                 />
               ) : null}
               {mode === "old" ? <TrackList words={words} canAdd={Boolean(prepare)} scripts={scripts} chosen={script} onChoose={setScript} /> : null}
+              {format && (mode === "new" || (mode === "old" && script)) ? (
+                <ScriptWay format={format} script={mode === "old" ? script : null} defs={scriptDefs} values={picked} onChange={setPicked} />
+              ) : null}
             </>
           ) : null}
         </Step>
@@ -592,7 +669,7 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
         </Step>
 
         <Step n={3} title="Bản nháp" open={pickedDone && count > 0} done={false}>
-          <FormatOptions defs={offered} values={picked} short={words?.short ?? ""} switches={false} onChange={setPicked} />
+          <FormatOptions defs={offered} values={picked} applied={applied} short={words?.short ?? ""} switches={false} onChange={setPicked} />
           <p className={hintClass}>
             {mode === "new" && prepare ? `Máy sẽ ${prepare.steps} rồi làm ` : "Máy sẽ làm "}
             {auto ? "bản nháp với bộ chữ hợp nhất" : `${count} bản nháp`}. Mỗi bản nháp mất vài phút; bạn có thể đóng trang này, việc vẫn chạy.

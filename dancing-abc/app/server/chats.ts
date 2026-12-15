@@ -363,7 +363,7 @@ async function aboutVideo(id: string): Promise<Context | null> {
     const name = q === "draft" ? "Bản nháp" : "Bản đẹp";
     const why = [
       v.stale[q] && `${cli?.words.short ?? "kịch bản"} đã được sửa sau khi làm`,
-      v.staleOptions[q] && "tuỳ chọn của video đã đổi",
+      v.staleOptions[q] && `tuỳ chọn của video đã đổi (${v.staleOptions[q].join(", ")})`,
       v.staleAssets[q] && "hình minh hoạ của video đã đổi",
     ].filter(Boolean);
     return why.length ? [`${name} đã cũ: ${why.join("; ")}.`] : [];

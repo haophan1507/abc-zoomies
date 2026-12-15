@@ -24,12 +24,14 @@ export type VideoView = {
   review?: { pending: number; problems: number };
   // a video file older than its script
   stale: { draft?: true; final?: true };
-  // a video file made with other options than the video has now
-  staleOptions: { draft?: true; final?: true };
+  // a video file made with other options than the video has now: the names of those options
+  staleOptions: { draft?: string[]; final?: string[] };
   // a video file older than a picture it shows (FormatCli.assets)
   staleAssets: { draft?: true; final?: true };
   // what a render gives the video's composition as its options: the preview plays with the same
   options: Record<string, unknown>;
+  // how long the video lasts with its options (a song sung faster or twice lasts otherwise)
+  seconds?: number;
   problems: string[];
   warnings: string[];
   job?: string;
@@ -90,7 +92,8 @@ export type Assist = { id: string; label: string; sends: string; inputLabel: str
 // listen = a sound of the script to hear before choosing it (a format without sound has none), seconds = its length
 export type ScriptChoice = { id: string; title: string; listen?: string; seconds?: number };
 export type SetKind = "sprite" | "glyph" | "solid";
-export type SetChoice = { id: string; title: string; kind: SetKind; suggested: boolean; mismatches: string[] };
+// applied = what applies to each option of the format left at its default, for a video of the script with this set
+export type SetChoice = { id: string; title: string; kind: SetKind; suggested: boolean; mismatches: string[]; applied: Record<string, string> };
 
 export const isActive = (j: Job) => j.state === "waiting" || j.state === "running";
 export const hasEnded = (s: JobState) => s !== "waiting" && s !== "running";
@@ -232,6 +235,9 @@ export const STATE: Record<JobState, string> = {
   cancelled: "đã huỷ",
   interrupted: "bị ngắt",
 };
+
+// 95.4 -> "1:35"
+export const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
 
 // "còn khoảng 3 phút"
 export function etaText(sec?: number): string | null {

@@ -6,6 +6,7 @@ import path from "node:path";
 import { FORMAT_CLIS, cliById, parseScript } from "../../src/formats/cli.ts";
 import { capital, type FlagDef, type Flags, type FormatCli } from "../../src/formats/cliTypes.ts";
 import { resolveScript, root, setIds, setInfos } from "../../scripts/lib/args.mjs";
+import { derive } from "../../scripts/lib/derive.mjs";
 import { originalFile as originalOf } from "../../scripts/lib/machine.mjs";
 import { route, UserError } from "./http.ts";
 import { readJson, writeJson } from "./store.ts";
@@ -182,10 +183,37 @@ function listenOf(cli: Cli, scriptId: string): { listen?: string; seconds?: numb
   return { listen: "/" + rel.split(path.sep).map(encodeURIComponent).join("/"), seconds: sound.seconds };
 }
 
+// A script as the options chosen make it (FormatCli.derive: a song sung faster, or twice), for the page before a video
+// is made: seconds = how long its video lasts; with make, listen = its sound to hear (made the first time, a few
+// seconds; found ready after). Options that change nothing give the script's own sound.
+route("POST", "/api/scripts/:format/:id/variant", async (req) => {
+  const cli = formatOf(req.params.format);
+  const id = req.params.id;
+  const b = await req.json<{ flags?: unknown; make?: unknown }>();
+  const opts = readFlags(b.flags, cli.flags);
+  checkOptions(cli, opts.flags);
+  const read = readScript(cli, id);
+  if ("problem" in read) throw new UserError(read.problem, reload);
+  const plan = cli.derive?.({ script: read.script, scriptId: id, flags: opts.flags }) ?? null;
+  if (plan && "problem" in plan) throw new UserError(`${capital(plan.problem)}.`, "Chọn lựa chọn khác rồi thử lại.");
+  if (!plan) return { json: listenOf(cli, id) };
+  if (b.make !== true) return { json: { seconds: plan.seconds } };
+  const made = await derive(cli, id, read.script, opts.flags);
+  if (made && "problem" in made) throw new UserError(`${capital(made.problem)}.`, "Thử lại sau.", made.detail);
+  return { json: made ? { listen: `/${made.file}`, seconds: made.seconds } : listenOf(cli, id) };
+});
+
 route("GET", "/api/scripts", (req) => {
   const cli = formatOf(req.query.get("format"));
   return { json: scriptIds(cli).map((id) => ({ id, title: scriptName(cli, id), ...listenOf(cli, id) })) };
 });
+
+// The value that applies to each option of a video left at its default (FlagDef.option): read from the options the format
+// gives a video of the script with the set, by option name.
+function appliedOf(cli: Cli, scriptId: string, set: string): Record<string, string> {
+  const options = cli.defaultOptions(scriptId, set, optionsOf({}, []).flags);
+  return Object.fromEntries(cli.flags.flatMap((d) => (d.option && typeof options[d.option] === "string" ? [[d.name, options[d.option] as string]] : [])));
+}
 
 // Every set, with the one the format suggests for the script and what does not fit it. A message
 // every set gets is about the script itself (letters it lacks, lines still guessed), not the set.
@@ -210,6 +238,8 @@ route("GET", "/api/sets", async (req) => {
       kind: s.kind,
       suggested: s.id === suggested,
       mismatches: messages[i].filter((m) => !common.has(m)),
+      // what applies to the options left at their default for a video of the script with this set (FlagDef.option)
+      applied: scriptId ? appliedOf(cli, scriptId, s.id) : {},
     })),
   };
 });

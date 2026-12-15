@@ -9,6 +9,7 @@ import type { SetInfo } from "../../src/formats/cliTypes.ts";
 import { isHeld, retryHeld } from "../../scripts/lib/files.mjs";
 import { dataDir } from "../../scripts/lib/machine.mjs";
 import { flagsOf, root, setIds, setInfos } from "../../scripts/lib/args.mjs";
+import { derive } from "../../scripts/lib/derive.mjs";
 import { publish } from "./bus.ts";
 import {
   checkOptions,
@@ -52,12 +53,14 @@ export type VideoView = Video & {
   review?: { pending: number; problems: number };
   // a video file made from an older script (the script was edited since its render started)
   stale: { draft?: true; final?: true };
-  // a video file made with other options than the video has now (read from the last job that made it)
-  staleOptions: { draft?: true; final?: true };
+  // a video file made with other options than the video has now (read from the last job that made it): their names
+  staleOptions: { draft?: string[]; final?: string[] };
   // a video file made before a picture it shows changed, came or went (FormatCli.assets)
   staleAssets: { draft?: true; final?: true };
   // the format's options of the video (FormatCli.defaultOptions), exactly what a render gives the composition
   options: Record<string, unknown>;
+  // how long the video lasts with its options (a song sung faster or twice lasts otherwise), when the format says
+  seconds?: number;
   // from the format's gate for a full-quality render, in the page's words: its messages when it does not pass;
   // its remarks that never block (and its messages when it passes) as warnings
   problems: string[];
@@ -160,7 +163,19 @@ function madeBy(file: string): Job | null {
   return last;
 }
 
-const sameValues = (a: FlagValues, b: FlagValues) => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, x]) => b[k] === x);
+// the names of the options that differ between two sets of values, as the page shows them (FlagDef.label)
+const differing = (cli: Cli, a: FlagValues, b: FlagValues): string[] => {
+  const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => a[k] !== b[k]);
+  return [...new Set(keys.map((k) => cli.flags.find((f) => f.name === k)?.label ?? k))];
+};
+
+// how long a video of the script lasts with these options: the derived script's length, else the script's own sound's
+function secondsOf(cli: Cli, scriptId: string, script: unknown, values: FlagValues): number | undefined {
+  const flags = optionsOf(values, cli.flags).flags;
+  const plan = cli.derive?.({ script, scriptId, flags }) ?? null;
+  if (plan && !("problem" in plan)) return plan.seconds;
+  return plan ? undefined : (cli.listen?.(script)?.seconds ?? undefined);
+}
 
 function view(v: Video, infos: SetInfo[], pictures: ReturnType<typeof wordPictures>): VideoView {
   const cli = FORMAT_CLIS.find((c) => c.id === v.format);
@@ -204,7 +219,8 @@ function view(v: Video, infos: SetInfo[], pictures: ReturnType<typeof wordPictur
     const maker = madeBy(f.file);
     if ((maker?.startedAt ?? f.at) < scriptAt) stale[q] = true;
     if ((maker?.startedAt ?? f.at) < assetsAt) staleAssets[q] = true;
-    if (cli && maker && !sameValues(valuesFromArgs(cli, maker.run.args), v.flags)) staleOptions[q] = true;
+    const changed = cli && maker ? differing(cli, valuesFromArgs(cli, maker.run.args), v.flags) : [];
+    if (changed.length) staleOptions[q] = changed;
   }
   return {
     ...v,
@@ -217,6 +233,7 @@ function view(v: Video, infos: SetInfo[], pictures: ReturnType<typeof wordPictur
     staleOptions,
     staleAssets,
     options: cli ? cli.defaultOptions(v.script, v.set, optionsOf(v.flags, cli.flags).flags) : {},
+    ...(cli && read && "script" in read ? { seconds: secondsOf(cli, v.script, read.script, v.flags) } : {}),
     problems,
     warnings,
     job,
@@ -408,6 +425,18 @@ route("POST", "/api/videos/:id/reveal", async (req) => {
     throw new UserError("Không mở được thư mục chứa file.", `File nằm trong thư mục ${outDir}.`, String(err));
   }
   return { json: { ok: true } };
+});
+
+// The script a video shows, as its options make it (FormatCli.derive: a song sung faster, or twice), for the page's
+// live preview: made the first time (a few seconds), found ready after; the script on disk when the options change nothing.
+route("GET", "/api/videos/:id/script", async (req) => {
+  const v = get(req.params.id);
+  const cli = formatOf(v.format);
+  const read = readScript(cli, v.script);
+  if ("problem" in read) throw new UserError(read.problem, reload);
+  const made = await derive(cli, v.script, read.script, optionsOf(v.flags, cli.flags).flags);
+  if (made && "problem" in made) throw new UserError(`Chưa xem thử được: ${made.problem}.`, "Đổi tuỳ chọn rồi thử lại.", made.detail);
+  return { json: { script: made ? made.script : read.script } };
 });
 
 // The format's own options of a video (FormatCli.flags), for its next renders.

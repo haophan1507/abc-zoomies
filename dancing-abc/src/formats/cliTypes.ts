@@ -30,6 +30,9 @@ export type FlagPart = { key: string; label: string; hint?: string; choices: Fla
  * value chosen there (FlagChoice.parts; none chosen = `fallback`'s), and choosing a value there clears it.
  * fallback = for an option with choices: the one that applies, as far as the page can tell, when none is chosen;
  * option = the key of the format's options (defaultOptions) this one gives: a video's page reads there what applies.
+ * none = the name of the list's first entry, no value, when it is a choice of its own ("Thường"; default: the format's own).
+ * at = the step of the new-video page that offers it: "script" = with the script chosen (how it is sung), "set" = with the
+ * mixed set (src/sets/mix.ts: its page picks it itself); absent = the drafts' step. A video's page offers every option.
  */
 export type FlagDef = {
   name: string;
@@ -44,7 +47,18 @@ export type FlagDef = {
   presetOf?: string;
   fallback?: string;
   option?: string;
+  none?: string;
+  at?: "script" | "set";
 };
+/**
+ * A script as some options make it from the one on disk (a song sung faster, or twice): the script a render gets instead,
+ * whose sound is made from the script's own by ffmpeg (scripts/lib/derive.mjs makes it when needed and keeps it under
+ * public/variants/, which git ignores). script = the derived script, given where its sound lies under public/;
+ * sound.from = the script's own sound under public/, sound.filter = an ffmpeg filter graph from [0:a] to [o];
+ * key = all that makes this one differ (options, cut points, the way it is made); seconds = how long its video lasts.
+ */
+export type Derived<Script> = { script: (audio: string) => Script; sound: { from: string; filter: string }; key: string; seconds: number };
+
 /** something to fix in a script, in words for the app's review page; line = index in the script's list of lines (none = about the whole script) */
 export type ReviewProblem = { text: string; line?: number };
 
@@ -114,6 +128,12 @@ export type FormatCli<Script = unknown> = {
   scriptFiles?: (scriptId: string) => string[];
   /** the format's own options of `render` */
   flags: FlagDef[];
+  /**
+   * the script a video's options make from the one on disk, rendered and played instead of it (Derived); null = the
+   * options leave it as it is; problem = what the options ask cannot be done with this script, in words. Never listed as
+   * a script; its review is the review of the script on disk. Absent = options never change the script.
+   */
+  derive?: (a: { script: Script; scriptId: string; flags: Flags }) => Derived<Script> | null | { problem: string };
   /** what is wrong with the options as typed (an id that does not exist), naming what exists; checked before any slow step */
   checkFlags?: (flags: Flags) => string[];
   /** the options of a video (the format's `options`) for a script and a set */

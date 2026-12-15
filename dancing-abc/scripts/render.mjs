@@ -13,6 +13,7 @@ import { bundle } from "@remotion/bundler";
 import { makeCancelSignal, renderMedia, selectComposition } from "@remotion/renderer";
 import { RENDER } from "../render.settings.mjs";
 import { expandSets, flagsOf, resolveScript, root, setIds, setInfos } from "./lib/args.mjs";
+import { derive } from "./lib/derive.mjs";
 import { emit, jsonMode, say } from "./lib/events.mjs";
 import { isHeld, retryHeld } from "./lib/files.mjs";
 import { readMachine } from "./lib/machine.mjs";
@@ -122,6 +123,19 @@ for (const [m, problem] of said) jsonMode ? emit({ t: problem ? "problem" : "log
 if (gates.some((g) => !g.ok)) {
   emit({ t: "done", ok: false, files: [], failed: [], skipped: [] });
   process.exit(1);
+}
+// the script as the options make it (a song sung faster, or twice): its sound is made once, then found ready
+if (cli.derive) {
+  emit({ t: "step", id: "derive", label: "làm nhạc theo lựa chọn" });
+  const d = await derive(cli, scriptId, script, a, (temp) => emit({ t: "temp", path: temp }));
+  if (d && "problem" in d) {
+    if (d.detail) say(d.detail);
+    fail(d.problem);
+  }
+  if (d) {
+    script = d.script;
+    say(`nhạc theo lựa chọn: public/${d.file}${d.made ? "" : " (đã có sẵn)"}`);
+  }
 }
 
 // progress: JSON events, or one line a person sees rewritten in place (a line per step when not a terminal)

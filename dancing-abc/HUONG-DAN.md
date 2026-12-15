@@ -70,7 +70,7 @@ Hai luật cần giữ: `kit/` và `sets/` không dùng gì của `formats/`; d�
 | `npm run render -- <dạng> <kịch bản> [--set <bộ\|a,b\|all\|auto>] [--draft] [--new-only] [--concurrency <n>] [--json]` | render; ra `out/<dạng>-<kịch bản>-<bộ>[-draft].mp4` |
 | `npm run make -- song <file.mp3> [--lyrics <lời.txt>] [--set …] [--final] [--concurrency <n>] [--json]` | nhập bài hát rồi render (bản nháp, trừ khi có `--final`) |
 | `npm run song -- <file.mp3> [--lyrics …] [--id …] [--force]` | chỉ nhập bài hát |
-| `npm run loop -- <songId>` | nối bài thành bản dài |
+| `npm run loop -- <songId>` | nối bài thành bản dài (bài riêng `-x2`; video thì dùng `--twice`) |
 | `npm run song:stills -- <songId> <bộ> <biên đạo \| tuỳ chọn JSON> <thư mục> <mốc…>` | xuất ảnh của video bài hát tại vài thời điểm (tuỳ chọn JSON như `'{"choreo":"mix","scenes":{"letter":["balloon"]}}'`) |
 | `npm run song:check [-- -v] [songId…]` | kiểm cách nhập bài (không nghe lại): bộ đọc lời trên các mẫu câu, rồi lập lại bản đồ của mỗi bài có lời và lời máy nghe trong `sets-src/songs/` và so với bản đồ đã soát tay (`-v`: liệt kê từng chỗ khác) |
 | `npm run lint` | kiểm tra kiểu và lỗi code |
@@ -91,6 +91,7 @@ Tuỳ chọn riêng của dạng: `--choreo <tên>` (bộ biên đạo) và `--a
 - `--scenes <loại:kiểu+kiểu,…>`: kiểu cảnh thay cho của bộ biên đạo ở những loại câu được nêu, ví dụ `--scenes letter:drop+balloon,group:circle` (nhiều kiểu thì xoay vòng như `mix`). Đếm ngược mở đầu trên trang là `intro:countdown`.
 - `--place <plain|park|jungle|road|stars|party>`, `--time <day|night>`: nền thay cho `places` của bài (`plain` = nền riêng của bộ, bỏ cả nơi chốn của bài; chỉ có buổi thì mọi nơi của bài đổi sang buổi đó, bài không có nơi nào thì ở `park`). Chỉ bộ có `places.ts` (hiện là Zoomies) vẽ nơi chốn; chưa có hoàng hôn.
 - `--no-word-card` (không thẻ từ, không hình của từ), `--no-strip` (không dải chữ A–Z), `--lyric-line` (câu đang hát ở cuối khung).
+- `--speed <0.85|1.15|1.25>` và `--twice` (trang hiện ở bước Bài hát, `at: "script"`): bài hát nhanh/chậm hơn (ffmpeg atempo, giữ cao độ) và/hoặc hai lượt. Không tạo bài mới: lúc render, `scripts/lib/derive.mjs` làm nhạc biến thể (một lần, giữ ở `public/variants/`, git bỏ qua; tên file gồm mã của bài + nhạc gốc và mã của lựa chọn, bài gốc đổi thì làm lại và xoá bản cũ) và bản đồ biến thể (`src/formats/song/variant.ts`: mọi mốc giây chia cho tốc độ, bpm nhân theo). Hai lượt: điểm cắt đo tay trong `HAND_CUTS` (`src/formats/song/import/loop.ts`, hiện có zoomies-sing-it) thắng; bài khác dùng `autoCut`: hát lại từ một phách trước câu đầu, lùi thêm cho đủ số ô nhịp (4 phách) so với điểm cắt nếu còn chỗ; cắt ở đầu câu hát chung cuối (câu chào, hát một lần ở cuối), bài kết bằng câu của một chữ thì cắt ở cuối bài; nối bằng 40 ms hoà tiếng; lượt hai có thẻ "One more time!" và (bài có `places`) buổi tối. Hợp đồng dạng: `FormatCli.derive`. Trang soát lời vẫn soát bài gốc.
 
 ### Một lệnh từ file nhạc ra bản nháp
 ```
@@ -150,7 +151,7 @@ Bộ ảnh (zoomies, ocean, sprout) ghép được với bài bất kỳ nhưng 
 - `tailSec`: số giây hình còn giữ sau khi hết nhạc (mặc định 0,5).
 
 ### Bản dài của một bài (`npm run loop`)
-Dự án không còn đi kèm bản dài nào (bản "Zoomies Sing It" dài đã bị gỡ). Lệnh vẫn còn: `npm run loop -- zoomies-sing-it` nối bài thành một bài liền dài gần gấp đôi (hát hết lượt 1, quay lại điệp khúc đầu, hát lượt 2; lượt 2 lệch đúng một số phách nên vẫn khớp nhịp) và ghi `public/songs/zoomies-sing-it-x2.mp3` cùng bản đồ `src/formats/song/songs/zoomies-sing-it-x2.json`. Hai file đó là file riêng của máy (git không theo dõi): ứng dụng liệt kê chúng như một bài thêm trên máy. Sửa lời hay mốc giờ ở bản gốc rồi chạy lại lệnh (lệnh ghi đè file `-x2.json`). Điểm cắt và điểm quay lại của từng bài nằm trong `CUTS` của `scripts/song/loop.mjs`.
+Không cần nữa cho video: tuỳ chọn `--twice` (trang: "Hát hai lượt") hát bài nào cũng hai lượt mà không tạo bài mới. Lệnh cũ vẫn còn: `npm run loop -- zoomies-sing-it` ghi một bài riêng `zoomies-sing-it-x2` (`public/songs/…-x2.mp3` và `src/formats/song/songs/…-x2.json`, file riêng của máy, ứng dụng liệt kê như một bài thêm). Điểm cắt đo tay nằm trong `HAND_CUTS` của `src/formats/song/import/loop.ts` (dùng chung với `--twice`).
 
 ## Bộ chữ
 Mỗi bộ là một thư mục `src/sets/<bộ>/` có `set.ts` (26 chữ: từ, câu động tác, màu; kiểu nhân vật; bảng màu; lời chào) và `Background.tsx` (nền). Đăng ký trong `src/sets/registry.ts`.
