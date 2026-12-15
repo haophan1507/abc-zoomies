@@ -2,7 +2,7 @@
 // shows on top (word card, letter strip, lyric line). Plain TypeScript, read by the video, the command line and the app's
 // page (through cli.ts). Every option is absent by default, and an absent option leaves the video exactly as before.
 import type { PlaceMark, TimeOfDay } from "../../kit/places.ts";
-import { SHARED_PLACES } from "../../kit/scenery/places.ts";
+import { isSharedPlace, SHARED_PLACES } from "../../kit/scenery/places.ts";
 import { CHOREOS, type Choreo, type ShotKind } from "./choreo.ts";
 import type { SongLine } from "./types.ts";
 
@@ -125,12 +125,8 @@ const EVERY_STYLE: Record<ShotKind, StyleInfo[]> = {
   ],
 };
 
-/** styles drawn but still being put right (letters hidden or crowded) or not looked over yet: registered, not offered */
-const NOT_READY: Partial<Record<ShotKind, string[]>> = {
-  recite: ["lilyPads", "eggs", "conveyor", "clouds", "drums", "boats", "cards"],
-  group: ["pyramid", "carousel", "tugOfWar", "rowBoat"],
-  finale: ["train", "hotAir", "rainbow", "marching", "trophy", "lanterns"],
-};
+/** styles registered but not offered yet (none now; a style still being drawn or put right goes here) */
+const NOT_READY: Partial<Record<ShotKind, string[]>> = {};
 /** the styles a video can be given, by kind of shot (a style missing here is not offered on the page) */
 export const STYLES = Object.fromEntries(KINDS.map((k) => [k, EVERY_STYLE[k].filter((st) => !NOT_READY[k]?.includes(st.id))])) as Record<ShotKind, StyleInfo[]>;
 
@@ -199,11 +195,12 @@ export const parseScenes = (text: string): { scenes: Partial<Record<ShotKind, st
 export const optionProblems = (o: Partial<SongOptions>): string[] => {
   const out: string[] = [];
   if (o.choreo !== undefined && !CHOREOS[o.choreo]) out.push(`không có bộ biên đạo "${o.choreo}". Đang có: ${Object.keys(CHOREOS).join(", ")}`);
+  // a style or place that is drawn but not offered yet is still a valid choice by name
   for (const [kind, names] of Object.entries(o.scenes ?? {})) {
-    const known = Object.hasOwn(STYLES, kind) ? STYLES[kind as ShotKind] : undefined;
+    const known = Object.hasOwn(EVERY_STYLE, kind) ? EVERY_STYLE[kind as ShotKind] : undefined;
     if (!known || !Array.isArray(names) || !names?.length || names.some((n) => !known.some((s) => s.id === n))) out.push(`kiểu cảnh cho "${kind}" không đúng`);
   }
-  if (o.place !== undefined && o.place !== PLAIN && !PLACES.some((p) => p.id === o.place) && !SHARED_PLACES.some((p) => p.id === o.place))
+  if (o.place !== undefined && o.place !== PLAIN && !PLACES.some((p) => p.id === o.place) && !isSharedPlace(o.place))
     out.push(`không có nơi "${o.place}". Đang có: ${[PLAIN, ...SHARED_PLACES.map((p) => p.id), ...PLACES.map((p) => p.id)].join(", ")}`);
   if (o.moves !== undefined && !MOVES.some((m) => m.id === o.moves)) out.push(`không có cách động tác "${o.moves}". Đang có: ${MOVES.map((m) => m.id).join(", ")}`);
   if (o.time !== undefined && !TIMES.some((t) => t.id === o.time)) out.push(`không có buổi "${o.time}". Đang có: ${TIMES.map((t) => t.id).join(", ")}`);
