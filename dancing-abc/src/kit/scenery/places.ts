@@ -57,7 +57,6 @@ const ALL_PLACES = [
 export type SharedPlace = (typeof ALL_PLACES)[number]["id"];
 /** places listed above whose drawing is not finished or not looked over yet: they can be drawn by name, but are not offered */
 const NOT_READY: readonly string[] = [
-  "classroom", "bedroom", "kitchen", "bakery", "toyRoom", "library", "rainy", "lanternFest",
 ];
 /** the places a video can be given */
 export const SHARED_PLACES = ALL_PLACES.filter((place) => !NOT_READY.includes(place.id));
