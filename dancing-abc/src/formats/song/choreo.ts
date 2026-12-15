@@ -13,4 +13,9 @@ export const CHOREOS: Record<string, Choreo> = {
   mix: { id: "mix", label: "Pha trộn", hint: "Giống Cổ điển, nhưng mỗi chữ ra một cách: rơi xuống, chạy vào hoặc bật ra. Xem đỡ lặp hơn.", intro: ["title"], recite: ["rows"], letter: ["drop", "slide", "pop"], group: ["row", "wave"], finale: ["party"] },
   // the newer styles: balloons, a ring, a parade and fireworks
   festival: { id: "festival", label: "Lễ hội", hint: "Vui nhộn nhất. Chữ bay vào bằng bóng bay, các chữ đi diễu hành, cuối video có pháo hoa.", intro: ["title"], recite: ["rows"], letter: ["balloon", "slide", "pop"], group: ["circle", "parade"], finale: ["fireworks"] },
+  // four more, mixing the older styles with the newest (a curtain, a train, gift boxes, a rainbow, a door, a slide, a big wheel, a skipping rope…)
+  playground: { id: "playground", label: "Sân chơi", hint: "Như đi chơi công viên: chữ trượt cầu tuột, mở cửa bước ra, nhảy dây.", intro: ["runBy"], recite: ["boxes"], letter: ["chute", "door", "slide"], group: ["jumpRope", "wave"], finale: ["groups"] },
+  fair: { id: "fair", label: "Hội chợ", hint: "Như đi hội chợ: kéo màn mở đầu, chữ đi tàu, ngồi đu quay, cuối video có pháo hoa.", intro: ["curtain"], recite: ["train"], letter: ["balloon", "far", "pop"], group: ["ferris", "circle"], finale: ["fireworks"] },
+  sky: { id: "sky", label: "Bầu trời", hint: "Nhẹ nhàng: chữ đứng trên cầu vồng, bay bằng bóng bay, cuối video cả nhóm bay lên trời.", intro: ["title"], recite: ["rainbow"], letter: ["far", "balloon", "drop"], group: ["parade", "wave"], finale: ["liftoff"] },
+  surprise: { id: "surprise", label: "Bất ngờ", hint: "Chữ luôn hiện ra bất ngờ: từ sau tấm màn, trong hộp quà, sau cánh cửa.", intro: ["curtain"], recite: ["boxes"], letter: ["door", "pop", "chute"], group: ["jumpRope", "ferris"], finale: ["groups"] },
 };

@@ -20,6 +20,18 @@ import { Party } from "./Party";
 import { Recite } from "./Recite";
 import { ZoomChorus } from "./ZoomChorus";
 import { ZoomParty } from "./ZoomParty";
+import { FinaleGroups } from "./FinaleGroups";
+import { FinaleLiftoff } from "./FinaleLiftoff";
+import { GroupFerris } from "./GroupFerris";
+import { GroupJumpRope } from "./GroupJumpRope";
+import { IntroCurtain } from "./IntroCurtain";
+import { IntroRunBy } from "./IntroRunBy";
+import { LetterChute } from "./LetterChute";
+import { LetterDoor } from "./LetterDoor";
+import { LetterZoom } from "./LetterZoom";
+import { ReciteBoxes } from "./ReciteBoxes";
+import { ReciteRainbow } from "./ReciteRainbow";
+import { ReciteTrain } from "./ReciteTrain";
 
 /** t = beats since the shot started (negative while a letter is still on its way in) */
 export type SceneProps = { shot: Shot; t: number };
@@ -29,11 +41,11 @@ const Title: React.FC<SceneProps> = ({ shot, t }) => h(Intro, { t, len: shot.bea
 const LetterDrop: React.FC<SceneProps> = ({ shot, t }) => h(LetterScene, { i: shot.letter ?? 0, b: t, len: shot.beats, word: shot.word ?? "", hi: shot.hi, move: shot.move, cues: shot.cues });
 
 export const SCENES: Record<ShotKind, Record<string, React.FC<SceneProps>>> = {
-  intro: { title: Title, countdown: Countdown },
-  recite: { rows: Recite },
-  letter: { drop: LetterDrop, slide: LetterSlide, pop: LetterPop, balloon: LetterBalloon, actDrop: ActDrop, actRun: ActRun, actPop: ActPop },
-  group: { row: GroupRow, wave: GroupWave, circle: GroupCircle, parade: GroupParade, zoomChorus: ZoomChorus },
-  finale: { party: Party, fireworks: Fireworks, zoomParty: ZoomParty },
+  intro: { title: Title, countdown: Countdown, curtain: IntroCurtain, runBy: IntroRunBy },
+  recite: { rows: Recite, train: ReciteTrain, boxes: ReciteBoxes, rainbow: ReciteRainbow },
+  letter: { drop: LetterDrop, slide: LetterSlide, pop: LetterPop, balloon: LetterBalloon, actDrop: ActDrop, actRun: ActRun, actPop: ActPop, door: LetterDoor, chute: LetterChute, far: LetterZoom },
+  group: { row: GroupRow, wave: GroupWave, circle: GroupCircle, parade: GroupParade, zoomChorus: ZoomChorus, ferris: GroupFerris, jumpRope: GroupJumpRope },
+  finale: { party: Party, fireworks: Fireworks, zoomParty: ZoomParty, groups: FinaleGroups, liftoff: FinaleLiftoff },
 };
 
 const warned = new Set<string>();
