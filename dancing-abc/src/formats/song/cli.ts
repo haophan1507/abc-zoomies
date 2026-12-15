@@ -69,10 +69,10 @@ const badFlags = (flags: Flags, choreo: string | undefined) => {
 };
 
 const KIND_LABELS: Record<ShotKind, { label: string; hint: string }> = {
-  intro: { label: "Mở đầu video", hint: "Phần nhạc dạo, trước khi bắt đầu hát." },
+  intro: { label: "Mở đầu video", hint: "Lúc nhạc dạo, chưa ai hát." },
   recite: { label: "Lúc đọc liền tên các chữ", hint: "Ví dụ câu \"L, M, N, O, P\"." },
   letter: { label: "Lúc hát về một chữ", hint: "Ví dụ câu \"A is for apple\"." },
-  group: { label: "Lúc hát chung", hint: "Câu hát không nói về chữ nào, ví dụ điệp khúc." },
+  group: { label: "Lúc hát chung", hint: "Ví dụ điệp khúc: câu hát không nhắc tới chữ nào." },
   finale: { label: "Kết video", hint: "Câu hát cuối cùng của bài." },
 };
 const image = (kind: ShotKind, style: string) => `choices/song/${kind}-${style}.jpg`;
@@ -84,7 +84,7 @@ const SONG_FLAGS: FlagDef[] = [
     valued: true,
     help: `tốc độ hát: ${SPEEDS.map((s) => s.value).join(", ")} (mặc định: như bài); giọng giữ nguyên, mốc và nhịp co theo`,
     label: "Tốc độ",
-    hint: "Hát nhanh hay chậm hơn bài gốc; giọng vẫn như cũ.",
+    hint: "Cho bài hát nhanh hơn hoặc chậm hơn. Giọng hát không bị méo.",
     at: "script",
     none: "Thường (như bài gốc)",
     choices: SPEEDS,
@@ -94,7 +94,7 @@ const SONG_FLAGS: FlagDef[] = [
     valued: false,
     at: "script",
     label: "Hát hai lượt",
-    hint: "Hát hết bài, hiện \"One more time!\" rồi hát lại từ câu đầu, lượt hai buổi tối (bài có nơi chốn). Video dài gần gấp đôi.",
+    hint: "Bài được hát hai lần liền nhau. Giữa hai lần, màn hình hiện dòng chữ \"One more time!\". Video dài gấp đôi.",
     help: "hát hai lượt: hết bài thì hát lại từ câu đầu (lời chào cuối chỉ hát một lần, ở cuối)",
   },
 ];
@@ -122,7 +122,7 @@ const MORE_FLAGS: FlagDef[] = [
     valued: true,
     help: `kiểu cảnh thay cho của bộ biên đạo, ví dụ letter:drop+balloon,group:circle (loại câu: ${KINDS.join(", ")})`,
     label: "Kiểu cảnh",
-    hint: "Chọn cảnh cho từng lúc trong bài. Chọn nhiều kiểu thì video dùng lần lượt từng kiểu cho đỡ lặp.",
+    hint: "Chọn hình cho từng lúc trong bài. Chọn hai, ba kiểu thì video đổi qua lại giữa các kiểu đó.",
     more: true,
     presetOf: "--choreo",
     parts: KINDS.map((kind) => ({
@@ -138,12 +138,12 @@ const MORE_FLAGS: FlagDef[] = [
     valued: true,
     help: `nơi chốn của nền: ${[PLAIN, ...SHARED_PLACES.map((p) => p.id)].join(", ")} (mọi bộ chữ), ${PLACES.map((p) => p.id).join(", ")} (chỉ bộ Zoomies) (mặc định: theo bài)`,
     label: "Nơi chốn",
-    hint: "Tám nơi đầu dùng được với mọi bộ chữ, thay cho nền riêng của bộ. Các nơi \"Zoomies: …\" chỉ bộ Zoomies vẽ; bộ khác giữ nền riêng.",
+    hint: "Chọn nơi làm nền cho video. Tám nơi đầu dùng được với mọi bộ chữ. Nơi có chữ \"Zoomies\" chỉ dùng được với bộ Zoomies.",
     more: true,
     choices: [
       { value: PLAIN, label: "Nền riêng của bộ chữ" },
       ...SHARED_PLACES.map((p) => ({ value: p.id, label: p.label, hint: p.hint, image: `choices/song/place-${p.id}.jpg` })),
-      ...PLACES.map((p) => ({ value: p.id, label: `Zoomies: ${p.label}`, hint: "Chỉ bộ chữ Zoomies vẽ nơi này; bộ khác giữ nền riêng.", image: `choices/song/place-${p.id}.jpg` })),
+      ...PLACES.map((p) => ({ value: p.id, label: `Zoomies: ${p.label}`, hint: "Chỉ dùng được với bộ chữ Zoomies.", image: `choices/song/place-${p.id}.jpg` })),
     ],
   },
   {
@@ -151,7 +151,7 @@ const MORE_FLAGS: FlagDef[] = [
     valued: true,
     help: `buổi: ${TIMES.map((t) => t.id).join(", ")} (mặc định: theo bài)`,
     label: "Buổi",
-    hint: "Ban ngày, hoàng hôn hay ban đêm, cho mọi bộ chữ khi đã chọn một trong tám nơi đầu. Chưa chọn nơi chốn thì chỉ bộ Zoomies đổi (ở công viên của nó); bộ khác giữ nền riêng.",
+    hint: "Trời sáng, chiều hay tối. Phải chọn một nơi chốn trước thì mới đổi được (bộ Zoomies thì không cần).",
     more: true,
     choices: TIMES.map((t) => ({ value: t.id, label: t.label })),
   },
@@ -163,7 +163,7 @@ const MORE_FLAGS: FlagDef[] = [
     valued: true,
     help: `động tác của chữ: ${MOVES.map((m) => m.id).join(", ")} (mặc định: theo bài)`,
     label: "Động tác của chữ",
-    hint: "Lúc hát về một chữ, chữ làm động tác: nhảy, xoay, gật gù, vẫy… Theo bài thì chỉ chữ nào bài hay bộ chữ có sẵn động tác mới làm.",
+    hint: "Chữ có nhảy múa khi hát tới nó hay không. \"Theo bài\": chỉ những chữ đã có sẵn động tác mới làm.",
     more: true,
     none: "Theo bài",
     choices: MOVES.map((m) => ({ value: m.id, label: m.label, hint: m.hint })),
@@ -173,7 +173,7 @@ const MORE_FLAGS: FlagDef[] = [
     valued: false,
     more: true,
     label: "Đổi nơi theo đoạn",
-    hint: "Mỗi lần cả nhóm cùng hát, nền chuyển sang nơi kế tiếp (Công viên → Bãi biển → Rừng cây → …), bắt đầu từ nơi đã chọn.",
+    hint: "Mỗi lần tới điệp khúc, nền đổi sang nơi khác. Ví dụ: công viên, rồi bãi biển, rồi rừng cây.",
     help: "nền đổi sang nơi kế tiếp ở mỗi đoạn hát chung, bắt đầu từ --place (không có thì công viên)",
   },
 ];
@@ -265,7 +265,7 @@ export const songCli: FormatCli<SongMap> = {
     text: {
       flag: "--lyrics",
       label: "Lời bài hát",
-      hint: "Có lời thì bản đồ đúng hơn nhiều: lời cho biết hát gì, máy chỉ nghe xem hát lúc nào. Lần đầu thêm bài, máy phải tải bộ nghe khoảng 590 MB nên sẽ lâu hơn.",
+      hint: "Nên dán lời vào: máy khớp lời với nhạc đúng hơn nhiều. Lần đầu thêm bài, máy phải tải thêm khoảng 590 MB nên hơi lâu.",
       placeholder: "Dán lời bài hát vào đây, mỗi câu một dòng.",
     },
     steps: "nghe bài, dò nhịp",
