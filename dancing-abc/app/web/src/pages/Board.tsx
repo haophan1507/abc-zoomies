@@ -9,7 +9,7 @@ import { api, asProblem } from "../api";
 import { capital, isActive, orList, reviewHash, reviewText, useFormats, useQueue, useSetTitles, useVideos, videoHash, videoPath, wordsOf } from "../data";
 import type { Format, FormatWords, Job, Queue, Stage, VideoView } from "../data";
 import { askToNotify } from "../notify";
-import { Page, Problem } from "../ui";
+import { Confirm, Page, Problem } from "../ui";
 import { BoardCompilations } from "./Compilations";
 import { JobCard, JobProgress } from "./Queue";
 
@@ -341,6 +341,28 @@ export function Board() {
     }
   }, [opened]);
 
+  // "Xoá cả N video": the track whose videos the person asked to delete, until they answer
+  const [asking, setAsking] = useState<Row | null>(null);
+  const [removing, setRemoving] = useState(false);
+  const removeAll = async () => {
+    const row = asking;
+    if (!row) return;
+    setAsking(null);
+    setRemoving(true);
+    setProblem(null);
+    const failed: Shown[] = [];
+    for (const v of row.videos) {
+      try {
+        await api.del(`${videoPath(v.id)}?files=1`);
+      } catch (e) {
+        const p = asProblem(e);
+        failed.push({ ...p, what: `${title(v.format, v.set)}: ${p.what}` });
+      }
+    }
+    setRemoving(false);
+    if (failed.length) setProblem({ what: `Còn ${failed.length} video chưa xoá được. ${failed.map((f) => f.what).join(" ")}`, next: failed[0].next });
+  };
+
   const add = (
     <Button asChild>
       <a href="#/new">Làm video mới</a>
@@ -450,18 +472,23 @@ export function Board() {
                     </button>
                   </h2>
                   {open ? (
-                    <div id={body} className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-3 px-4 pt-1 pb-4">
-                      {shown.map((v) => (
-                        <VideoCard
-                          key={v.id}
-                          video={v}
-                          setTitle={title(v.format, v.set)}
-                          words={wordsOf(formats.data, v.format)}
-                          showFormat={several}
-                          queue={queue}
-                          onProblem={setProblem}
-                        />
-                      ))}
+                    <div id={body} className="flex flex-col gap-3 px-4 pt-1 pb-4">
+                      <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-3">
+                        {shown.map((v) => (
+                          <VideoCard
+                            key={v.id}
+                            video={v}
+                            setTitle={title(v.format, v.set)}
+                            words={wordsOf(formats.data, v.format)}
+                            showFormat={several}
+                            queue={queue}
+                            onProblem={setProblem}
+                          />
+                        ))}
+                      </div>
+                      <Button variant="destructive-outline" size="sm" className="self-end" busy={removing} onClick={() => setAsking(r)}>
+                        Xoá cả {r.videos.length} video này
+                      </Button>
                     </div>
                   ) : null}
                 </section>
@@ -471,6 +498,14 @@ export function Board() {
         ) : null}
         {all ? <BoardCompilations queue={queue} /> : null}
       </div>
+      <Confirm open={Boolean(asking)} title={`Xoá cả ${asking?.videos.length ?? 0} video của "${asking?.title ?? ""}" trên máy?`} yes="Xoá hết" onYes={() => void removeAll()} onNo={() => setAsking(null)}>
+        <p>
+          {asking?.videos.some((v) => v.local.draft || v.local.final)
+            ? "Bản nháp và bản đẹp của các video này sẽ bị xoá khỏi máy, không lấy lại được. Muốn xem lại thì phải làm lại. "
+            : "Các video này sẽ bị bỏ khỏi bảng. "}
+          {capital(wordsOf(formats.data, asking?.videos[0]?.format ?? "").script)} vẫn còn.
+        </p>
+      </Confirm>
     </Page>
   );
 }

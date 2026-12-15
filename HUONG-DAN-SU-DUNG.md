@@ -181,6 +181,8 @@ Lỡ tay thì bấm **Bỏ thay đổi** (bỏ những gì chưa lưu), hoặc *
 
 Không cần video nào nữa thì bấm **Xoá video trên máy** ở cuối trang video. Bài hát vẫn còn.
 
+Muốn bỏ hết video của một bài cùng lúc: ở trang **Video**, mở nhóm của bài đó rồi bấm **Xoá cả … video này** ở góc dưới bên phải nhóm, sau đó bấm **Xoá hết**. Video nào đang có việc chờ hoặc đang chạy thì chưa xoá được: huỷ việc đó trong hàng đợi rồi xoá lại.
+
 Chưa có trong trang (sẽ có ở bản sau, hoặc nhờ chủ dự án): nối bài thành bản dài (video lặp), thêm bộ chữ mới, đăng lên YouTube, nhờ Claude xem lỗi.
 
 ### Ghép nhiều video thành một video dài
@@ -222,7 +224,7 @@ Trang **Hàng đợi** liệt kê mọi việc, mỗi việc một thẻ có ti�
 
 - **Huỷ**: bấm **Huỷ** trên thẻ. Việc đang làm thì trang hỏi lại, bấm **Huỷ việc này** (hoặc **Để chạy tiếp** nếu đổi ý). Phần đã làm bị bỏ.
 - **Chạy lại**: việc bị lỗi, đã huỷ hay bị ngắt có nút **Chạy lại**. Việc làm lại từ đầu.
-- **Xoá khỏi danh sách**: dọn thẻ của việc đã kết thúc cho gọn. Video không bị xoá.
+- **Xoá khỏi danh sách**: dọn thẻ của việc đã kết thúc cho gọn. Video không bị xoá. Video vẫn nằm trên trang Video; muốn bỏ video thì xoá ở đó.
 - **chi tiết**: bấm để xem nhật ký của việc. Khi nhờ chủ dự án xem lỗi, gửi phần này.
 - Nếu ứng dụng bị tắt giữa lúc làm, việc đó ghi "bị ngắt". Lần mở sau, các việc còn chờ đứng yên và trang ghi "Có N việc đang chờ từ lần trước." Bấm **Chạy tiếp** để máy làm tiếp.
 
