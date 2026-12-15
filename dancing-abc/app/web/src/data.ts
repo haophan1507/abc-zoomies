@@ -91,6 +91,10 @@ export type Format = {
 export type Assist = { id: string; label: string; sends: string; inputLabel: string };
 // listen = a sound of the script to hear before choosing it (a format without sound has none), seconds = its length
 export type ScriptChoice = { id: string; title: string; listen?: string; seconds?: number };
+// A script as the page of scripts lists it: videos = how many videos of this machine use it, pending / problems = places the
+// machine still guessed and mistakes (a format with a review), busy = an import is making it, unreadable = its file is broken
+export type ScriptInfo = ScriptChoice & { videos: number; pending: number; problems: number; busy: boolean; unreadable?: true };
+export const reviewScriptHash = (format: string, script: string) => `#/review-script/${encodeURIComponent(format)}/${encodeURIComponent(script)}`;
 export type SetKind = "sprite" | "glyph" | "solid" | "mixed";
 // applied = what applies to each option of the format left at its default, for a video of the script with this set
 // missing = letters the set has no picture of (it cannot be mixed); the mixed set itself comes last, kind "mixed"

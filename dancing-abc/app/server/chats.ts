@@ -499,7 +499,7 @@ async function whereNew(format: string, scriptId: string, q: URLSearchParams): P
   const facts = [`Người dùng đang ở trang Làm video mới${cli ? `, dạng ${cli.title}` : ""}${stepName ? `, ${stepName}` : ""}.`];
   if (cli && scriptId && scriptIds(cli).includes(scriptId)) {
     facts.push(`${capital(cli.words.short)} đang chọn: ${scriptName(cli, scriptId)} (id ${scriptId}, file ${cli.scriptsDir}/${scriptId}.json).`);
-  } else if (cli && q.get("mode") === "new") facts.push(`Họ đang ${cli.words.newScript} mới từ file của họ.`);
+  }
   const chosen = (q.get("set") ?? "").split(",").filter(Boolean);
   if (chosen.length) {
     const infos = await setInfos();

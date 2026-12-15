@@ -3,7 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } fro
 import { Loader2Icon } from "lucide-react";
 import { Toaster, TooltipProvider } from "@/ui";
 import { ClaudeBubble } from "./ClaudeBubble";
-import { chatHash, isActive, useQueue, videoHash } from "./data";
+import { capital, chatHash, isActive, useFormats, useQueue, videoHash } from "./data";
 import type { ChatAbout, Job } from "./data";
 import { useConnected, useRestarting, useTopic } from "./live";
 import { notify } from "./notify";
@@ -12,7 +12,8 @@ import { ChatPage } from "./pages/Chat";
 import { compilationHash, CompilationPage, JoinPage } from "./pages/Compilations";
 import { NewVideo } from "./pages/NewVideo";
 import { Queue } from "./pages/Queue";
-import { ReviewPage } from "./pages/Review";
+import { ReviewPage, ScriptReviewPage } from "./pages/Review";
+import { Scripts } from "./pages/Scripts";
 import { loadSystem, Settings } from "./pages/Settings";
 import { VideoPage } from "./pages/VideoPage";
 import { shownInPanel } from "./where";
@@ -24,6 +25,9 @@ type Route =
   | { name: "home" }
   | { name: "video"; id: string }
   | { name: "review"; id: string }
+  // the review of a script that has no video yet (from the page of scripts)
+  | { name: "review-script"; format: string; script: string }
+  | { name: "scripts" }
   | { name: "new"; format?: string; script?: string }
   // "Ghép video dài": a new one, or (id) a new list for one; a joined video's page
   | { name: "join"; id?: string }
@@ -58,10 +62,11 @@ function parse(hash: string): Route {
       }
     });
   if ((parts[0] === "video" || parts[0] === "review") && parts[1]) return { name: parts[0], id: parts[1] };
+  if (parts[0] === "review-script" && parts[1] && parts[2]) return { name: "review-script", format: parts[1], script: parts[2] };
   if (parts[0] === "join") return { name: "join", id: parts[1] };
   if (parts[0] === "compilation" && parts[1]) return { name: "compilation", id: parts[1] };
   if (parts[0] === "new") return { name: "new", format: parts[1], script: parts[2] };
-  if (parts[0] === "queue" || parts[0] === "settings") return { name: parts[0] };
+  if (parts[0] === "queue" || parts[0] === "settings" || parts[0] === "scripts") return { name: parts[0] };
   if (parts[0] === "claude") return { name: "claude", id: parts[1], about: parts[1] ? undefined : aboutOf(query) };
   if (UiSample && parts[0] === "ui") return { name: "ui" };
   return { name: "home" };
@@ -125,6 +130,9 @@ function TopBar({ route }: { route: Route }) {
   const connected = useConnected();
   const restarting = useRestarting();
   const { data: queue } = useQueue();
+  const { data: formats } = useFormats();
+  // "Bài hát & bộ đố": the formats' own names for their scripts
+  const scriptsLabel = formats ? capital([...new Set(formats.map((f) => f.words.script))].join(" & ")) : null;
   const active = queue?.jobs.filter(isActive).length ?? 0;
   const videos = ["home", "video", "review", "new", "join", "compilation"].includes(route.name);
   const current = (on: boolean) => (on ? ("page" as const) : undefined);
@@ -141,6 +149,11 @@ function TopBar({ route }: { route: Route }) {
           <a className={NAV_LINK} href="#/" aria-current={current(videos)}>
             Video
           </a>
+          {scriptsLabel ? (
+            <a className={NAV_LINK} href="#/scripts" aria-current={current(route.name === "scripts" || route.name === "review-script")}>
+              {scriptsLabel}
+            </a>
+          ) : null}
           <a className={NAV_LINK} href="#/queue" aria-current={current(route.name === "queue")}>
             Hàng đợi
             {active > 0 ? (
@@ -241,6 +254,10 @@ function Body({ route }: { route: Route }) {
       return <VideoPage id={route.id} />;
     case "review":
       return <ReviewPage id={route.id} />;
+    case "review-script":
+      return <ScriptReviewPage format={route.format} script={route.script} />;
+    case "scripts":
+      return <Scripts />;
     case "new":
       return <NewVideo format={route.format} script={route.script} />;
     case "join":

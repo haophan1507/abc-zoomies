@@ -217,6 +217,8 @@ export const songCli: FormatCli<SongMap> = {
   scriptsDir: "src/formats/song/songs",
   // what scripts/song/import.mjs writes with a map
   scriptFiles: (id) => [`public/songs/${id}.mp3`, `../sets-src/songs/${id}/`],
+  // a song of the project is also imported in songs/registry.ts and paired in songs/pairings.ts
+  forget: { script: "scripts/song/forget.mjs" },
   flags: [
     {
       name: "--choreo",

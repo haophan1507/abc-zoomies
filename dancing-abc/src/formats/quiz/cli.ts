@@ -141,6 +141,8 @@ export const quizCli: FormatCli<QuizScript> = {
   scriptsDir: "src/formats/quiz/scripts",
   // what scripts/quiz/import.mjs writes with a script: its sound, and the folder of the questions and what was heard
   scriptFiles: (id) => [`public/quiz/${id}.mp3`, `../sets-src/quiz/${id}/`],
+  // a quiz set of the project is also imported and listed in the format's library (index.tsx)
+  forget: { script: "scripts/quiz/forget.mjs" },
   flags: [
     ...FLAGS,
     // the mixed set's options, offered with the sets by the page's own picker
