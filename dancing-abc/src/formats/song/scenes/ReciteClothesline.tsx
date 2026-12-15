@@ -197,7 +197,6 @@ export const ReciteClothesline: React.FC<SceneProps> = ({ shot, t: c }) => {
               shadow={false}
               m={u < 1 ? { h: 0, sx: 1 - 0.04 * u, sy: 1 + 0.08 * u, scale: 1 } : undefined}
             />
-            {c < exitAt + k * 0.03 ? <Peg x={cell.x} y={ropeY(base, cell.x)} color={letters[i].color} s={out} front /> : null}
           </React.Fragment>
         );
       })}
@@ -208,8 +207,8 @@ export const ReciteClothesline: React.FC<SceneProps> = ({ shot, t: c }) => {
 };
 
 /** a clothes peg sitting on the rope: two wooden legs and a coloured top */
-const Peg: React.FC<{ x: number; y: number; color: string; s: number; front?: boolean }> = ({ x, y, color, s, front }) => (
-  <svg width={60} height={90} viewBox="0 0 60 90" style={{ position: "absolute", left: x - 30, top: y - 28, scale: s, transformOrigin: "50% 30%", overflow: "visible", zIndex: front ? 1 : 0 }}>
+const Peg: React.FC<{ x: number; y: number; color: string; s: number }> = ({ x, y, color, s }) => (
+  <svg width={60} height={90} viewBox="0 0 60 90" style={{ position: "absolute", left: x - 30, top: y - 28, scale: s, transformOrigin: "50% 30%", overflow: "visible" }}>
     <rect x={14} y={4} width={32} height={78} rx={12} fill={lighten("#D9A867", 0.2)} stroke="#FFFFFF" strokeWidth={4} />
     <rect x={14} y={4} width={32} height={34} rx={12} fill={color} stroke="#FFFFFF" strokeWidth={4} />
     <rect x={20} y={10} width={7} height={18} rx={3.5} fill="#FFFFFF" opacity={0.55} />
