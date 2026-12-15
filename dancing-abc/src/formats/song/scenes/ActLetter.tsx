@@ -28,8 +28,10 @@ const Act: React.FC<SceneProps & { entrance: Entrance }> = ({ shot, t: b, entran
   const L = letters[i];
   const len = shot.beats;
   const T = actTiming(len, shot.cues);
-  const s = actState(L.move, entrance, b, len, shot.cues);
-  const runner = L.move?.kind === "run";
+  // the line's own move (or one the options add) before the set's
+  const move = shot.move ?? L.move;
+  const s = actState(move, entrance, b, len, shot.cues);
+  const runner = move?.kind === "run";
   const mid = ACT_FOOT - ACT_H * 0.5;
   // the whole stage shudders on a heavy landing
   const shakeY = s.shake ? s.shake * Math.sin(s.u * 40) : 0;
@@ -41,7 +43,7 @@ const Act: React.FC<SceneProps & { entrance: Entrance }> = ({ shot, t: b, entran
         {(shot.round ?? 0) > 0
           ? followers(i).map((f, k) => {
               const side = k === 0 ? -1 : 1;
-              const out = L.move && s.u >= 0 && b < T.exitAt ? moveAt(friendMove(L.move), s.u, T.actLen) : REST_MOVE;
+              const out = move && s.u >= 0 && b < T.exitAt ? moveAt(friendMove(move), s.u, T.actLen) : REST_MOVE;
               const size = b < T.exitAt ? grow(b - 0.1 * k, 0.5) : grow(T.exitAt + 0.4 - b, 0.4);
               const look = poseAt(
                 [
@@ -68,7 +70,7 @@ const Act: React.FC<SceneProps & { entrance: Entrance }> = ({ shot, t: b, entran
           : null}
         {entrance === "drop" ? <Puff x={ACT_X} y={ACT_FOOT} t={b} spread={ACT_H * 0.55} /> : null}
         <Actor upper={L.upper} look={s.pose} x={s.x} footY={ACT_FOOT} height={ACT_H} m={s.m} rot={s.rot} spin={s.spin} />
-        {L.move?.prop ? <ActProp kind={L.move.prop} x={ACT_X} footY={ACT_FOOT} height={ACT_H} u={s.u} len={T.actLen} out={s.out} color={L.color} /> : null}
+        {move?.prop ? <ActProp kind={move.prop} x={ACT_X} footY={ACT_FOOT} height={ACT_H} u={s.u} len={T.actLen} out={s.out} color={L.color} /> : null}
       </div>
       {entrance === "pop" ? <Sparkle x={ACT_X} y={mid} t={b - POP_AT} color={L.color} size={300} /> : null}
       {runner ? null : <Sparkle x={ACT_X} y={mid - 260} t={b - T.exitAt - SPARKLE_AT} color={L.color} size={240} />}

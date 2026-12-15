@@ -1,4 +1,5 @@
 // Shot planner: a song map + a choreography -> the list of scenes to draw, in beats. Pure (no React).
+import type { MoveDef } from "../../kit/moves";
 import type { Choreo, ShotKind } from "./choreo";
 import type { SongLine, SongMap } from "./types";
 
@@ -29,6 +30,8 @@ export type Shot = {
   titleBanner?: boolean;
   /** beat (from start) the goodbye text pops */
   goodbyeAt?: number;
+  /** letter shots: the move the character acts out (the line's own, or one the options add; absent = as the scene does) */
+  move?: MoveDef;
 };
 
 const ALL = Array.from({ length: 26 }, (_, i) => i);
@@ -140,7 +143,7 @@ export const planShots = (map: SongMap, choreo: Choreo): Shot[] => {
       const age = (k: number) => used[i][k] ?? -names.length + ((k - i + 26 * names.length) % names.length);
       const order = names.map((_, k) => k).sort((x, y) => age(x) - age(y));
       const rot = order.find((k) => names.length === 1 || names[k] !== lastLetterScene) ?? order[0];
-      push("letter", r, { ids: [i], letter: i, word: line.word, hi: line.hi, text: line.text, round: rounds[i]++ }, rot);
+      push("letter", r, { ids: [i], letter: i, word: line.word, hi: line.hi, text: line.text, round: rounds[i]++, ...(line.move ? { move: line.move } : {}) }, rot);
       lastLetterScene = shots[shots.length - 1].scene;
       used[i][rot] = shots.length;
     } else if (k === raw.length - 1) {

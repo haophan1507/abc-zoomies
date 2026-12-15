@@ -5,6 +5,7 @@ import { Puff } from "../fx/Puff";
 import { clamp01, smooth } from "../motion";
 import type { MoveOut, PropKind } from "../moves";
 import { useSet } from "../SetContext";
+import { MoreProp } from "./MoreProps";
 
 const star4 = "M50 0 C54 34 66 46 100 50 C66 54 54 66 50 100 C46 66 34 54 0 50 C34 46 46 34 50 0Z";
 
@@ -97,5 +98,7 @@ export const ActProp: React.FC<{ kind: PropKind; x: number; footY: number; heigh
         </svg>
       );
     }
+    default:
+      return <MoreProp kind={kind} cx={cx} footY={footY} height={height} u={u} len={len} out={out} color={color} on={on} />;
   }
 };

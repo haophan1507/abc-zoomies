@@ -4,7 +4,7 @@ import type { FlagDef, Flags, FormatCli } from "../cliTypes.ts";
 import { CHOREOS, type ShotKind } from "./choreo.ts";
 import { ALLOW_MISSING, renderGate, reviewProblems, wordMismatches } from "./import/check.ts";
 import { pickSet } from "./import/fit.ts";
-import { KINDS, optionProblems, parseScenes, PLACES, PLAIN, STYLES, TIMES, type SongOptions } from "./options.ts";
+import { KINDS, MOVES, optionProblems, parseScenes, PLACES, PLAIN, STYLES, TIMES, type SongOptions } from "./options.ts";
 import { relyricApply, relyricPrompt } from "./relyric.ts";
 import { PAIRING_ROWS } from "./songs/pairings.ts";
 import { suggestLook } from "./suggest.ts";
@@ -58,6 +58,7 @@ const flagOptions = (flags: Flags): Omit<SongOptions, "choreo"> => {
     ...(flags.flag("--no-word-card") ? { wordCard: false } : {}),
     ...(flags.flag("--no-strip") ? { strip: false } : {}),
     ...(flags.flag("--lyric-line") ? { lyric: true } : {}),
+    ...(flags.opt("--moves") ? { moves: flags.opt("--moves") as SongOptions["moves"] } : {}),
   };
 };
 /** what is wrong with the song's flags, in words */
@@ -152,6 +153,16 @@ const MORE_FLAGS: FlagDef[] = [
   { name: "--no-word-card", valued: false, negated: true, more: true, label: "Thẻ từ minh hoạ", help: "không hiện thẻ từ và hình của từ cạnh chữ" },
   { name: "--no-strip", valued: false, negated: true, more: true, label: "Dải chữ A–Z phía trên", help: "không hiện dải 26 chữ phía trên" },
   { name: "--lyric-line", valued: false, more: true, label: "Dòng lời hát", help: "hiện câu đang hát ở cuối khung (cho người lớn hát theo)" },
+  {
+    name: "--moves",
+    valued: true,
+    help: `động tác của chữ: ${MOVES.map((m) => m.id).join(", ")} (mặc định: theo bài)`,
+    label: "Động tác của chữ",
+    hint: "Lúc hát về một chữ, chữ làm động tác: nhảy, xoay, gật gù, vẫy… Theo bài thì chỉ chữ nào bài hay bộ chữ có sẵn động tác mới làm.",
+    more: true,
+    none: "Theo bài",
+    choices: MOVES.map((m) => ({ value: m.id, label: m.label, hint: m.hint })),
+  },
 ];
 
 /** a song map as a file: two-space JSON, each recited letter on one line ({ "letter": "A", "at": 0.5 }) */

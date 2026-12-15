@@ -26,7 +26,7 @@ export type SceneProps = { shot: Shot; t: number };
 
 const h = React.createElement;
 const Title: React.FC<SceneProps> = ({ shot, t }) => h(Intro, { t, len: shot.beats });
-const LetterDrop: React.FC<SceneProps> = ({ shot, t }) => h(LetterScene, { i: shot.letter ?? 0, b: t, len: shot.beats, word: shot.word ?? "", hi: shot.hi });
+const LetterDrop: React.FC<SceneProps> = ({ shot, t }) => h(LetterScene, { i: shot.letter ?? 0, b: t, len: shot.beats, word: shot.word ?? "", hi: shot.hi, move: shot.move, cues: shot.cues });
 
 export const SCENES: Record<ShotKind, Record<string, React.FC<SceneProps>>> = {
   intro: { title: Title, countdown: Countdown },

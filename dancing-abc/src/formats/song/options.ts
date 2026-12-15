@@ -56,6 +56,11 @@ export const TIMES: { id: TimeOfDay; label: string }[] = [
 /** a time of day with no place named anywhere needs one to be seen: this one */
 const TIME_PLACE = "park";
 
+/** "Động tác của chữ": absent = as the song and the set say (today's videos); auto = every letter line gets a move */
+export const MOVES: { id: "auto"; label: string; hint: string }[] = [
+  { id: "auto", label: "Tự thêm cho mọi chữ", hint: "Chữ nào cũng làm một động tác khi hát tới nó: nhảy, xoay, gật gù, bay lơ lửng… hợp với từ nếu được." },
+];
+
 /**
  * The song's options of a video. choreo = choreography id (choreo.ts); scenes = styles that replace the choreography's for
  * some kinds of shot; place, time = the backdrop instead of the song map's places; wordCard/strip false = hide the word
@@ -71,6 +76,8 @@ export type SongOptions = {
   lyric?: boolean;
   /** the mixed set (set "mix", src/sets/mixed.ts): the sets it takes letters from and the seed of how they share them */
   mix?: { sets: string[]; seed: number };
+  /** "auto": a letter line with no move of its own gets one (kit/acts/autoMove.ts), in every letter scene */
+  moves?: "auto";
 };
 
 /** "intro:countdown,letter:drop+balloon" -> the styles per kind, or the mistake in words */
@@ -97,6 +104,7 @@ export const optionProblems = (o: Partial<SongOptions>): string[] => {
     if (!known || !Array.isArray(names) || !names?.length || names.some((n) => !known.some((s) => s.id === n))) out.push(`kiểu cảnh cho "${kind}" không đúng`);
   }
   if (o.place !== undefined && o.place !== PLAIN && !PLACES.some((p) => p.id === o.place)) out.push(`không có nơi "${o.place}". Đang có: ${[PLAIN, ...PLACES.map((p) => p.id)].join(", ")}`);
+  if (o.moves !== undefined && !MOVES.some((m) => m.id === o.moves)) out.push(`không có cách động tác "${o.moves}". Đang có: ${MOVES.map((m) => m.id).join(", ")}`);
   if (o.time !== undefined && !TIMES.some((t) => t.id === o.time)) out.push(`không có buổi "${o.time}". Đang có: ${TIMES.map((t) => t.id).join(", ")}`);
   return out;
 };

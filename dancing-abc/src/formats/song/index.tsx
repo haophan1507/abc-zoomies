@@ -29,6 +29,7 @@ export const song: Format<SongMap, SongOptions> = {
     strip: z.boolean().optional(),
     lyric: z.boolean().optional(),
     mix: z.object({ sets: z.array(z.string()), seed: z.number().int().min(0) }).optional(),
+    moves: z.enum(["auto"]).optional(),
   }),
   defaultOptions: { choreo: "mix" },
   sample: { audio: "", bpm: 120, firstBeatSec: 0, endSec: 4, lines: [] },
