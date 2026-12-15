@@ -4,7 +4,7 @@ Dự án làm video chữ cái cho trẻ nhỏ. Mỗi video = một **dạng vid
 
 - **Dạng video** (format): một kiểu video, ví dụ bài hát A→Z. Hiện có một dạng: `song`.
 - **Kịch bản** (script): một file JSON mô tả một video của dạng đó. Với bài hát, đó là bản đồ bài hát.
-- **Bộ chữ** (set): 26 nhân vật chữ cái cùng nền của chúng. Hiện có 16 bộ.
+- **Bộ chữ** (set): 26 nhân vật chữ cái cùng nền của chúng. Hiện có 23 bộ.
 
 ## Ứng dụng web
 Làm video từ trình duyệt, không cần gõ lệnh. Cách cài, mở và dùng từng trang cho người không biết code: [`../HUONG-DAN-SU-DUNG.md`](../HUONG-DAN-SU-DUNG.md) (ở gốc kho mã, cạnh hai file bấm đúp). Danh sách chạy thử lần đầu trên Windows: [`app/NGHIEM-THU-WINDOWS.md`](app/NGHIEM-THU-WINDOWS.md).
@@ -30,7 +30,7 @@ src/
     scenery/           nơi chốn dùng chung cho mọi bộ chữ (8 nơi × ngày, hoàng hôn, đêm), vẽ bằng code
     Show.tsx           vỏ chung của một video: nền, đồng hồ phách, mờ dần ở cuối, tiếng
     motion poses moves stage word theme stageColor places SetContext types
-  sets/                16 bộ chữ, mỗi bộ một thư mục
+  sets/                23 bộ chữ, mỗi bộ một thư mục
   formats/
     types.ts           hợp đồng của một dạng video
     registry.ts        danh sách các dạng (phần dựng hình)
@@ -173,6 +173,7 @@ Mỗi bộ là một thư mục `src/sets/<bộ>/` có `set.ts` (26 chữ: từ,
 - Bộ vẽ được nơi chốn khai thêm `places.ts` (xem bộ Zoomies: `Scenery.tsx` vẽ, `sceneryColors.ts` giữ màu; màu nền phải nhạt hơn nhân vật).
 - **Động tác theo lời** (`move` trong `set.ts`, xem `src/sets/zoomies/set.ts`): mỗi chữ một `MoveDef` gồm `kind` (`reach` vươn, `bounce` nảy, `tuck` cuộn, `run` chạy, `shake` rung, `spin` xoay, `swing` đu, `stomp` giậm; cùng các động tác `nod`, `tiptoe`, `sway`, `circle`, `glide`, `peekaboo`, `float`, `bow`, `hopSides`, `puff`, `flip`, `wiggle`, và `twirlJump` nhảy xoay nửa vòng, `march` giậm chân bước, `rock` lắc như thuyền, `shiver` run, `stretch` vươn cao, `squash` ép thấp rồi bật, `zigzag` bước trái-phải, `lean` nghiêng hẳn một bên, `pendulum` đu như quả chuông, `hopForward` nhảy về phía người xem, `tumble` lăn một vòng chậm, `cheer` hai cú nhảy reo mừng) và tuỳ chọn `dir`, `pace`, `roll`, `hang`, `laps`, `prop` (`glint`, `dust`, `zz`, `wave`, `beep`, `hearts`, `notes`, `stars`, `bubbles`, `rays`, `wind`, `confetti`, `sparkles`, `raindrops`, `snowflakes`, `leaves`, `balloons`). Ảnh không bao giờ bị lật: chữ nào trong ảnh nhìn sang trái thì cho chạy sang trái. Bộ không khai `move` thì nhân vật chỉ đứng nhún.
 - **Cắt ảnh tư thế:** `npm run cut:set -- <bộ> [chữ…]` đọc ảnh lưới ở `../sets-src/<bộ>/raw/` và ghi vào `public/sets/<bộ>/`. Ảnh của bộ Sprout nằm ở `public/letters/actions/` (cắt bằng `node scripts/art/cut-actions.mjs`).
+- **Bộ vẽ bằng code (`glyph`):** kiểu thân (`body`) vẽ trong `src/kit/characters/glyphBodies.tsx`, mỗi kiểu một `case`; kiểu mới thì thêm tên vào `GlyphStyle` (`src/kit/types.ts`) và một `case` ở đó. Mắt (`face.eye`) có `dot`, `sparkle`, `pixel`, `bright`, `googly` (tròn lồi), `button` (cúc áo). `topper` (không bắt buộc) đặt thứ đứng trên đầu chữ, sau thân: `antenna` (một ăng-ten) hoặc `horns` (mỗi đỉnh chữ một sừng); chỗ đỉnh của từng chữ nằm trong `glyphToppers.tsx`. Thân chữ không nhận nhịp: chuyển động theo nhịp thuộc về nền.
 - **Font mới cho bộ vẽ bằng code:** khai trong `src/tools/fontCatalog.ts`, chạy `npm run measure -- <fontId>` (ghi `src/kit/characters/fonts/<fontId>.ts`), xem bằng `npm run sheets -- font:<fontId>`.
 - Ảnh lưới gốc đã xoá sau khi cắt cho nhẹ máy; video chỉ cần ảnh tư thế đã cắt.
 

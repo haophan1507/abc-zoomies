@@ -11,11 +11,13 @@ export type SpriteMeta = Record<string, Record<PoseName, { file: string; w: numb
 export type GlyphStyle = {
   font: string;
   weight: number;
-  body: "flat" | "neon" | "jelly" | "balloon" | "crayon" | "block" | "rainbow" | "bubble" | "pixel" | "sticker" | "soft" | "comic" | "chalk";
+  body: "flat" | "neon" | "jelly" | "balloon" | "crayon" | "block" | "rainbow" | "bubble" | "pixel" | "sticker" | "soft" | "comic" | "chalk" | "clay" | "felt" | "paper" | "metal" | "fur" | "bulbs" | "pattern";
   outline: string;
   outlineW: number;
-  face: { eye: "dot" | "sparkle" | "pixel" | "bright"; blush: string | null; mouth: "smile" | "open" };
+  face: { eye: "dot" | "sparkle" | "pixel" | "bright" | "googly" | "button"; blush: string | null; mouth: "smile" | "open" };
   limbs: { color: string; shoe: string; width: number } | null;
+  /** something standing on top of the letter, behind it: one antenna, or a horn on each top of the letter */
+  topper?: { kind: "antenna" | "horns"; color: string; tip: string };
   /** measured layout of `font`; without it the Fredoka-tuned defaults apply */
   metrics?: FontMetrics;
 };

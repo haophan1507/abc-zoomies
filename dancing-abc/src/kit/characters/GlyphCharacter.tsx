@@ -7,6 +7,7 @@ import type { CharacterProps } from "./Character";
 import { anchorsFor, type Anchors } from "./glyphAnchors";
 import { BASELINE, GlyphBody, glyphBox } from "./glyphBodies";
 import { lerpRig, rigFor, type Rig } from "./glyphPoses";
+import { Topper } from "./glyphToppers";
 
 // SVG space: character 100 tall, feet at y=100, centered on x=0; room around for raised arms.
 const VB = { x: -90, y: -50, w: 180, h: 155 };
@@ -23,11 +24,32 @@ const dir = (deg: number, side: number): [number, number] => {
 /** Face drawn around its eye line at (0, 0); the caller places and scales it. Sized for toddlers (big eyes). */
 const Face: React.FC<{ style: GlyphStyle; rig: Rig; ink: string }> = ({ style, rig, ink }) => {
   const { eye, blush, mouth } = style.face;
-  const ex = eye === "bright" ? 10.5 : 9.5;
+  const ex = eye === "bright" ? 10.5 : eye === "googly" ? 10 : 9.5;
   const big = eye === "sparkle" ? 1.2 : 1;
   const eyeAt = (x: number) => {
     if (rig.eyesClosed) return <path key={x} d={`M${x - 4.8} 0.8 q 4.8 -5.6 9.6 0`} fill="none" stroke={ink} strokeWidth={2.2} strokeLinecap="round" />;
     if (eye === "pixel") return <rect key={x} x={x - 3.6} y={-4.8} width={7.2} height={9.6} fill={ink} />;
+    if (eye === "googly") {
+      // big round toy eyes whose pupils look a little apart
+      const k = x < 0 ? -1 : 1;
+      return (
+        <g key={x}>
+          <circle cx={x} cy={-0.5} r={7.4} fill="#FFFFFF" stroke={ink} strokeWidth={1.3} />
+          <circle cx={x + k * 1.4} cy={1} r={3.6} fill={ink} />
+          <circle cx={x + k * 1.4 + 1.2} cy={-0.4} r={1.2} fill="#FFFFFF" />
+        </g>
+      );
+    }
+    if (eye === "button")
+      // sewn-on buttons: a rim and two thread holes
+      return (
+        <g key={x}>
+          <circle cx={x} cy={0} r={5.4} fill={ink} />
+          <circle cx={x} cy={0} r={3.9} fill="none" stroke="#FFFFFF" strokeOpacity={0.35} strokeWidth={0.8} />
+          <circle cx={x - 1.5} cy={0} r={0.95} fill="#FFFFFF" fillOpacity={0.85} />
+          <circle cx={x + 1.5} cy={0} r={0.95} fill="#FFFFFF" fillOpacity={0.85} />
+        </g>
+      );
     if (eye === "bright")
       // white eye with a dark pupil: reads on dark bodies
       return (
@@ -147,6 +169,7 @@ export const GlyphCharacter: React.FC<CharacterProps & { style: GlyphStyle; colo
       <g transform={`rotate(${rig.tilt} 0 100)`}>
         {style.limbs ? <Legs limbs={style.limbs} outline={style.outline} anchors={anchors} rig={rig} /> : null}
         {style.limbs ? <Arms limbs={style.limbs} anchors={anchors} rig={rig} /> : null}
+        {style.topper ? <Topper upper={upper} topper={style.topper} hw={box.hw} outline={style.outline} /> : null}
         <GlyphBody upper={upper} style={style} color={color} box={box} id={id} face={anchors.face} />
         <g transform={`translate(${fx} ${fy}) scale(${fk})`}>
           <Face style={style} rig={rig} ink={ink} />

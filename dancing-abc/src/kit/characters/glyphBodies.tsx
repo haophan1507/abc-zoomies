@@ -144,6 +144,15 @@ const shineY = (face: [number, number, number], ry: number): number | null => {
   return null;
 };
 
+/** The rows the face takes, top and bottom, for details that must stay off it. */
+const faceBand = (face: [number, number, number]): [number, number] => [face[1] - 8 * face[2], face[1] + 17 * face[2]];
+
+/** A fixed number in 0..1 for n: the same letter always gets the same details. */
+const rnd = (n: number): number => {
+  const x = Math.sin(n * 127.1) * 43758.5453;
+  return x - Math.floor(x);
+};
+
 /** White highlight blob(s) clipped to the letter, kept clear of the face. */
 const Shine: React.FC<BodyProps & { op: number }> = ({ upper, style, box, id, op, face }) => {
   const cy = shineY(face, 6.5);
@@ -351,6 +360,240 @@ export const GlyphBody: React.FC<BodyProps> = (p) => {
           </g>
         </>
       );
+    case "clay": {
+      // modelling clay: a matte lump with a hand-pressed, slightly uneven edge, thumb dents and soft light from the top left
+      const seed = upper.charCodeAt(0);
+      const [top, bottom] = faceBand(p.face);
+      const dents = [1, 2, 3, 4]
+        .map((k) => ({ x: (rnd(seed * 3 + k) * 2 - 1) * box.hw * 0.75, y: GLYPH_TOP + 8 + rnd(seed * 7 + k) * (GLYPH_H - 16), r: rnd(seed + k) * 60 - 30 }))
+        .filter((d) => d.y < top - 4 || d.y > bottom + 4);
+      return (
+        <>
+          <filter id={`${id}-lump`} x="-15%" y="-15%" width="130%" height="130%">
+            <feTurbulence type="fractalNoise" baseFrequency={0.07} numOctaves={1} seed={seed} result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale={3.2} xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+          <linearGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" x1={-box.hw} y1={GLYPH_TOP} x2={box.hw} y2={BASELINE}>
+            <stop offset="0%" stopColor={mix(color, "#FFFFFF", 0.22)} />
+            <stop offset="50%" stopColor={color} />
+            <stop offset="100%" stopColor={mix(color, "#000000", 0.16)} />
+          </linearGradient>
+          <clipPath id={`${id}-clip`}>
+            <Shape {...s} />
+          </clipPath>
+          <g filter={`url(#${id}-lump)`}>
+            <Shape {...s} fill={`url(#${id}-g)`} stroke={mix(color, "#000000", 0.3)} strokeWidth={Math.max(ow, 1) * 2} />
+            <g clipPath={`url(#${id}-clip)`}>
+              {/* a white line pushed down-right shows only along the inside of the top-left edges */}
+              <Shape {...s} fill="none" stroke="#FFFFFF" strokeOpacity={0.3} strokeWidth={4.5} dx={1.7} dy={1.7} />
+              {dents.map((d, k) => (
+                <g key={k} transform={`rotate(${d.r} ${d.x} ${d.y})`}>
+                  <ellipse cx={d.x} cy={d.y} rx={5} ry={3.4} fill={mix(color, "#000000", 0.16)} />
+                  <path d={`M${d.x - 4.2} ${d.y + 1.6} Q${d.x} ${d.y + 5} ${d.x + 4.2} ${d.y + 1.6}`} fill="none" stroke="#FFFFFF" strokeOpacity={0.35} strokeWidth={1} strokeLinecap="round" />
+                </g>
+              ))}
+            </g>
+          </g>
+        </>
+      );
+    }
+    case "felt": {
+      // felt cut-out: fuzzy fibres, a soft edge of its own tone, and a running stitch just inside the edge
+      const seed = upper.charCodeAt(0);
+      const inset = 2.8;
+      const thread = 1.2;
+      return (
+        <>
+          <filter id={`${id}-felt`} x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency={0.9} numOctaves={1} seed={seed} result="w" />
+            <feDisplacementMap in="SourceGraphic" in2="w" scale={1.3} xChannelSelector="R" yChannelSelector="G" result="soft" />
+            <feTurbulence type="fractalNoise" baseFrequency={1.3} numOctaves={2} seed={seed + 5} result="n" />
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.3 0.78" result="fibre" />
+            <feComposite in="fibre" in2="soft" operator="in" result="fibres" />
+            <feMerge>
+              <feMergeNode in="soft" />
+              <feMergeNode in="fibres" />
+            </feMerge>
+          </filter>
+          <clipPath id={`${id}-clip`}>
+            <Shape {...s} />
+          </clipPath>
+          <g filter={`url(#${id}-felt)`}>
+            <Shape {...s} fill={color} stroke={mix(color, "#000000", 0.3)} strokeWidth={Math.max(ow, 0.8) * 2} />
+            {/* inside the letter: a dashed band from the edge inwards, then the body color over its outer part */}
+            <g clipPath={`url(#${id}-clip)`}>
+              <Shape {...s} fill="none" stroke={style.outline} strokeWidth={(inset + thread) * 2} strokeDasharray="3.4 2.8" />
+              <Shape {...s} fill="none" stroke={color} strokeWidth={inset * 2} />
+            </g>
+          </g>
+        </>
+      );
+    }
+    case "paper": {
+      // cut paper in three sheets: a wider dark sheet behind, the letter, and a smaller light sheet on top,
+      // each lifted off the one below by a short shadow
+      const rim = 3.4;
+      const all = { x: -110, y: -60, width: 220, height: 220 };
+      return (
+        <>
+          <filter id={`${id}-sh`} x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation={0.9} />
+          </filter>
+          <clipPath id={`${id}-clip`}>
+            <Shape {...s} />
+          </clipPath>
+          {/* the letter shrunk by rim: white letter, black line over its edge */}
+          <mask id={`${id}-in`} maskUnits="userSpaceOnUse" {...all}>
+            <Shape {...s} fill="#FFFFFF" />
+            <Shape {...s} fill="none" stroke="#000000" strokeWidth={rim * 2} />
+          </mask>
+          <g filter={`url(#${id}-sh)`} opacity={0.26}>
+            <Shape {...s} fill="#2A1A10" stroke="#2A1A10" strokeWidth={6} dx={1.4} dy={2.6} />
+          </g>
+          <Shape {...s} fill={mix(color, "#000000", 0.3)} stroke={mix(color, "#000000", 0.3)} strokeWidth={6} />
+          <g filter={`url(#${id}-sh)`} opacity={0.3}>
+            <Shape {...s} fill="#000000" dx={0.9} dy={1.5} />
+          </g>
+          <Shape {...s} fill={color} />
+          <g clipPath={`url(#${id}-clip)`}>
+            <g filter={`url(#${id}-sh)`} opacity={0.3}>
+              <g mask={`url(#${id}-in)`} transform="translate(0.9 1.4)">
+                <rect {...all} fill="#000000" />
+              </g>
+            </g>
+            <g mask={`url(#${id}-in)`}>
+              <rect {...all} fill={mix(color, "#FFFFFF", 0.32)} />
+            </g>
+          </g>
+        </>
+      );
+    }
+    case "metal": {
+      // painted toy metal: a chrome-like band of light, a dark steel edge, and riveted seams clear of the face
+      const [top, bottom] = faceBand(p.face);
+      const seams = [GLYPH_TOP + 11, BASELINE - 11].filter((y) => y < top - 3 || y > bottom + 3);
+      const rivets = Array.from({ length: Math.floor((box.hw * 2 - 6) / 8) + 1 }, (_, k) => -box.hw + 3 + k * 8);
+      return (
+        <>
+          <linearGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" x1={0} y1={GLYPH_TOP} x2={0} y2={BASELINE}>
+            <stop offset="0%" stopColor={mix(color, "#FFFFFF", 0.65)} />
+            <stop offset="30%" stopColor={mix(color, "#FFFFFF", 0.12)} />
+            <stop offset="54%" stopColor={mix(color, "#000000", 0.26)} />
+            <stop offset="60%" stopColor={mix(color, "#FFFFFF", 0.1)} />
+            <stop offset="100%" stopColor={mix(color, "#FFFFFF", 0.42)} />
+          </linearGradient>
+          <clipPath id={`${id}-clip`}>
+            <Shape {...s} />
+          </clipPath>
+          <Shape {...s} fill={`url(#${id}-g)`} stroke={style.outline} strokeWidth={Math.max(ow, 1.2) * 2} />
+          <g clipPath={`url(#${id}-clip)`}>
+            {seams.map((y) => (
+              <g key={y}>
+                <line x1={-box.hw - 2} y1={y} x2={box.hw + 2} y2={y} stroke={mix(color, "#000000", 0.5)} strokeWidth={0.9} />
+                <line x1={-box.hw - 2} y1={y + 0.9} x2={box.hw + 2} y2={y + 0.9} stroke="#FFFFFF" strokeOpacity={0.45} strokeWidth={0.6} />
+                {rivets.map((x) => (
+                  <circle key={x} cx={x} cy={y - 3.2} r={1.25} fill={mix(color, "#FFFFFF", 0.6)} stroke={style.outline} strokeWidth={0.45} />
+                ))}
+              </g>
+            ))}
+          </g>
+          <Shine {...p} op={0.5} />
+        </>
+      );
+    }
+    case "fur": {
+      // shaggy monster fur: a ragged edge with a darker rim, darker spots and little tufts, clear of the face
+      const seed = upper.charCodeAt(0);
+      const dark = mix(color, "#000000", 0.32);
+      const [top, bottom] = faceBand(p.face);
+      const spots = [1, 2, 3, 4, 5]
+        .map((k) => ({ x: (rnd(seed * 5 + k) * 2 - 1) * box.hw * 0.8, y: GLYPH_TOP + 6 + rnd(seed * 11 + k) * (GLYPH_H - 12), r: 2.6 + rnd(seed + k * 3) * 2.6 }))
+        .filter((d) => d.y + d.r < top - 3 || d.y - d.r > bottom + 3);
+      return (
+        <>
+          <filter id={`${id}-fur`} x="-20%" y="-20%" width="140%" height="140%">
+            <feTurbulence type="fractalNoise" baseFrequency={0.5} numOctaves={2} seed={seed} result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale={4.2} xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+          <clipPath id={`${id}-clip`}>
+            <Shape {...s} />
+          </clipPath>
+          <g filter={`url(#${id}-fur)`}>
+            <Shape {...s} fill={dark} stroke={dark} strokeWidth={5.6} />
+          </g>
+          <g filter={`url(#${id}-fur)`}>
+            <Shape {...s} fill={color} stroke={color} strokeWidth={2.2} />
+          </g>
+          <g clipPath={`url(#${id}-clip)`}>
+            {spots.map((d, k) => (
+              <g key={k}>
+                <circle cx={d.x} cy={d.y} r={d.r} fill={mix(color, "#000000", 0.17)} />
+                <path d={`M${d.x - 7} ${d.y + d.r + 3} l1.6 -2.6 l1.6 2.6 l1.6 -2.6 l1.6 2.6`} fill="none" stroke={dark} strokeOpacity={0.55} strokeWidth={0.8} strokeLinecap="round" strokeLinejoin="round" />
+              </g>
+            ))}
+          </g>
+        </>
+      );
+    }
+    case "bulbs": {
+      // a fairground sign: a frame around the letter (style.outline) with a row of lit bulbs along it
+      const dots = { strokeDasharray: "0.01 5.6", strokeLinecap: "round" as const };
+      return (
+        <>
+          <filter id={`${id}-glow`} x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation={1.3} />
+          </filter>
+          <linearGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" x1={0} y1={GLYPH_TOP} x2={0} y2={BASELINE}>
+            <stop offset="0%" stopColor={mix(color, "#FFFFFF", 0.18)} />
+            <stop offset="100%" stopColor={mix(color, "#000000", 0.14)} />
+          </linearGradient>
+          <Shape {...s} fill="none" stroke={mix(style.outline, "#000000", 0.35)} strokeWidth={10.4} />
+          <Shape {...s} fill={`url(#${id}-g)`} stroke={style.outline} strokeWidth={8.6} />
+          <Shape {...s} fill="none" stroke={style.outline} strokeWidth={3.2} />
+          <g filter={`url(#${id}-glow)`} opacity={0.9}>
+            <Shape {...s} fill="none" stroke="#FFD86B" strokeWidth={4.2} {...dots} />
+          </g>
+          <Shape {...s} fill="none" stroke="#FFFBE8" strokeWidth={2.5} {...dots} />
+        </>
+      );
+    }
+    case "pattern": {
+      // printed fabric: each letter one of five prints in its color and a lighter tone of it
+      const light = mix(color, "#FFFFFF", 0.52);
+      const print = upper.charCodeAt(0) % 5;
+      return (
+        <>
+          {print === 0 ? (
+            <pattern id={`${id}-p`} width={9} height={9} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width={9} height={9} fill={color} />
+              <circle cx={4.5} cy={4.5} r={2.3} fill={light} />
+            </pattern>
+          ) : print === 1 ? (
+            <pattern id={`${id}-p`} width={8} height={8} patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+              <rect width={8} height={8} fill={color} />
+              <rect width={8} height={3.4} fill={light} />
+            </pattern>
+          ) : print === 2 ? (
+            <pattern id={`${id}-p`} width={11} height={11} patternUnits="userSpaceOnUse">
+              <rect width={11} height={11} fill={color} />
+              <rect width={5.5} height={5.5} fill={light} />
+              <rect x={5.5} y={5.5} width={5.5} height={5.5} fill={light} />
+            </pattern>
+          ) : print === 3 ? (
+            <pattern id={`${id}-p`} width={10} height={8} patternUnits="userSpaceOnUse">
+              <rect width={10} height={8} fill={color} />
+              <path d="M-1 6.8 L5 2 L11 6.8" fill="none" stroke={light} strokeWidth={2.3} strokeLinejoin="round" />
+            </pattern>
+          ) : (
+            <pattern id={`${id}-p`} width={11} height={11} patternUnits="userSpaceOnUse" patternTransform="rotate(20)">
+              <rect width={11} height={11} fill={color} />
+              <path d="M5.5 1.8 L6.6 4.4 L9.2 5.5 L6.6 6.6 L5.5 9.2 L4.4 6.6 L1.8 5.5 L4.4 4.4 Z" fill={light} />
+            </pattern>
+          )}
+          <Outlined {...s} fill={`url(#${id}-p)`} />
+        </>
+      );
+    }
     default:
       return <Outlined {...s} fill={color} />;
   }
