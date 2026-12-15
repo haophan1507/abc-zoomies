@@ -28,7 +28,7 @@ route("GET", "/api/render-log", () => {
   }
   const entries = log.entries.map((e) => ({
     ...e,
-    scriptTitle: nameOf(e.format, e.script),
+    scriptTitle: e.kind === "compilation" && typeof e.scriptTitle === "string" ? e.scriptTitle : nameOf(e.format, e.script),
     exists: typeof e.file === "string" && Boolean(fs.statSync(path.resolve(root, e.file), { throwIfNoEntry: false })?.isFile()),
   }));
   return { json: { path: file, entries, keptAside: null } };

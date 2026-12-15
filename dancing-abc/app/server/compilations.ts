@@ -193,7 +193,7 @@ function startJoin(c: Compilation): Job {
 }
 
 function runOf(c: Compilation): Job["run"] {
-  const plan = { out: `out/${c.file}`, parts: c.parts.map((p) => ({ file: `out/${p.file}`, title: p.title })), cards: c.cards };
+  const plan = { name: c.name, out: `out/${c.file}`, parts: c.parts.map((p) => ({ file: `out/${p.file}`, title: p.title })), cards: c.cards };
   return { script: JOIN, args: [], input: JSON.stringify(plan) };
 }
 

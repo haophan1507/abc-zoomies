@@ -21,6 +21,7 @@ import opentype from "opentype.js";
 import { emit, jsonMode, say } from "./lib/events.mjs";
 import { sizeText, spaceProblem } from "./lib/disk.mjs";
 import { retryHeld } from "./lib/files.mjs";
+import { appendRender, codeCommit } from "./lib/renderlog.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const CARD_SEC = 2;
@@ -102,6 +103,7 @@ const NO_FFMPEG = "Máy chưa có ffmpeg. Mở Cài đặt để xem cách cài.
 
 // --- the plan ---
 
+const startedAt = Date.now();
 const plan = (() => {
   try {
     return JSON.parse(fs.readFileSync(0, "utf8"));
@@ -450,5 +452,26 @@ part = null;
 cleanUp();
 emit({ t: "joined", seconds: total, how, parts: parts.map((p) => ({ file: rel(p.file), at: p.at, seconds: p.seconds })) });
 emit({ t: "file", path: rel(out) });
+// the shared log of renders (da-render.jsonl): a note when it cannot be written or sent, never a failure
+{
+  const name = typeof plan.name === "string" && plan.name ? plan.name : path.basename(out, ".mp4");
+  const titles = parts.map((p) => p.title || path.basename(p.file, ".mp4"));
+  // the log is public: a file outside the project is written by its name only
+  const inside = (p) => (rel(p).startsWith("..") ? path.basename(p) : rel(p));
+  const chip = (key, label, value) => ({ key, name: label, value, text: `${label}: ${value}` });
+  const note = appendRender({
+    kind: "compilation",
+    script: name,
+    scriptTitle: name,
+    options: { cards, parts: parts.map((p) => ({ file: inside(p.file), title: p.title, seconds: Math.round(p.seconds * 100) / 100 })) },
+    readable: [chip("parts", "Gồm", titles.join(" + ")), chip("cards", "Thẻ tên giữa các video", cards ? "có" : "không"), chip("how", "Cách ghép", how)],
+    file: inside(out),
+    seconds: Math.round(total * 100) / 100,
+    bytes: fs.statSync(out, { throwIfNoEntry: false })?.size ?? null,
+    renderSeconds: Math.round((Date.now() - startedAt) / 100) / 10,
+    commit: codeCommit(),
+  });
+  if (note) say(note);
+}
 if (!jsonMode) console.log(`Xong: ${rel(out)}`);
 emit({ t: "done", ok: true, files: [rel(out)], failed: [], skipped: [] });
