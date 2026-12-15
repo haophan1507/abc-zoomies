@@ -1,8 +1,8 @@
 // Group line, "carousel" style: a little merry-go-round pops up in the middle (round base, striped canopy with a waving
-// flag, a golden pole through every horse); each letter hops onto its own wooden horse, then the ring turns slowly,
+// flag, a golden pole through every horse); each letter hops onto its own wooden horse, then the ring (wide and flat) turns slowly,
 // seen from slightly above, so the horses pass in front (bigger) and behind (smaller) and turn their heads as they go
 // round. The horses rise and fall on their poles, neighbours the other way round, and the letter on top rises and falls
-// with its horse. As the line ends the letters spring away and the carousel sinks. At most 10 ride at once: a bigger
+// with its horse. As the line ends the letters spring away and the carousel sinks. At most 8 ride at once: a bigger
 // group rides in turns (a short line shows only the first turn).
 import React from "react";
 import { Actor } from "../../../kit/characters/Character";
@@ -15,31 +15,53 @@ import { lighten } from "../../../kit/theme";
 import { DANCE } from "../../../kit/acts/danceOrder";
 import type { SceneProps } from "./registry";
 
-const MAX_RIDE = 10;
-const MIN_TURN = 8;
+const MAX_RIDE = 8;
+const MIN_TURN = 5;
 const CX = W / 2;
-const CY = 800; // middle of the base
-const RX = 640;
-const RY = 120;
-const CANOPY_Y = 330;
+const CY = 765; // middle of the base
+const RX = 760;
+const RY = 175;
+const CANOPY_Y = 200;
 const TURN_BEATS = 16; // one round
 
+/** A prancing wooden horse facing right; y is where the rider's feet rest (the saddle). face: 1 right, -1 left, between = turning. */
 const Horse: React.FC<{ x: number; y: number; size: number; face: number; color: string; nod: number }> = ({ x, y, size, face, color, nod }) => {
-  const w = size * 1.1;
+  const w = size * 1.15;
+  const hv = w * (110 / 140);
+  const coat = lighten(color, 0.62);
+  const dark = lighten(color, 0.3);
   return (
-    <svg viewBox="0 0 120 100" width={w} height={w * (100 / 120)} style={{ position: "absolute", left: x - w / 2, top: y - w * 0.5, overflow: "visible", transform: `scaleX(${face})` }}>
-      {/* legs, tail, body, head, mane */}
-      <path d="M 12 40 Q -6 52 6 78 Q 14 62 20 56 Z" fill={color} stroke="#FFFFFF" strokeWidth={4} strokeLinejoin="round" />
-      <rect x={28} y={56} width={11} height={34} rx={5} fill={lighten(color, 0.4)} stroke="#FFFFFF" strokeWidth={3} />
-      <rect x={72} y={56} width={11} height={34} rx={5} fill={lighten(color, 0.4)} stroke="#FFFFFF" strokeWidth={3} />
-      <ellipse cx={56} cy={48} rx={42} ry={25} fill={lighten(color, 0.55)} stroke="#FFFFFF" strokeWidth={4} />
-      <ellipse cx={50} cy={38} rx={26} ry={8} fill="#FFFFFF" opacity={0.55} />
-      <path d="M 38 36 Q 56 26 74 36 L 70 50 Q 56 56 42 50 Z" fill={color} stroke="#FFFFFF" strokeWidth={3} />
-      <g transform={`rotate(${nod} 86 38)`}>
-        <path d="M 80 40 Q 84 10 100 8 Q 118 8 118 28 Q 118 42 104 42 Q 98 52 86 52 Z" fill={lighten(color, 0.55)} stroke="#FFFFFF" strokeWidth={4} strokeLinejoin="round" />
-        <path d="M 80 38 Q 80 14 94 8 Q 86 26 92 44 Z" fill={color} />
-        <circle cx={104} cy={22} r={4} fill="#4A3A3A" />
-        <circle cx={114} cy={32} r={2.6} fill="#E9A0A0" />
+    <svg viewBox="0 0 140 110" width={w} height={hv} style={{ position: "absolute", left: x - w / 2, top: y - 0.31 * hv, overflow: "visible", transform: `scaleX(${face})` }}>
+      {/* tail, flowing */}
+      <path d="M 22 46 Q 2 44 4 66 Q 6 80 14 84 Q 10 66 20 58 Z" fill={color} stroke="#FFFFFF" strokeWidth={3.5} strokeLinejoin="round" />
+      {/* far legs */}
+      <rect x={34} y={64} width={11} height={34} rx={5} fill={dark} stroke="#FFFFFF" strokeWidth={3} />
+      <rect x={90} y={64} width={11} height={30} rx={5} fill={dark} stroke="#FFFFFF" strokeWidth={3} transform="rotate(-24 95 66)" />
+      {/* body */}
+      <ellipse cx={66} cy={54} rx={46} ry={25} fill={coat} stroke="#FFFFFF" strokeWidth={4} />
+      <ellipse cx={58} cy={62} rx={30} ry={9} fill="#FFFFFF" opacity={0.35} />
+      {/* near legs and hooves */}
+      <rect x={24} y={64} width={12} height={34} rx={5.5} fill={coat} stroke="#FFFFFF" strokeWidth={3.5} />
+      <rect x={24} y={90} width={12} height={9} rx={4} fill="#7A5A4A" />
+      <rect x={78} y={64} width={12} height={34} rx={5.5} fill={coat} stroke="#FFFFFF" strokeWidth={3.5} />
+      <rect x={78} y={90} width={12} height={9} rx={4} fill="#7A5A4A" />
+      {/* saddle with golden trim */}
+      <path d="M 44 34 Q 64 26 86 34 L 84 54 Q 64 60 46 54 Z" fill={color} stroke="#FFFFFF" strokeWidth={3} strokeLinejoin="round" />
+      <path d="M 46 52 Q 64 58 84 52" fill="none" stroke="#F6C445" strokeWidth={4} strokeLinecap="round" />
+      <circle cx={64} cy={40} r={4} fill="#F6C445" />
+      {/* neck, head, ear, mane, face */}
+      <g transform={`rotate(${nod} 96 40)`}>
+        <path d="M 84 46 Q 92 14 114 8 L 126 12 Q 140 20 138 34 Q 136 44 124 42 Q 112 42 108 58 Z" fill={coat} stroke="#FFFFFF" strokeWidth={4} strokeLinejoin="round" />
+        <path d="M 112 8 L 114 -6 L 124 10 Z" fill={coat} stroke="#FFFFFF" strokeWidth={3} strokeLinejoin="round" />
+        <path d="M 115 6 L 116 -1 L 120 8 Z" fill="#F7B4C0" />
+        <path d="M 86 42 Q 88 12 112 2 Q 100 18 104 30 Q 96 30 94 46 Z" fill={color} stroke="#FFFFFF" strokeWidth={2.5} strokeLinejoin="round" />
+        <path d="M 120 10 Q 130 6 132 16 Q 126 14 120 10 Z" fill={color} />
+        <circle cx={124} cy={24} r={4.5} fill="#4A3A3A" />
+        <circle cx={125.5} cy={22.5} r={1.6} fill="#FFFFFF" />
+        <circle cx={134} cy={32} r={1.8} fill="#9A7A7A" />
+        <path d="M 126 36 Q 131 39 136 35" fill="none" stroke="#9A6A6A" strokeWidth={2} strokeLinecap="round" />
+        <circle cx={120} cy={32} r={4.5} fill="#F7A9B8" opacity={0.7} />
+        <path d="M 116 22 L 134 28" stroke="#F6C445" strokeWidth={2.5} strokeLinecap="round" />
       </g>
     </svg>
   );
@@ -49,7 +71,7 @@ const Ring: React.FC<{ ids: number[]; c: number; len: number }> = ({ ids, c, len
   const { set, letters } = useSet();
   const { ink } = set.palette;
   const n = ids.length;
-  const h = n <= 5 ? 260 : n <= 8 ? 225 : 200;
+  const h = n <= 5 ? 215 : 175;
   const exitAt = len - 1.5;
   const rise = popIn(c + 0.3, 0.6) * (1 - smooth((c - (len - 0.8)) / 0.6));
   const boardAt = (k: number) => 0.6 + k * 0.14;
@@ -90,8 +112,7 @@ const Ring: React.FC<{ ids: number[]; c: number; len: number }> = ({ ids, c, len
         // up and down on the pole; neighbours the other way round, twice a round of the beat
         const bob = 0.5 - 0.5 * Math.cos(c * Math.PI + k * Math.PI);
         const lift = 55 * bob * clamp01(rise * 1.2);
-        const horseSize = h * 1.05 * sc;
-        const horseTop = baseY - lift - horseSize * 0.55;
+        const horseSize = h * 1.3 * sc;
         const face = Math.max(-1, Math.min(1, -Math.sin(a) * 2.2 - 0.0));
         const poleTop = CANOPY_Y + 70;
         const pr = clamp01(rise * 1.2);
@@ -109,12 +130,12 @@ const Ring: React.FC<{ ids: number[]; c: number; len: number }> = ({ ids, c, len
           look = t < 0.8 ? still("jump") : poseAt(sched, c);
         }
         if (te > 0.4) return null;
-        const footY = baseY - lift - horseSize * 0.26;
+        const footY = baseY - lift - horseSize * 0.16;
         return (
           <React.Fragment key={L.upper}>
             <div style={{ position: "absolute", left: px - 5, top: poleTop, width: 10, height: baseY - poleTop + 20, borderRadius: 5, background: "linear-gradient(90deg, #FFE08A, #E9A92B)", scale: `1 ${pr}`, transformOrigin: "50% 0" }} />
             <div style={{ opacity: te >= 0 ? clamp01(1 - te / 0.3) : clamp01(t / 0.3), scale: pr }}>
-              <Horse x={px} y={horseTop + horseSize * 0.55} size={horseSize} face={face === 0 ? 1 : face} color={L.color} nod={-6 + 10 * Math.sin(c * Math.PI + k)} />
+              <Horse x={px} y={footY} size={horseSize} face={face === 0 ? 1 : face} color={L.color} nod={-6 + 10 * Math.sin(c * Math.PI + k)} />
             </div>
             <Actor upper={L.upper} look={look} x={px} footY={footY} height={hh} m={m} rot={Math.sin(c * Math.PI + k) * 2} />
             <Sparkle x={px} y={footY - hh * 0.6} t={t - 0.05} color={L.color} size={hh * 0.6} />
