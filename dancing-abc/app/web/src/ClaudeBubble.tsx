@@ -9,10 +9,17 @@ import { Button as KitButton, cn } from "@/ui";
 import { Conversation } from "./Conversation";
 import type { ChatNav } from "./Conversation";
 import { chatHash, useChats, usePendingChange } from "./data";
+import type { ChatAbout } from "./data";
 import { setPanelChat, useWhere } from "./where";
 
 // chat: the one shown ("new" = a new one; none = the newest there is)
-type State = { open: boolean; chat?: string };
+// about: what a new chat opened by "Hỏi Claude về … này" is about
+type State = { open: boolean; chat?: string; about?: ChatAbout };
+
+/** "Hỏi Claude về video này": the panel opens here, on a new chat about it (false on the Claude page, which has no bubble) */
+const ASK = "abc:ask-claude";
+export const askInBubble = (about: ChatAbout): boolean => !window.dispatchEvent(new CustomEvent(ASK, { detail: about, cancelable: true }));
+
 const KEY = "abc.bubble";
 
 function load(): State {
@@ -59,14 +66,24 @@ export function ClaudeBubble() {
     } else bubble.current?.focus();
   }, [state.open, ready]);
 
+  useEffect(() => {
+    const onAsk = (e: Event) => {
+      e.preventDefault();
+      moved.current = true;
+      setState({ open: true, chat: "new", about: (e as CustomEvent<ChatAbout>).detail });
+    };
+    window.addEventListener(ASK, onAsk);
+    return () => window.removeEventListener(ASK, onAsk);
+  }, []);
+
   const toggle = (open: boolean) => {
     moved.current = true;
     setState((s) => ({ ...s, open }));
   };
   const nav: ChatNav = useMemo(
     () => ({
-      open: (id) => setState((s) => ({ ...s, chat: id })),
-      fresh: () => setState((s) => ({ ...s, chat: "new" })),
+      open: (id) => setState((s) => ({ open: s.open, chat: id })),
+      fresh: () => setState((s) => ({ open: s.open, chat: "new" })),
     }),
     [],
   );
@@ -144,7 +161,7 @@ export function ClaudeBubble() {
           <XIcon aria-hidden />
         </KitButton>
       </div>
-      <div className="min-h-0 flex-1">{ready ? <Conversation id={chatId} where={where} nav={nav} compact /> : null}</div>
+      <div className="min-h-0 flex-1">{ready ? <Conversation id={chatId} about={chatId ? undefined : state.about} where={where} nav={nav} compact /> : null}</div>
     </div>
   );
 }

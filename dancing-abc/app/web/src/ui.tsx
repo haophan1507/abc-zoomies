@@ -1,5 +1,6 @@
 // The small pieces every page is built from: the kit's components (src/ui) under the names and props the pages
 // have always used.
+import { askInBubble } from "./ClaudeBubble";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import {
@@ -270,14 +271,17 @@ export function ClaudeMissing({ claude }: { claude: ClaudeState }) {
   );
 }
 
-// "Hỏi Claude về …": opens a new chat with what it is about set (nothing is sent yet); greyed out, with where to fix it,
+// "Hỏi Claude về …": opens the bubble's panel on a new chat with what it is about set (nothing is sent yet; the Claude
+// page itself, which has no bubble, opens it as a page); greyed out, with where to fix it,
 // while Claude Code is missing or not logged in.
 export function AskClaude({ about, label, className }: { about: ChatAbout; label: string; className?: string }) {
   const claude = useClaude();
   const ready = claude?.ready === true;
   return (
     <span className={cn("flex flex-col gap-1", className)}>
-      <KitButton variant="ghost" className="w-full" disabled={!ready} onClick={() => (location.hash = askAboutHash(about))}>
+      <KitButton variant="ghost" className="w-full" disabled={!ready} onClick={() => {
+          if (!askInBubble(about)) location.hash = askAboutHash(about);
+        }}>
         {label}
       </KitButton>
       {claude && !ready ? (
