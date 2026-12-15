@@ -2,8 +2,11 @@
 // Plain TypeScript and zod, read by the video, the command line and the app's page (through cli.ts).
 import { z } from "zod";
 
-/** others = the wrong letters shown with the answer (absent = chosen from the video's options) */
-export type QuizRound = { letter: string; ask: string; askAt: number; revealAt: number; others?: string[] };
+/**
+ * others = the wrong letters shown with the answer (absent = chosen from the video's options);
+ * status "guess" = the machine did not hear this question and placed it, a person has not checked its times yet
+ */
+export type QuizRound = { letter: string; ask: string; askAt: number; revealAt: number; others?: string[]; status?: "guess" };
 /** audio = a file under public/ (absent = silent); outroAt = the last round ends and the goodbye starts */
 export type QuizScript = { title?: string; audio?: string; bpm?: number; outroAt: number; endSec: number; rounds: QuizRound[] };
 
@@ -23,6 +26,7 @@ export const quizScriptSchema: z.ZodType<QuizScript> = z.object({
       askAt: z.number().min(0),
       revealAt: z.number().min(0),
       others: z.array(z.string()).optional(),
+      status: z.literal("guess").optional(),
     }),
   ),
 });
@@ -43,7 +47,7 @@ export const quizProblems = (s: QuizScript): string[] => {
     if (r.others) {
       if (!r.others.length) out.push(`${n}: danh sách chữ sai đang trống.`);
       if (r.others.some((o) => !isLetter(o))) out.push(`${n}: chữ sai phải là các chữ cái từ A đến Z.`);
-      if (r.others.includes(r.letter)) out.push(`${n}: chữ sai không được trùng với chữ cần tìm.`);
+      if (r.others.includes(r.letter)) out.push(`${n}: chữ sai phải khác chữ cần tìm.`);
       if (new Set(r.others).size !== r.others.length) out.push(`${n}: chữ sai bị lặp lại.`);
       if (r.others.length > 5) out.push(`${n}: nhiều nhất 5 chữ sai.`);
     }
