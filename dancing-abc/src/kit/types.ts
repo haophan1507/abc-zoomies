@@ -41,4 +41,6 @@ export type SetDef = {
   Background: React.FC<{ beat: number; color: string; place?: PlaceNow | null }>;
   palette: { ink: string; /** face color of glyph characters; defaults to ink (set it on dark-bodied sets) */ faceInk?: string; neutralStage: string; confetti: string[]; goodbye: string; outline: string };
   texts: { goodbye: string; introCast: [string, string, string] };
+  /** a mixed set (sets/mixed.ts): the set each of the 26 letters comes from, whose character draws that letter */
+  from?: SetDef[];
 };

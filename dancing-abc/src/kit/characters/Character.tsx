@@ -1,9 +1,10 @@
-// Common character interface: picks the sprite art of the set, or a code-drawn glyph character.
+// Common character interface: picks the sprite art of the set, or a code-drawn glyph character. A letter of a mixed set
+// is drawn by the set it comes from, inside that set's context (its face ink and the rest of its look).
 import React from "react";
 import { Shadow } from "../fx/Shadow";
 import type { Motion } from "../motion";
 import type { Look } from "../poses";
-import { useSet } from "../SetContext";
+import { setCtxOf, SetContext, useSet } from "../SetContext";
 import { GlyphCharacter } from "./GlyphCharacter";
 import { SolidCharacter } from "./SolidCharacter";
 import { SpriteCharacter } from "./SpriteCharacter";
@@ -11,6 +12,16 @@ import { SpriteCharacter } from "./SpriteCharacter";
 export type CharacterProps = { upper: string; look: Look; x: number; footY: number; height: number; rot?: number; sx?: number; sy?: number; opacity?: number };
 
 export const Character: React.FC<CharacterProps> = (p) => {
+  const own = useSet().set.from?.[p.upper.charCodeAt(0) - 65];
+  if (!own) return <OwnCharacter {...p} />;
+  return (
+    <SetContext.Provider value={setCtxOf(own)}>
+      <OwnCharacter {...p} />
+    </SetContext.Provider>
+  );
+};
+
+const OwnCharacter: React.FC<CharacterProps> = (p) => {
   const { set, letters } = useSet();
   const { character } = set;
   if (character.kind === "sprite" && character.meta[p.upper]) return <SpriteCharacter {...p} meta={character.meta} />;

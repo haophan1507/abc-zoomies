@@ -38,6 +38,14 @@ export const makeSetCtx = (set: SetDef): SetCtx => ({
   }),
 });
 
+const made = new WeakMap<SetDef, SetCtx>();
+/** makeSetCtx, made once per set (the letters of a mixed set each draw inside their own set's context) */
+export const setCtxOf = (set: SetDef): SetCtx => {
+  let ctx = made.get(set);
+  if (!ctx) made.set(set, (ctx = makeSetCtx(set)));
+  return ctx;
+};
+
 export const SetContext = createContext<SetCtx | null>(null);
 
 export const useSet = (): SetCtx => {
