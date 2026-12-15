@@ -5,10 +5,11 @@ import type { ReactNode } from "react";
 import { Download, FolderOpen } from "lucide-react";
 import { Button, cn, Section, Segment, Segmented, Separator, Stand, TextLink } from "@/ui";
 import { api, asProblem } from "../api";
-import { capital, clock, isActive, mediaUrl, pendingText, renameOf, reviewHash, reviewText, timeText, useFormats, useQueue, useSetTitles, useVideos, videoPath, wordsOf } from "../data";
-import type { FlagDef, FormatWords, VideoView } from "../data";
+import { capital, clock, isActive, loadSets, mediaUrl, pendingText, renameOf, reviewHash, reviewText, timeText, useFormats, useQueue, useSetTitles, useVideos, videoPath, wordsOf } from "../data";
+import type { FlagDef, FormatWords, SetChoice, VideoView } from "../data";
 import { askToNotify } from "../notify";
 import { FormatOptions, shownFlags } from "../FormatOptions";
+import { MIX, MixPicker } from "../MixPicker";
 import { Preview } from "../Preview";
 import { AskClaude, Confirm, Page, PageLoading, Problem } from "../ui";
 import { JobProgress } from "./Queue";
@@ -131,7 +132,13 @@ function LivePreview({ video }: { video: VideoView }) {
 function Options({ video, defs, words, working }: { video: VideoView; defs: FlagDef[]; words: FormatWords; working: boolean }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Shown | null>(null);
-  if (!shownFlags(defs).length && !problem) return null;
+  // a video of the mixed set: the sets it can mix, for its own choices (MixPicker)
+  const mixed = video.set === MIX;
+  const [sets, setSets] = useState<SetChoice[]>();
+  useEffect(() => {
+    if (mixed) loadSets(video.format).then(setSets, (e: unknown) => setProblem(asProblem(e)));
+  }, [mixed, video.format]);
+  if (!shownFlags(defs).length && !mixed && !problem) return null;
   // what applies to an option left at its default, read from the video's options
   const applied = Object.fromEntries(defs.flatMap((d) => (d.option && typeof video.options[d.option] === "string" ? [[d.name, video.options[d.option] as string]] : [])));
   const change = async (flags: Record<string, string | boolean>) => {
@@ -149,6 +156,7 @@ function Options({ video, defs, words, working }: { video: VideoView; defs: Flag
   return (
     <Section size="sm" title="Tuỳ chọn">
       <FormatOptions defs={defs} values={video.flags} applied={applied} short={words.short} disabled={working} busy={busy} onChange={(f) => void change(f)} />
+      {mixed && sets ? <MixPicker sets={sets} values={video.flags} disabled={working} busy={busy} onChange={(f) => void change(f)} /> : null}
       {working ? <p className={WHY}>Đợi việc đang làm xong rồi đổi tuỳ chọn.</p> : null}
       {problem ? <Problem {...problem} /> : null}
     </Section>

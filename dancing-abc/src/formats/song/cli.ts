@@ -10,6 +10,9 @@ import { PAIRING_ROWS } from "./songs/pairings.ts";
 import { songMapSchema, type SongMap } from "./types.ts";
 import { songVariant, SPEEDS, speedOf } from "./variant.ts";
 
+/** the mixed set's id (src/sets/mixed.ts MIX_ID, scripts/lib/args.mjs MIX_ID): that module draws, so it is not imported here */
+const MIX_ID = "mix";
+
 /** song id: lower case latin letters, digits and dashes */
 export const songIdOf = (name: string) =>
   name
@@ -59,7 +62,7 @@ const flagOptions = (flags: Flags): Omit<SongOptions, "choreo"> => {
 /** what is wrong with the song's flags, in words */
 const badFlags = (flags: Flags, choreo: string | undefined) => {
   const read = parseScenes(flags.opt("--scenes") ?? "");
-  return [...badChoreo(choreo), ...badSpeed(flags), ...("problem" in read ? [read.problem] : []), ...optionProblems(flagOptions(flags))];
+  return [...badChoreo(choreo), ...badSpeed(flags), ...badSeed(flags), ...("problem" in read ? [read.problem] : []), ...optionProblems(flagOptions(flags))];
 };
 
 const KIND_LABELS: Record<ShotKind, { label: string; hint: string }> = {
@@ -92,6 +95,22 @@ const SONG_FLAGS: FlagDef[] = [
     help: "hát hai lượt: hết bài thì hát lại từ câu đầu (lời chào cuối chỉ hát một lần, ở cuối)",
   },
 ];
+
+/**
+ * the mixed set's options (a video of set "mix", src/sets/mixed.ts): offered with the sets (`at: "set"`), by the page's
+ * own picker; a video of any other set never has them. Absent: every complete set, seed 0 (scripts/lib/args.mjs withMix).
+ */
+const MIX_FLAGS: FlagDef[] = [
+  { name: "--mix-sets", valued: true, at: "set", label: "Các bộ được trộn", help: "bộ mix: các bộ chữ được trộn, cách nhau dấu phẩy (mặc định: mọi bộ đủ 26 chữ)" },
+  { name: "--mix-seed", valued: true, at: "set", label: "Kiểu trộn", help: "bộ mix: số chọn cách chia chữ cho các bộ (mặc định 0); số khác, cách chia khác" },
+];
+const badSeed = (flags: Flags) => {
+  const seed = flags.opt("--mix-seed");
+  return seed !== undefined && !/^\d{1,9}$/.test(seed) ? [`--mix-seed cần một số nguyên từ 0 trở lên, không phải "${seed}"`] : [];
+};
+/** the mixed set's part of a video's options: only for the set "mix" */
+const mixOptions = (set: string, flags: Flags): Pick<SongOptions, "mix"> =>
+  set === MIX_ID ? { mix: { sets: (flags.opt("--mix-sets") ?? "").split(",").filter(Boolean), seed: Number(flags.opt("--mix-seed") ?? 0) } } : {};
 
 /** the song's options as the app's page offers them, after the choreography: under "Tuỳ chỉnh" */
 const MORE_FLAGS: FlagDef[] = [
@@ -158,10 +177,11 @@ export const songCli: FormatCli<SongMap> = {
     },
     { name: "--allow-missing", valued: false, help: ALLOW_MISSING },
     ...SONG_FLAGS,
+    ...MIX_FLAGS,
     ...MORE_FLAGS,
   ],
   derive: ({ script, scriptId, flags }) => variantOf(script, scriptId, flags),
-  defaultOptions: (scriptId, set, flags) => ({ choreo: flags.opt("--choreo") ?? choreoFor(scriptId, set), ...flagOptions(flags) }),
+  defaultOptions: (scriptId, set, flags) => ({ choreo: flags.opt("--choreo") ?? choreoFor(scriptId, set), ...flagOptions(flags), ...mixOptions(set, flags) }),
   gate: ({ script, scriptId, set, draft, flags, plain }) => {
     const variant = variantOf(script, scriptId, flags);
     const bad = [...badFlags(flags, flags.opt("--choreo") ?? choreoFor(scriptId, set.id)), ...(variant && "problem" in variant && !badSpeed(flags).length ? [variant.problem] : [])];

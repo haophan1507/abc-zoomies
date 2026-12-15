@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { FORMAT_CLIS, cliById, parseScript } from "../../src/formats/cli.ts";
 import { capital, type FlagDef, type Flags, type FormatCli } from "../../src/formats/cliTypes.ts";
-import { resolveScript, root, setIds, setInfos } from "../../scripts/lib/args.mjs";
+import { completeIds, MIX_ID, mixInfo, resolveScript, root, setIds, setInfos } from "../../scripts/lib/args.mjs";
 import { derive } from "../../scripts/lib/derive.mjs";
 import { originalFile as originalOf } from "../../scripts/lib/machine.mjs";
 import { route, UserError } from "./http.ts";
@@ -134,15 +134,36 @@ export function readFlags(given: unknown, defs: FlagDef[]): Options {
   return optionsOf(values, defs);
 }
 
+// The options a video of `set` keeps: those offered with the mixed set (FlagDef.at "set") only for the mixed set.
+export function valuesFor(cli: Cli, set: string, values: FlagValues): FlagValues {
+  if (set === MIX_ID) return values;
+  return Object.fromEntries(Object.entries(values).filter(([k]) => cli.flags.find((f) => f.name === k)?.at !== "set"));
+}
+
+// The mixed set's own options (--mix-sets): at least two sets, each one that draws all 26 letters.
+export async function checkMix(values: FlagValues): Promise<void> {
+  const typed = values["--mix-sets"];
+  if (typeof typed !== "string") return;
+  const infos = await setInfos();
+  const ok = completeIds(infos);
+  const ids = typed.split(",").filter(Boolean);
+  const bad = ids.filter((id) => !ok.includes(id));
+  if (bad.length) {
+    const names = bad.map((id) => infos.find((s) => s.id === id)?.title ?? id);
+    throw new UserError(`Không trộn được bộ ${names.join(", ")}: bộ đó không có đủ 26 chữ hoặc không còn trong dự án.`, "Bỏ chọn bộ đó rồi thử lại.");
+  }
+  if (new Set(ids).size < 2) throw new UserError("Trộn bộ cần ít nhất 2 bộ chữ.", "Đánh dấu thêm bộ để trộn.");
+}
+
 // What the format says is wrong with the options (an id that does not exist).
 export function checkOptions(cli: Cli, flags: Flags): void {
   const bad = cli.checkFlags?.(flags) ?? [];
   if (bad.length) throw new UserError(bad.join(" "), "Chọn lại tuỳ chọn rồi thử lại.");
 }
 
-// A list of letter sets sent by the page: each one that exists, once, in the order asked.
+// A list of letter sets sent by the page: each one that exists (the mixed set too), once, in the order asked.
 export function setsOf(given: unknown): string[] {
-  const ids = setIds();
+  const ids = [...setIds(), MIX_ID];
   if (!Array.isArray(given) || !given.length) throw new UserError("Chưa chọn bộ chữ nào.", "Chọn ít nhất một bộ chữ.");
   const bad = given.filter((s) => typeof s !== "string" || !ids.includes(s));
   if (bad.length) throw new UserError(`Không có bộ chữ "${bad.join('", "')}".`, reload);
@@ -232,14 +253,20 @@ route("GET", "/api/sets", async (req) => {
   }
   const common = new Set((messages[0] ?? []).filter((m) => messages.every((ms) => ms.includes(m))));
   return {
-    json: infos.map((s, i) => ({
-      id: s.id,
-      title: s.title,
-      kind: s.kind,
-      suggested: s.id === suggested,
-      mismatches: messages[i].filter((m) => !common.has(m)),
-      // what applies to the options left at their default for a video of the script with this set (FlagDef.option)
-      applied: scriptId ? appliedOf(cli, scriptId, s.id) : {},
-    })),
+    json: [
+      ...infos.map((s, i) => ({
+        id: s.id,
+        title: s.title,
+        kind: s.kind,
+        suggested: s.id === suggested,
+        mismatches: messages[i].filter((m) => !common.has(m)),
+        // letters it has no picture of: such a set cannot be mixed
+        missing: s.missing ?? [],
+        // what applies to the options left at their default for a video of the script with this set (FlagDef.option)
+        applied: scriptId ? appliedOf(cli, scriptId, s.id) : {},
+      })),
+      // the mixed set, last, for a format that offers its options (FlagDef.at "set"): each letter from one of the sets it mixes
+      ...(cli.flags.some((f) => f.at === "set") ? [{ id: MIX_ID, title: mixInfo.title, kind: "mixed", suggested: false, mismatches: [], missing: [], applied: scriptId ? appliedOf(cli, scriptId, MIX_ID) : {} }] : []),
+    ],
   };
 });

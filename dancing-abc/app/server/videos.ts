@@ -8,10 +8,11 @@ import { FORMAT_CLIS } from "../../src/formats/cli.ts";
 import type { SetInfo } from "../../src/formats/cliTypes.ts";
 import { isHeld, retryHeld } from "../../scripts/lib/files.mjs";
 import { dataDir } from "../../scripts/lib/machine.mjs";
-import { flagsOf, root, setIds, setInfos } from "../../scripts/lib/args.mjs";
+import { flagsOf, MIX_ID, root, setIds, setInfoOf, setInfos, withMix } from "../../scripts/lib/args.mjs";
 import { derive } from "../../scripts/lib/derive.mjs";
 import { publish } from "./bus.ts";
 import {
+  checkMix,
   checkOptions,
   formatOf,
   optionsOf,
@@ -22,6 +23,7 @@ import {
   scriptName,
   setsOf,
   titleOf,
+  valuesFor,
   type Cli,
   type FlagValues,
 } from "./catalog.ts";
@@ -125,7 +127,7 @@ function parseOut(name: string): { format: string; script: string; set: string }
   const base = name.slice(0, -4).replace(/-draft$/, "");
   for (const cli of FORMAT_CLIS) {
     if (!base.startsWith(`${cli.id}-`)) continue;
-    for (const set of setIds()) {
+    for (const set of [...setIds(), MIX_ID]) {
       if (!base.endsWith(`-${set}`)) continue;
       const script = base.slice(cli.id.length + 1, -(set.length + 1));
       if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(script)) return { format: cli.id, script, set };
@@ -186,7 +188,7 @@ function view(v: Video, infos: SetInfo[], pictures: ReturnType<typeof wordPictur
   let review: VideoView["review"];
   let scriptAt = 0;
   let assetsAt = 0;
-  const set = infos.find((s) => s.id === v.set);
+  const set = setInfoOf(infos, v.set);
   const read = cli ? readScript(cli, v.script) : null;
   if (!cli || !read) problems.push(`Dạng video "${v.format}" không còn trong dự án.`);
   else if ("problem" in read) {
@@ -219,7 +221,7 @@ function view(v: Video, infos: SetInfo[], pictures: ReturnType<typeof wordPictur
     const maker = madeBy(f.file);
     if ((maker?.startedAt ?? f.at) < scriptAt) stale[q] = true;
     if ((maker?.startedAt ?? f.at) < assetsAt) staleAssets[q] = true;
-    const changed = cli && maker ? differing(cli, valuesFromArgs(cli, maker.run.args), v.flags) : [];
+    const changed = cli && maker ? differing(cli, valuesFor(cli, v.set, valuesFromArgs(cli, maker.run.args)), v.flags) : [];
     if (changed.length) staleOptions[q] = changed;
   }
   return {
@@ -232,7 +234,7 @@ function view(v: Video, infos: SetInfo[], pictures: ReturnType<typeof wordPictur
     stale,
     staleOptions,
     staleAssets,
-    options: cli ? cli.defaultOptions(v.script, v.set, optionsOf(v.flags, cli.flags).flags) : {},
+    options: cli ? cli.defaultOptions(v.script, v.set, withMix(optionsOf(v.flags, cli.flags).flags, v.set, infos)) : {},
     ...(cli && read && "script" in read ? { seconds: secondsOf(cli, v.script, read.script, v.flags) } : {}),
     problems,
     warnings,
@@ -283,7 +285,7 @@ async function addPicked(job: Job, cli: Cli, scriptId: string): Promise<void> {
   if ("problem" in read) return;
   const set = cli.pickSet(read.script, await setInfos(), scriptId);
   const had = videos.length;
-  const v = add(cli.id, scriptId, set, valuesFromArgs(cli, job.run.args));
+  const v = add(cli.id, scriptId, set, valuesFor(cli, set, valuesFromArgs(cli, job.run.args)));
   if (videos.length !== had) save();
   linkVideos(job, [v.id]);
   publish("videos", null);
@@ -299,7 +301,7 @@ onJobEnd((job) => {
     if (!p) continue;
     made.push(idOf(p.format, p.script, p.set));
     if (videos.some((v) => v.id === idOf(p.format, p.script, p.set))) continue;
-    add(p.format, p.script, p.set, valuesFromArgs(formatOf(p.format), job.run.args));
+    add(p.format, p.script, p.set, valuesFor(formatOf(p.format), p.set, valuesFromArgs(formatOf(p.format), job.run.args)));
     changed = true;
   }
   const auto = !job.videoIds.length ? preparing(job) : null;
@@ -341,7 +343,8 @@ route("POST", "/api/videos", async (req) => {
   const sets = setsOf(b.sets);
   const opts = readFlags(b.flags, cli.flags);
   checkOptions(cli, opts.flags);
-  const made = sets.map((set) => add(cli.id, b.script as string, set, opts.values));
+  if (sets.includes(MIX_ID)) await checkMix(opts.values);
+  const made = sets.map((set) => add(cli.id, b.script as string, set, valuesFor(cli, set, opts.values)));
   save();
   publish("videos", null);
   return { json: await views(made) };
@@ -382,7 +385,7 @@ route("POST", "/api/videos/:id/render", async (req) => {
   const cli = formatOf(v.format);
   const read = readScript(cli, v.script);
   if ("problem" in read) throw new UserError(read.problem, reload);
-  const set = (await setInfos()).find((s) => s.id === v.set);
+  const set = setInfoOf(await setInfos(), v.set);
   if (!set) throw new UserError(`Bộ chữ "${v.set}" không còn trong dự án.`, "Xoá video này rồi làm lại với bộ chữ khác.");
   const opts = optionsOf(v.flags, cli.flags);
   checkOptions(cli, opts.flags);
@@ -448,7 +451,8 @@ route("PUT", "/api/videos/:id/flags", async (req) => {
   const cli = formatOf(v.format);
   const opts = readFlags(flags, cli.flags);
   checkOptions(cli, opts.flags);
-  v.flags = opts.values;
+  if (v.set === MIX_ID) await checkMix(opts.values);
+  v.flags = valuesFor(cli, v.set, opts.values);
   save();
   publish("videos", null);
   return { json: (await views([v]))[0] };
@@ -504,6 +508,7 @@ route("POST", "/api/prepare", (req) => writing(async () => {
   }
   const sets = b.sets === "auto" ? "auto" : setsOf(b.sets);
   checkOptions(cli, checked.flags);
+  if (sets !== "auto" && sets.includes(MIX_ID)) await checkMix(values);
 
   if (text && textFlag) {
     const file = path.join(path.dirname(source), `${scriptId}.pasted.txt`);
@@ -515,7 +520,7 @@ route("POST", "/api/prepare", (req) => writing(async () => {
   if (missing.length) throw new UserError(`Thiếu file cần cho bước thêm ${short}.`, "Tải file lên lại rồi thử lại.");
 
   const render = optionsOf(Object.fromEntries(Object.entries(values).filter(([k]) => cli.flags.some((f) => f.name === k))), cli.flags);
-  const made = sets === "auto" ? [] : sets.map((set) => add(cli.id, scriptId, set, render.values));
+  const made = sets === "auto" ? [] : sets.map((set) => add(cli.id, scriptId, set, valuesFor(cli, set, render.values)));
   if (made.length) save();
   const job = addJob({
     lane: "machine",

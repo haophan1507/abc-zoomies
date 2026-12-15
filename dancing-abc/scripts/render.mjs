@@ -12,7 +12,7 @@ import path from "node:path";
 import { bundle } from "@remotion/bundler";
 import { makeCancelSignal, renderMedia, selectComposition } from "@remotion/renderer";
 import { RENDER } from "../render.settings.mjs";
-import { expandSets, flagsOf, resolveScript, root, setIds, setInfos } from "./lib/args.mjs";
+import { expandSets, flagsOf, resolveScript, root, setIds, setInfoOf, setInfos, withMix } from "./lib/args.mjs";
 import { derive } from "./lib/derive.mjs";
 import { emit, jsonMode, say } from "./lib/events.mjs";
 import { isHeld, retryHeld } from "./lib/files.mjs";
@@ -117,7 +117,7 @@ if (!sets) {
 }
 // a message about the script itself is the same for every set: say it once (a problem if any set it came from cannot render)
 const said = new Map();
-const gates = sets.map((set) => cli.gate({ script, scriptId, set: infos.find((s) => s.id === set), draft, flags: a }));
+const gates = sets.map((set) => cli.gate({ script, scriptId, set: setInfoOf(infos, set), draft, flags: a }));
 for (const g of gates) for (const m of g.messages) said.set(m, said.get(m) || !g.ok);
 for (const [m, problem] of said) jsonMode ? emit({ t: problem ? "problem" : "log", text: m }) : console.log(m);
 if (gates.some((g) => !g.ok)) {
@@ -237,7 +237,7 @@ if (todo.length) {
     const { cancelSignal, cancel } = makeCancelSignal();
     active = { part, cancel };
     try {
-      const inputProps = { script, set, options: cli.defaultOptions(scriptId, set, a), debug: false };
+      const inputProps = { script, set, options: cli.defaultOptions(scriptId, set, withMix(a, set, infos)), debug: false };
       const composition = await selectComposition({ serveUrl, id: cli.id, inputProps, chromiumOptions: { gl: RENDER.gl }, cancelSignal, logLevel: "warn" });
       const frames = composition.durationInFrames;
       const where = { set, index, of: sets.length };

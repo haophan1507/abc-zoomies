@@ -59,7 +59,7 @@ const TIME_PLACE = "park";
 /**
  * The song's options of a video. choreo = choreography id (choreo.ts); scenes = styles that replace the choreography's for
  * some kinds of shot; place, time = the backdrop instead of the song map's places; wordCard/strip false = hide the word
- * card / the letter strip; lyric = show the line being sung at the bottom.
+ * card / the letter strip; lyric = show the line being sung at the bottom; mix = what a video of the mixed set mixes.
  */
 export type SongOptions = {
   choreo: string;
@@ -69,6 +69,8 @@ export type SongOptions = {
   wordCard?: boolean;
   strip?: boolean;
   lyric?: boolean;
+  /** the mixed set (set "mix", src/sets/mixed.ts): the sets it takes letters from and the seed of how they share them */
+  mix?: { sets: string[]; seed: number };
 };
 
 /** "intro:countdown,letter:drop+balloon" -> the styles per kind, or the mistake in words */

@@ -91,9 +91,10 @@ export type Format = {
 export type Assist = { id: string; label: string; sends: string; inputLabel: string };
 // listen = a sound of the script to hear before choosing it (a format without sound has none), seconds = its length
 export type ScriptChoice = { id: string; title: string; listen?: string; seconds?: number };
-export type SetKind = "sprite" | "glyph" | "solid";
+export type SetKind = "sprite" | "glyph" | "solid" | "mixed";
 // applied = what applies to each option of the format left at its default, for a video of the script with this set
-export type SetChoice = { id: string; title: string; kind: SetKind; suggested: boolean; mismatches: string[]; applied: Record<string, string> };
+// missing = letters the set has no picture of (it cannot be mixed); the mixed set itself comes last, kind "mixed"
+export type SetChoice = { id: string; title: string; kind: SetKind; suggested: boolean; mismatches: string[]; missing: string[]; applied: Record<string, string> };
 
 export const isActive = (j: Job) => j.state === "waiting" || j.state === "running";
 export const hasEnded = (s: JobState) => s !== "waiting" && s !== "running";
@@ -225,6 +226,7 @@ export const KIND: Record<SetKind, string> = {
   sprite: "nhân vật vẽ tay",
   glyph: "chữ cái hoạt hình",
   solid: "chữ cái khối",
+  mixed: "mỗi chữ lấy từ một bộ khác nhau",
 };
 
 export const STATE: Record<JobState, string> = {

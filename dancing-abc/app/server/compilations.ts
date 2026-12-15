@@ -8,7 +8,7 @@ import { execFile } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { root, setInfos } from "../../scripts/lib/args.mjs";
+import { root, setInfoOf, setInfos } from "../../scripts/lib/args.mjs";
 import { spaceProblem } from "../../scripts/lib/disk.mjs";
 import { isHeld, retryHeld } from "../../scripts/lib/files.mjs";
 import { publish } from "./bus.ts";
@@ -147,7 +147,7 @@ async function partsOf(ids: unknown): Promise<Part[]> {
   for (const id of ids as string[]) {
     const v = await videoView(id);
     if (!v) throw new UserError("Một video trong danh sách không còn trên máy.", "Tải lại trang rồi chọn lại.");
-    const setTitle = sets.find((s) => s.id === v.set)?.title ?? v.set;
+    const setTitle = setInfoOf(sets, v.set)?.title ?? v.set;
     const f = fileOfVideo(v);
     if (!f) throw new UserError(`"${v.title}, bộ ${setTitle}" chưa có bản nháp hay bản đẹp nào.`, "Làm bản nháp cho video đó trước, hoặc bỏ nó khỏi danh sách.");
     parts.push({ videoId: v.id, title: v.title, setTitle, ...f, seconds: (await lengthOf(f.file)) ?? 0 });

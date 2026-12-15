@@ -12,6 +12,7 @@ import { Confirm, Page } from "../ui";
 import { setWhere } from "../where";
 import { Badge, Button, ChoiceTile, ChoiceTileHint, ChoiceTileTitle, cn, Field, Input, Problem, Segment, Segmented, Textarea } from "@/ui";
 import { FormatOptions, shownFlags, type FlagValues } from "../FormatOptions";
+import { MIX, MixPicker, withMixDefaults } from "../MixPicker";
 
 type Shown = { what: string; next: string; detail?: string };
 
@@ -355,12 +356,14 @@ function SetGrid({
   chosen,
   onToggle,
   fresh,
+  children,
 }: {
   words: FormatWords;
   sets?: SetChoice[];
   chosen: Set<string>;
   onToggle: (id: string) => void;
   fresh: boolean;
+  children?: ReactNode;
 }) {
   if (!sets) return <p className={hintClass}>Đang đọc các bộ chữ…</p>;
   const ordered = [...sets].sort((a, b) => Number(b.suggested) - Number(a.suggested));
@@ -390,6 +393,7 @@ function SetGrid({
           </ChoiceTile>
         ))}
       </div>
+      {children}
     </>
   );
 }
@@ -443,10 +447,12 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   const offered = shownFlags(format?.flags ?? []).filter((f) => !f.at && (f.valued || f.more));
   // the options offered with the script (how it is made into a video)
   const scriptDefs = shownFlags(format?.flags ?? []).filter((f) => f.at === "script");
+  // the options offered with the sets: the mixed set's (MixPicker); the server keeps them only on a video of that set
+  const setDefs = (format?.flags ?? []).filter((f) => f.at === "set");
   // the options sent with the videos: the values chosen, over `base` (the options a video has already)
   const withPicked = (base: FlagValues) => {
     const out = { ...base };
-    for (const d of [...scriptDefs, ...offered]) {
+    for (const d of [...scriptDefs, ...setDefs, ...offered]) {
       if (picked[d.name] !== undefined) out[d.name] = picked[d.name];
       else delete out[d.name];
     }
@@ -493,6 +499,8 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   };
 
   const toggle = (id: string) => {
+    // the mixed set chosen: every set it can mix and a seed of its own, until changed
+    if (id === MIX && !chosen.has(MIX) && sets) setPicked((p) => withMixDefaults(p, sets));
     setChosen((c) => {
       if (id === AUTO) return c.has(AUTO) ? new Set() : new Set([AUTO]);
       const n = new Set(c);
@@ -665,7 +673,11 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
         </Step>
 
         <Step n={2} title="Bộ chữ" open={pickedDone} done={pickedDone && count > 0}>
-          {words ? <SetGrid words={words} sets={sets} chosen={chosen} onToggle={toggle} fresh={mode === "new"} /> : null}
+          {words ? (
+            <SetGrid words={words} sets={sets} chosen={chosen} onToggle={toggle} fresh={mode === "new"}>
+              {sets && chosen.has(MIX) ? <MixPicker sets={sets} values={picked} onChange={setPicked} /> : null}
+            </SetGrid>
+          ) : null}
         </Step>
 
         <Step n={3} title="Bản nháp" open={pickedDone && count > 0} done={false}>

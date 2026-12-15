@@ -23,11 +23,17 @@ export const parseArgs = (argv, valued) => {
   return { opt, flag: (name) => argv.includes(name), rest: argv.filter((a, k) => !a.startsWith("--") && !valued.includes(argv[k - 1])) };
 };
 
-/** "neon", "neon,chalk" or "all" -> set ids, each once, in the order asked; an unknown one is an error */
+/**
+ * the mixed set (src/sets/mixed.ts): each letter from one of several sets, as a video's options say (`--mix-sets`,
+ * `--mix-seed`). Not a folder: never in setIds() nor "all"; accepted wherever a set is named.
+ */
+export const MIX_ID = "mix";
+
+/** "neon", "neon,chalk" or "all" -> set ids, each once, in the order asked; an unknown one is an error ("mix" is known, never in "all") */
 export const expandSets = (arg, ids) => {
   if (arg.trim() === "all") return [...ids];
   const want = [...new Set(arg.split(",").map((s) => s.trim()).filter(Boolean))];
-  const bad = want.filter((s) => !ids.includes(s));
+  const bad = want.filter((s) => !ids.includes(s) && s !== MIX_ID);
   if (!want.length || bad.length) throw new Error(`không có bộ chữ "${bad.join('", "')}". Các bộ đang có: ${ids.join(", ")}`);
   return want;
 };
@@ -45,7 +51,7 @@ const setLabel = (id) => {
 /**
  * every letter set, for the scripts (which cannot import the app's TSX):
  * words = the words its pictures were drawn for (null = code-drawn, shows any word); places = the places its backdrop can draw;
- * title = its name; kind = how its characters are drawn (sprite, glyph, solid)
+ * title = its name; kind = how its characters are drawn (sprite, glyph, solid); missing = letters it has no picture of
  */
 export const setInfos = async () => {
   const out = [];
@@ -54,9 +60,43 @@ export const setInfos = async () => {
     const placesFile = path.join(root, "src/sets", id, "places.ts");
     const words = fs.existsSync(wordsFile) ? (await import(pathToFileURL(wordsFile).href)).WORDS : null;
     const places = fs.existsSync(placesFile) ? [...(await import(pathToFileURL(placesFile).href)).PLACES] : [];
-    out.push({ id, words, places, ...setLabel(id) });
+    const label = setLabel(id);
+    out.push({ id, words, places, ...label, missing: missingOf(id, label.kind) });
   }
   return out;
+};
+
+/** the letters (A–Z) a picture set has no picture of (its public/sets/<id>/meta.json); a code-drawn set draws every letter */
+const missingOf = (id, kind) => {
+  const file = path.join(root, "public/sets", id, "meta.json");
+  if (kind !== "sprite" || !fs.existsSync(file)) return [];
+  try {
+    const meta = JSON.parse(fs.readFileSync(file, "utf8"));
+    return Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i)).filter((c) => !meta[c]);
+  } catch {
+    return [];
+  }
+};
+
+/** the mixed set as the scripts see it: it draws any word, no place, and is drawn by the sets it mixes */
+export const mixInfo = { id: MIX_ID, words: null, places: [], title: "Trộn bộ", kind: "glyph", missing: [] };
+
+/** a set by id, the mixed set included (undefined = no such set) */
+export const setInfoOf = (infos, id) => (id === MIX_ID ? mixInfo : infos.find((s) => s.id === id));
+
+/** the sets that can take part in the mixed set: every set with all 26 letters */
+export const completeIds = (infos) => infos.filter((s) => !s.missing?.length).map((s) => s.id);
+
+/**
+ * the options of a video of `set`, with what the mixed set needs when it is that one: the sets it mixes (`--mix-sets`,
+ * default every complete set; one unknown or incomplete is left out) and its seed (`--mix-seed`, default 0)
+ */
+export const withMix = (flags, set, infos) => {
+  if (set !== MIX_ID) return flags;
+  const ok = completeIds(infos);
+  const typed = flags.opt("--mix-sets");
+  const sets = typed === undefined ? ok : typed.split(",").filter((id) => ok.includes(id));
+  return { ...flags, opt: (name) => (name === "--mix-sets" ? sets.join(",") : name === "--mix-seed" ? (flags.opt(name) ?? "0") : flags.opt(name)) };
 };
 
 /** the options typed on the command line, as a format's cli.ts reads them */

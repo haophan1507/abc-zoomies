@@ -119,6 +119,7 @@ Chọn bài xong, dưới danh sách có hai lựa chọn (không bắt buộc):
 1. Ở bước **Bộ chữ**, bấm một hay nhiều bộ. Mỗi bộ thành một video riêng.
 2. Không biết chọn bộ nào thì bấm **Để ứng dụng chọn**: máy chọn một bộ hợp với bài nhất.
 3. Bộ có nhãn "hợp với bài" là bộ máy gợi ý. Bộ có dòng "hình khác lời ở: …" là bộ có hình vẽ không khớp từ trong bài ở những chữ đó.
+4. Ô **Trộn bộ** (cuối danh sách): mỗi chữ lấy nhân vật từ một bộ khác nhau. Bên dưới có ô đánh dấu các bộ được trộn (bộ thiếu chữ thì không trộn được, trang ghi rõ), nút **Trộn kiểu khác** để chia lại chữ cho các bộ, và hình 26 chữ sẽ ra sao. Ở trang video, khối **Tuỳ chọn** cũng có các ô này; đổi ở đó thì phải làm lại bản nháp.
 
 ### Bước 3: Kiểu dàn cảnh và bản nháp
 

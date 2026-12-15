@@ -12,7 +12,7 @@ import path from "node:path";
 import { CLAUDE_PROBLEMS } from "../../scripts/lib/claude.mjs";
 import { writeAtomic } from "../../scripts/lib/files.mjs";
 import { dataDir } from "../../scripts/lib/machine.mjs";
-import { root, setInfos } from "../../scripts/lib/args.mjs";
+import { root, setInfoOf, setInfos } from "../../scripts/lib/args.mjs";
 import { FORMAT_CLIS } from "../../src/formats/cli.ts";
 import { capital } from "../../src/formats/cliTypes.ts";
 import { publish } from "./bus.ts";
@@ -356,7 +356,7 @@ async function aboutVideo(id: string): Promise<Context | null> {
   const v = await videoView(id);
   if (!v) return null;
   const cli = FORMAT_CLIS.find((c) => c.id === v.format);
-  const set = (await setInfos()).find((s) => s.id === v.set);
+  const set = setInfoOf(await setInfos(), v.set);
   const setTitle = set?.title ?? v.set;
   const files = cli ? scriptPaths(cli, v.script) : [];
   const stale = (["draft", "final"] as const).flatMap((q) => {
@@ -504,7 +504,7 @@ async function whereNew(format: string, scriptId: string, q: URLSearchParams): P
   if (chosen.length) {
     const infos = await setInfos();
     const names = chosen.map((id) => {
-      const set = infos.find((x) => x.id === id);
+      const set = setInfoOf(infos, id);
       return set ? `${set.title} (src/sets/${id}/)` : id === "auto" ? "để máy tự chọn" : id;
     });
     facts.push(`Bộ chữ đang chọn: ${names.join(", ")}.`);
