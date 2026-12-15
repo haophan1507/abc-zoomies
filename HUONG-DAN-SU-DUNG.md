@@ -195,6 +195,21 @@ Chưa có trong trang (sẽ có ở bản sau, hoặc nhờ chủ dự án): n�
 
 Máy hết chỗ trống thì ứng dụng báo trước khi ghép: xoá bớt video không cần rồi ghép lại.
 
+### Dạng video "Đố tìm chữ"
+
+Ngoài bài hát, ứng dụng làm được video đố: hỏi "Where is the letter B?", vài chữ đứng trên màn, đếm ngược, rồi chữ đúng nhảy lên.
+
+1. Bấm **Làm video mới**, chọn **Đố tìm chữ** ở hàng nút trên cùng.
+2. Ở bước **Bộ câu đố**: chọn bộ có sẵn, hoặc bấm **Bộ đố mới** để thêm.
+   - Đưa vào **một file tiếng** cho cả video (giọng hỏi và nhạc nền đã trộn sẵn).
+   - Dán **Các câu hỏi**, mỗi dòng một câu, đúng như trong file tiếng. Ví dụ: `Where is the letter B?`
+   - Máy nghe file và tìm xem mỗi câu được hỏi lúc nào, lúc nào thì đáp.
+3. Chọn **Bộ chữ** như với bài hát.
+4. Ở bước **Bản nháp** có các lựa chọn: **Số chữ mỗi câu** (3, 4 hoặc 6), **Các chữ sai** (chữ bất kỳ hoặc chữ dễ nhầm), **Cách hiện đáp án** (Nhảy lên, Đèn chiếu, Bóng bay). Bấm **Tuỳ chỉnh** để chọn thêm nơi chốn và buổi.
+5. **Soát câu đố**: mỗi câu có chữ cần tìm, câu hỏi, **Lúc hỏi**, **Lúc đáp**. Bấm **Nghe câu này** để nghe lại. Câu nào máy không nghe ra thì được đánh dấu để bạn xem và chỉnh giờ. Sửa xong bấm **Lưu**.
+
+Các bước còn lại (xem bản nháp, làm bản đẹp, ghép video dài) giống như với bài hát.
+
 ## 4. Hàng đợi: huỷ, làm lại
 
 Máy chỉ làm **một việc một lúc**. Các việc khác xếp hàng, ghi "đang chờ". Bảng Video có dòng "Đang làm: …" và đường **Mở hàng đợi →**.

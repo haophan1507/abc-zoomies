@@ -24,6 +24,8 @@ export type QuizOptions = {
   time?: TimeOfDay;
   placeEvery: number;
   seed: number;
+  /** the mixed set (set "mix", src/sets/mixed.ts): the sets it takes letters from and the seed of how they share them */
+  mix?: { sets: string[]; seed: number };
 };
 
 export const DEFAULT_OPTIONS: QuizOptions = { count: 4, distractors: "random", reveal: "jump", placeEvery: 0, seed: 0 };
@@ -36,6 +38,7 @@ export const quizOptionsSchema: z.ZodType<QuizOptions> = z.object({
   time: z.enum(["day", "night", "sunset"]).optional(),
   placeEvery: z.number().int().min(0),
   seed: z.number().int().min(0),
+  mix: z.object({ sets: z.array(z.string()), seed: z.number().int() }).optional(),
 });
 
 /** what is wrong with the options (an id that does not exist), naming what exists */

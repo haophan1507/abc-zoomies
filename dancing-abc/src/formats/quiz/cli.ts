@@ -139,9 +139,18 @@ export const quizCli: FormatCli<QuizScript> = {
   scriptsDir: "src/formats/quiz/scripts",
   // what scripts/quiz/import.mjs writes with a script: its sound, and the folder of the questions and what was heard
   scriptFiles: (id) => [`public/quiz/${id}.mp3`, `../sets-src/quiz/${id}/`],
-  flags: FLAGS,
+  flags: [
+    ...FLAGS,
+    // the mixed set's options, offered with the sets by the page's own picker
+    { name: "--mix-sets", valued: true, at: "set", label: "Các bộ được trộn", help: "bộ mix: các bộ chữ được trộn, cách nhau dấu phẩy (mặc định: mọi bộ đủ 26 chữ)" },
+    { name: "--mix-seed", valued: true, at: "set", label: "Kiểu trộn", help: "bộ mix: số chọn cách chia chữ cho các bộ (mặc định 0)" },
+  ],
   checkFlags: badFlags,
-  defaultOptions: (_scriptId, _set, flags) => ({ ...optionsOf(flags) }),
+  defaultOptions: (_scriptId, set, flags) => ({
+    ...optionsOf(flags),
+    // the mixed set's part of a video's options (the same two options as a song's: scripts/lib/args.mjs withMix)
+    ...(set === "mix" ? { mix: { sets: (flags.opt("--mix-sets") ?? "").split(",").filter(Boolean), seed: Number(flags.opt("--mix-seed") ?? 0) } } : {}),
+  }),
   gate: ({ script, flags, plain }) => {
     const bad = [...badFlags(flags), ...quizProblems(script)];
     return { ok: bad.length === 0, messages: bad.map((m) => (plain ? `${m[0].toUpperCase()}${m.slice(1)}${m.endsWith(".") ? "" : "."}` : `LỖI: ${m}`)) };
