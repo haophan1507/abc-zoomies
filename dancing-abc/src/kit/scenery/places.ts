@@ -57,8 +57,6 @@ const ALL_PLACES = [
 export type SharedPlace = (typeof ALL_PLACES)[number]["id"];
 /** places listed above whose drawing is not finished or not looked over yet: they can be drawn by name, but are not offered */
 const NOT_READY: readonly string[] = [
-  "orchard", "pond", "autumn", "bamboo", "savanna", "dino", "moon",
-  "zoo", "stadium", "station", "airport", "harbor", "construction",
   "market", "raceTrack", "village", "lighthouse", "camp", "pirate",
   "classroom", "bedroom", "kitchen", "bakery", "toyRoom", "library", "rainy", "lanternFest",
 ];
