@@ -11,6 +11,8 @@ import { CHAR_H, CHAR_X, FOOT_Y, rgba, W } from "../../../kit/stage";
 import { lighten } from "../../../kit/theme";
 import { DANCE } from "../../../kit/acts/Chorus";
 import { LetterText } from "../../../kit/acts/LetterText";
+import { ActProp } from "../../../kit/acts/ActProps";
+import { sceneMove, withMove } from "../../../kit/acts/sceneMove";
 import type { SceneProps } from "./registry";
 
 const LAND = 0.9; // beat the letter touches down
@@ -72,8 +74,11 @@ export const LetterBalloon: React.FC<SceneProps> = ({ shot, t: b }) => {
     m = REST;
     tilt = 10 * u;
   }
-  const rot = b > LAND + 0.3 && b < EXIT ? Math.sin(b * Math.PI) * 2.5 * smooth((b - LAND - 0.3) / 0.4) : tilt * 0.6;
-  const x = CHAR_X + dx;
+  // a move (if any) while it stands on the floor; the balloon follows the head
+  const mv = sceneMove(shot.move, b, len, EXIT, shot.cues);
+  if (mv.on) m = withMove(m, mv.out);
+  const rot = (b > LAND + 0.3 && b < EXIT ? Math.sin(b * Math.PI) * 2.5 * smooth((b - LAND - 0.3) / 0.4) : tilt * 0.6) + mv.out.rot;
+  const x = CHAR_X + dx + mv.out.dx;
   // in the air the shadow stays on the floor: the flight is a lift
   const lift = { ...m, h: m.h + up };
   const head = FOOT_Y - lift.h - CHAR_H * m.sy;
@@ -96,7 +101,8 @@ export const LetterBalloon: React.FC<SceneProps> = ({ shot, t: b }) => {
         />
       </svg>
       <Balloon x={knotX} y={knotY} color={L.color} tilt={tilt + Math.sin(b * Math.PI * 0.5) * 4} />
-      <Actor upper={L.upper} look={poseAt(sched, b)} x={x} footY={FOOT_Y} height={CHAR_H} m={lift} rot={rot} />
+      <Actor upper={L.upper} look={poseAt(sched, b)} x={x} footY={FOOT_Y} height={CHAR_H} m={lift} rot={rot} spin={mv.out.spin} />
+      {shot.move?.prop ? <ActProp kind={shot.move.prop} x={CHAR_X} footY={FOOT_Y} height={CHAR_H} u={mv.u} len={mv.len} out={mv.out} color={L.color} /> : null}
     </>
   );
 };

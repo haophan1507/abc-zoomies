@@ -1,5 +1,6 @@
 // A video that follows a song map: every sung line becomes a shot, staged by a scene from the registry.
 import React, { useMemo } from "react";
+import { autoMove } from "../../kit/acts/autoMove";
 import { Card } from "../../kit/acts/Card";
 import { Goodbye } from "../../kit/acts/Finale";
 import { TitleBanner } from "../../kit/acts/TitleBanner";
@@ -54,14 +55,16 @@ const SongStage: React.FC<{ map: SongMap; choreo: Choreo; shots: Shot[]; strip: 
  * choreography say. showCues = Studio only: show the song line that is playing (guessed lines in red)
  */
 export const SongVideo: React.FC<{ set: SetDef; map: SongMap; choreo: Choreo; options?: Omit<SongOptions, "choreo">; showCues: boolean }> = ({ set, map: songMap, choreo: base, options = {}, showCues }) => {
-  const { scenes, place, time, wordCard } = options;
+  const { scenes, place, time, wordCard, moves } = options;
   const choreo = useMemo(() => withScenes(base, scenes), [base, scenes]);
   const map = useMemo(() => (place || time ? { ...songMap, places: placesOf(songMap.places, place, time) } : songMap), [songMap, place, time]);
   const shots = useMemo(() => {
     const planned = planShots(map, choreo);
+    // moves "auto": a letter line acts out the move of the line, else of the letter's set, else one its words suggest
+    const moved = moves === "auto" ? planned.map((s) => (s.kind === "letter" && s.letter !== undefined ? { ...s, move: s.move ?? set.letters[s.letter]?.move ?? autoMove(s.letter, s.word, s.text, s.round) } : s)) : planned;
     // no word card: a letter line shows no word (and so no picture of it)
-    return wordCard === false ? planned.map((s) => (s.kind === "letter" ? { ...s, word: "" } : s)) : planned;
-  }, [map, choreo, wordCard]);
+    return wordCard === false ? moved.map((s) => (s.kind === "letter" ? { ...s, word: "" } : s)) : moved;
+  }, [map, choreo, wordCard, moves, set]);
   const keys = useMemo(() => shotColorKeys(shots, set.letters.map((l) => l.stageColor ?? l.color), set.palette.neutralStage), [shots, set]);
   return (
     <Show set={set} bpm={map.bpm} firstBeatSec={map.firstBeatSec} audio={map.audio || null} stageColor={(beat) => colorAt(keys, beat)} place={(beat) => placeAt(map, beat)}>
