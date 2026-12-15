@@ -124,8 +124,9 @@ Chọn bài xong, dưới danh sách có hai lựa chọn (không bắt buộc):
 ### Bước 3: Kiểu dàn cảnh và bản nháp
 
 1. Ở bước **Bản nháp**, ô **Kiểu dàn cảnh** để mặc định là "Theo bài: …" (kèm tên kiểu bài đó dùng, ví dụ "Theo bài: Pha trộn"). Có thể đổi sang **Cổ điển**, **Nhân vật diễn theo lời**, **Pha trộn** hoặc **Lễ hội** (bóng bay, vòng tròn, diễu hành, pháo hoa); chọn xong, dưới ô có một dòng giải thích kiểu đó.
+   - Nếu bộ chữ đã chọn đã có video trên máy này, ô Kiểu dàn cảnh tự chọn sẵn một kiểu bộ đó chưa có (bộ Zoomies đã có đủ các kiểu thì chọn sẵn buổi chưa có), và một dòng dưới ô nói vì sao. Đó chỉ là gợi ý: bạn đổi lại được, và đã tự chọn thì ứng dụng không đổi theo nữa.
 2. Không bắt buộc: bấm **Tuỳ chỉnh** để mở thêm lựa chọn.
-   - Với mỗi loại câu (Mở đầu, Đọc tên các chữ, Mỗi chữ, Câu hát chung, Kết): bấm vào ảnh nhỏ để chọn một hay nhiều kiểu cảnh; chọn nhiều thì các kiểu thay phiên nhau. Sửa ở đây thì ô Kiểu dàn cảnh ghi "Tuỳ chỉnh"; chọn lại một kiểu trong ô đó thì bỏ phần đã sửa.
+   - Với mỗi lúc trong bài (Mở đầu video, Lúc đọc liền tên các chữ, Lúc hát về một chữ, Lúc hát chung, Kết video): bấm vào ảnh nhỏ để chọn một hay nhiều kiểu cảnh; chọn nhiều thì các kiểu thay phiên nhau. Sửa ở đây thì ô Kiểu dàn cảnh ghi "Tuỳ chỉnh"; chọn lại một kiểu trong ô đó thì bỏ phần đã sửa.
    - **Nơi chốn** và **Buổi** (ban ngày, ban đêm) của nền. Hiện chỉ bộ chữ Zoomies vẽ được nơi chốn; bộ khác giữ nền riêng.
    - Bật/tắt: **Đếm ngược mở đầu**, **Thẻ từ minh hoạ**, **Dải chữ A–Z phía trên**, **Dòng lời hát** (câu đang hát ở cuối khung).
 3. Bấm **Làm bản nháp**.

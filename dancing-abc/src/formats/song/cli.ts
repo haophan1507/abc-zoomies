@@ -7,6 +7,7 @@ import { pickSet } from "./import/fit.ts";
 import { KINDS, optionProblems, parseScenes, PLACES, PLAIN, STYLES, TIMES, type SongOptions } from "./options.ts";
 import { relyricApply, relyricPrompt } from "./relyric.ts";
 import { PAIRING_ROWS } from "./songs/pairings.ts";
+import { suggestLook } from "./suggest.ts";
 import { songMapSchema, type SongMap } from "./types.ts";
 import { songVariant, SPEEDS, speedOf } from "./variant.ts";
 
@@ -224,6 +225,7 @@ export const songCli: FormatCli<SongMap> = {
     ],
   },
   pickSet,
+  suggest: (a) => suggestLook(a, choreoFor),
   prepare: {
     script: "scripts/song/import.mjs",
     usage: "<file.mp3> [--lyrics <lyrics.txt>] [--id <songId>] [--force]",

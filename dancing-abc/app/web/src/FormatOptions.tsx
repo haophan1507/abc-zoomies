@@ -165,7 +165,7 @@ function PartTiles({ part, chosen, disabled, busy, onChange }: { part: FlagPart;
  * The options of `defs` with their `values`; onChange gets all the values after a change (an option set back to its
  * default is left out). applied = what applies for an option left at its default, by option name (a video's page
  * knows it from the video's options: FlagDef.option). short = how the format names a script. switches = also show the
- * switches outside "Tuỳ chỉnh" (the drafts' step shows only the choices there).
+ * switches outside "Tuỳ chỉnh" (the drafts' step shows only the choices there). note = a quiet line under the main options.
  */
 export function FormatOptions({
   defs,
@@ -175,6 +175,7 @@ export function FormatOptions({
   disabled,
   busy,
   switches = true,
+  note,
   onChange,
 }: {
   defs: FlagDef[];
@@ -184,6 +185,7 @@ export function FormatOptions({
   disabled?: boolean;
   busy?: boolean;
   switches?: boolean;
+  note?: string;
   onChange: (next: FlagValues) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -260,6 +262,7 @@ export function FormatOptions({
           />
         ),
       )}
+      {note ? <p className="m-0 text-sm text-muted-foreground">{note}</p> : null}
       {more.length ? (
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-baseline gap-x-3">
