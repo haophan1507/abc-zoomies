@@ -41,7 +41,7 @@ const Question: React.FC<{ text: string; letter: string; t: number; out: number;
     <div style={{ position: "absolute", left: 0, width: W, top: 36, textAlign: "center", whiteSpace: "nowrap", scale: pop, opacity: clamp01(pop * 2) * (1 - out), translate: `0 ${-out * 160}px`, transformOrigin: "50% 0%" }}>
       {parts.map((p, k) =>
         p === letter ? (
-          <span key={k} style={{ display: "inline-block", fontSize: font * 1.25, ...outlineText(set.font.family, set.palette.ink, color, font * 0.03), WebkitTextStroke: `${font * 0.03}px ${set.palette.ink}`, scale: 1 + 0.06 * Math.sin(t * 6), margin: "0 0.1em" }}>
+          <span key={k} style={{ display: "inline-block", fontSize: font * 1.25, ...outlineText(set.font.family, set.palette.ink, color, font * 0.03), WebkitTextStroke: `${font * 0.022}px ${set.palette.ink}`, paintOrder: "stroke fill", scale: 1 + 0.06 * Math.sin(t * 6), margin: "0 0.1em" }}>
             {p}
           </span>
         ) : (
