@@ -193,7 +193,7 @@ Lỡ tay thì bấm **Bỏ thay đổi** (bỏ những gì chưa lưu), hoặc *
 ### Bước 6: Làm bản đẹp và lấy file
 
 1. Khi bản nháp đã ổn, bấm **Làm bản đẹp (1080p)**.
-   Muốn làm bản đẹp cho nhiều video một lúc: ở trang **Video**, mở nhóm của bài đó rồi bấm **Làm bản đẹp cho … video có bản nháp** ở góc dưới bên phải nhóm. Mỗi video đã có bản nháp mà chưa có bản đẹp được xếp vào hàng đợi và máy làm lần lượt. Nút này không hỏi lại; muốn dừng thì huỷ việc ở trang **Hàng đợi**.
+   Muốn làm bản đẹp cho nhiều video một lúc: ở trang **Video**, mở nhóm của bài đó. Video nào đã có bản nháp mà chưa có bản đẹp thì trên thẻ có ô **Chọn làm bản đẹp**: đánh dấu những video bạn muốn (hoặc đánh dấu ô **Chọn tất cả bản nháp** ở dưới nhóm), rồi bấm **Làm bản đẹp cho … video đã chọn** ở góc dưới bên phải nhóm. Các video đó được xếp vào hàng đợi và máy làm lần lượt. Nút này không hỏi lại; muốn dừng thì huỷ việc ở trang **Hàng đợi**.
 2. Bản đẹp lâu hơn bản nháp nhiều, trên máy yếu có thể mất cả giờ. Cứ để máy chạy, đừng đóng cửa sổ đen.
 3. Xong, thẻ chuyển sang cột "Có bản đẹp" với nút **Xem video**. Trang video có hai nút **Bản đẹp (1080p)** và **Bản nháp** để chuyển qua lại.
 4. Lấy file: trên trang video, khối **File trên máy** có từng bản (Bản nháp, Bản đẹp (1080p)) với hai nút:

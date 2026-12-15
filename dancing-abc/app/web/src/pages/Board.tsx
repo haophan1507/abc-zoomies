@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { ChevronRightIcon } from "lucide-react";
-import { Badge, Button, Card, cn, EmptyState, Segment, Segmented, Skeleton, TextLink } from "@/ui";
+import { Badge, Button, Card, Checkbox, cn, EmptyState, Segment, Segmented, Skeleton, TextLink } from "@/ui";
 import { api, asProblem } from "../api";
 import { capital, isActive, orList, reviewHash, reviewText, useFormats, useQueue, useSetTitles, useVideos, videoHash, videoPath, wordsOf } from "../data";
 import type { Format, FormatWords, Job, Queue, Stage, VideoView } from "../data";
@@ -111,7 +111,10 @@ function VideoCard({
   showFormat,
   queue,
   onProblem,
+  pick,
 }: {
+  // a video whose final can be made now: the tick that puts it among those the group's button makes
+  pick?: { checked: boolean; onChange: (checked: boolean) => void };
   video: VideoView;
   setTitle: string;
   words: FormatWords;
@@ -225,6 +228,12 @@ function VideoCard({
           Lần làm trước {failed.state === "failed" ? "bị lỗi" : "bị ngắt"}.{" "}
           <TextLink href="#/queue">Xem trong hàng đợi</TextLink>
         </p>
+      ) : null}
+      {pick ? (
+        <label className="flex cursor-pointer items-center gap-2 text-sm">
+          <Checkbox checked={pick.checked} onCheckedChange={(c) => pick.onChange(c === true)} />
+          Chọn làm bản đẹp
+        </label>
       ) : null}
       {main ? <div className="mt-auto flex flex-wrap gap-2">{main}</div> : null}
     </BoardCard>
@@ -363,17 +372,30 @@ export function Board() {
     if (failed.length) setProblem({ what: `Còn ${failed.length} video chưa xoá được. ${failed.map((f) => f.what).join(" ")}`, next: failed[0].next });
   };
 
-  // every video of a group that has a draft and no final yet, and nothing running or waiting: their finals, one job each
+  // a video that has a draft and no final yet, and nothing running or waiting, can be ticked; the group's button makes
+  // the finals of the ticked ones, one job each
   const waitsForFinal = (r: Row) => r.videos.filter((v) => v.stage === "draft" && !queue?.jobs.some((j) => isActive(j) && j.videoIds.includes(v.id)));
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const tick = (ids: string[], on: boolean) =>
+    setPicked((old) => {
+      const next = new Set(old);
+      for (const id of ids) {
+        if (on) next.add(id);
+        else next.delete(id);
+      }
+      return next;
+    });
+  const pickedOf = (r: Row) => waitsForFinal(r).filter((v) => picked.has(v.id));
   const [finishing, setFinishing] = useState<string | null>(null);
   const finishAll = async (r: Row) => {
     setFinishing(r.key);
     setProblem(null);
     askToNotify();
     const failed: Shown[] = [];
-    for (const v of waitsForFinal(r)) {
+    for (const v of pickedOf(r)) {
       try {
         await api.post(`${videoPath(v.id)}/render`, { quality: "final" });
+        tick([v.id], false);
       } catch (e) {
         const p = asProblem(e);
         failed.push({ ...p, what: `${title(v.format, v.set)}: ${p.what}` });
@@ -465,6 +487,8 @@ export function Board() {
               const opens = !!stage || every.length === 1 || list.length <= FEW_VIDEOS || r.videos.some((v) => v.job || v.stage === "review");
               const open = opened[r.key] ?? opens;
               const body = `track-${r.key}`;
+              const can = waitsForFinal(r);
+              const chosen = can.filter((v) => picked.has(v.id));
               return (
                 <section key={r.key} className="rounded-lg border border-border bg-card/50">
                   <h2 className="m-0">
@@ -503,13 +527,20 @@ export function Board() {
                             showFormat={several}
                             queue={queue}
                             onProblem={setProblem}
+                            pick={can.includes(v) ? { checked: picked.has(v.id), onChange: (on) => tick([v.id], on) } : undefined}
                           />
                         ))}
                       </div>
-                      <div className="flex flex-wrap justify-end gap-2">
-                        {waitsForFinal(r).length ? (
-                          <Button variant="outline" size="sm" busy={finishing === r.key} onClick={() => void finishAll(r)}>
-                            Làm bản đẹp cho {waitsForFinal(r).length} video có bản nháp
+                      <div className="flex flex-wrap items-center justify-end gap-2">
+                        {can.length ? (
+                          <label className="mr-auto flex cursor-pointer items-center gap-2 text-sm">
+                            <Checkbox checked={chosen.length === can.length} onCheckedChange={(c) => tick(can.map((v) => v.id), c === true)} />
+                            Chọn tất cả bản nháp ({can.length})
+                          </label>
+                        ) : null}
+                        {can.length ? (
+                          <Button variant="outline" size="sm" disabled={!chosen.length} busy={finishing === r.key} onClick={() => void finishAll(r)}>
+                            {chosen.length ? `Làm bản đẹp cho ${chosen.length} video đã chọn` : "Làm bản đẹp cho video đã chọn"}
                           </Button>
                         ) : null}
                         <Button variant="destructive-outline" size="sm" busy={removing} onClick={() => setAsking(r)}>
