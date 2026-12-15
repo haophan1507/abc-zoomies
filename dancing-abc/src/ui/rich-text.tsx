@@ -33,7 +33,7 @@ function spans(list: Span[]): ReactNode[] {
         return sp.s;
       case "code":
         return (
-          <code key={k} className="rounded-[5px] bg-muted px-1.5 py-px font-mono text-[0.88em]">
+          <code key={k} className="rounded-sm bg-muted px-1.5 py-px font-mono text-[0.88em]">
             {sp.s}
           </code>
         );
@@ -86,7 +86,7 @@ const BlockView = memo(
       case "para":
         return <p className="m-0 whitespace-pre-line">{inline(block.src)}</p>;
       case "heading":
-        return <p className="m-0 font-bold">{inline(block.src)}</p>;
+        return <p className="m-0 font-semibold">{inline(block.src)}</p>;
       case "quote":
         return <p className="m-0 border-l-4 border-border pl-3.5 whitespace-pre-line text-muted-foreground">{inline(block.src)}</p>;
       case "rule":
@@ -94,7 +94,7 @@ const BlockView = memo(
       case "code":
         return (
           <pre
-            className="m-0 max-h-[480px] overflow-auto rounded-[8px] bg-muted px-3.5 py-2.5 font-mono text-[14px]/[1.5] whitespace-pre [overflow-wrap:normal]"
+            className="m-0 max-h-[480px] overflow-auto rounded-md bg-muted px-3.5 py-2.5 font-mono text-sm leading-normal whitespace-pre [overflow-wrap:normal]"
             tabIndex={0}
             aria-label={block.lang ? `Mã (${block.lang})` : "Mã"}
           >
@@ -105,8 +105,8 @@ const BlockView = memo(
         return <List items={block.items} />;
       case "table":
         return (
-          <div className="max-h-[480px] overflow-auto rounded-[8px] border border-border" tabIndex={0} role="region" aria-label="Bảng">
-            <table className="w-max min-w-full border-collapse text-[15px]">
+          <div className="max-h-[480px] overflow-auto rounded-md border border-border" tabIndex={0} role="region" aria-label="Bảng">
+            <table className="w-max min-w-full border-collapse text-sm">
               <tbody>
                 {block.rows.map((row, r) => (
                   <tr key={r} className={cn("border-b border-border last:border-b-0", r === 0 && "bg-muted font-semibold")}>

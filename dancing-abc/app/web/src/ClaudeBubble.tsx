@@ -105,7 +105,7 @@ export function ClaudeBubble() {
         ) : null}
         {pending ? (
           <span
-            className="absolute -top-1 -right-1 grid size-5.5 place-items-center rounded-full border-2 border-white bg-destructive text-[12px] leading-none font-bold text-white"
+            className="absolute -top-1 -right-1 grid size-5.5 place-items-center rounded-full border-2 border-white bg-destructive text-xs leading-none font-semibold text-white"
             aria-hidden
           >
             1
@@ -128,7 +128,7 @@ export function ClaudeBubble() {
       )}
     >
       <div className="flex min-h-13 flex-none items-center gap-1 border-b border-border bg-background py-1.5 pr-2 pl-4">
-        <span id="claude-panel-title" className="mr-auto text-[17px] font-bold">
+        <span id="claude-panel-title" className="mr-auto text-base font-semibold">
           Claude
         </span>
         <KitButton variant="ghost" size="sm" disabled={state.chat === "new"} onClick={nav.fresh}>

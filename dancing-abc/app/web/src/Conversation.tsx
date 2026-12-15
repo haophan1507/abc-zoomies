@@ -121,24 +121,24 @@ function NewChat({
     <div className="flex h-full min-h-0 flex-col">
       <div className={cn("flex min-h-0 flex-1 flex-col items-center overflow-y-auto text-center", compact ? "px-5 py-5" : "justify-center px-7 py-8")}>
         <div
-          className={cn("mb-3.5 grid flex-none place-items-center bg-accent font-bold text-primary", compact ? "size-12 rounded-[16px] text-[22px]" : "size-16 rounded-[20px] text-[28px]")}
+          className={cn("mb-3 grid flex-none place-items-center rounded-lg bg-secondary font-semibold text-muted-foreground", compact ? "size-10 text-lg" : "size-12 text-xl")}
           aria-hidden
         >
           ?
         </div>
-        <h2 className={cn("mb-1.5 font-bold", compact ? "text-lg" : "text-xl")}>Hỏi hoặc nhờ Claude</h2>
-        <p className={cn("mx-auto max-w-120 text-muted-foreground", compact ? "mb-4 text-[15px]" : "mb-5")}>
+        <h2 className={cn("mb-1.5 font-semibold", compact ? "text-lg" : "text-xl")}>Hỏi hoặc nhờ Claude</h2>
+        <p className={cn("mx-auto max-w-120 text-muted-foreground", compact ? "mb-4 text-sm" : "mb-5")}>
           Claude đọc dự án để trả lời bằng lời thường, và sửa được ứng dụng khi bạn nhờ làm, đổi hay thêm điều gì. Thay đổi hiện ra
           trước để bạn xem; chỉ khi bạn bấm “Giữ và gửi lên” nó mới được gửi tới mọi người. Hoàn tác được trong Cài đặt.
         </p>
         {/* the page's name and its hints take their room before they come, so nothing moves when they do */}
         {where !== undefined ? (
-          <p className="m-0 mb-2 min-h-6 text-[14px] font-semibold text-muted-foreground">{hints?.label ? `Bạn đang ở: ${hints.label}` : ""}</p>
+          <p className="m-0 mb-2 min-h-6 text-sm font-semibold text-muted-foreground">{hints?.label ? `Bạn đang ở: ${hints.label}` : ""}</p>
         ) : null}
         <ul className={cn("m-0 flex max-w-150 list-none flex-wrap justify-center gap-2 p-0", where !== undefined && "min-h-20")} aria-label="Câu hỏi gợi ý">
           {shown.map((s) => (
             <li key={s}>
-              <KitButton variant="outline" size="sm" className="h-auto min-h-9 rounded-full py-1.5 whitespace-normal" onClick={() => setFill((f) => ({ text: s, n: (f?.n ?? 0) + 1 }))}>
+              <KitButton variant="outline" size="sm" className="h-auto min-h-9 py-1.5 whitespace-normal" onClick={() => setFill((f) => ({ text: s, n: (f?.n ?? 0) + 1 }))}>
                 {s}
               </KitButton>
             </li>
@@ -280,7 +280,7 @@ function ChatView({
     }
     return (
       <div className={cn("flex flex-col gap-5 py-6", pad)} aria-busy>
-        <Skeleton className="ml-auto h-12 w-2/5 rounded-[16px]" />
+        <Skeleton className="ml-auto h-12 w-2/5 rounded-lg" />
         <Skeleton className="h-32 w-4/5 rounded-md" />
       </div>
     );
@@ -290,7 +290,7 @@ function ChatView({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className={cn("flex items-center border-b border-border py-2", compact ? "min-h-10 px-4" : "min-h-12 px-6")}>
-        <h2 className={cn("m-0 truncate font-bold", compact ? "text-[15px]" : "text-[17px]")}>{chat.title}</h2>
+        <h2 className={cn("m-0 truncate font-semibold", compact ? "text-sm" : "text-base")}>{chat.title}</h2>
       </div>
       <div className="relative min-h-0 flex-1">
         <div ref={scroller} className={cn("h-full overflow-y-auto py-5", pad)} onScroll={onScroll}>
@@ -301,7 +301,7 @@ function ChatView({
           </ol>
         </div>
         {away ? (
-          <KitButton variant="outline" size="sm" className="absolute right-5 bottom-3 rounded-full shadow-card" onClick={toBottom}>
+          <KitButton variant="outline" size="sm" className="absolute right-5 bottom-3" onClick={toBottom}>
             <ArrowDownIcon aria-hidden />
             xuống cuối
           </KitButton>
@@ -341,8 +341,8 @@ const MessageView = memo(function MessageView({
   if (m.role === "user") {
     return (
       <li className="flex flex-col items-end gap-1">
-        <div className="max-w-[min(85%,640px)] rounded-[16px] rounded-br-[6px] bg-accent px-4 py-2.5 whitespace-pre-wrap [overflow-wrap:anywhere]">{m.text}</div>
-        <div className="max-w-[min(85%,640px)] text-right text-[13px] text-muted-foreground">
+        <div className="max-w-[min(85%,640px)] rounded-lg rounded-br-sm bg-secondary px-4 py-2.5 whitespace-pre-wrap [overflow-wrap:anywhere]">{m.text}</div>
+        <div className="max-w-[min(85%,640px)] text-right text-xs text-muted-foreground">
           {timeText(m.at)}
           {m.sent?.length ? <> · Đã gửi kèm: {m.sent.join("; ")}</> : null}
         </div>
@@ -387,20 +387,20 @@ function ClaudeMessage({
 
   return (
     <li className="flex min-w-0 flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-muted-foreground">
-        <Badge variant="accent" className="px-2 text-[13px]">
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
+        <Badge variant="accent" className="px-2 text-xs">
           Claude
         </Badge>
         <span>{timeText(m.at)}</span>
         {m.state === "stopped" ? <span className="font-semibold">đã dừng</span> : null}
         {!active && m.steps.length ? (
-          <KitButton variant="link" size="inline" className="h-6 text-[13px]" aria-expanded={showSteps} onClick={() => setShowSteps((s) => !s)}>
+          <KitButton variant="link" size="inline" className="h-6 text-xs" aria-expanded={showSteps} onClick={() => setShowSteps((s) => !s)}>
             {showSteps ? "ẩn các bước" : `đã làm ${m.steps.length} bước trong dự án`}
           </KitButton>
         ) : null}
       </div>
       {showSteps && !active ? (
-        <ul className="m-0 list-disc pl-5 text-[14px] text-muted-foreground">
+        <ul className="m-0 list-disc pl-5 text-sm text-muted-foreground">
           {m.steps.map((s, i) => (
             <li key={i}>{s}</li>
           ))}
@@ -408,19 +408,19 @@ function ClaudeMessage({
       ) : null}
       {active ? (
         // the step line keeps its height from waiting to writing, so the text under it does not move
-        <div className="flex min-h-9 items-center gap-2.5 text-[15px] text-muted-foreground">
+        <div className="flex min-h-9 items-center gap-2.5 text-sm text-muted-foreground">
           <Loader2Icon className="size-4 flex-none motion-safe:animate-spin" aria-hidden />
           <span className="min-w-0 flex-1 truncate">
             {m.state === "waiting" ? "Đang chờ tới lượt…" : step ? `${step[0].toUpperCase()}${step.slice(1)}…` : "Đang bắt đầu…"}
           </span>
           {last ? (
-            <Button kind="danger" className="h-9 px-3.5 text-sm" busy={busy === "stop"} onClick={() => void run("stop")}>
+            <Button kind="danger" className="h-9 px-3 text-sm" busy={busy === "stop"} onClick={() => void run("stop")}>
               Dừng
             </Button>
           ) : null}
         </div>
       ) : null}
-      {m.note ? <p className="m-0 text-[14px] text-muted-foreground">{m.note}</p> : null}
+      {m.note ? <p className="m-0 text-sm text-muted-foreground">{m.note}</p> : null}
       {text ? <RichText text={text} className="max-w-[760px]" /> : null}
       {m.state === "stopped" && again ? <div>{again}</div> : null}
       {m.state === "failed" ? (
@@ -524,9 +524,9 @@ function ComposerArea({
   return (
     <div className={cn("border-t border-border bg-card pt-3 pb-2.5", pad)}>
       {locked ? (
-        <div className="mb-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-md bg-muted px-3.5 py-2 text-[14px]" role="status">
+        <div className="mb-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-md bg-muted px-3 py-2 text-sm" role="status">
           <span className="min-w-0 flex-1">{LOCKED}</span>
-          <KitButton variant="link" size="inline" className="h-7 text-[14px]" onClick={() => nav.open(locked.chatId)}>
+          <KitButton variant="link" size="inline" className="h-7 text-sm" onClick={() => nav.open(locked.chatId)}>
             Mở cuộc đó
           </KitButton>
         </div>
@@ -542,7 +542,7 @@ function ComposerArea({
         />
       ) : null}
       {aboutGone ? (
-        <div className="mb-2.5 flex items-center gap-3 rounded-md bg-muted px-3.5 py-2 text-[14px]" role="status">
+        <div className="mb-2.5 flex items-center gap-3 rounded-md bg-muted px-3 py-2 text-sm" role="status">
           <span className="min-w-0 flex-1">Không còn thấy thứ định gửi kèm (có thể đã bị xoá). Câu hỏi sẽ gửi không kèm gì.</span>
           <KitButton variant="ghost" size="icon-xs" aria-label="Đóng" onClick={() => setAboutGone(false)}>
             <XIcon aria-hidden />
@@ -593,7 +593,7 @@ function ComposerArea({
           </Button>
         )}
       </form>
-      <div className="mt-1.5 flex min-h-5 items-center gap-3 text-[13px] text-muted-foreground" id={`count-${draftKey}`}>
+      <div className="mt-1.5 flex min-h-5 items-center gap-3 text-xs text-muted-foreground" id={`count-${draftKey}`}>
         <span className="min-w-0 flex-1 truncate">{busy ? "Claude đang trả lời…" : "Enter để gửi, Shift+Enter để xuống dòng."}</span>
         {text.length >= COUNT_FROM ? (
           <span className={cn("tabular-nums", tooLong && "font-semibold text-destructive")}>
@@ -641,13 +641,13 @@ function AboutChip({ about, onRemove, onGone }: { about: ChatAbout; onRemove: ()
   }, [about.kind, about.id]);
 
   return (
-    <div className="mb-2.5 rounded-md border border-[#f7cfb4] bg-accent px-3.5 py-2 text-[14px]">
+    <div className="mb-2.5 rounded-md border border-primary/30 bg-accent px-3 py-2 text-sm">
       <div className="flex items-center gap-2">
         <span className="min-w-0 flex-1 truncate">
           <span className="font-semibold">Gửi kèm:</span> {info ? info.label : "…"}
         </span>
         {info?.sent.length ? (
-          <KitButton variant="link" size="inline" className="h-7 text-[13px]" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          <KitButton variant="link" size="inline" className="h-7 text-xs" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
             {open ? "ẩn" : "gửi những gì?"}
           </KitButton>
         ) : null}

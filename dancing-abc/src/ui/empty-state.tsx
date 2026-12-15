@@ -21,14 +21,14 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div data-slot="empty-state" className={cn("flex flex-col items-center px-7 text-center", big ? "py-16" : "py-10", className)}>
+    <div data-slot="empty-state" className={cn("flex flex-col items-center px-7 text-center", big ? "py-14" : "py-10", className)}>
       {mark ? (
-        <div className="mb-3.5 grid size-16 place-items-center rounded-[20px] bg-accent text-[32px] text-primary" aria-hidden>
+        <div className="mb-3 grid size-12 place-items-center rounded-lg bg-secondary text-2xl text-muted-foreground" aria-hidden>
           {mark}
         </div>
       ) : null}
-      <p className="mb-1.5 text-xl font-bold">{title}</p>
-      {children ? <div className="mx-auto mb-5.5 max-w-115 text-muted-foreground">{children}</div> : null}
+      <p className="mb-1 text-lg font-semibold">{title}</p>
+      {children ? <div className="mx-auto mb-5 max-w-115 text-muted-foreground">{children}</div> : null}
       {action}
     </div>
   );

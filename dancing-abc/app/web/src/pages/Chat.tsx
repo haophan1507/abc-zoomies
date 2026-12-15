@@ -41,7 +41,7 @@ export function ChatPage({ id, about }: { id?: string; about?: ChatAbout }) {
   return (
     <main data-narrow className="mx-auto flex h-[calc(100dvh-65px)] min-h-[540px] max-w-[1160px] flex-col px-8 pt-7 pb-6 max-[900px]:px-5 max-[900px]:pt-5">
       <div className="mb-4 flex items-center gap-3">
-        <h1 className="m-0 text-[30px] leading-tight font-bold tracking-[-0.3px]">Hỏi Claude</h1>
+        <h1 className="m-0 text-2xl leading-tight font-semibold">Hỏi Claude</h1>
         <KitButton
           variant="outline"
           className="ml-auto min-[901px]:hidden"
@@ -101,7 +101,7 @@ function ChatList({ open, shown, onClose }: { open?: string; shown: boolean; onC
             ))}
           </ul>
         ) : (
-          <p className="m-0 px-2 text-[15px] text-muted-foreground">Chưa có cuộc trò chuyện nào.</p>
+          <p className="m-0 px-2 text-sm text-muted-foreground">Chưa có cuộc trò chuyện nào.</p>
         )
       ) : error ? null : (
         <div className="flex flex-col gap-2" aria-hidden>
@@ -195,7 +195,7 @@ function ChatItem({ chat, current, now }: { chat: ChatInfo; current: boolean; no
                 <span className="size-2 flex-none rounded-full bg-primary motion-safe:animate-pulse" role="img" aria-label="Claude đang trả lời" />
               ) : null}
             </span>
-            <span className="text-[13px] text-muted-foreground">{ago(chat.updatedAt, now)}</span>
+            <span className="text-xs text-muted-foreground">{ago(chat.updatedAt, now)}</span>
           </a>
           {/* shown on the open chat, and on another while the pointer or the focus is on it */}
           <span className={cn("mr-1 flex gap-0.5 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100", current && "opacity-100")}>
@@ -209,7 +209,7 @@ function ChatItem({ chat, current, now }: { chat: ChatInfo; current: boolean; no
         </div>
       )}
       {problem ? (
-        <p className="m-0 px-3 pb-2 text-[13px] text-destructive" role="alert">
+        <p className="m-0 px-3 pb-2 text-xs text-destructive" role="alert">
           {problem.what} {problem.next}
         </p>
       ) : null}

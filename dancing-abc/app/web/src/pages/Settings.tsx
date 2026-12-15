@@ -68,7 +68,7 @@ function bytes(n: number): string {
 
 // the grey text under a part's title
 function Hint({ children }: { children: ReactNode }) {
-  return <p className="m-0 text-muted-foreground">{children}</p>;
+  return <p className="m-0 max-w-prose text-muted-foreground">{children}</p>;
 }
 
 const MARK = {
@@ -96,18 +96,18 @@ function Checks({ sys, checking, onRecheck }: { sys?: System; checking: boolean;
           return (
             <li key={id} className="flex gap-4 py-4 first:pt-1 last:pb-0">
               <span
-                className={cn("grid size-[34px] flex-none place-items-center rounded-full text-lg font-bold", MARK[state])}
+                className={cn("grid size-8 flex-none place-items-center rounded-md text-base font-semibold", MARK[state])}
                 aria-label={state === "ok" ? "đã có" : state === "bad" ? "chưa có" : "đang kiểm"}
               >
                 {state === "ok" ? "✓" : state === "bad" ? "✕" : "…"}
               </span>
               <div className="min-w-0 flex-1">
                 <div>
-                  <span className="font-bold">{CHECKS[id].name}</span> <span className="text-[15px] text-muted-foreground">· {CHECKS[id].role}</span>
+                  <span className="font-semibold">{CHECKS[id].name}</span> <span className="text-sm text-muted-foreground">· {CHECKS[id].role}</span>
                 </div>
-                {c?.found ? <div className="text-[15px] break-words text-muted-foreground">{c.found}</div> : null}
+                {c?.found ? <div className="text-sm break-words text-muted-foreground">{c.found}</div> : null}
                 {c && !c.ok && !checking ? (
-                  <div className="mt-1.5 max-w-[78ch] rounded-[8px] bg-muted px-3.5 py-2.5">{windows ? c.fix.windows : c.fix.mac}</div>
+                  <div className="mt-1.5 max-w-[78ch] rounded-md bg-muted px-3 py-2.5">{windows ? c.fix.windows : c.fix.mac}</div>
                 ) : null}
               </div>
             </li>
@@ -192,8 +192,8 @@ function Threads({ machine }: { machine: Machine }) {
 function Figure({ value, label }: { value: string; label: string }) {
   return (
     <div>
-      <div className="text-[26px] leading-tight font-bold tabular-nums">{value}</div>
-      <div className="text-[15px] text-muted-foreground">{label}</div>
+      <div className="text-2xl leading-tight font-semibold tabular-nums">{value}</div>
+      <div className="text-sm text-muted-foreground">{label}</div>
     </div>
   );
 }
@@ -294,7 +294,7 @@ function Version({ version }: { version: System["version"] }) {
   return (
     <Section title="Phiên bản">
       <Hint>
-        Bản <code className="font-mono text-[15px] text-foreground">{version.commit || "?"}</code>
+        Bản <code className="font-mono text-sm text-foreground">{version.commit || "?"}</code>
         {date ? `, ngày ${date}` : ""}.
         {version.merging
           ? " Mã trên máy này đang dở một lần gộp bản chưa xong."
@@ -384,11 +384,11 @@ function ChangeRow({ change }: { change: Change }) {
     }
   };
   return (
-    <li className="flex flex-col gap-2.5 py-3.5 first:pt-1 last:pb-0">
+    <li className="flex flex-col gap-2.5 py-3 first:pt-1 last:pb-0">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="min-w-0 flex-1">
           <div className="font-semibold">{change.summary || "Claude đã sửa ứng dụng."}</div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
             <span>{timeText(change.at)}</span>
             <span>{change.files.length} file</span>
             <a className="font-semibold text-primary-strong" href={chatHash(change.chatId)}>

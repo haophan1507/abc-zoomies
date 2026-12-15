@@ -227,7 +227,7 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
   }
   if (!saved || screen === undefined) {
     return (
-      <Page title={video.title} sub={problem ? undefined : <p className="text-[15px]">Đang mở {short}…</p>}>
+      <Page title={video.title} sub={problem ? undefined : <p className="text-sm">Đang mở {short}…</p>}>
         {problem ? (
           <Problem {...problem} />
         ) : (
@@ -262,7 +262,7 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
       stickyHead
       sub={
         <>
-          <span className={current.pending ? "font-bold text-destructive" : "font-semibold text-success"}>
+          <span className={current.pending ? "font-semibold text-destructive" : "font-semibold text-success"}>
             {current.pending ? pendingText(words, current.pending) : `không còn ${words.line ?? "chỗ"} nào cần xem`}
           </span>
           {note && !dirty ? (
@@ -290,7 +290,7 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
       }
     >
       <div className="flex flex-col gap-5">
-        {saved.busy ? <div className="rounded-md bg-muted px-4.5 py-3.5">{capital(short)} này đang được nhập lại, đợi xong rồi soát.</div> : null}
+        {saved.busy ? <div className="rounded-md bg-muted px-4 py-3">{capital(short)} này đang được nhập lại, đợi xong rồi soát.</div> : null}
         {problem ? <Problem {...problem} /> : null}
         <div className={LAYOUT}>
           {/* the format's screen scrolls in its own box: following the preview never moves the page */}
@@ -311,7 +311,7 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
           </div>
           <aside className="sticky top-[150px] flex min-w-0 flex-col gap-4 max-[1100px]:static max-[1100px]:order-first">
             <LivePreview ref={preview} format={video.format} script={lastValid} set={video.set} options={video.options} stamp={art.stamp} onTime={onTime} />
-            {behind ? <p className="m-0 text-[15px] text-muted-foreground">Khung xem thử đang hiện bản trước khi có chỗ sai.</p> : null}
+            {behind ? <p className="m-0 text-sm text-muted-foreground">Khung xem thử đang hiện bản trước khi có chỗ sai.</p> : null}
             <Assists
               assists={assists}
               path={path}

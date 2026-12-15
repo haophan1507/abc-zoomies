@@ -155,7 +155,7 @@ function PartTiles({ part, chosen, disabled, busy, onChange }: { part: FlagPart;
               {/* a page, not a video: the browser's own image */}
               {/* eslint-disable-next-line @remotion/warn-native-media-tag */}
               {c.image ? <img src={`/${c.image}`} alt="" width={320} height={180} loading="lazy" className="aspect-video w-full rounded-[6px] bg-muted object-cover" /> : null}
-              <ChoiceTileTitle className="px-1 text-[15px] leading-tight">{c.label}</ChoiceTileTitle>
+              <ChoiceTileTitle className="px-1 text-sm leading-tight">{c.label}</ChoiceTileTitle>
             </ChoiceTile>
           );
         })}
@@ -276,7 +276,7 @@ export function FormatOptions({
             <span className="text-sm text-muted-foreground">{changed.length ? `Đã đổi: ${changed.join(", ")}` : "kiểu cảnh, nền, những gì hiện trên khung"}</span>
           </div>
           {open ? (
-            <div id={panel} className="flex flex-col gap-4 rounded-md border border-border p-3">
+            <div id={panel} className="flex flex-col gap-4 border-t border-border pt-4">
               {more.map((d) => {
                 if (d.parts?.length) {
                   const { now, change } = partsOf(d);

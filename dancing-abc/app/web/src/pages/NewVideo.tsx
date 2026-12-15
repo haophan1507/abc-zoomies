@@ -61,13 +61,13 @@ function useListen() {
   return { player, playing, toggle, stop };
 }
 
-// The sound's play/stop beside a choice: a small pill, pressed while it plays.
+// The sound's play/stop beside a choice: a small button, pressed while it plays.
 function ListenButton({ on, name, onClick, className }: { on: boolean; name: string; onClick: () => void; className?: string }) {
   return (
     <Button
       variant="outline"
       size="sm"
-      className={cn("rounded-full font-medium aria-pressed:border-primary aria-pressed:bg-accent hover:border-primary", className)}
+      className={cn("font-medium aria-pressed:border-primary aria-pressed:bg-accent", className)}
       aria-pressed={on}
       aria-label={`${on ? "Dừng" : "Nghe thử"}: ${name}`}
       onClick={onClick}
@@ -79,7 +79,7 @@ function ListenButton({ on, name, onClick, className }: { on: boolean; name: str
 
 // The tiles of a step: as many side by side as fit.
 const tilesClass = "grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3";
-const hintClass = "m-0 text-muted-foreground";
+const hintClass = "m-0 max-w-prose text-muted-foreground";
 
 const sizeText = (n: number) =>
   n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} MB`;
@@ -95,20 +95,20 @@ function mismatchText(messages: string[]): string {
 
 function Step({ n, title, open, done, children }: { n: number; title: string; open: boolean; done: boolean; children: ReactNode }) {
   return (
-    <section aria-disabled={!open} className={cn("rounded-lg border border-border px-7 py-6", open ? "bg-card shadow-card" : "bg-transparent")}>
-      <div className="flex items-center gap-3.5">
+    <section aria-disabled={!open} className={cn("rounded-lg border border-border px-6 py-5", open ? "bg-card" : "bg-transparent")}>
+      <div className="flex items-center gap-3">
         <span
           className={cn(
-            "grid size-[34px] flex-none place-items-center rounded-full font-bold",
-            !open ? "bg-muted text-muted-foreground" : done ? "bg-success text-white" : "bg-primary text-primary-foreground",
+            "grid size-8 flex-none place-items-center rounded-md font-semibold",
+            !open ? "bg-muted text-muted-foreground" : done ? "bg-success-soft text-success" : "bg-secondary text-foreground",
           )}
           aria-hidden
         >
           {done ? "✓" : n}
         </span>
-        <h2 className={cn("m-0 text-[21px] leading-tight font-bold", open ? "" : "text-muted-foreground")}>{title}</h2>
+        <h2 className={cn("m-0 text-lg leading-tight font-semibold", open ? "" : "text-muted-foreground")}>{title}</h2>
       </div>
-      {open ? <div className="mt-4.5 flex flex-col gap-4 pl-12">{children}</div> : null}
+      {open ? <div className="mt-4 flex flex-col gap-4 pl-11">{children}</div> : null}
     </section>
   );
 }
@@ -163,8 +163,8 @@ function NewTrack({
     <div className="flex flex-col gap-5">
       <div
         className={cn(
-          "flex flex-col items-center gap-2 rounded-lg border-2 text-center",
-          upload?.path ? "border-solid border-border bg-card px-5 py-4" : "border-dashed border-[#d8cfc2] bg-muted px-6 py-8",
+          "flex flex-col items-center gap-2 rounded-lg border text-center",
+          upload?.path ? "border-solid border-border bg-card px-5 py-4" : "border-dashed border-border-strong bg-muted px-6 py-8",
           over && "border-dashed border-primary bg-accent",
         )}
         onDragOver={(e) => {
@@ -175,12 +175,12 @@ function NewTrack({
         onDrop={drop}
       >
         {upload ? (
-          <div className="flex w-full flex-wrap items-center gap-3.5 text-left">
-            <span className="grid size-11 flex-none place-items-center rounded-[12px] bg-accent text-[22px] text-primary" aria-hidden>
+          <div className="flex w-full flex-wrap items-center gap-3 text-left">
+            <span className="grid size-10 flex-none place-items-center rounded-md bg-secondary text-lg text-muted-foreground" aria-hidden>
               ♪
             </span>
             <div className="min-w-0 flex-1">
-              <div className="font-bold [overflow-wrap:anywhere]">{upload.file.name}</div>
+              <div className="font-semibold [overflow-wrap:anywhere]">{upload.file.name}</div>
               <div className={hintClass} aria-live="polite">
                 {upload.busy ? "Đang đưa file vào ứng dụng…" : `${sizeText(upload.file.size)}, đã nhận`}
               </div>
@@ -194,7 +194,7 @@ function NewTrack({
           </div>
         ) : (
           <>
-            <div className="text-[19px] font-bold">Kéo {prepare.source.label} thả vào đây</div>
+            <div className="text-lg font-semibold">Kéo {prepare.source.label} thả vào đây</div>
             <div className={hintClass}>hoặc</div>
             <Button onClick={() => input.current?.click()}>Chọn {prepare.source.label}</Button>
             <div className={cn(hintClass, "text-sm")}>File {orList(prepare.source.accept)}</div>
@@ -335,7 +335,7 @@ function ScriptWay({
   };
   if (!defs.length) return null;
   return (
-    <div className="flex flex-col gap-3 rounded-md border border-border p-4">
+    <div className="flex flex-col gap-3 border-t border-border pt-4">
       <FormatOptions defs={defs} values={values} short={format.words.short} onChange={onChange} />
       {script && ownKey !== "{}" ? (
         <div className="flex flex-wrap items-center gap-3">
@@ -387,7 +387,7 @@ function SetGrid({
             </span>
             <ChoiceTileHint>{KIND[s.kind] ?? ""}</ChoiceTileHint>
             {s.mismatches.length ? (
-              <span className="mt-1 line-clamp-3 text-[13px] leading-[1.35] text-destructive" title={s.mismatches.join("\n")}>
+              <span className="mt-1 line-clamp-3 text-xs leading-[1.35] text-destructive" title={s.mismatches.join("\n")}>
                 hình khác {words.content} ở: {mismatchText(s.mismatches)}
               </span>
             ) : null}

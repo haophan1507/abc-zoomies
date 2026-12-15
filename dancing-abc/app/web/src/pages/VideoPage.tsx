@@ -30,7 +30,7 @@ function Player({ video }: { video: VideoView }) {
     return (
       <Stand>
         <p>Chưa có bản nào để xem.</p>
-        <p className="mt-1 font-normal text-[#b9b4c2]">Làm bản nháp để xem video này trong vài phút.</p>
+        <p className="mt-1 font-normal text-media-foreground/70">Làm bản nháp để xem video này trong vài phút.</p>
       </Stand>
     );
   }
@@ -52,9 +52,9 @@ function Player({ video }: { video: VideoView }) {
             </Segment>
           </Segmented>
         ) : (
-          <span className="font-bold">{isFinal ? "Bản đẹp (1080p)" : "Bản nháp"}</span>
+          <span className="font-semibold">{isFinal ? "Bản đẹp (1080p)" : "Bản nháp"}</span>
         )}
-        <span className="ml-auto text-[15px] text-muted-foreground">làm {timeText(shown.at)}</span>
+        <span className="ml-auto text-sm text-muted-foreground">làm {timeText(shown.at)}</span>
       </PlayerBar>
     </div>
   );
@@ -62,7 +62,7 @@ function Player({ video }: { video: VideoView }) {
 
 // Under the player: which version it plays, and when that was made.
 function PlayerBar({ children }: { children: ReactNode }) {
-  return <div className="mt-3 flex min-h-10 items-center gap-3.5">{children}</div>;
+  return <div className="mt-3 flex min-h-10 items-center gap-3">{children}</div>;
 }
 
 function Stages({ video, words }: { video: VideoView; words: FormatWords }) {
@@ -78,9 +78,9 @@ function Stages({ video, words }: { video: VideoView; words: FormatWords }) {
   return (
     <ol className="flex flex-col">
       {items.map((s) => (
-        <li key={s.name} className={cn("grid grid-cols-[26px_1fr] items-center gap-x-2.5 py-1.5", s.done ? "text-foreground" : "text-muted-foreground")}>
+        <li key={s.name} className={cn("grid grid-cols-[20px_1fr] items-center gap-x-3 py-1.5", s.done ? "text-foreground" : "text-muted-foreground")}>
           <span
-            className={cn("grid size-[22px] place-items-center rounded-full border-2 text-[13px] font-bold", s.done ? "border-success bg-success text-white" : "border-border")}
+            className={cn("grid size-5 place-items-center rounded-sm border text-xs font-semibold", s.done ? "border-success bg-success text-white" : "border-border")}
             aria-hidden
           >
             {s.done ? "✓" : ""}
@@ -253,7 +253,7 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
       title={video.title}
       rename={renameOf(video, words)}
       sub={
-        <p className="text-[19px]">
+        <p className="text-lg">
           Bộ chữ {setTitle}
           {video.seconds ? <span className="text-muted-foreground"> · dài {clock(video.seconds)}</span> : null}
         </p>
@@ -267,15 +267,15 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
               {previewing ? <LivePreview video={video} /> : <Player video={video} />}
               {previewing ? (
                 <PlayerBar>
-                  <span className="font-bold">Xem thử</span>
-                  <span className="ml-auto text-[15px] text-muted-foreground">chạy ngay trên trang, chưa phải video đã làm</span>
+                  <span className="font-semibold">Xem thử</span>
+                  <span className="ml-auto text-sm text-muted-foreground">chạy ngay trên trang, chưa phải video đã làm</span>
                 </PlayerBar>
               ) : null}
             </div>
             {(["draft", "final"] as const)
               .filter((q) => video.stale[q] || video.staleOptions[q] || video.staleAssets[q])
               .map((q) => (
-                <div key={q} className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-md bg-accent px-4 py-3">
+                <div key={q} className="flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-md bg-muted px-4 py-3">
                   <span className="min-w-[200px] flex-1 font-semibold">
                     {q === "draft" ? "Bản nháp" : "Bản đẹp (1080p)"} này làm trước khi{" "}
                     {andList(
@@ -291,8 +291,8 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
                 </div>
               ))}
             {video.warnings.length ? (
-              <div className="rounded-md bg-muted px-4.5 py-3.5">
-                <div className="mb-1 font-bold">Ghi chú</div>
+              <div className="rounded-md bg-muted px-4 py-3">
+                <div className="mb-1 font-semibold">Ghi chú</div>
                 <ul className="list-disc pl-5">
                   {video.warnings.map((w, i) => (
                     <li key={i}>{w}</li>
@@ -311,9 +311,9 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
                     <JobProgress job={job} />
                   </>
                 ) : (
-                  <div className="text-[15px] text-muted-foreground">Đang chờ tới lượt…</div>
+                  <div className="text-sm text-muted-foreground">Đang chờ tới lượt…</div>
                 )}
-                <TextLink className="self-start text-[15px]" href="#/queue">
+                <TextLink className="self-start text-sm" href="#/queue">
                   Xem trong hàng đợi
                 </TextLink>
               </Section>
@@ -333,7 +333,7 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
                   ) : undefined
                 }
               >
-                <ul className="mt-1 mb-1.5 list-disc pl-4.5">
+                <ul className="mt-1 mb-1.5 list-disc pl-4">
                   {toFix.map((p, i) => (
                     <li key={i}>{p}</li>
                   ))}

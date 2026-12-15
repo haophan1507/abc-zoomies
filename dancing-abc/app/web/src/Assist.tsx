@@ -139,16 +139,16 @@ export function Assists({
     ) : null;
 
   return (
-    <Card className="gap-3.5 px-5 py-4.5">
+    <Card className="gap-3 px-5 py-4">
       {assists.map((a) => (
         <div key={a.id} className="flex flex-col gap-2.5">
-          <h2 className="m-0 text-[17px] font-bold">{a.label}</h2>
+          <h2 className="m-0 text-base font-semibold">{a.label}</h2>
           {open === a.id ? (
             <Field label={a.inputLabel}>
               <Textarea className="resize-y leading-[1.45] field-sizing-fixed" rows={8} value={text} onChange={(e) => setText(e.target.value)} />
             </Field>
           ) : null}
-          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             {open === a.id ? (
               <>
                 <Button kind="primary" busy={busy === a.id} disabled={!ready || disabled || !text.trim()} onClick={() => void send(a.id)}>
@@ -178,7 +178,7 @@ export function Assists({
       {active ? (
         <div className="flex flex-col gap-2.5">
           <Progress label="Claude đang làm" />
-          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <span className="min-w-[200px] flex-1 text-sm text-muted-foreground" role="status">
               {active.state === "waiting" ? "Đang chờ tới lượt Claude…" : `Claude đang viết… (${active.text?.length ?? 0} ký tự)`}
             </span>

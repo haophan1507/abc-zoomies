@@ -46,7 +46,7 @@ export function Progress({ pct, label }: { pct?: number; label?: string }) {
 export type Rename = { label: string; save: (name: string) => Promise<unknown> };
 
 // Every page's frame: the title (actions on the right), sub = a line under it (whose video, how much is left), then
-// the content. stickyHead = the head (title and actions, Lưu) stays in view under the top bar (65px) while the
+// the content. stickyHead = the head (title and actions, Lưu) stays in view under the top bar (61px) while the
 // window scrolls. The room under the content keeps the Claude bubble (bottom right, 80px high) off its last buttons.
 export function Page({
   title,
@@ -67,8 +67,8 @@ export function Page({
     document.title = `${title} · Xưởng video ABC`;
   }, [title]);
   return (
-    <main className="mx-auto max-w-[1160px] px-8 pt-9 pb-28">
-      <div className={cn("mb-6 flex items-center gap-4", stickyHead && "sticky top-[65px] z-5 -mx-8 bg-background px-8 py-2")}>
+    <main className="mx-auto max-w-[1160px] px-8 pt-8 pb-28">
+      <div className={cn("mb-6 flex items-center gap-4", stickyHead && "sticky top-[61px] z-5 -mx-8 bg-background px-8 py-2")}>
         {rename ? <TitleEdit title={title} rename={rename} /> : <PageTitle>{title}</PageTitle>}
         {actions ? <div className="ml-auto flex gap-2.5">{actions}</div> : null}
       </div>
@@ -97,7 +97,7 @@ export function PageLoading() {
 }
 
 function PageTitle({ children }: { children: string }) {
-  return <h1 className="m-0 text-[30px] leading-tight font-bold tracking-[-0.3px]">{children}</h1>;
+  return <h1 className="m-0 text-2xl leading-tight font-semibold">{children}</h1>;
 }
 
 // The title with "Đổi tên" beside it; Enter or Lưu sends the new name, Esc or Huỷ leaves it as it was.
@@ -179,7 +179,7 @@ function TitleEdit({ title, rename }: { title: string; rename: Rename }) {
         </Button>
       </form>
       {refused ? (
-        <p className="m-0 basis-full text-[15px] text-destructive" role="alert">
+        <p className="m-0 basis-full text-sm text-destructive" role="alert">
           {refused}
         </p>
       ) : null}

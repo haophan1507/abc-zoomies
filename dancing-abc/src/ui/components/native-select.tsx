@@ -14,8 +14,8 @@ function NativeSelect({
       data-slot="native-select"
       data-size={size}
       className={cn(
-        "min-w-0 cursor-pointer rounded-md border border-input bg-card text-base text-foreground shadow-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/35 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-default aria-disabled:opacity-50",
-        size === "sm" ? "h-10 px-2.5" : "h-11 px-3.5",
+        "min-w-0 cursor-pointer rounded-md border border-input bg-card text-base text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/35 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-default aria-disabled:opacity-50",
+        size === "sm" ? "h-10 px-2.5" : "h-11 px-3",
         className
       )}
       {...props}

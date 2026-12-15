@@ -62,8 +62,8 @@ export function ChangeCard({ change, ready, ask }: { change: Change; ready: bool
     <section
       aria-label="Thay đổi của Claude"
       className={cn(
-        "flex max-w-[760px] flex-col gap-3 rounded-lg border px-4.5 py-4",
-        state === "pending" || state === "checking" ? "border-[#f7cfb4] bg-accent" : "border-border bg-card",
+        "flex max-w-[760px] flex-col gap-3 rounded-lg border px-4 py-4",
+        state === "pending" || state === "checking" ? "border-primary/30 bg-accent" : "border-border bg-card",
       )}
     >
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -72,12 +72,12 @@ export function ChangeCard({ change, ready, ask }: { change: Change; ready: bool
       </div>
       {n ? (
         <div>
-          <KitButton variant="link" size="inline" className="h-7 gap-1 text-[14px]" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          <KitButton variant="link" size="inline" className="h-7 gap-1 text-sm" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
             {open ? <ChevronDownIcon aria-hidden /> : <ChevronRightIcon aria-hidden />}
             Claude đã sửa {n} file
           </KitButton>
           {open ? (
-            <ul className="m-0 mt-1 flex list-none flex-col gap-0.5 p-0 text-[14px]">
+            <ul className="m-0 mt-1 flex list-none flex-col gap-0.5 p-0 text-sm">
               {change.files.map((f) => (
                 <li key={f.path} className="flex gap-2" title={f.path}>
                   <span className="w-9 flex-none text-muted-foreground">{KIND[f.kind]}</span>
@@ -92,7 +92,7 @@ export function ChangeCard({ change, ready, ask }: { change: Change; ready: bool
         </div>
       ) : null}
       {change.notes?.length ? (
-        <ul className="m-0 list-none p-0 text-[14px] text-muted-foreground">
+        <ul className="m-0 list-none p-0 text-sm text-muted-foreground">
           {change.notes.map((t, i) => (
             <li key={i}>{t}</li>
           ))}
@@ -120,12 +120,12 @@ export function ChangeCard({ change, ready, ask }: { change: Change; ready: bool
         />
       ) : state === "pending" ? (
         <>
-          <p className="m-0 text-[14px] text-muted-foreground">
+          <p className="m-0 text-sm text-muted-foreground">
             Xem thử trong trang trước. “Giữ và gửi lên” gửi thay đổi lên GitHub của dự án cho mọi người; “Bỏ hết” đưa mọi file về như
             trước khi nhờ.
           </p>
           {earlier || change.others ? (
-            <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[14px]">
+            <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
               {earlier ? (
                 <li>
                   {earlier === 1 ? "Một file" : `${earlier} file`} Claude sửa có cả những sửa đổi làm trước đó trên máy này, chưa gửi lên: giữ
@@ -141,7 +141,7 @@ export function ChangeCard({ change, ready, ask }: { change: Change; ready: bool
           </div>
         </>
       ) : state === "checking" ? (
-        <div className="flex min-h-9 items-center gap-2.5 text-[15px] text-muted-foreground" role="status">
+        <div className="flex min-h-9 items-center gap-2.5 text-sm text-muted-foreground" role="status">
           <Loader2Icon className="size-4 flex-none motion-safe:animate-spin" aria-hidden />
           {change.step ?? "Đang kiểm tra và gửi lên…"}
         </div>
@@ -157,7 +157,7 @@ export function ChangeCard({ change, ready, ask }: { change: Change; ready: bool
           }
         />
       ) : state === "pushed" ? (
-        <p className="m-0 text-[14px] text-muted-foreground">
+        <p className="m-0 text-sm text-muted-foreground">
           Đã gửi lên cho mọi người. Muốn bỏ thì bấm “Hoàn tác” ở{" "}
           <a className="font-semibold text-primary-strong" href="#/settings">
             Cài đặt
@@ -165,9 +165,9 @@ export function ChangeCard({ change, ready, ask }: { change: Change; ready: bool
           .
         </p>
       ) : state === "discarded" ? (
-        <p className="m-0 text-[14px] text-muted-foreground">Đã bỏ hết: các file đã trở về như trước khi nhờ.</p>
+        <p className="m-0 text-sm text-muted-foreground">Đã bỏ hết: các file đã trở về như trước khi nhờ.</p>
       ) : state === "undone" ? (
-        <p className="m-0 text-[14px] text-muted-foreground">Đã hoàn tác: thay đổi này không còn trong ứng dụng.</p>
+        <p className="m-0 text-sm text-muted-foreground">Đã hoàn tác: thay đổi này không còn trong ứng dụng.</p>
       ) : null}
       {problem ? <Problem {...problem} /> : null}
 

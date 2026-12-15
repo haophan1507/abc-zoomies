@@ -15,7 +15,7 @@ type Shown = { what: string; next: string; detail?: string };
 // The same size on the board, the queue and the video page.
 export function JobProgress({ job }: { job?: Job }) {
   if (!job || job.state === "waiting") {
-    return <div className="text-[15px] text-muted-foreground">{job?.step ? `${job.step}…` : "Đang chờ tới lượt…"}</div>;
+    return <div className="text-sm text-muted-foreground">{job?.step ? `${job.step}…` : "Đang chờ tới lượt…"}</div>;
   }
   return <Running job={job} />;
 }
@@ -26,9 +26,9 @@ function Running({ job }: { job: Job }) {
   return (
     <div className="flex flex-col gap-2">
       <Progress pct={figure} label={job.title} />
-      <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-[15px] text-muted-foreground">
+      <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
         <span>{job.step ? `Đang ${job.step[0].toLowerCase()}${job.step.slice(1)}` : "Đang bắt đầu"}</span>
-        {figure !== undefined ? <span className="font-bold text-foreground tabular-nums">{Math.floor(figure * 100)}%</span> : null}
+        {figure !== undefined ? <span className="font-semibold text-foreground tabular-nums">{Math.floor(figure * 100)}%</span> : null}
         {eta ? <span className="ml-auto">{eta}</span> : null}
       </div>
     </div>
@@ -46,7 +46,7 @@ const BADGE = {
 } as const satisfies Record<JobState, string>;
 
 // A note in a grey box under a job (where its file went, why it stopped).
-const NOTE = "m-0 rounded-[8px] bg-muted px-3.5 py-2.5";
+const NOTE = "m-0 rounded-md bg-muted px-3 py-2.5";
 // Claude's words, kept as written (line breaks included).
 const CLAUDE_TEXT = "whitespace-pre-wrap [overflow-wrap:anywhere]";
 
@@ -70,7 +70,7 @@ function ended(job: Job): string {
 
 function ClaudeLabel() {
   return (
-    <Badge variant="accent" className="px-2 text-[13px]">
+    <Badge variant="accent" className="px-2 text-xs">
       Claude
     </Badge>
   );
@@ -95,7 +95,7 @@ function Explain({ job, asking }: { job: Job; asking?: Job }) {
   };
   const ready = claude?.ready === true;
   const said = (head: string, text?: string) => (
-    <div className="rounded-md border-l-4 border-primary bg-muted px-4 py-3">
+    <div className="rounded-md border border-border bg-muted px-4 py-3">
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-muted-foreground">
         <ClaudeLabel />
         <span>{head}</span>
@@ -115,7 +115,7 @@ function Explain({ job, asking }: { job: Job; asking?: Job }) {
           Hỏi tiếp về lỗi này
         </KitButton>
       ) : null}
-      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <Button disabled={!ready || !!asking} busy={busy} onClick={ask}>
           {job.explain ? "Nhờ Claude xem lại" : "Nhờ Claude xem lỗi này"}
         </Button>
@@ -162,14 +162,14 @@ export function JobCard({ job, explaining }: { job: Job; explaining?: Job }) {
 
   return (
     <li className="list-none">
-      <Card className={cn("gap-3.5 px-6 py-5", quiet && "bg-card/60 shadow-none")}>
-        <div className="flex items-center gap-3.5">
-          <div className="min-w-0 flex-1 text-lg font-bold">{job.title}</div>
-          <Badge variant={BADGE[job.state]} className="px-3 py-0.5 text-sm">{STATE[job.state]}</Badge>
+      <Card className={cn("gap-3 px-6 py-5", quiet && "bg-card/60 shadow-none")}>
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1 text-lg font-semibold">{job.title}</div>
+          <Badge variant={BADGE[job.state]} className="text-sm">{STATE[job.state]}</Badge>
         </div>
 
         {done ? null : <JobProgress job={job} />}
-        {done ? <div className="text-[15px] text-muted-foreground">{ended(job)}</div> : null}
+        {done ? <div className="text-sm text-muted-foreground">{ended(job)}</div> : null}
 
         {job.state === "failed" ? (
           <div className="flex flex-col gap-2">
@@ -199,12 +199,12 @@ export function JobCard({ job, explaining }: { job: Job; explaining?: Job }) {
 
         <div className="flex flex-wrap items-start gap-2.5">
           {video ? (
-            <KitButton asChild>
+            <KitButton asChild variant="outline">
               <a href={videoHash(video)}>Xem video</a>
             </KitButton>
           ) : null}
           {joined ? (
-            <KitButton asChild>
+            <KitButton asChild variant="outline">
               <a href={compilationHash(joined)}>Xem video</a>
             </KitButton>
           ) : null}
@@ -218,7 +218,7 @@ export function JobCard({ job, explaining }: { job: Job; explaining?: Job }) {
             </Button>
           )}
           {job.state === "failed" || job.state === "cancelled" || job.state === "interrupted" ? (
-            <Button kind="primary" busy={busy === "retry"} onClick={() => act("retry", () => api.post(`${path}/retry`))}>
+            <Button kind={job.state === "failed" ? "primary" : "plain"} busy={busy === "retry"} onClick={() => act("retry", () => api.post(`${path}/retry`))}>
               Chạy lại
             </Button>
           ) : null}
@@ -266,7 +266,7 @@ function Paused({ count }: { count: number }) {
     }
   };
   return (
-    <div className="mb-3.5 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-md border border-[#f7cfb4] bg-accent px-5 py-4" role="status">
+    <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-md border border-warning/30 bg-warning-soft px-5 py-4" role="status">
       <div className="min-w-65 flex-1">
         <strong>Có {count} việc đang chờ từ lần trước.</strong> Ứng dụng chưa chạy chúng vì vừa được mở lại.
       </div>
@@ -294,10 +294,10 @@ export function Queue() {
             const waiting = jobs.filter((j) => j.state === "waiting").length;
             return (
               <section key={lane}>
-                <h2 className="mb-3.5 text-[21px] leading-tight font-bold">{title}</h2>
+                <h2 className="mb-3 text-lg leading-tight font-semibold">{title}</h2>
                 {data.paused.includes(lane) && waiting ? <Paused count={waiting} /> : null}
                 {jobs.length ? (
-                  <ul className="m-0 flex list-none flex-col gap-3.5 p-0">
+                  <ul className="m-0 flex list-none flex-col gap-3 p-0">
                     {jobs.map((j) => (
                       <JobCard key={j.id} job={j} explaining={data.jobs.find((a) => a.kind === "explain" && a.about === j.id && isActive(a))} />
                     ))}
@@ -324,7 +324,7 @@ export function Queue() {
         ) : error ? null : (
           // while the queue is read: the first lane's place, so nothing jumps when it comes
           <section aria-hidden>
-            <Skeleton className="mb-3.5 h-6 w-56" />
+            <Skeleton className="mb-3 h-6 w-56" />
             <Skeleton className="h-36 w-full rounded-lg" />
           </section>
         )}

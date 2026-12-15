@@ -38,19 +38,19 @@ const box: CSSProperties = {
   maxWidth: 560,
   margin: "12vh auto",
   padding: "28px 32px",
-  border: "1px solid #f7cfb4",
-  borderRadius: 14,
-  background: "#fff7f0",
+  border: "1px solid #e1e4e8",
+  borderRadius: 12,
+  background: "#ffffff",
   font: "17px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif",
-  color: "#2b2118",
+  color: "#14181f",
 };
 const button: CSSProperties = {
   font: "inherit",
-  fontWeight: 700,
+  fontWeight: 600,
   padding: "10px 18px",
   borderRadius: 10,
   border: "none",
-  background: "#c2410c",
+  background: "#0f766e",
   color: "white",
   cursor: "pointer",
 };
@@ -116,7 +116,7 @@ export function Rescue({ error }: { error: unknown }) {
           </button>
         </p>
       )}
-      <details style={{ fontSize: 14, color: "#6b5b4d" }}>
+      <details style={{ fontSize: 14, color: "#566070" }}>
         <summary>chi tiết</summary>
         <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{error instanceof Error ? `${error.message}\n${error.stack ?? ""}` : String(error)}</pre>
       </details>

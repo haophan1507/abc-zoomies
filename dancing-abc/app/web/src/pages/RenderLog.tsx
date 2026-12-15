@@ -90,8 +90,8 @@ export function RenderLog() {
       {error && !data ? <Problem {...asProblem(error)} /> : null}
       {data ? (
         <div className="flex flex-col gap-1">
-          <div className="text-[15px] text-muted-foreground">File sổ trên máy:</div>
-          <code className="rounded bg-muted px-2 py-1 text-[14px] break-all">{data.path}</code>
+          <div className="text-sm text-muted-foreground">File sổ trên máy:</div>
+          <code className="rounded bg-muted px-2 py-1 text-sm break-all">{data.path}</code>
           <div className="mt-2 flex flex-wrap gap-3">
             {has ? (
               <a className={buttonVariants({ variant: "outline" })} href="/api/render-log/download" download="da-render.jsonl">
@@ -142,10 +142,10 @@ export function RenderLog() {
                 </option>
               ))}
             </NativeSelect>
-            <span className="text-[15px] text-muted-foreground">{picked.length} lần render</span>
+            <span className="text-sm text-muted-foreground">{picked.length} lần render</span>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-[15px]">
+            <table className="w-full border-collapse text-left text-sm">
               <thead className="text-muted-foreground">
                 <tr className="border-b">
                   <th className="py-2 pr-3 font-semibold whitespace-nowrap">Lúc</th>
@@ -174,7 +174,7 @@ export function RenderLog() {
                       <td className="py-2 pr-3">
                         <div className="flex flex-wrap gap-1">
                           {chipsOf(e).map((c) => (
-                            <span key={c} className="rounded-md bg-muted px-2 py-0.5 text-[13px]">
+                            <span key={c} className="rounded-md bg-muted px-2 py-0.5 text-xs">
                               {c}
                             </span>
                           ))}
@@ -183,7 +183,7 @@ export function RenderLog() {
                       <td className="py-2 pr-3 whitespace-nowrap tabular-nums">{length(e.seconds)}</td>
                       <td className="py-2">
                         <div className="break-all">{baseName(e.file)}</div>
-                        <div className="text-[13px] text-muted-foreground">
+                        <div className="text-xs text-muted-foreground">
                           {e.exists ? [e.width && e.height ? `${e.width}×${e.height}` : null, mb(e.bytes), e.renderSeconds !== undefined ? `render ${length(e.renderSeconds)}` : null].filter(Boolean).join(" · ") : "file không còn"}
                         </div>
                       </td>
