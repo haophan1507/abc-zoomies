@@ -1,7 +1,7 @@
-// Hàng đợi: every job of this machine, by lane; filter by state and name, sort, ten a page; cancel, run again, remove, ask
+// Hàng đợi: every job of this machine, by lane; filter by state, sort, ten a page; cancel, run again, remove, ask
 // Claude why a job failed. After the app was closed with jobs waiting, a band asks before they run on.
 import { useEffect, useMemo, useState } from "react";
-import { Badge, Button as KitButton, Card, cn, EmptyState, Input, NativeSelect, Segment, Segmented, Skeleton, TextLink } from "@/ui";
+import { Badge, Button as KitButton, Card, cn, EmptyState, NativeSelect, Segment, Segmented, Skeleton, TextLink } from "@/ui";
 import { compilationHash } from "./Compilations";
 import { api, asProblem } from "../api";
 import { askAboutHash, etaText, hasEnded, isActive, lengthText, STATE, timeText, useClaude, useFormats, useQueue, useStepFigure, videoHash } from "../data";
@@ -86,8 +86,6 @@ function sorted(jobs: Job[], sort: Sort): Job[] {
   return [...jobs].sort((a, b) => (sort === "newest" ? when(b) - when(a) : when(a) - when(b)));
 }
 const PER_PAGE = 10;
-// without accents and case, so "nhap" finds "nháp"
-const plain = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
 
 // One lane's jobs, ten a page, with "Trước / Sau" when there are more.
 function Pages({ jobs, all, resetOn }: { jobs: Job[]; all: Job[]; resetOn: string }) {
@@ -342,13 +340,11 @@ export function Queue() {
   // the kinds of job there are: drafts, final versions, and the prepare step of each format that has one
   const [show, setShow] = useState<Show>("all");
   const [sort, setSort] = useState<Sort>("run");
-  const [find, setFind] = useState("");
-  const needle = plain(find.trim());
   const picked = useMemo(() => {
     const has = SHOWS.find((x) => x.id === show)?.has ?? (() => true);
-    return (data?.jobs ?? []).filter((j) => has(j) && (!needle || plain(j.title).includes(needle)));
-  }, [data, show, needle]);
-  const filtering = show !== "all" || needle !== "";
+    return (data?.jobs ?? []).filter(has);
+  }, [data, show]);
+  const filtering = show !== "all";
   const kinds = ["làm bản nháp", "bản đẹp", ...new Set((formats.data ?? []).filter((f) => f.prepare).map((f) => `thêm ${f.words.short}`))];
   return (
     <Page title="Hàng đợi">
@@ -366,7 +362,6 @@ export function Queue() {
                 );
               })}
             </Segmented>
-            <Input className="w-64" type="search" value={find} placeholder="Tìm theo tên việc" aria-label="Tìm theo tên việc" onChange={(e) => setFind(e.target.value)} />
             <NativeSelect className="ml-auto" aria-label="Sắp xếp" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
               {SORTS.map((x) => (
                 <option key={x.id} value={x.id}>
@@ -383,10 +378,7 @@ export function Queue() {
               action={
                 <KitButton
                   variant="outline"
-                  onClick={() => {
-                    setShow("all");
-                    setFind("");
-                  }}
+                  onClick={() => setShow("all")}
                 >
                   Bỏ lọc
                 </KitButton>
@@ -406,7 +398,7 @@ export function Queue() {
                 </h2>
                 {data.paused.includes(lane) && waiting ? <Paused count={waiting} /> : null}
                 {jobs.length ? (
-                  <Pages jobs={jobs} all={data.jobs} resetOn={`${show}|${sort}|${needle}`} />
+                  <Pages jobs={jobs} all={data.jobs} resetOn={`${show}|${sort}`} />
                 ) : (
                   <Card className="py-0">
                     <EmptyState
