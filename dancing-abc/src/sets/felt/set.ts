@@ -7,11 +7,11 @@ import { Background } from "./Background";
 const { fontFamily } = loadFont("normal", { weights: ["600", "700"], subsets: ["latin"] });
 const metrics = FONT_METRICS["fredoka-700"];
 
-/** warm, rich felt colors, one per letter, distinct neighbours, dark enough for cream stitches and button eyes */
+/** bright felt colors, one per letter, distinct neighbours, still deep enough for cream stitches and button eyes */
 const COLORS = [
-  "#C8453F", "#3F7FA6", "#D9822B", "#5E9A4A", "#C9962A", "#2F8F8A", "#B94C84", "#7A5AA6", "#4D6DB3",
-  "#CF5B32", "#7F9A33", "#C25A6E", "#3E92A8", "#B8802A", "#9C5AA0", "#3C9A6E", "#6A62AE", "#B8483A",
-  "#3D9C86", "#D68A3C", "#4A78B0", "#B04879", "#8E9B35", "#BF4F50", "#348F90", "#8A5BA8",
+  "#E44E47", "#3997CF", "#F69431", "#66C048", "#F0AF27", "#24BEB6", "#D45596", "#8B64C0", "#567BCE",
+  "#EC6739", "#9FCA27", "#D95972", "#38B2D1", "#EB991B", "#B762BC", "#32C882", "#756BC7", "#DC4C39",
+  "#33CAA7", "#F19A41", "#5089CE", "#CF4D8A", "#B6CB29", "#DA5859", "#2ABCBE", "#9E65C2",
 ];
 
 export const felt: SetDef = {

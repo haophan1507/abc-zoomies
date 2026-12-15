@@ -408,7 +408,7 @@ export const GlyphBody: React.FC<BodyProps> = (p) => {
             <feTurbulence type="fractalNoise" baseFrequency={0.9} numOctaves={1} seed={seed} result="w" />
             <feDisplacementMap in="SourceGraphic" in2="w" scale={1.3} xChannelSelector="R" yChannelSelector="G" result="soft" />
             <feTurbulence type="fractalNoise" baseFrequency={1.3} numOctaves={2} seed={seed + 5} result="n" />
-            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.3 0.78" result="fibre" />
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1 0.56" result="fibre" />
             <feComposite in="fibre" in2="soft" operator="in" result="fibres" />
             <feMerge>
               <feMergeNode in="soft" />
@@ -419,7 +419,7 @@ export const GlyphBody: React.FC<BodyProps> = (p) => {
             <Shape {...s} />
           </clipPath>
           <g filter={`url(#${id}-felt)`}>
-            <Shape {...s} fill={color} stroke={mix(color, "#000000", 0.3)} strokeWidth={Math.max(ow, 0.8) * 2} />
+            <Shape {...s} fill={color} stroke={mix(color, "#000000", 0.22)} strokeWidth={Math.max(ow, 0.8) * 2} />
             {/* inside the letter: a dashed band from the edge inwards, then the body color over its outer part */}
             <g clipPath={`url(#${id}-clip)`}>
               <Shape {...s} fill="none" stroke={style.outline} strokeWidth={(inset + thread) * 2} strokeDasharray="3.4 2.8" />

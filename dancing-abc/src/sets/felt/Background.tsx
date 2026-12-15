@@ -54,8 +54,8 @@ export const Background: React.FC<{ beat: number; color: string }> = ({ beat, co
           </radialGradient>
         </defs>
         {/* felt ground strip with a stitched edge */}
-        <rect x={0} y={FLOOR} width={W} height={H - FLOOR} fill="#C9A98A" />
-        <rect x={0} y={FLOOR} width={W} height={8} fill="#B8957A" />
+        <rect x={0} y={FLOOR} width={W} height={H - FLOOR} fill="#EAD6BA" />
+        <rect x={0} y={FLOOR} width={W} height={8} fill="#DCC2A0" />
         <line x1={0} y1={FLOOR + 24} x2={W} y2={FLOOR + 24} stroke="#FFF6E0" strokeWidth={4} strokeDasharray="14 12" strokeLinecap="round" />
         {BUTTONS.map((b, k) => (
           <Button key={k} {...b} rot={Math.sin(t * Math.PI * 2 + k) * 8 * pulse} dy={-5 * pulse * (k % 2 ? 1 : -1)} />
