@@ -185,6 +185,7 @@ Mỗi bộ là một thư mục `src/sets/<bộ>/` có `set.ts` (26 chữ: từ,
 - **Cắt ảnh tư thế:** `npm run cut:set -- <bộ> [chữ…]` đọc ảnh lưới ở `../sets-src/<bộ>/raw/` và ghi vào `public/sets/<bộ>/`. Ảnh của bộ Sprout nằm ở `public/letters/actions/` (cắt bằng `node scripts/art/cut-actions.mjs`).
 - **Bộ vẽ bằng code (`glyph`):** kiểu thân (`body`) vẽ trong `src/kit/characters/glyphBodies.tsx`, mỗi kiểu một `case`; kiểu mới thì thêm tên vào `GlyphStyle` (`src/kit/types.ts`) và một `case` ở đó. Mắt (`face.eye`) có `dot`, `sparkle`, `pixel`, `bright`, `googly` (tròn lồi), `button` (cúc áo). `topper` (không bắt buộc) đặt thứ đứng trên đầu chữ, sau thân: `antenna` (một ăng-ten) hoặc `horns` (mỗi đỉnh chữ một sừng); chỗ đỉnh của từng chữ nằm trong `glyphToppers.tsx`. Thân chữ không nhận nhịp: chuyển động theo nhịp thuộc về nền.
 - **Font mới cho bộ vẽ bằng code:** khai trong `src/tools/fontCatalog.ts`, chạy `npm run measure -- <fontId>` (ghi `src/kit/characters/fonts/<fontId>.ts`), xem bằng `npm run sheets -- font:<fontId>`.
+- **Ảnh nhỏ của bộ** (hiện trên ô bộ ở bước Bộ chữ và cạnh tên bộ ở danh sách Trộn bộ): sau khi đăng ký bộ, chạy `npm run sets:thumbs -- <bộ>` (không ghi bộ nào thì làm cho mọi bộ). Lệnh chụp composition `set-thumb` (`src/kit/acts/SetThumb.tsx`: nền của bộ và ba chữ của `texts.introCast`) ra `public/choices/sets/<bộ>.webp`, 320×180, rồi nhớ commit file đó. Bộ chưa có ảnh thì ô vẫn hiện, chỉ không có hình.
 - Ảnh lưới gốc đã xoá sau khi cắt cho nhẹ máy; video chỉ cần ảnh tư thế đã cắt.
 
 ## Hình của từ
