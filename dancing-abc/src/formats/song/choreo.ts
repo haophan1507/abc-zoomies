@@ -7,10 +7,10 @@ export type ShotKind = "intro" | "recite" | "letter" | "group" | "finale";
 export type Choreo = { id: string; label: string; hint: string; groupIds?: "sung" | "upcoming"; groupMax?: number; strip?: "plain" | "lively" } & Record<ShotKind, string[]>;
 
 export const CHOREOS: Record<string, Choreo> = {
-  classic: { id: "classic", label: "Cổ điển", hint: "Mỗi chữ rơi xuống sân khấu; câu hát chung xếp các chữ vừa hát thành hàng.", intro: ["title"], recite: ["rows"], letter: ["drop"], group: ["row"], finale: ["party"] },
+  classic: { id: "classic", label: "Cổ điển", hint: "Đơn giản nhất. Hát tới chữ nào, chữ đó rơi xuống đứng cạnh hình minh hoạ. Ở đoạn cả bài hát chung (không nói về chữ nào), các chữ vừa hát đứng thành hàng và nhảy.", intro: ["title"], recite: ["rows"], letter: ["drop"], group: ["row"], finale: ["party"] },
   // the character centre stage, acting out its line; choruses show the letters coming up
-  zoom: { id: "zoom", label: "Nhân vật diễn giữa sân khấu", hint: "Đếm ngược mở màn; mỗi chữ đứng to giữa sân khấu, diễn theo lời; điệp khúc đưa ra các chữ sắp tới.", groupIds: "upcoming", groupMax: 8, strip: "lively", intro: ["countdown"], recite: ["rows"], letter: ["actDrop", "actRun", "actPop"], group: ["zoomChorus"], finale: ["zoomParty"] },
-  mix: { id: "mix", label: "Pha trộn", hint: "Chữ vào sân khấu mỗi lần một kiểu (rơi, chạy ngang, bật ra); câu hát chung lúc xếp hàng, lúc lượn sóng.", intro: ["title"], recite: ["rows"], letter: ["drop", "slide", "pop"], group: ["row", "wave"], finale: ["party"] },
+  zoom: { id: "zoom", label: "Nhân vật diễn theo lời", hint: "Mở đầu bằng đếm ngược 3-2-1. Hát tới chữ nào, chữ đó hiện to giữa màn hình và làm động tác theo lời hát. Ở đoạn hát chung, các chữ sắp tới chạy ra chào.", groupIds: "upcoming", groupMax: 8, strip: "lively", intro: ["countdown"], recite: ["rows"], letter: ["actDrop", "actRun", "actPop"], group: ["zoomChorus"], finale: ["zoomParty"] },
+  mix: { id: "mix", label: "Pha trộn", hint: "Như Cổ điển nhưng đỡ lặp: mỗi chữ vào một kiểu khác nhau (rơi xuống, chạy ngang, bật ra). Ở đoạn hát chung, các chữ lúc đứng thành hàng, lúc làm sóng.", intro: ["title"], recite: ["rows"], letter: ["drop", "slide", "pop"], group: ["row", "wave"], finale: ["party"] },
   // the newer styles: balloons, a ring, a parade and fireworks
-  festival: { id: "festival", label: "Lễ hội", hint: "Chữ bay vào dưới bóng bay, chạy ngang hay bật ra; câu hát chung lúc nhảy vòng tròn, lúc diễu hành; kết bằng pháo hoa.", intro: ["title"], recite: ["rows"], letter: ["balloon", "slide", "pop"], group: ["circle", "parade"], finale: ["fireworks"] },
+  festival: { id: "festival", label: "Lễ hội", hint: "Vui nhộn nhất: chữ bay vào bằng bóng bay, chạy ngang hoặc bật ra. Ở đoạn hát chung, các chữ đứng vòng tròn hoặc diễu hành. Cuối video có pháo hoa.", intro: ["title"], recite: ["rows"], letter: ["balloon", "slide", "pop"], group: ["circle", "parade"], finale: ["fireworks"] },
 };
