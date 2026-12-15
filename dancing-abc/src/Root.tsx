@@ -4,6 +4,7 @@ import React from "react";
 import { Composition } from "remotion";
 import { z } from "zod";
 import { Problems } from "./kit/acts/Problems";
+import { SetThumb } from "./kit/acts/SetThumb";
 import { FormatVideo } from "./formats/FormatVideo";
 import { FORMATS, FPS, propsSchema, type AnyFormat, type AnyVideoProps } from "./formats/registry";
 import type { LibraryItem } from "./formats/types";
@@ -75,8 +76,25 @@ const libraryVideo = (f: AnyFormat, item: LibraryItem) => {
   );
 };
 
+// `set-thumb`: a still of one letter set, for the small picture of its tile (scripts/sets/thumbs.mjs)
+const thumbSchema = z.object({ set: z.string() });
+const setThumb = (
+  <Composition
+    id="set-thumb"
+    component={({ set }: { set: string }) => {
+      const def = SETS.find((s) => s.id === set);
+      return def ? <SetThumb set={def} /> : <Problems solid title="Không có bộ chữ:" problems={[set]} />;
+    }}
+    durationInFrames={60}
+    {...SIZE}
+    schema={thumbSchema}
+    defaultProps={{ set: SETS[0].id }}
+  />
+);
+
 export const RemotionRoot: React.FC = () => (
   <>
+    {setThumb}
     {FORMATS.map((f) => (
       <React.Fragment key={f.id}>
         {anyVideo(f)}

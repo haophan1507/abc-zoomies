@@ -74,6 +74,9 @@ export function MixPicker({
                   aria-busy={busy || undefined}
                   onCheckedChange={(c) => tick(s.id, c === true)}
                 />
+                {/* a page, not a video: the browser's own image */}
+                {/* eslint-disable-next-line @remotion/warn-native-media-tag */}
+                {s.image ? <img src={`/${s.image}`} alt="" width={320} height={180} loading="lazy" className="h-6 w-auto rounded-[4px] bg-muted" /> : null}
                 <span>{s.title}</span>
               </label>
             );

@@ -191,6 +191,18 @@ function ScriptWay({
   );
 }
 
+// the sets' tiles are wider than the others': each carries a 16:9 picture
+const setTilesClass = "grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3";
+
+// The picture on top of a set's tile; a tile without one (the app's own choice, the mixed set) keeps a soft block of the
+// same size when other tiles have pictures.
+function SetPicture({ image }: { image?: string }) {
+  const frame = "aspect-video w-full rounded-[6px] bg-muted object-cover";
+  // a page, not a video: the browser's own image
+  // eslint-disable-next-line @remotion/warn-native-media-tag
+  return image ? <img src={`/${image}`} alt="" width={320} height={180} loading="lazy" className={frame} /> : <span aria-hidden className={frame} />;
+}
+
 function SetGrid({
   words,
   sets,
@@ -211,19 +223,22 @@ function SetGrid({
   // the suggested set first, the sets that have a video already last
   const ordered = [...sets].sort((a, b) => Number(made.has(a.id)) - Number(made.has(b.id)) || Number(b.suggested) - Number(a.suggested));
   const suggestedMade = sets.some((s) => s.suggested && made.has(s.id));
+  const pictures = sets.some((s) => s.image);
   return (
     <>
       <p className={hintClass}>
         Chọn một hay nhiều bộ: mỗi bộ thành một video.
         {made.size ? ` Bộ ghi "Đã có video" đã có video của ${words.short} này nên không chọn lại được; muốn làm lại thì mở video đó ở trang Video.` : ""}
       </p>
-      <div className={tilesClass}>
-        <ChoiceTile className="border-dashed" pressed={chosen.has(AUTO)} disabled={suggestedMade} onClick={() => onToggle(AUTO)}>
+      <div className={setTilesClass}>
+        <ChoiceTile className={cn("border-dashed", pictures && "gap-1.5 p-2")} pressed={chosen.has(AUTO)} disabled={suggestedMade} onClick={() => onToggle(AUTO)}>
+          {pictures ? <SetPicture /> : null}
           <ChoiceTileTitle>Để ứng dụng chọn</ChoiceTileTitle>
           <ChoiceTileHint>{suggestedMade ? `bộ hợp với ${words.short} nhất đã có video` : `một bộ hợp với ${words.short} nhất`}</ChoiceTileHint>
         </ChoiceTile>
         {ordered.map((s) => (
-          <ChoiceTile key={s.id} pressed={chosen.has(s.id)} disabled={made.has(s.id)} onClick={() => onToggle(s.id)}>
+          <ChoiceTile key={s.id} className={cn(pictures && "gap-1.5 p-2")} pressed={chosen.has(s.id)} disabled={made.has(s.id)} onClick={() => onToggle(s.id)}>
+            {pictures ? <SetPicture image={s.image} /> : null}
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <ChoiceTileTitle>{s.title}</ChoiceTileTitle>
               {made.has(s.id) ? <Badge variant="muted">Đã có video</Badge> : null}

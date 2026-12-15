@@ -241,6 +241,8 @@ function appliedOf(cli: Cli, scriptId: string, set: string): Record<string, stri
   return Object.fromEntries(cli.flags.flatMap((d) => (d.option && typeof options[d.option] === "string" ? [[d.name, options[d.option] as string]] : [])));
 }
 
+const SET_PICTURES = "choices/sets";
+
 // Every set, with the one the format suggests for the script and what does not fit it. A message
 // every set gets is about the script itself (letters it lacks, lines still guessed), not the set.
 route("GET", "/api/sets", async (req) => {
@@ -263,6 +265,8 @@ route("GET", "/api/sets", async (req) => {
         id: s.id,
         title: s.title,
         kind: s.kind,
+        // the small picture scripts/sets/thumbs.mjs makes (webp), when it has been made
+        ...(fs.existsSync(path.join(root, "public", SET_PICTURES, `${s.id}.webp`)) ? { image: `${SET_PICTURES}/${s.id}.webp` } : {}),
         suggested: s.id === suggested,
         mismatches: messages[i].filter((m) => !common.has(m)),
         // letters it has no picture of: such a set cannot be mixed

@@ -98,7 +98,7 @@ export const reviewScriptHash = (format: string, script: string) => `#/review-sc
 export type SetKind = "sprite" | "glyph" | "solid" | "mixed";
 // applied = what applies to each option of the format left at its default, for a video of the script with this set
 // missing = letters the set has no picture of (it cannot be mixed); the mixed set itself comes last, kind "mixed"
-export type SetChoice = { id: string; title: string; kind: SetKind; suggested: boolean; mismatches: string[]; missing: string[]; applied: Record<string, string> };
+export type SetChoice = { id: string; title: string; kind: SetKind; /** small picture of the set, a file under public/ (absent when it has none) */ image?: string; suggested: boolean; mismatches: string[]; missing: string[]; applied: Record<string, string> };
 
 export const isActive = (j: Job) => j.state === "waiting" || j.state === "running";
 export const hasEnded = (s: JobState) => s !== "waiting" && s !== "running";
