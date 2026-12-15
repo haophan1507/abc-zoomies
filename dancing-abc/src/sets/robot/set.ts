@@ -25,7 +25,8 @@ export const robot: SetDef = {
       font: metrics.family,
       weight: metrics.weight,
       body: "metal",
-      outline: "#39424E",
+      // a light rim: a dark one was hard to make out on the darker backdrops
+      outline: "#FFFFFF",
       outlineW: 0.022,
       face: { eye: "bright", blush: null, mouth: "smile" },
       limbs: { color: "#8A94A3", shoe: "#39424E", width: 0.032 },

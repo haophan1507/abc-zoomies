@@ -17,7 +17,7 @@ import { SongOverlay } from "./scenes/SongOverlay";
 import { Strip } from "./scenes/Strip";
 import { cardsAt } from "./scenes/zoomMarks";
 import { shotColorKeys } from "./stageColor";
-import { planStrip } from "./strip";
+import { bannerHold, planStrip } from "./strip";
 import type { SongMap } from "./types";
 
 /**
@@ -26,7 +26,7 @@ import type { SongMap } from "./types";
  */
 const SongStage: React.FC<{ map: SongMap; choreo: Choreo; shots: Shot[]; strip: boolean; lyric: boolean; showCues: boolean }> = ({ map, choreo, shots, strip: withStrip, lyric, showCues }) => {
   const { beat, sec } = useBeat();
-  const strip = useMemo(() => planStrip(shots, choreo), [shots, choreo]);
+  const strip = useMemo(() => planStrip(shots, choreo, map.bpm), [shots, choreo, map.bpm]);
   const active = shotsAt(shots, beat);
   const banner = shots[0]?.titleBanner ? shots[0] : null;
   const farewell = shots.find((s) => s.kind === "letter" && s.goodbyeAt !== undefined);
@@ -42,7 +42,7 @@ const SongStage: React.FC<{ map: SongMap; choreo: Choreo; shots: Shot[]; strip: 
         <Card key={`card-${c.id}`} text={c.text} t={c.t} />
       ))}
       {/* title for songs that start singing at once: at least 3 seconds, at least 8 beats */}
-      {banner ? <TitleBanner b={beat - Math.min(0, banner.start) + 0.5} hold={Math.max(8, (3 * map.bpm) / 60)} /> : null}
+      {banner ? <TitleBanner b={beat - Math.min(0, banner.start) + 0.5} hold={bannerHold(map.bpm)} /> : null}
       {farewell ? <Goodbye t={beat - farewell.start - (farewell.goodbyeAt ?? 0)} c={beat} top={30} size={120} oneLine /> : null}
       {lyric ? <LyricLine shots={shots} beat={beat} /> : null}
       {showCues ? <SongOverlay active={active} beat={beat} sec={sec} /> : null}

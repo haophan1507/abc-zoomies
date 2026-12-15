@@ -28,7 +28,8 @@ export const comic: SetDef = {
       font: metrics.family,
       weight: metrics.weight,
       body: "comic",
-      outline: "#141414",
+      // a light rim: a dark one was hard to make out on the darker backdrops
+      outline: "#FFFFFF",
       outlineW: 0.035,
       face: { eye: "sparkle", blush: "#FF8FA0", mouth: "open" },
       limbs: { color: "#141414", shoe: "#E62E2D", width: 0.032 },

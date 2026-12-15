@@ -25,7 +25,8 @@ export const monster: SetDef = {
       font: metrics.family,
       weight: metrics.weight,
       body: "fur",
-      outline: "#2A1B4D",
+      // a light rim: a dark one was hard to make out on the darker backdrops
+      outline: "#FFFFFF",
       outlineW: 0.02,
       face: { eye: "googly", blush: "#FF8FB0", mouth: "open" },
       limbs: { color: "#2A1B4D", shoe: "#FFD23F", width: 0.032 },

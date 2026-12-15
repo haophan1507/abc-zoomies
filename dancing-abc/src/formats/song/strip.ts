@@ -21,7 +21,11 @@ export type StripPlan = {
 /** part of a zoom chorus (as a fraction of its length) during which "A to Z" is sung and the strip waves */
 export const CHORUS_WAVE: [number, number] = [8 / 16, 12 / 16];
 
-export const planStrip = (shots: Shot[], choreo: Choreo): StripPlan => {
+/** beats the title banner stays (kit/acts/TitleBanner) over a song that starts singing at once: at least 3 seconds, at least 8 beats */
+export const bannerHold = (bpm: number) => Math.max(8, (3 * bpm) / 60);
+
+/** bpm = the song's tempo: the strip waits for the title banner, which stands where it does, to leave */
+export const planStrip = (shots: Shot[], choreo: Choreo, bpm?: number): StripPlan => {
   const lively = choreo.strip === "lively";
   const first = shots[0];
   const opener = first && (first.kind === "intro" || first.kind === "recite");
@@ -39,8 +43,10 @@ export const planStrip = (shots: Shot[], choreo: Choreo): StripPlan => {
     }
   }
   const groups = shots.filter((s, k) => k > 0 && s.kind === "group");
+  // the banner starts half a beat in and leaves over the last beat of its hold (TitleBanner): the strip comes in behind it
+  const bannerGone = first?.titleBanner && bpm ? Math.min(0, first.start) - 0.5 + bannerHold(bpm) - 0.7 : -Infinity;
   return {
-    showFrom: first ? (opener ? first.start + first.beats : first.start) - 1 : 0,
+    showFrom: Math.max(bannerGone, first ? (opener ? first.start + first.beats : first.start) - 1 : 0),
     hideFrom: shots.find((s) => s.kind === "finale")?.start ?? Infinity,
     startOf,
     doneAt,
