@@ -14,8 +14,15 @@ export const STYLES: Record<ShotKind, StyleInfo[]> = {
   intro: [
     { id: "title", label: "Tên bộ chữ", hint: "Tên bộ chữ hiện ra từng chữ một, ba nhân vật nhảy ra chào." },
     { id: "countdown", label: "Đếm ngược", hint: "Ba nhân vật đứng ở vạch xuất phát, màn hình đếm 3-2-1 rồi \"GO!\"." },
+    { id: "curtain", label: "Kéo màn", hint: "Video mở đầu bằng tấm màn đỏ có tên bộ chữ; màn kéo sang hai bên, ba nhân vật nhảy ra chào." },
+    { id: "runBy", label: "Chữ chạy qua", hint: "Một hàng chữ A, B, C… chạy ngang qua màn hình trong khi tên bộ chữ hiện ra từng chữ." },
   ],
-  recite: [{ id: "rows", label: "Xếp hàng", hint: "Các chữ lần lượt đáp xuống thành hàng, đúng lúc tên từng chữ được hát." }],
+  recite: [
+    { id: "rows", label: "Xếp hàng", hint: "Các chữ lần lượt đáp xuống thành hàng, đúng lúc tên từng chữ được hát." },
+    { id: "train", label: "Đoàn tàu", hint: "Đoàn tàu chạy vào, mỗi toa ghi một chữ; hát tới tên chữ nào, chữ đó nhảy lên khỏi toa. Hát xong tàu chạy đi." },
+    { id: "boxes", label: "Bật từng hộp", hint: "Một hàng hộp quà đóng nắp; hát tới tên chữ nào, nắp hộp đó bật ra và chữ nhảy lên đứng trên hộp." },
+    { id: "rainbow", label: "Cầu vồng", hint: "Cầu vồng vẽ dần lên trời; hát tới tên chữ nào, chữ đó đáp xuống đứng trên cầu vồng, từ trái sang phải." },
+  ],
   letter: [
     { id: "drop", label: "Rơi xuống", hint: "Chữ rơi từ trên xuống, đứng cạnh hình minh hoạ của từ." },
     { id: "slide", label: "Chạy ngang", hint: "Chữ chạy vào từ bên trái, hát xong thì chạy ra bên phải." },
@@ -24,6 +31,9 @@ export const STYLES: Record<ShotKind, StyleInfo[]> = {
     { id: "actDrop", label: "Chữ to: rơi xuống", hint: "Chữ hiện to giữa màn hình, rơi xuống rồi làm động tác theo lời hát." },
     { id: "actRun", label: "Chữ to: chạy vào", hint: "Chữ hiện to giữa màn hình, chạy vào rồi làm động tác theo lời hát." },
     { id: "actPop", label: "Chữ to: bật ra", hint: "Chữ hiện to giữa màn hình, bật ra rồi làm động tác theo lời hát." },
+    { id: "door", label: "Cửa mở", hint: "Một cánh cửa màu của chữ mở ra, chữ bước ra nhảy; hát xong chữ quay vào và cửa đóng lại." },
+    { id: "chute", label: "Cầu tuột", hint: "Chữ trượt cầu tuột từ xa xuống, càng xuống càng to, đáp xuống cạnh hình minh hoạ." },
+    { id: "far", label: "Từ xa chạy tới", hint: "Chữ là một chấm nhỏ ở xa, chạy lại gần to dần; hát xong chạy ngược về xa rồi biến mất." },
   ],
   group: [
     { id: "row", label: "Xếp hàng", hint: "Các chữ vừa hát rơi xuống đứng thành một hàng rồi cùng nhảy." },
@@ -31,11 +41,15 @@ export const STYLES: Record<ShotKind, StyleInfo[]> = {
     { id: "circle", label: "Vòng tròn", hint: "Các chữ đứng thành vòng, xoay chậm, chữ đi qua phía trước thì nhảy lên." },
     { id: "parade", label: "Diễu hành", hint: "Các chữ bước theo nhịp, đi ngang qua màn hình." },
     { id: "zoomChorus", label: "Lao ngang", hint: "Các chữ sắp tới lao ngang màn hình, ba chữ đầu hiện to, rồi cả hàng chạy vào chào và chạy đi." },
+    { id: "ferris", label: "Đu quay", hint: "Các chữ ngồi trên vòng đu quay quay chậm; chữ nào xuống tới dưới cùng thì vẫy tay nhảy lên." },
+    { id: "jumpRope", label: "Nhảy dây", hint: "Các chữ đứng thành hàng, sợi dây dài quay quanh, cả hàng cùng nhảy qua dây mỗi nhịp." },
   ],
   finale: [
     { id: "party", label: "Tiệc cuối", hint: "Cả 26 chữ cùng ra, pháo giấy rơi, rồi lời chào tạm biệt." },
     { id: "fireworks", label: "Pháo hoa", hint: "Cả 26 chữ ngắm pháo hoa nổ theo nhịp, rồi lời chào." },
     { id: "zoomParty", label: "Nhảy rồi lao đi", hint: "Cả nhóm nhảy, làm sóng, chào, rồi cùng lao ra khỏi màn hình." },
+    { id: "groups", label: "Chào từng nhóm", hint: "Cả 26 chữ ra từng hàng một, mỗi hàng vừa đứng xuống là cùng vẫy tay chào, rồi cả nhóm nhảy và lời chào." },
+    { id: "liftoff", label: "Bay lên trời", hint: "Cả 26 chữ nhảy, rồi mỗi chữ cầm một quả bóng bay bay lên trời, chỉ còn lời chào." },
   ],
 };
 
