@@ -5,14 +5,19 @@
 import type { TimeOfDay } from "../places";
 import { mix } from "../theme";
 import type { SharedPlace } from "./places";
+import { NATURE1_DAY, NATURE1_SKY } from "./Nature1Looks";
+import { NATURE2_DAY, NATURE2_SKY } from "./Nature2Looks";
+import { TOWN1_DAY, TOWN1_SKY } from "./Town1Looks";
+import { TOWN2_DAY, TOWN2_SKY } from "./Town2Looks";
+import { INDOOR_DAY, INDOOR_SKY } from "./IndoorLooks";
 
 /** sky = top and bottom of the sky (the water, under the sea); far/mid/near = the layers back to front; light = the one glowing accent */
 export type Look = { skyTop: string; skyBot: string; far: string; mid: string; near: string; ground: string; band: string; accent: string; light: string };
 
-type Land = Omit<Look, "skyTop" | "skyBot" | "light">;
+export type Land = Omit<Look, "skyTop" | "skyBot" | "light">;
 const L = (far: string, mid: string, near: string, ground: string, band: string, accent: string): Land => ({ far, mid, near, ground, band, accent });
 
-const DAY: Record<SharedPlace, Land> = {
+const DAY = {
   garden: L("#CFEBC8", "#B5DFA6", "#9ED39A", "#C6E8B4", "#D5EEC6", "#FFC2D3"),
   beach: L("#BFE6F2", "#A6DAEC", "#9BD3A4", "#F6E3B8", "#F9ECCB", "#FFB9A0"),
   forest: L("#C4E2CC", "#A6D3B2", "#8CC4A0", "#CFE3BC", "#DCEBCC", "#F7A6A0"),
@@ -29,13 +34,23 @@ const DAY: Record<SharedPlace, Land> = {
   rainbowSky: L("#EAF1FC", "#DDE8FA", "#F6E8F4", "#F2F0FB", "#F8F6FD", "#FFC2D3"),
   jungleRiver: L("#BFE2C4", "#9FD3B4", "#86C79C", "#CFE6BC", "#DDEECB", "#F7A6C0"),
   circus: L("#F6D0D6", "#F9E3B0", "#F2A8A8", "#F5E1C2", "#F9ECD6", "#9ED3F0"),
-};
+  ...NATURE1_DAY,
+  ...NATURE2_DAY,
+  ...TOWN1_DAY,
+  ...TOWN2_DAY,
+  ...INDOOR_DAY,
+} as Record<SharedPlace, Land>;
 
 /** sky colours by time; the sea and space have their own */
 const SKY: Record<TimeOfDay, [string, string]> = { day: ["#BFE3FF", "#EDF7FF"], sunset: ["#C3A6DE", "#FFD9B0"], night: ["#4E5688", "#8E8CBE"] };
 const OWN_SKY: Partial<Record<SharedPlace, Record<TimeOfDay, [string, string]>>> = {
   space: { day: ["#5C5CA0", "#9C8CCB"], sunset: ["#6A4F96", "#D695B4"], night: ["#33366C", "#605898"] },
   undersea: { day: ["#8FD3EA", "#D2F1F6"], sunset: ["#E7B3A6", "#B9E2E0"], night: ["#2F557E", "#5A8BA8"] },
+  ...NATURE1_SKY,
+  ...NATURE2_SKY,
+  ...TOWN1_SKY,
+  ...TOWN2_SKY,
+  ...INDOOR_SKY,
 };
 const LIGHT: Record<TimeOfDay, string> = { day: "#FFF6C8", sunset: "#FFD9A0", night: "#FFF0A8" };
 

@@ -27,12 +27,23 @@ export const planStrip = (shots: Shot[], choreo: Choreo): StripPlan => {
   const opener = first && (first.kind === "intro" || first.kind === "recite");
   const startOf = new Array<number | null>(26).fill(null);
   for (const s of shots) if (s.kind === "letter" && s.letter !== undefined && startOf[s.letter] === null) startOf[s.letter] = s.start;
+  const doneAt = firstDoneBeat(shots);
+  // a letter that never gets a line of its own ("L, M, N, O, P" said in a row) lights up when its name is called
+  // in a recital, so the strip is not left with holes
+  for (const s of shots) {
+    if (s.kind !== "recite") continue;
+    for (const c of s.calls) {
+      if (startOf[c.i] !== null) continue;
+      startOf[c.i] = s.start + c.at;
+      doneAt[c.i] = Math.min(s.start + c.at + 1, s.start + s.beats);
+    }
+  }
   const groups = shots.filter((s, k) => k > 0 && s.kind === "group");
   return {
     showFrom: first ? (opener ? first.start + first.beats : first.start) - 1 : 0,
     hideFrom: shots.find((s) => s.kind === "finale")?.start ?? Infinity,
     startOf,
-    doneAt: firstDoneBeat(shots),
+    doneAt,
     // a recital, or a full-alphabet group, needs the room; a lively choreography keeps the strip for its wave
     hide: shots.filter((s, k) => k > 0 && (s.kind === "recite" || (!lively && s.kind === "group" && s.ids.length > 9))).map((s) => ({ from: s.start, to: s.start + s.beats })),
     again: lively ? shots.filter((s) => s.kind === "letter" && s.letter !== undefined && (s.round ?? 0) > 0).map((s) => ({ i: s.letter as number, from: s.start, to: s.start + s.beats })) : [],
