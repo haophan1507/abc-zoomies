@@ -1,0 +1,1166 @@
+{
+  "text": "A is for Apple B is for Bear C is for Caterpillar Crawling with Care D is for Duckling E is for Egg F is for frog With a hop in each leg G is for garden H is for home I is for inch We're moving alone J is for jacket K is for kite L M N O P Say each one right. Q is for quiet, R is for rain, S is for sunshine after the rain, T is for turtle, U is for up, V is for violet, growing in a cup. W-X-Y-Z, we learned them today. Let's sing our letters We learned them today Let's sing our letters again on the way A is for Apple B is for Bear C is for Caterpillar crawling with Care D is for duckling E is for egg F is for frog with a hawk in each leg G is for garden H is for home I is for inch we're moving alone J is for jacket K is for kite L-M-N-O-P say each one right. Q is for quiet, R is for rain, S is for sunshine after the rain, T is for turtle, U is for up, V is for violet, Growing in a cup, W, X, Y, Z, We learn them today. Let's sing our letters again on the way.",
+  "words": [
+    {
+      "text": "A",
+      "startInSeconds": 5.56,
+      "endInSeconds": 10.7
+    },
+    {
+      "text": " is",
+      "startInSeconds": 10.7,
+      "endInSeconds": 11
+    },
+    {
+      "text": " for",
+      "startInSeconds": 11,
+      "endInSeconds": 11.54
+    },
+    {
+      "text": " Apple",
+      "startInSeconds": 11.54,
+      "endInSeconds": 12.44
+    },
+    {
+      "text": " B",
+      "startInSeconds": 12.44,
+      "endInSeconds": 12.98
+    },
+    {
+      "text": " is",
+      "startInSeconds": 12.98,
+      "endInSeconds": 13.3
+    },
+    {
+      "text": " for",
+      "startInSeconds": 13.3,
+      "endInSeconds": 13.74
+    },
+    {
+      "text": " Bear",
+      "startInSeconds": 13.74,
+      "endInSeconds": 14.28
+    },
+    {
+      "text": " C",
+      "startInSeconds": 14.76,
+      "endInSeconds": 15.22
+    },
+    {
+      "text": " is",
+      "startInSeconds": 15.22,
+      "endInSeconds": 15.58
+    },
+    {
+      "text": " for",
+      "startInSeconds": 15.58,
+      "endInSeconds": 15.94
+    },
+    {
+      "text": " Caterpillar",
+      "startInSeconds": 15.94,
+      "endInSeconds": 16.9
+    },
+    {
+      "text": " Crawling",
+      "startInSeconds": 16.9,
+      "endInSeconds": 17.78
+    },
+    {
+      "text": " with",
+      "startInSeconds": 17.78,
+      "endInSeconds": 18.18
+    },
+    {
+      "text": " Care",
+      "startInSeconds": 18.18,
+      "endInSeconds": 18.96
+    },
+    {
+      "text": " D",
+      "startInSeconds": 19.24,
+      "endInSeconds": 19.74
+    },
+    {
+      "text": " is",
+      "startInSeconds": 19.74,
+      "endInSeconds": 20.06
+    },
+    {
+      "text": " for",
+      "startInSeconds": 20.06,
+      "endInSeconds": 20.28
+    },
+    {
+      "text": " Duckling",
+      "startInSeconds": 20.28,
+      "endInSeconds": 21.54
+    },
+    {
+      "text": " E",
+      "startInSeconds": 21.54,
+      "endInSeconds": 21.96
+    },
+    {
+      "text": " is",
+      "startInSeconds": 21.96,
+      "endInSeconds": 22.3
+    },
+    {
+      "text": " for",
+      "startInSeconds": 22.3,
+      "endInSeconds": 22.64
+    },
+    {
+      "text": " Egg",
+      "startInSeconds": 22.64,
+      "endInSeconds": 23.28
+    },
+    {
+      "text": " F",
+      "startInSeconds": 23.76,
+      "endInSeconds": 24.2
+    },
+    {
+      "text": " is",
+      "startInSeconds": 24.2,
+      "endInSeconds": 24.5
+    },
+    {
+      "text": " for",
+      "startInSeconds": 24.44,
+      "endInSeconds": 24.92
+    },
+    {
+      "text": " frog",
+      "startInSeconds": 24.92,
+      "endInSeconds": 25
+    },
+    {
+      "text": " With",
+      "startInSeconds": 25.36,
+      "endInSeconds": 25.64
+    },
+    {
+      "text": " a",
+      "startInSeconds": 25.64,
+      "endInSeconds": 25.88
+    },
+    {
+      "text": " hop",
+      "startInSeconds": 25.88,
+      "endInSeconds": 26.42
+    },
+    {
+      "text": " in",
+      "startInSeconds": 26.42,
+      "endInSeconds": 26.66
+    },
+    {
+      "text": " each",
+      "startInSeconds": 26.66,
+      "endInSeconds": 27
+    },
+    {
+      "text": " leg",
+      "startInSeconds": 27.08,
+      "endInSeconds": 27.82
+    },
+    {
+      "text": " G",
+      "startInSeconds": 28.24,
+      "endInSeconds": 28.72
+    },
+    {
+      "text": " is",
+      "startInSeconds": 28.72,
+      "endInSeconds": 29
+    },
+    {
+      "text": " for",
+      "startInSeconds": 29,
+      "endInSeconds": 29.58
+    },
+    {
+      "text": " garden",
+      "startInSeconds": 29.58,
+      "endInSeconds": 30
+    },
+    {
+      "text": " H",
+      "startInSeconds": 30.46,
+      "endInSeconds": 30.9
+    },
+    {
+      "text": " is",
+      "startInSeconds": 30.9,
+      "endInSeconds": 31.24
+    },
+    {
+      "text": " for",
+      "startInSeconds": 31.24,
+      "endInSeconds": 31.76
+    },
+    {
+      "text": " home",
+      "startInSeconds": 31.76,
+      "endInSeconds": 32
+    },
+    {
+      "text": " I",
+      "startInSeconds": 32.88,
+      "endInSeconds": 33.16
+    },
+    {
+      "text": " is",
+      "startInSeconds": 33.16,
+      "endInSeconds": 33.5
+    },
+    {
+      "text": " for",
+      "startInSeconds": 33.5,
+      "endInSeconds": 33.86
+    },
+    {
+      "text": " inch",
+      "startInSeconds": 33.86,
+      "endInSeconds": 34
+    },
+    {
+      "text": " We're",
+      "startInSeconds": 34.34,
+      "endInSeconds": 35.34
+    },
+    {
+      "text": " moving",
+      "startInSeconds": 35.34,
+      "endInSeconds": 36
+    },
+    {
+      "text": " alone",
+      "startInSeconds": 36.06,
+      "endInSeconds": 36.72
+    },
+    {
+      "text": " J",
+      "startInSeconds": 37.22,
+      "endInSeconds": 37.62
+    },
+    {
+      "text": " is",
+      "startInSeconds": 37.62,
+      "endInSeconds": 37.92
+    },
+    {
+      "text": " for",
+      "startInSeconds": 37.92,
+      "endInSeconds": 38.38
+    },
+    {
+      "text": " jacket",
+      "startInSeconds": 38.38,
+      "endInSeconds": 38.94
+    },
+    {
+      "text": " K",
+      "startInSeconds": 39.4,
+      "endInSeconds": 39.82
+    },
+    {
+      "text": " is",
+      "startInSeconds": 39.82,
+      "endInSeconds": 40.12
+    },
+    {
+      "text": " for",
+      "startInSeconds": 40.12,
+      "endInSeconds": 40.34
+    },
+    {
+      "text": " kite",
+      "startInSeconds": 40.34,
+      "endInSeconds": 41
+    },
+    {
+      "text": " L",
+      "startInSeconds": 41.56,
+      "endInSeconds": 41.8
+    },
+    {
+      "text": " M",
+      "startInSeconds": 41.8,
+      "endInSeconds": 42.08
+    },
+    {
+      "text": " N",
+      "startInSeconds": 42.08,
+      "endInSeconds": 42.34
+    },
+    {
+      "text": " O",
+      "startInSeconds": 42.34,
+      "endInSeconds": 42.68
+    },
+    {
+      "text": " P",
+      "startInSeconds": 42.68,
+      "endInSeconds": 43
+    },
+    {
+      "text": " Say",
+      "startInSeconds": 43.44,
+      "endInSeconds": 43.86
+    },
+    {
+      "text": " each",
+      "startInSeconds": 43.86,
+      "endInSeconds": 44.36
+    },
+    {
+      "text": " one",
+      "startInSeconds": 44.4,
+      "endInSeconds": 44.94
+    },
+    {
+      "text": " right.",
+      "startInSeconds": 44.94,
+      "endInSeconds": 45.44
+    },
+    {
+      "text": " Q",
+      "startInSeconds": 46.08,
+      "endInSeconds": 46.52
+    },
+    {
+      "text": " is",
+      "startInSeconds": 46.52,
+      "endInSeconds": 46.76
+    },
+    {
+      "text": " for",
+      "startInSeconds": 46.76,
+      "endInSeconds": 47.32
+    },
+    {
+      "text": " quiet,",
+      "startInSeconds": 47.32,
+      "endInSeconds": 47.84
+    },
+    {
+      "text": " R",
+      "startInSeconds": 48.38,
+      "endInSeconds": 48.72
+    },
+    {
+      "text": " is",
+      "startInSeconds": 48.72,
+      "endInSeconds": 49.04
+    },
+    {
+      "text": " for",
+      "startInSeconds": 49.04,
+      "endInSeconds": 49.58
+    },
+    {
+      "text": " rain,",
+      "startInSeconds": 49.58,
+      "endInSeconds": 50.16
+    },
+    {
+      "text": " S",
+      "startInSeconds": 50.5,
+      "endInSeconds": 50.92
+    },
+    {
+      "text": " is",
+      "startInSeconds": 50.92,
+      "endInSeconds": 51.18
+    },
+    {
+      "text": " for",
+      "startInSeconds": 51.18,
+      "endInSeconds": 51.92
+    },
+    {
+      "text": " sunshine",
+      "startInSeconds": 51.92,
+      "endInSeconds": 53
+    },
+    {
+      "text": " after",
+      "startInSeconds": 53,
+      "endInSeconds": 53.36
+    },
+    {
+      "text": " the",
+      "startInSeconds": 53.36,
+      "endInSeconds": 53.8
+    },
+    {
+      "text": " rain,",
+      "startInSeconds": 53.8,
+      "endInSeconds": 54.48
+    },
+    {
+      "text": " T",
+      "startInSeconds": 54.9,
+      "endInSeconds": 55.36
+    },
+    {
+      "text": " is",
+      "startInSeconds": 55.36,
+      "endInSeconds": 55.66
+    },
+    {
+      "text": " for",
+      "startInSeconds": 55.66,
+      "endInSeconds": 56.16
+    },
+    {
+      "text": " turtle,",
+      "startInSeconds": 56.16,
+      "endInSeconds": 56.74
+    },
+    {
+      "text": " U",
+      "startInSeconds": 57.06,
+      "endInSeconds": 57.56
+    },
+    {
+      "text": " is",
+      "startInSeconds": 57.56,
+      "endInSeconds": 57.9
+    },
+    {
+      "text": " for",
+      "startInSeconds": 57.9,
+      "endInSeconds": 58.18
+    },
+    {
+      "text": " up,",
+      "startInSeconds": 58.18,
+      "endInSeconds": 58.92
+    },
+    {
+      "text": " V",
+      "startInSeconds": 59.28,
+      "endInSeconds": 59.8
+    },
+    {
+      "text": " is",
+      "startInSeconds": 59.8,
+      "endInSeconds": 60.12
+    },
+    {
+      "text": " for",
+      "startInSeconds": 60.12,
+      "endInSeconds": 60.62
+    },
+    {
+      "text": " violet,",
+      "startInSeconds": 60.62,
+      "endInSeconds": 61.2
+    },
+    {
+      "text": " growing",
+      "startInSeconds": 61.54,
+      "endInSeconds": 62.06
+    },
+    {
+      "text": " in",
+      "startInSeconds": 62.06,
+      "endInSeconds": 62.46
+    },
+    {
+      "text": " a",
+      "startInSeconds": 62.46,
+      "endInSeconds": 62.6
+    },
+    {
+      "text": " cup.",
+      "startInSeconds": 62.6,
+      "endInSeconds": 62.88
+    },
+    {
+      "text": " W",
+      "startInSeconds": 63.34,
+      "endInSeconds": 63.34
+    },
+    {
+      "text": "-X",
+      "startInSeconds": 63.34,
+      "endInSeconds": 63.9
+    },
+    {
+      "text": "-Y",
+      "startInSeconds": 63.9,
+      "endInSeconds": 64.44
+    },
+    {
+      "text": "-Z,",
+      "startInSeconds": 64.44,
+      "endInSeconds": 65.12
+    },
+    {
+      "text": " we",
+      "startInSeconds": 65.6,
+      "endInSeconds": 65.88
+    },
+    {
+      "text": " learned",
+      "startInSeconds": 65.88,
+      "endInSeconds": 66.34
+    },
+    {
+      "text": " them",
+      "startInSeconds": 66.34,
+      "endInSeconds": 67.06
+    },
+    {
+      "text": " today.",
+      "startInSeconds": 67.06,
+      "endInSeconds": 67.72
+    },
+    {
+      "text": " Let's",
+      "startInSeconds": 68.1,
+      "endInSeconds": 68.66
+    },
+    {
+      "text": " sing",
+      "startInSeconds": 68.66,
+      "endInSeconds": 68.94
+    },
+    {
+      "text": " our",
+      "startInSeconds": 68.94,
+      "endInSeconds": 69.48
+    },
+    {
+      "text": " letters",
+      "startInSeconds": 69.48,
+      "endInSeconds": 69.98
+    },
+    {
+      "text": " We",
+      "startInSeconds": 65.62,
+      "endInSeconds": 65.88
+    },
+    {
+      "text": " learned",
+      "startInSeconds": 65.88,
+      "endInSeconds": 66.36
+    },
+    {
+      "text": " them",
+      "startInSeconds": 66.36,
+      "endInSeconds": 67.04
+    },
+    {
+      "text": " today",
+      "startInSeconds": 67.04,
+      "endInSeconds": 67.48
+    },
+    {
+      "text": " Let's",
+      "startInSeconds": 68.12,
+      "endInSeconds": 68.68
+    },
+    {
+      "text": " sing",
+      "startInSeconds": 68.68,
+      "endInSeconds": 69
+    },
+    {
+      "text": " our",
+      "startInSeconds": 69,
+      "endInSeconds": 69.4
+    },
+    {
+      "text": " letters",
+      "startInSeconds": 69.4,
+      "endInSeconds": 70.32
+    },
+    {
+      "text": " again",
+      "startInSeconds": 70.32,
+      "endInSeconds": 70.92
+    },
+    {
+      "text": " on",
+      "startInSeconds": 70.92,
+      "endInSeconds": 71.18
+    },
+    {
+      "text": " the",
+      "startInSeconds": 71.18,
+      "endInSeconds": 71.76
+    },
+    {
+      "text": " way",
+      "startInSeconds": 71.76,
+      "endInSeconds": 71.88
+    },
+    {
+      "text": " A",
+      "startInSeconds": 74.94,
+      "endInSeconds": 75.38
+    },
+    {
+      "text": " is",
+      "startInSeconds": 75.38,
+      "endInSeconds": 75.7
+    },
+    {
+      "text": " for",
+      "startInSeconds": 75.7,
+      "endInSeconds": 76.22
+    },
+    {
+      "text": " Apple",
+      "startInSeconds": 76.22,
+      "endInSeconds": 76.7
+    },
+    {
+      "text": " B",
+      "startInSeconds": 77.18,
+      "endInSeconds": 77.64
+    },
+    {
+      "text": " is",
+      "startInSeconds": 77.64,
+      "endInSeconds": 77.96
+    },
+    {
+      "text": " for",
+      "startInSeconds": 77.96,
+      "endInSeconds": 78.4
+    },
+    {
+      "text": " Bear",
+      "startInSeconds": 78.4,
+      "endInSeconds": 78.84
+    },
+    {
+      "text": " C",
+      "startInSeconds": 79.38,
+      "endInSeconds": 79.88
+    },
+    {
+      "text": " is",
+      "startInSeconds": 79.88,
+      "endInSeconds": 80.28
+    },
+    {
+      "text": " for",
+      "startInSeconds": 80.28,
+      "endInSeconds": 80.56
+    },
+    {
+      "text": " Caterpillar",
+      "startInSeconds": 80.56,
+      "endInSeconds": 81.64
+    },
+    {
+      "text": " crawling",
+      "startInSeconds": 81.64,
+      "endInSeconds": 82.46
+    },
+    {
+      "text": " with",
+      "startInSeconds": 82.46,
+      "endInSeconds": 82.84
+    },
+    {
+      "text": " Care",
+      "startInSeconds": 82.84,
+      "endInSeconds": 83.2
+    },
+    {
+      "text": " D",
+      "startInSeconds": 83.92,
+      "endInSeconds": 84.4
+    },
+    {
+      "text": " is",
+      "startInSeconds": 84.4,
+      "endInSeconds": 84.72
+    },
+    {
+      "text": " for",
+      "startInSeconds": 84.66,
+      "endInSeconds": 84.96
+    },
+    {
+      "text": " duckling",
+      "startInSeconds": 84.96,
+      "endInSeconds": 85.7
+    },
+    {
+      "text": " E",
+      "startInSeconds": 86.26,
+      "endInSeconds": 86.64
+    },
+    {
+      "text": " is",
+      "startInSeconds": 86.64,
+      "endInSeconds": 86.98
+    },
+    {
+      "text": " for",
+      "startInSeconds": 86.98,
+      "endInSeconds": 87.32
+    },
+    {
+      "text": " egg",
+      "startInSeconds": 87.32,
+      "endInSeconds": 87.92
+    },
+    {
+      "text": " F",
+      "startInSeconds": 88.42,
+      "endInSeconds": 88.86
+    },
+    {
+      "text": " is",
+      "startInSeconds": 88.86,
+      "endInSeconds": 89.14
+    },
+    {
+      "text": " for",
+      "startInSeconds": 89.14,
+      "endInSeconds": 89.58
+    },
+    {
+      "text": " frog",
+      "startInSeconds": 89.58,
+      "endInSeconds": 90
+    },
+    {
+      "text": " with",
+      "startInSeconds": 90,
+      "endInSeconds": 90.38
+    },
+    {
+      "text": " a",
+      "startInSeconds": 90.38,
+      "endInSeconds": 90.54
+    },
+    {
+      "text": " hawk",
+      "startInSeconds": 90.54,
+      "endInSeconds": 91.06
+    },
+    {
+      "text": " in",
+      "startInSeconds": 91.06,
+      "endInSeconds": 91.36
+    },
+    {
+      "text": " each",
+      "startInSeconds": 91.36,
+      "endInSeconds": 91.72
+    },
+    {
+      "text": " leg",
+      "startInSeconds": 91.72,
+      "endInSeconds": 92.2
+    },
+    {
+      "text": " G",
+      "startInSeconds": 92.86,
+      "endInSeconds": 93.38
+    },
+    {
+      "text": " is",
+      "startInSeconds": 93.38,
+      "endInSeconds": 93.66
+    },
+    {
+      "text": " for",
+      "startInSeconds": 93.66,
+      "endInSeconds": 94.28
+    },
+    {
+      "text": " garden",
+      "startInSeconds": 94.28,
+      "endInSeconds": 94.64
+    },
+    {
+      "text": " H",
+      "startInSeconds": 95.16,
+      "endInSeconds": 95.58
+    },
+    {
+      "text": " is",
+      "startInSeconds": 95.58,
+      "endInSeconds": 95.9
+    },
+    {
+      "text": " for",
+      "startInSeconds": 95.9,
+      "endInSeconds": 96.46
+    },
+    {
+      "text": " home",
+      "startInSeconds": 96.46,
+      "endInSeconds": 96.88
+    },
+    {
+      "text": " I",
+      "startInSeconds": 97.52,
+      "endInSeconds": 97.84
+    },
+    {
+      "text": " is",
+      "startInSeconds": 97.84,
+      "endInSeconds": 98.16
+    },
+    {
+      "text": " for",
+      "startInSeconds": 98.16,
+      "endInSeconds": 98.58
+    },
+    {
+      "text": " inch",
+      "startInSeconds": 98.58,
+      "endInSeconds": 99
+    },
+    {
+      "text": " we're",
+      "startInSeconds": 99,
+      "endInSeconds": 100
+    },
+    {
+      "text": " moving",
+      "startInSeconds": 100,
+      "endInSeconds": 100.72
+    },
+    {
+      "text": " alone",
+      "startInSeconds": 100.72,
+      "endInSeconds": 101.16
+    },
+    {
+      "text": " J",
+      "startInSeconds": 101.88,
+      "endInSeconds": 102.3
+    },
+    {
+      "text": " is",
+      "startInSeconds": 102.3,
+      "endInSeconds": 102.58
+    },
+    {
+      "text": " for",
+      "startInSeconds": 102.58,
+      "endInSeconds": 103.06
+    },
+    {
+      "text": " jacket",
+      "startInSeconds": 103.06,
+      "endInSeconds": 103.54
+    },
+    {
+      "text": " K",
+      "startInSeconds": 104.02,
+      "endInSeconds": 104.5
+    },
+    {
+      "text": " is",
+      "startInSeconds": 104.5,
+      "endInSeconds": 104.86
+    },
+    {
+      "text": " for",
+      "startInSeconds": 104.86,
+      "endInSeconds": 105
+    },
+    {
+      "text": " kite",
+      "startInSeconds": 105,
+      "endInSeconds": 105.92
+    },
+    {
+      "text": " L",
+      "startInSeconds": 106.22,
+      "endInSeconds": 106.46
+    },
+    {
+      "text": "-M",
+      "startInSeconds": 106.46,
+      "endInSeconds": 106.7
+    },
+    {
+      "text": "-N",
+      "startInSeconds": 106.7,
+      "endInSeconds": 106.96
+    },
+    {
+      "text": "-O",
+      "startInSeconds": 106.96,
+      "endInSeconds": 107.22
+    },
+    {
+      "text": "-P",
+      "startInSeconds": 107.22,
+      "endInSeconds": 108.08
+    },
+    {
+      "text": " say",
+      "startInSeconds": 108.08,
+      "endInSeconds": 108.5
+    },
+    {
+      "text": " each",
+      "startInSeconds": 108.5,
+      "endInSeconds": 109.04
+    },
+    {
+      "text": " one",
+      "startInSeconds": 109.04,
+      "endInSeconds": 109.58
+    },
+    {
+      "text": " right.",
+      "startInSeconds": 109.58,
+      "endInSeconds": 110.24
+    },
+    {
+      "text": " Q",
+      "startInSeconds": 110.74,
+      "endInSeconds": 111.18
+    },
+    {
+      "text": " is",
+      "startInSeconds": 111.18,
+      "endInSeconds": 111.42
+    },
+    {
+      "text": " for",
+      "startInSeconds": 111.42,
+      "endInSeconds": 111.98
+    },
+    {
+      "text": " quiet,",
+      "startInSeconds": 111.98,
+      "endInSeconds": 112.66
+    },
+    {
+      "text": " R",
+      "startInSeconds": 112.98,
+      "endInSeconds": 113.4
+    },
+    {
+      "text": " is",
+      "startInSeconds": 113.4,
+      "endInSeconds": 113.72
+    },
+    {
+      "text": " for",
+      "startInSeconds": 113.72,
+      "endInSeconds": 114.24
+    },
+    {
+      "text": " rain,",
+      "startInSeconds": 114.24,
+      "endInSeconds": 114.8
+    },
+    {
+      "text": " S",
+      "startInSeconds": 115.2,
+      "endInSeconds": 115.6
+    },
+    {
+      "text": " is",
+      "startInSeconds": 115.6,
+      "endInSeconds": 115.9
+    },
+    {
+      "text": " for",
+      "startInSeconds": 115.9,
+      "endInSeconds": 116.6
+    },
+    {
+      "text": " sunshine",
+      "startInSeconds": 116.6,
+      "endInSeconds": 117.7
+    },
+    {
+      "text": " after",
+      "startInSeconds": 117.7,
+      "endInSeconds": 118.06
+    },
+    {
+      "text": " the",
+      "startInSeconds": 118.06,
+      "endInSeconds": 118.48
+    },
+    {
+      "text": " rain,",
+      "startInSeconds": 118.48,
+      "endInSeconds": 119.18
+    },
+    {
+      "text": " T",
+      "startInSeconds": 119.56,
+      "endInSeconds": 120.02
+    },
+    {
+      "text": " is",
+      "startInSeconds": 120.02,
+      "endInSeconds": 120.32
+    },
+    {
+      "text": " for",
+      "startInSeconds": 120.32,
+      "endInSeconds": 120.82
+    },
+    {
+      "text": " turtle,",
+      "startInSeconds": 120.82,
+      "endInSeconds": 121.36
+    },
+    {
+      "text": " U",
+      "startInSeconds": 121.74,
+      "endInSeconds": 122.24
+    },
+    {
+      "text": " is",
+      "startInSeconds": 122.24,
+      "endInSeconds": 122.56
+    },
+    {
+      "text": " for",
+      "startInSeconds": 122.54,
+      "endInSeconds": 122.86
+    },
+    {
+      "text": " up,",
+      "startInSeconds": 122.86,
+      "endInSeconds": 123.52
+    },
+    {
+      "text": " V",
+      "startInSeconds": 123.94,
+      "endInSeconds": 124.48
+    },
+    {
+      "text": " is",
+      "startInSeconds": 124.48,
+      "endInSeconds": 124.8
+    },
+    {
+      "text": " for",
+      "startInSeconds": 124.8,
+      "endInSeconds": 125.26
+    },
+    {
+      "text": " violet,",
+      "startInSeconds": 125.26,
+      "endInSeconds": 125.86
+    },
+    {
+      "text": " Growing",
+      "startInSeconds": 126.22,
+      "endInSeconds": 126.74
+    },
+    {
+      "text": " in",
+      "startInSeconds": 126.74,
+      "endInSeconds": 127.14
+    },
+    {
+      "text": " a",
+      "startInSeconds": 127.14,
+      "endInSeconds": 127.26
+    },
+    {
+      "text": " cup,",
+      "startInSeconds": 127.26,
+      "endInSeconds": 128
+    },
+    {
+      "text": " W,",
+      "startInSeconds": 128,
+      "endInSeconds": 128.02
+    },
+    {
+      "text": " X,",
+      "startInSeconds": 128.4,
+      "endInSeconds": 128.56
+    },
+    {
+      "text": " Y,",
+      "startInSeconds": 129.06,
+      "endInSeconds": 129.2
+    },
+    {
+      "text": " Z,",
+      "startInSeconds": 129.52,
+      "endInSeconds": 129.92
+    },
+    {
+      "text": " We",
+      "startInSeconds": 130.28,
+      "endInSeconds": 130.54
+    },
+    {
+      "text": " learn",
+      "startInSeconds": 130.54,
+      "endInSeconds": 130.96
+    },
+    {
+      "text": " them",
+      "startInSeconds": 130.96,
+      "endInSeconds": 131.72
+    },
+    {
+      "text": " today.",
+      "startInSeconds": 131.72,
+      "endInSeconds": 132
+    },
+    {
+      "text": " Let's",
+      "startInSeconds": 132.78,
+      "endInSeconds": 133.34
+    },
+    {
+      "text": " sing",
+      "startInSeconds": 133.34,
+      "endInSeconds": 133.66
+    },
+    {
+      "text": " our",
+      "startInSeconds": 133.66,
+      "endInSeconds": 134.1
+    },
+    {
+      "text": " letters",
+      "startInSeconds": 134.1,
+      "endInSeconds": 135.02
+    },
+    {
+      "text": " again",
+      "startInSeconds": 135.02,
+      "endInSeconds": 135.6
+    },
+    {
+      "text": " on",
+      "startInSeconds": 135.6,
+      "endInSeconds": 135.84
+    },
+    {
+      "text": " the",
+      "startInSeconds": 135.84,
+      "endInSeconds": 136.38
+    },
+    {
+      "text": " way.",
+      "startInSeconds": 136.38,
+      "endInSeconds": 137
+    }
+  ],
+  "model": "small.en"
+}

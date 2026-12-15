@@ -1,0 +1,298 @@
+{
+  "audio": "songs/our-alphabet-song.mp3",
+  "bpm": 106.7,
+  "firstBeatSec": 0.464,
+  "endSec": 138.599,
+  "lines": [
+    {
+      "kind": "letter",
+      "start": 10.024,
+      "letter": "A",
+      "word": "apple",
+      "text": "A is for apple,"
+    },
+    {
+      "kind": "letter",
+      "start": 12.273,
+      "letter": "B",
+      "word": "bear",
+      "text": "B is for bear,"
+    },
+    {
+      "kind": "letter",
+      "start": 14.522,
+      "letter": "C",
+      "word": "caterpillar",
+      "text": "C is for caterpillar crawling with care."
+    },
+    {
+      "kind": "letter",
+      "start": 19.021,
+      "letter": "D",
+      "word": "duckling",
+      "text": "D is for duckling,"
+    },
+    {
+      "kind": "letter",
+      "start": 21.27,
+      "letter": "E",
+      "word": "egg",
+      "text": "E is for egg,"
+    },
+    {
+      "kind": "letter",
+      "start": 23.519,
+      "letter": "F",
+      "word": "frog",
+      "text": "F is for frog with a hop in each leg."
+    },
+    {
+      "kind": "letter",
+      "start": 28.018,
+      "letter": "G",
+      "word": "garden",
+      "text": "G is for garden,"
+    },
+    {
+      "kind": "letter",
+      "start": 30.267,
+      "letter": "H",
+      "word": "home",
+      "text": "H is for home,"
+    },
+    {
+      "kind": "letter",
+      "start": 32.88,
+      "letter": "I",
+      "word": "inchworm",
+      "text": "I is for inchworm moving alone."
+    },
+    {
+      "kind": "letter",
+      "start": 37.015,
+      "letter": "J",
+      "word": "jacket",
+      "text": "J is for jacket,"
+    },
+    {
+      "kind": "letter",
+      "start": 39.264,
+      "letter": "K",
+      "word": "kite",
+      "text": "K is for kite,"
+    },
+    {
+      "kind": "recite",
+      "start": 41.56,
+      "letters": [
+        { "letter": "L", "at": 41.56 },
+        { "letter": "M", "at": 41.595 },
+        { "letter": "N", "at": 41.875 },
+        { "letter": "O", "at": 42.135 },
+        { "letter": "P", "at": 42.475 }
+      ]
+    },
+    {
+      "kind": "letter",
+      "start": 46.012,
+      "letter": "Q",
+      "word": "quiet",
+      "text": "Q is for quiet,"
+    },
+    {
+      "kind": "letter",
+      "start": 48.262,
+      "letter": "R",
+      "word": "rain",
+      "text": "R is for rain,"
+    },
+    {
+      "kind": "letter",
+      "start": 50.5,
+      "letter": "S",
+      "word": "sunshine",
+      "text": "S is for sunshine after the rain."
+    },
+    {
+      "kind": "letter",
+      "start": 54.9,
+      "letter": "T",
+      "word": "turtle",
+      "text": "T is for turtle,"
+    },
+    {
+      "kind": "letter",
+      "start": 57.06,
+      "letter": "U",
+      "word": "up",
+      "text": "U is for up,"
+    },
+    {
+      "kind": "letter",
+      "start": 58.946,
+      "letter": "V",
+      "word": "violet",
+      "text": "V is for violet growing in a cup."
+    },
+    {
+      "kind": "recite",
+      "start": 63.34,
+      "letters": [
+        { "letter": "W", "at": 63.34 },
+        { "letter": "X", "at": 63.34 },
+        { "letter": "Y", "at": 63.695 },
+        { "letter": "Z", "at": 64.235 }
+      ]
+    },
+    {
+      "kind": "group",
+      "start": 67.943,
+      "text": "Let's sing our letters again on the way!"
+    },
+    {
+      "kind": "letter",
+      "start": 74.691,
+      "letter": "A",
+      "word": "apple",
+      "text": "A is for apple,"
+    },
+    {
+      "kind": "letter",
+      "start": 76.94,
+      "letter": "B",
+      "word": "bear",
+      "text": "B is for bear,"
+    },
+    {
+      "kind": "letter",
+      "start": 79.189,
+      "letter": "C",
+      "word": "caterpillar",
+      "text": "C is for caterpillar crawling with care."
+    },
+    {
+      "kind": "letter",
+      "start": 83.688,
+      "letter": "D",
+      "word": "duckling",
+      "text": "D is for duckling,"
+    },
+    {
+      "kind": "letter",
+      "start": 85.937,
+      "letter": "E",
+      "word": "egg",
+      "text": "E is for egg,"
+    },
+    {
+      "kind": "letter",
+      "start": 88.187,
+      "letter": "F",
+      "word": "frog",
+      "text": "F is for frog with a hop in each leg."
+    },
+    {
+      "kind": "letter",
+      "start": 92.685,
+      "letter": "G",
+      "word": "garden",
+      "text": "G is for garden,"
+    },
+    {
+      "kind": "letter",
+      "start": 94.934,
+      "letter": "H",
+      "word": "home",
+      "text": "H is for home,"
+    },
+    {
+      "kind": "letter",
+      "start": 97.184,
+      "letter": "I",
+      "word": "inchworm",
+      "text": "I is for inchworm moving alone."
+    },
+    {
+      "kind": "letter",
+      "start": 101.682,
+      "letter": "J",
+      "word": "jacket",
+      "text": "J is for jacket,"
+    },
+    {
+      "kind": "letter",
+      "start": 103.932,
+      "letter": "K",
+      "word": "kite",
+      "text": "K is for kite,"
+    },
+    {
+      "kind": "recite",
+      "start": 106.22,
+      "letters": [
+        { "letter": "L", "at": 106.22 },
+        { "letter": "M", "at": 106.255 },
+        { "letter": "N", "at": 106.495 },
+        { "letter": "O", "at": 106.755 },
+        { "letter": "P", "at": 107.015 }
+      ]
+    },
+    {
+      "kind": "letter",
+      "start": 110.68,
+      "letter": "Q",
+      "word": "quiet",
+      "text": "Q is for quiet,"
+    },
+    {
+      "kind": "letter",
+      "start": 112.98,
+      "letter": "R",
+      "word": "rain",
+      "text": "R is for rain,"
+    },
+    {
+      "kind": "letter",
+      "start": 115.2,
+      "letter": "S",
+      "word": "sunshine",
+      "text": "S is for sunshine after the rain."
+    },
+    {
+      "kind": "letter",
+      "start": 119.56,
+      "letter": "T",
+      "word": "turtle",
+      "text": "T is for turtle,"
+    },
+    {
+      "kind": "letter",
+      "start": 121.74,
+      "letter": "U",
+      "word": "up",
+      "text": "U is for up,"
+    },
+    {
+      "kind": "letter",
+      "start": 123.613,
+      "letter": "V",
+      "word": "violet",
+      "text": "V is for violet growing in a cup."
+    },
+    {
+      "kind": "recite",
+      "start": 128,
+      "letters": [
+        { "letter": "W", "at": 128 },
+        { "letter": "X", "at": 128.195 },
+        { "letter": "Y", "at": 128.855 },
+        { "letter": "Z", "at": 129.315 }
+      ]
+    },
+    {
+      "kind": "group",
+      "start": 132.61,
+      "text": "Let's sing our letters again on the way!"
+    }
+  ]
+}
