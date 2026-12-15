@@ -14,11 +14,11 @@ import { lighten } from "../../../kit/theme";
 import type { SceneProps } from "./registry";
 import { DropTitle } from "./introTitle";
 
-const CAST_X = [560, 960, 1360];
-const HEAD_Y = 610; // middle of a flower
-const DISC_R = 96;
+const CAST_X = [430, 960, 1490];
+const HEAD_Y = 650; // middle of a flower
+const DISC_R = 122;
 const PETAL_N = 9;
-const RIDE_H = 215;
+const RIDE_H = 300;
 
 export const IntroFlowers: React.FC<SceneProps> = ({ shot, t: beat }) => {
   const { set, letters } = useSet();
@@ -53,12 +53,12 @@ export const IntroFlowers: React.FC<SceneProps> = ({ shot, t: beat }) => {
             <svg width={W} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>
               {grow > 0.01 ? (
                 <>
-                  <ellipse cx={x} cy={FOOT_Y + 4} rx={90} ry={16} fill={rgba(set.palette.ink, 0.12)} />
+                  <ellipse cx={x} cy={FOOT_Y + 4} rx={110} ry={18} fill={rgba(set.palette.ink, 0.12)} />
                   <path d={`M ${x} ${FOOT_Y} Q ${x - sway * 0.8 - 30} ${(FOOT_Y + hy) / 2} ${hx} ${hy}`} fill="none" stroke="#FFFFFF" strokeWidth={34} strokeLinecap="round" />
                   <path d={`M ${x} ${FOOT_Y} Q ${x - sway * 0.8 - 30} ${(FOOT_Y + hy) / 2} ${hx} ${hy}`} fill="none" stroke="#5BBE6A" strokeWidth={20} strokeLinecap="round" />
                   {[-1, 1].map((side) => {
                     const lg = smooth((grow - 0.35) / 0.5);
-                    const ly = FOOT_Y - (FOOT_Y - hy) * 0.35;
+                    const ly = FOOT_Y - (FOOT_Y - hy) * 0.1;
                     return (
                       <g key={side} transform={`translate(${x - sway * 0.25} ${ly}) scale(${lg * side} ${lg}) rotate(${-20 + Math.sin(beat * 2 + k + side) * 4})`}>
                         <path d="M 0 0 Q 60 -70 150 -40 Q 100 20 0 0 Z" fill="#6FD27F" stroke="#FFFFFF" strokeWidth={7} strokeLinejoin="round" />
@@ -74,7 +74,7 @@ export const IntroFlowers: React.FC<SceneProps> = ({ shot, t: beat }) => {
                     {bl > 0.01 ? (
                       <g transform={`scale(${Math.max(0.01, bl * (1 - gone))}) rotate(${(1 - bl) * 40})`}>
                         {Array.from({ length: PETAL_N }, (_, i) => (
-                          <ellipse key={i} cx={0} cy={-DISC_R - 40} rx={44} ry={58} fill={i % 2 ? petal2 : petal} stroke="#FFFFFF" strokeWidth={7} transform={`rotate(${(i * 360) / PETAL_N})`} />
+                          <ellipse key={i} cx={0} cy={-DISC_R - 52} rx={60} ry={82} fill={i % 2 ? petal2 : petal} stroke="#FFFFFF" strokeWidth={7} transform={`rotate(${(i * 360) / PETAL_N})`} />
                         ))}
                         <circle r={DISC_R} fill="#FFE27A" stroke="#FFFFFF" strokeWidth={9} />
                         <circle r={DISC_R - 16} fill="#FFF0A8" opacity={0.7} />
@@ -84,9 +84,9 @@ export const IntroFlowers: React.FC<SceneProps> = ({ shot, t: beat }) => {
                 </>
               ) : null}
             </svg>
-            {bloom > 0.4 || te >= 0 ? <Actor upper={u} look={look} x={hx} footY={hy + 106} height={RIDE_H} m={m} rot={sway * 0.4} /> : null}
+            {bloom > 0.4 || te >= 0 ? <Actor upper={u} look={look} x={hx} footY={hy + 140} height={RIDE_H} m={m} rot={sway * 0.4} /> : null}
             <Sparkle x={hx} y={hy} t={beat - bloomT - 0.2} color={L.color} size={330} />
-            <Sparkle x={hx} y={hy - 150} t={te - SPARKLE_AT} color={L.color} size={180} />
+            <Sparkle x={hx} y={hy - 180} t={te - SPARKLE_AT} color={L.color} size={180} />
           </React.Fragment>
         );
       })}
