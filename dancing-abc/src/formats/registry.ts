@@ -3,13 +3,14 @@
 import { z } from "zod";
 import type { SetDef } from "../kit/types";
 import { setFor } from "../sets/mixed";
+import { quiz } from "./quiz";
 import { song } from "./song";
 import type { Format } from "./types";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- formats differ in their script and option types
 export type AnyFormat = Format<any, any>;
 
-export const FORMATS: AnyFormat[] = [song];
+export const FORMATS: AnyFormat[] = [song, quiz];
 export const FPS = 30;
 
 export const formatById = (id: string): AnyFormat => {
