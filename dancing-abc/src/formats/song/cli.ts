@@ -140,6 +140,9 @@ const mixWords = (set: SetInfo, flags: Flags): string[] => {
   return pick ? pick.map((s, i) => set.wordsOf?.[ids[s]]?.[i] ?? "") : none;
 };
 
+/** how many styles of each kind of shot a video takes when the page shares the styles out among several videos */
+const SPREAD: Record<ShotKind, number> = { intro: 1, recite: 1, letter: 3, group: 2, finale: 1 };
+
 /** the song's options as the app's page offers them, after the choreography: under "Tuỳ chỉnh" */
 const MORE_FLAGS: FlagDef[] = [
   {
@@ -155,6 +158,8 @@ const MORE_FLAGS: FlagDef[] = [
       ...KIND_LABELS[kind],
       choices: STYLES[kind].map((st) => ({ value: st.id, label: st.label, hint: st.hint, image: image(kind, st.id) })),
       ...(kind === "intro" || kind === "finale" ? { single: true } : {}),
+      // several videos made together: each takes this many styles of the kind, so no two look alike
+      spread: SPREAD[kind],
       ...(kind === "intro" ? { toggle: { label: "Đếm ngược mở đầu", hint: "Số 3-2-1 rồi \"GO!\" ở phần nhạc dạo.", on: ["countdown"], off: ["title"] } } : {}),
     })),
   },
@@ -228,7 +233,6 @@ export const songCli: FormatCli<SongMap> = {
       choices: Object.values(CHOREOS).map((c) => ({ value: c.id, label: c.label, hint: c.hint, parts: Object.fromEntries(KINDS.map((k) => [k, c[k]])) })),
       fallback: "mix",
       option: "choreo",
-      spread: Object.keys(CHOREOS),
     },
     { name: "--allow-missing", valued: false, help: ALLOW_MISSING },
     ...SONG_FLAGS,

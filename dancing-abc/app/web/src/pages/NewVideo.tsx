@@ -362,16 +362,33 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   // Several sets chosen: each video gets a look of its own. The options that can be shared out (FlagDef.spread) are, and
   // the drafts' step offers no option then (a video's page still does).
   const spreadDefs = offered.filter((d) => d.spread?.length);
-  // each option's values in an order drawn anew at every click: the videos take them in turn
-  const drawSpread = () =>
-    spreadDefs.map((d) => {
-      const vs = [...(d.spread ?? [])];
-      for (let i = vs.length - 1; i > 0; i--) {
-        const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1);
-        [vs[i], vs[j]] = [vs[j], vs[i]];
+  // and the parts of a parts option that are shared out (FlagPart.spread): each video takes that many of the part's choices
+  const spreadParts = offered.flatMap((d) => (d.parts ?? []).filter((p) => p.spread).map((p) => ({ d, p })));
+  const shuffled = (list: string[]) => {
+    const vs = [...list];
+    for (let i = vs.length - 1; i > 0; i--) {
+      const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1);
+      [vs[i], vs[j]] = [vs[j], vs[i]];
+    }
+    return vs;
+  };
+  // every list in an order drawn anew at every click: the videos take from them in turn, starting again when one runs out.
+  // Returns what the nth video gets, by option name.
+  const drawSpread = () => {
+    const whole = spreadDefs.map((d) => ({ name: d.name, values: shuffled(d.spread ?? []) }));
+    const parts = spreadParts.map(({ d, p }) => ({ name: d.name, key: p.key, take: Math.min(p.spread ?? 1, p.choices.length), values: shuffled(p.choices.map((c) => c.value)) }));
+    return (nth: number): FlagValues => {
+      const out: FlagValues = {};
+      for (const w of whole) out[w.name] = w.values[nth % w.values.length];
+      for (const name of new Set(parts.map((x) => x.name))) {
+        out[name] = parts
+          .filter((x) => x.name === name)
+          .map((x) => `${x.key}:${Array.from({ length: x.take }, (_, k) => x.values[(nth * x.take + k) % x.values.length]).join("+")}`)
+          .join(",");
       }
-      return { name: d.name, values: vs };
-    });
+      return out;
+    };
+  };
 
   // The videos of the script, then a draft of each.
   const makeOld = async () => {
@@ -379,7 +396,7 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
     const chosenSets = auto ? [sets.find((s) => s.suggested)?.id ?? sets[0].id] : sets.filter((s) => chosen.has(s.id)).map((s) => s.id);
     const videos = await api.post<VideoView[]>("/api/videos", { format: format.id, script, sets: chosenSets, flags: withPicked({}) });
     const failed: Shown[] = [];
-    const shared = many ? drawSpread() : [];
+    const shared = many ? drawSpread() : null;
     let nth = 0;
     for (const v of videos) {
       if (v.job) continue;
@@ -387,7 +404,7 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
         // a video that existed already keeps its options, but for the ones chosen here
         const flags = withPicked(v.flags);
         // and a value of its own for each option shared out
-        for (const s of shared) flags[s.name] = s.values[nth % s.values.length];
+        if (shared) Object.assign(flags, shared(nth));
         nth++;
         const same = Object.keys(flags).length === Object.keys(v.flags).length && Object.entries(flags).every(([k, x]) => v.flags[k] === x);
         if (!same) await api.put(`${videoPath(v.id)}/flags`, { flags });
@@ -456,7 +473,8 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
         <Step n={3} title="Bản nháp" open={pickedDone && count > 0} done={false}>
           {many ? (
             <p className="m-0">
-              Máy tự chia cho mỗi video một lựa chọn riêng ở: {spreadDefs.map((d) => `${d.label} (${d.spread?.length} lựa chọn)`).join(", ")}, để các video không giống nhau. Muốn tự chọn thì
+              Máy tự chia cho mỗi video một kiểu riêng ở từng phần, để các video không giống nhau:{" "}
+              {[...spreadParts.map(({ p }) => `${p.label} (${(p.spread ?? 1) > 1 ? `${p.spread} trong ${p.choices.length} kiểu` : `${p.choices.length} kiểu`})`), ...spreadDefs.map((d) => `${d.label} (${d.spread?.length} lựa chọn)`)].join(", ")}. Muốn tự chọn thì
               sửa ở trang từng video sau khi làm, hoặc chỉ chọn một bộ chữ.
             </p>
           ) : (

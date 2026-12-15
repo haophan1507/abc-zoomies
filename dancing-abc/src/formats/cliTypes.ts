@@ -22,8 +22,10 @@ export type FlagChoice = { value: string; label: string; hint?: string; image?: 
  * what it can take, one or more (single = exactly one: the video has that moment once, a second would never show).
  * toggle = it is also offered as a switch among the switches: ticked while the part takes
  * any of `on`; ticking makes it `on`, unticking takes those away (`off` when nothing is left).
+ * spread = how many of its choices a video takes when the new-video page shares them out among several videos made
+ * together (each video a look of its own); absent = the part is not shared out.
  */
-export type FlagPart = { key: string; label: string; hint?: string; choices: FlagChoice[]; single?: boolean; toggle?: { label: string; hint?: string; on: string[]; off: string[] } };
+export type FlagPart = { key: string; label: string; hint?: string; choices: FlagChoice[]; single?: boolean; spread?: number; toggle?: { label: string; hint?: string; on: string[]; off: string[] } };
 /**
  * valued = takes a value (`--choreo zoom`); otherwise it is a switch (`--allow-missing`); help = its line in the command's usage.
  * For the app's page only (the command line ignores them): label = the option's name in plain words;
