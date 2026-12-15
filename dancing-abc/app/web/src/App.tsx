@@ -9,6 +9,7 @@ import { useConnected, useRestarting, useTopic } from "./live";
 import { notify } from "./notify";
 import { Board } from "./pages/Board";
 import { ChatPage } from "./pages/Chat";
+import { compilationHash, CompilationPage, JoinPage } from "./pages/Compilations";
 import { NewVideo } from "./pages/NewVideo";
 import { Queue } from "./pages/Queue";
 import { ReviewPage } from "./pages/Review";
@@ -24,6 +25,9 @@ type Route =
   | { name: "video"; id: string }
   | { name: "review"; id: string }
   | { name: "new"; format?: string; script?: string }
+  // "Ghép video dài": a new one, or (id) a new list for one; a joined video's page
+  | { name: "join"; id?: string }
+  | { name: "compilation"; id: string }
   | { name: "queue" }
   // about: a new chat about a video, a script or a job (#/claude?about=video:<id>)
   | { name: "claude"; id?: string; about?: ChatAbout }
@@ -54,6 +58,8 @@ function parse(hash: string): Route {
       }
     });
   if ((parts[0] === "video" || parts[0] === "review") && parts[1]) return { name: parts[0], id: parts[1] };
+  if (parts[0] === "join") return { name: "join", id: parts[1] };
+  if (parts[0] === "compilation" && parts[1]) return { name: "compilation", id: parts[1] };
   if (parts[0] === "new") return { name: "new", format: parts[1], script: parts[2] };
   if (parts[0] === "queue" || parts[0] === "settings") return { name: parts[0] };
   if (parts[0] === "claude") return { name: "claude", id: parts[1], about: parts[1] ? undefined : aboutOf(query) };
@@ -120,7 +126,7 @@ function TopBar({ route }: { route: Route }) {
   const restarting = useRestarting();
   const { data: queue } = useQueue();
   const active = queue?.jobs.filter(isActive).length ?? 0;
-  const videos = route.name === "home" || route.name === "video" || route.name === "review" || route.name === "new";
+  const videos = ["home", "video", "review", "new", "join", "compilation"].includes(route.name);
   const current = (on: boolean) => (on ? ("page" as const) : undefined);
   return (
     <header className="sticky top-0 z-10 border-b border-border bg-background/92 backdrop-blur-[8px]">
@@ -187,6 +193,10 @@ function useJobNotices() {
     if (j.lane === "claude") {
       const n = claudeNotice(j);
       if (n) notify(n.title, n.body, n.hash, n.quiet);
+    } else if (j.kind === "join" && j.about) {
+      // "Ghép video dài": its own page, not a video's
+      if (j.state === "done") notify(`Xong: ${j.title}`, "Video ghép đã sẵn sàng để xem.", compilationHash(j.about));
+      else notify(`Lỗi: ${j.title}`, j.problems[0] ?? "Mở hàng đợi để xem chuyện gì xảy ra.", "#/queue");
     } else if (j.state === "done") {
       const one = j.videoIds.length === 1 ? videoHash(j.videoIds[0]) : "#/";
       notify(`Xong: ${j.title}`, "Video đã sẵn sàng để xem.", one);
@@ -233,6 +243,10 @@ function Body({ route }: { route: Route }) {
       return <ReviewPage id={route.id} />;
     case "new":
       return <NewVideo format={route.format} script={route.script} />;
+    case "join":
+      return <JoinPage id={route.id} />;
+    case "compilation":
+      return <CompilationPage id={route.id} />;
     case "queue":
       return <Queue />;
     case "claude":

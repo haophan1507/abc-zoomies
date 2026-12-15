@@ -2,6 +2,7 @@
 // Claude why a job failed. After the app was closed with jobs waiting, a band asks before they run on.
 import { useState } from "react";
 import { Badge, Button as KitButton, Card, cn, EmptyState, Skeleton, TextLink } from "@/ui";
+import { compilationHash } from "./Compilations";
 import { api, asProblem } from "../api";
 import { askAboutHash, etaText, hasEnded, isActive, lengthText, STATE, timeText, useClaude, useFormats, useQueue, useStepFigure, videoHash } from "../data";
 import type { Job, JobState, Lane } from "../data";
@@ -154,6 +155,8 @@ export function JobCard({ job, explaining }: { job: Job; explaining?: Job }) {
   const path = `/api/jobs/${encodeURIComponent(job.id)}`;
   const done = hasEnded(job.state);
   const video = job.state === "done" && job.videoIds.length === 1 ? job.videoIds[0] : null;
+  // a join ("Ghép video dài") made a video of its own
+  const joined = job.state === "done" && job.kind === "join" && job.about ? job.about : null;
   // a job that ended well or was cancelled steps back: no shadow, a paler box
   const quiet = job.state === "done" || job.state === "cancelled";
 
@@ -198,6 +201,11 @@ export function JobCard({ job, explaining }: { job: Job; explaining?: Job }) {
           {video ? (
             <KitButton asChild>
               <a href={videoHash(video)}>Xem video</a>
+            </KitButton>
+          ) : null}
+          {joined ? (
+            <KitButton asChild>
+              <a href={compilationHash(joined)}>Xem video</a>
             </KitButton>
           ) : null}
           {done ? null : (

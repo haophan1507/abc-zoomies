@@ -160,6 +160,18 @@ Không cần video nào nữa thì bấm **Xoá video trên máy** ở cuối tr
 
 Chưa có trong trang (sẽ có ở bản sau, hoặc nhờ chủ dự án): nối bài thành bản dài (video lặp), thêm bộ chữ mới, đăng lên YouTube, nhờ Claude xem lỗi.
 
+### Ghép nhiều video thành một video dài
+
+1. Trên bảng Video, bấm **Ghép video dài** (cạnh **Làm video mới**).
+2. Bên trái là các video đã làm xong. Bấm **Thêm** ở từng video muốn ghép. Video có bản đẹp thì dùng bản đẹp; chưa có thì dùng bản nháp và ghi "bản nháp".
+3. Bên phải là **Thứ tự ghép**: kéo thả, hoặc bấm nút mũi tên lên/xuống, để đổi thứ tự; nút **X** bỏ một video.
+4. Không bắt buộc: đánh dấu **Thẻ chuyển giữa các bài** để chen một thẻ màu 2 giây ghi tên bài tiếp theo.
+5. Đặt **Tên video ghép**, xem **Tổng thời lượng**, rồi bấm **Bắt đầu ghép**. Máy không làm lại video nào, chỉ nối các file: video cùng kiểu thì ghép rất nhanh; khác cỡ hay khác âm lượng thì máy chỉnh cho đều, lâu hơn vài phút. Hàng đợi ghi máy đã chọn cách nào.
+6. Xong, video ghép hiện ở mục **Video ghép** cuối bảng Video. Trang của nó có video để xem, **Tải về**, **Đổi tên**, **Sửa danh sách** và **Xoá video ghép**.
+7. Làm lại hay xoá một video trong danh sách sau khi ghép thì video ghép ghi **Cần ghép lại**: bấm **Ghép lại** (hoặc **Sửa danh sách rồi ghép lại** khi có video đã bị xoá).
+
+Máy hết chỗ trống thì ứng dụng báo trước khi ghép: xoá bớt video không cần rồi ghép lại.
+
 ## 4. Hàng đợi: huỷ, làm lại
 
 Máy chỉ làm **một việc một lúc**. Các việc khác xếp hàng, ghi "đang chờ". Bảng Video có dòng "Đang làm: …" và đường **Mở hàng đợi →**.

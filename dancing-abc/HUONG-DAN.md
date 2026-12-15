@@ -14,9 +14,11 @@ Cho người sửa code:
 - Bấm đúp lần nữa khi ứng dụng đang chạy thì chỉ mở lại trang, không chạy thêm máy chủ thứ hai.
 - Cập nhật trong trang Cài đặt (`app/server/update.ts`, `changes.ts`): `git fetch`, rồi khi không có việc đang chạy hoặc chờ và mọi việc ghi của ứng dụng đã dừng: cất vào `app/data/kept/<giờ>/` những gì của máy mà bản mới đụng tới (bài đã sửa hay nhập lại mà bản mới cũng đổi; file riêng của máy nằm đúng chỗ bản mới thêm file, như một bài cùng tên), ghi danh sách đó (`pending.json`) trước khi đụng tới file nào, `git merge --ff-only`, trả lại từng bài, rồi `npm install`. Các file của một bài (bản đồ và `FormatCli.scriptFiles`: tiếng, lời, bản nghe) đi cùng nhau và không bao giờ bị hỏi như "file mã". Máy chủ bị tắt giữa chừng thì lần mở sau làm nốt; việc trả lại chỉ ghi đè lên thứ mà chính lần cập nhật có thể để lại (không có gì, bản đã cất, bản cũ hay bản mới của git), không bao giờ lên một file lưu sau đó. Sửa đổi mã khác thì hỏi trước khi bỏ (giữ một bản vá `changes.patch`). Các dòng báo cho người dùng nằm ở `app/data/update-notes.json` tới khi họ bấm "Đã đọc" (lần cập nhật sau chỉ thêm vào).
 
-Dữ liệu riêng của máy nằm ở `dancing-abc/app/data/` (không vào git): cài đặt (số luồng, cổng), hàng đợi và lịch sử việc, file nhạc vừa kéo thả (`inbox/`), `server.lock` (máy chủ đang chạy). Xoá thư mục này thì mất hàng đợi và cài đặt, không mất video hay bài đã nhập.
+Dữ liệu riêng của máy nằm ở `dancing-abc/app/data/` (không vào git): cài đặt (số luồng, cổng), hàng đợi và lịch sử việc, file nhạc vừa kéo thả (`inbox/`), video ghép (`compilations.json`; file của chúng là `out/ghep-…mp4`), `server.lock` (máy chủ đang chạy). Xoá thư mục này thì mất hàng đợi và cài đặt, không mất video hay bài đã nhập.
 
 Ứng dụng chạy các lệnh `render` và `make` bên dưới với `--json`: mỗi dòng in ra là một JSON (bước, phần trăm, lời báo, file đã xong, dòng `done` cuối cùng; xem `scripts/lib/events.mjs`) thay cho chữ cho người đọc. Không có `--json` thì lệnh in như cũ.
+
+"Ghép video dài" (`app/server/compilations.ts`) chạy `node scripts/join.mjs --json` với kế hoạch ghép đưa vào qua stdin (cách dùng ở đầu file): chỉ ffmpeg, không render lại; nối thẳng (không mã hoá lại) khi các video cùng thông số, không thì chuẩn hoá cỡ, tốc độ khung hình, tiếng và âm lượng.
 
 ## Cấu trúc
 ```

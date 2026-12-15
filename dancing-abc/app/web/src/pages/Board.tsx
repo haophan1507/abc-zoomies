@@ -8,6 +8,7 @@ import { capital, isActive, orList, reviewHash, reviewText, useFormats, useQueue
 import type { Format, FormatWords, Job, Queue, Stage, VideoView } from "../data";
 import { askToNotify } from "../notify";
 import { Page, Problem } from "../ui";
+import { BoardCompilations } from "./Compilations";
 import { JobCard, JobProgress } from "./Queue";
 
 type Shown = { what: string; next: string; detail?: string };
@@ -67,6 +68,7 @@ function endedComing(jobs: Job[]): Job[] {
   return jobs.filter(
     (j) =>
       !j.videoIds.length &&
+      j.kind !== "join" &&
       (j.state === "failed" || j.state === "cancelled" || j.state === "interrupted") &&
       now - (j.endedAt ?? 0) < ENDED_COMING_MS &&
       !jobs.some((k) => k !== j && k.title === j.title && k.createdAt > j.createdAt),
@@ -320,13 +322,29 @@ export function Board() {
       <a href="#/new">Làm video mới</a>
     </Button>
   );
+  const join = (
+    <Button asChild variant="outline">
+      <a href="#/join">Ghép video dài</a>
+    </Button>
+  );
   // the cards wait for the formats: their words come from them
   const all = formats.data ? videos.data : undefined;
   const list = all?.filter((v) => !several || !only || v.format === only);
-  const coming = queue?.jobs.filter((j) => isActive(j) && !j.videoIds.length) ?? [];
+  // a join ("Ghép video dài") is for no video either: its card is with the joined videos
+  const coming = queue?.jobs.filter((j) => isActive(j) && !j.videoIds.length && j.kind !== "join") ?? [];
   const endedHere = queue ? endedComing(queue.jobs) : [];
   return (
-    <Page title="Video" actions={all?.length ? add : undefined}>
+    <Page
+      title="Video"
+      actions={
+        all?.length ? (
+          <>
+            {join}
+            {add}
+          </>
+        ) : undefined
+      }
+    >
       <div className="flex flex-col gap-5">
         {videos.error ? <Problem {...asProblem(videos.error)} /> : null}
         {formats.error ? <Problem {...asProblem(formats.error)} /> : null}
@@ -394,6 +412,7 @@ export function Board() {
             ))}
           </div>
         ) : null}
+        {all ? <BoardCompilations queue={queue} /> : null}
       </div>
     </Page>
   );
