@@ -53,7 +53,7 @@ export function MixPicker({
   const tick = (sid: string, on: boolean) => set({ [SETS]: ok.map((s) => s.id).filter((x) => (x === sid ? on : ticked.includes(x))).join(",") });
   const shown = ticked.filter((x) => ok.some((s) => s.id === x));
   return (
-    <div className="flex flex-col gap-3 rounded-md border border-border p-4">
+    <div className="flex flex-col gap-3 border-t border-border pt-4">
       <div>
         <div className="font-semibold">Trộn bộ</div>
         <p className="m-0 text-sm text-muted-foreground">Mỗi chữ lấy nhân vật, từ và động tác từ một bộ, chia đều cho các bộ được đánh dấu. Nền là một nền chung, nhẹ nhàng.</p>

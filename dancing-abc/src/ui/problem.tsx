@@ -15,7 +15,7 @@ export function Details({ text, className }: { text: string; className?: string 
       {open ? (
         <pre
           data-slot="details-text"
-          className="mt-2.5 max-h-80 overflow-auto rounded-[8px] bg-foreground px-3.5 py-3 font-mono text-[13px]/[1.45] break-words whitespace-pre-wrap text-[#f1eee8]"
+          className="mt-2.5 max-h-80 overflow-auto rounded-md bg-media px-3 py-3 font-mono text-xs leading-normal break-words whitespace-pre-wrap text-media-foreground"
         >
           {text}
         </pre>
@@ -45,18 +45,18 @@ export function Problem({
     <div
       data-slot="problem"
       role="alert"
-      className={cn("flex gap-3.5 rounded-md border border-[#f3caca] bg-destructive-soft px-5 py-4 text-left", className)}
+      className={cn("flex gap-3 rounded-md border border-destructive/25 bg-destructive-soft px-4 py-4 text-left", className)}
     >
       {/* the "!" is text, as it always was, so the page's text stays the same */}
-      <span className="grid size-7 flex-none place-items-center rounded-full bg-destructive font-bold text-white" aria-hidden>
+      <span className="grid size-7 flex-none place-items-center rounded-full bg-destructive font-semibold text-white" aria-hidden>
         !
       </span>
       <div className="min-w-0 flex-1">
-        <div className="font-bold">{what}</div>
+        <div className="font-semibold">{what}</div>
         {children}
         {next ? <p className="mt-0.5">{next}</p> : null}
         {action || detail ? (
-          <div className="mt-2.5 flex items-center gap-3">
+          <div className="mt-3 flex items-center gap-3">
             {action}
             {detail ? <Details text={detail} /> : null}
           </div>

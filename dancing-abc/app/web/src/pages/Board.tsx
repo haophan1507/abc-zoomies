@@ -75,13 +75,7 @@ function endedComing(jobs: Job[]): Job[] {
   );
 }
 
-// The stage's colour: a card's top edge, a column's dot.
-const EDGE: Record<Stage, string> = {
-  review: "border-t-stage-review",
-  ready: "border-t-stage-ready",
-  draft: "border-t-stage-draft",
-  final: "border-t-stage-final",
-};
+// The stage's colour: a column's dot (a card carries none: its column says it).
 const DOT: Record<Stage, string> = {
   review: "bg-stage-review",
   ready: "bg-stage-ready",
@@ -89,9 +83,9 @@ const DOT: Record<Stage, string> = {
   final: "bg-stage-final",
 };
 
-// A card on the board (a video, or a job standing in for one): the kit's card look, smaller, the stage's colour on top.
-function BoardCard({ edge, children }: { edge: string; children: ReactNode }) {
-  return <article className={cn("flex min-w-0 flex-col gap-3 rounded-lg border border-t-4 border-border bg-card p-4 shadow-card", edge)}>{children}</article>;
+// A card on the board (a video, or a job standing in for one): the kit's card look, smaller.
+function BoardCard({ children }: { children: ReactNode }) {
+  return <article className="flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-card p-4">{children}</article>;
 }
 
 function VideoCard({
@@ -117,7 +111,7 @@ function VideoCard({
   const done = !video.job && queue ? doneWithReview(video, queue.jobs) : undefined;
   const step = capital(words.review ?? "");
   const reviewButton = (
-    <Button asChild className="flex-auto">
+    <Button asChild variant="outline" className="flex-auto">
       <a href={reviewHash(video.id)}>{step}</a>
     </Button>
   );
@@ -155,27 +149,27 @@ function VideoCard({
     );
   else if (video.stage === "ready")
     main = (
-      <Button className="flex-auto" busy={busy} onClick={draft}>
+      <Button variant="outline" className="flex-auto" busy={busy} onClick={draft}>
         Làm bản nháp
       </Button>
     );
   else if (video.stage === "draft")
     main = (
-      <Button asChild className="flex-auto">
+      <Button asChild variant="outline" className="flex-auto">
         <a href={videoHash(video.id)}>Xem bản nháp</a>
       </Button>
     );
   else if (video.stage === "final")
     main = (
-      <Button asChild className="flex-auto">
+      <Button asChild variant="outline" className="flex-auto">
         <a href={videoHash(video.id)}>Xem video</a>
       </Button>
     );
 
   return (
-    <BoardCard edge={EDGE[video.stage]}>
+    <BoardCard>
       <a className="group/title -m-1 flex flex-col gap-0.5 rounded-sm p-1 text-foreground no-underline outline-none focus-visible:ring-3 focus-visible:ring-ring/35" href={videoHash(video.id)}>
-        <span className="font-bold [overflow-wrap:anywhere] group-hover/title:text-accent-foreground group-hover/title:underline group-hover/title:underline-offset-3">
+        <span className="font-semibold [overflow-wrap:anywhere] group-hover/title:text-accent-foreground group-hover/title:underline group-hover/title:underline-offset-3">
           {setTitle}
         </span>
         <span className="text-sm text-muted-foreground">{video.title}</span>
@@ -187,7 +181,7 @@ function VideoCard({
       </a>
       {video.stage === "review" && !video.job ? (
         <div className="text-sm">
-          <ul className="mb-1.5 list-disc pl-4.5 text-destructive">
+          <ul className="mb-1.5 list-disc pl-4 text-destructive">
             {video.problems.map((p, i) => (
               <li key={i}>{p}</li>
             ))}
@@ -241,8 +235,8 @@ function QueueLine({ queue }: { queue?: Queue }) {
     <>
       <div
         className={cn(
-          "flex min-h-13 flex-wrap items-center gap-x-5 gap-y-1.5 rounded-md border px-4.5 py-2",
-          held ? "border-[#f7cfb4] bg-accent" : "border-border bg-card",
+          "flex min-h-13 flex-wrap items-center gap-x-5 gap-y-1.5 rounded-md border px-4 py-2",
+          held ? "border-warning/30 bg-warning-soft" : "border-border bg-card",
         )}
       >
         {running ? (
@@ -284,10 +278,10 @@ function Coming({ jobs, ended, all, formats }: { jobs: Job[]; ended: Job[]; all:
   return (
     <>
       {jobs.length ? (
-        <div className="grid grid-cols-2 gap-3.5">
+        <div className="grid grid-cols-2 gap-3">
           {jobs.map((j) => (
-            <BoardCard key={j.id} edge={EDGE.draft}>
-              <span className="font-bold [overflow-wrap:anywhere]">{j.title}</span>
+            <BoardCard key={j.id}>
+              <span className="font-semibold [overflow-wrap:anywhere]">{j.title}</span>
               <span className="text-sm text-muted-foreground">Video sẽ hiện trên bảng {when} và chọn được bộ chữ.</span>
               <div className="mt-auto">
                 <JobProgress job={j} />
@@ -297,7 +291,7 @@ function Coming({ jobs, ended, all, formats }: { jobs: Job[]; ended: Job[]; all:
         </div>
       ) : null}
       {ended.length ? (
-        <ul className="flex flex-col gap-3.5">
+        <ul className="flex flex-col gap-3">
           {ended.map((j) => (
             <JobCard key={j.id} job={j} explaining={all.find((a) => a.kind === "explain" && a.about === j.id && isActive(a))} />
           ))}
@@ -372,26 +366,24 @@ export function Board() {
         {list?.length ? (
           <div>
             {/* the columns' names stay in view under the top bar */}
-            <div className="sticky top-[65px] z-5 grid grid-cols-4 gap-3.5 border-b border-border bg-background py-2.5">
+            <div className="sticky top-[61px] z-5 grid grid-cols-4 gap-3 border-b border-border bg-background py-2.5">
               {COLUMNS.map((c) => (
-                <div key={c.stage} className="flex items-center gap-2 text-[15px] font-bold text-muted-foreground">
+                <div key={c.stage} className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
                   <span className={cn("size-2.5 flex-none rounded-full", DOT[c.stage])} aria-hidden />
                   {c.title}
-                  <Badge variant="secondary" className="min-w-6 px-1.75 text-muted-foreground tabular-nums">
-                    {list.filter((v) => v.stage === c.stage).length}
-                  </Badge>
+                  <span className="font-normal tabular-nums">{list.filter((v) => v.stage === c.stage).length}</span>
                 </div>
               ))}
             </div>
             {rows(list).map((r) => (
-              <section key={r.key} className="border-b border-border pt-4.5 pb-5.5">
-                <h2 className="mb-3 flex items-baseline gap-2.5 text-[21px] leading-tight font-bold">
+              <section key={r.key} className="border-b border-border pt-4 pb-5">
+                <h2 className="mb-3 flex items-baseline gap-2.5 text-lg leading-tight font-semibold">
                   {r.title}
-                  <span className="text-[15px] font-medium text-muted-foreground">{r.videos.length} video</span>
+                  <span className="text-sm font-medium text-muted-foreground">{r.videos.length} video</span>
                 </h2>
-                <div className="grid grid-cols-4 gap-3.5">
+                <div className="grid grid-cols-4 gap-3">
                   {COLUMNS.map((c) => (
-                    <div key={c.stage} className="flex min-h-6 min-w-0 flex-col gap-3 rounded-md empty:border empty:border-dashed empty:border-border">
+                    <div key={c.stage} className="flex min-h-6 min-w-0 flex-col gap-3">
                       {r.videos
                         .filter((v) => v.stage === c.stage)
                         .map((v) => (

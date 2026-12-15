@@ -5,7 +5,7 @@
    on the sample page #/ui (npm run app:dev only). Layout and spacing are Tailwind classes in the page itself; there
    is no other stylesheet (src/ui/theme.css holds the colours and the few rules for the whole page).
 
-   Button          a button: variant default (orange, the main step) | outline | secondary | ghost | destructive (red) |
+   Button          a button: variant default (teal, the main step) | outline | secondary | ghost | destructive (soft red) |
                    destructive-outline | link; size default (44px) | sm | lg | xs | inline | icon*; busy; asChild for a link
    buttonVariants  the Button's classes, for an element that only looks like one
    Card            a white box: CardHeader (CardTitle, CardDescription, CardAction), CardContent, CardFooter

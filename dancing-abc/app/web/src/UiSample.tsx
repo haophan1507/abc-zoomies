@@ -84,7 +84,7 @@ function Group({ name, note, children }: { name: string; note?: string; children
   return (
     <section className="flex flex-col gap-4 border-t border-border py-8">
       <div>
-        <h2 className="text-2xl font-bold">{name}</h2>
+        <h2 className="text-2xl font-semibold">{name}</h2>
         {note ? <p className="mt-1 text-muted-foreground">{note}</p> : null}
       </div>
       {children}
@@ -142,15 +142,15 @@ export default function UiSample() {
   const [quality, setQuality] = useState("draft");
   return (
     <main className="mx-auto max-w-[1160px] px-8 pt-9 pb-20">
-      <h1 className="text-[30px] leading-tight font-bold">Bộ thành phần (src/ui)</h1>
+      <h1 className="text-2xl leading-tight font-semibold">Bộ thành phần (src/ui)</h1>
       <p className="mt-2 max-w-3xl text-muted-foreground">
         Mọi thành phần ở các trạng thái. Bấm Tab để thấy viền khi chọn bằng bàn phím. Import từ &quot;@/ui&quot;; xem chú thích đầu
         src/ui/index.ts.
       </p>
 
-      <Group name="Màu" note="Nền kem, nhấn cam, đỏ = có vấn đề, xanh = xong; bốn màu cột của bảng.">
+      <Group name="Màu" note="Nền xám nhạt, một màu nhấn xanh ngọc đậm; đỏ = có vấn đề, xanh lá = xong, vàng = chú ý; bốn màu cột của bảng.">
         <div className="flex flex-wrap gap-3">
-          {["bg-background", "bg-card", "bg-muted", "bg-accent", "bg-primary", "bg-primary-strong", "bg-destructive", "bg-destructive-soft", "bg-success", "bg-success-soft"].map((c) => (
+          {["bg-background", "bg-card", "bg-muted", "bg-accent", "bg-primary", "bg-primary-strong", "bg-destructive", "bg-destructive-soft", "bg-success", "bg-success-soft", "bg-warning", "bg-warning-soft"].map((c) => (
             <div key={c} className="flex flex-col items-center gap-1">
               <div className={`size-14 rounded-md border border-border ${c}`} />
               <code className="text-xs">{c}</code>
@@ -576,7 +576,7 @@ export default function UiSample() {
           detail={"Error: ffmpeg exited with code 1\n    at render (scripts/render.mjs:120:11)"}
         />
         <Problem what="Bài này còn chỗ cần xem lại" next="Bấm &quot;Soát lời&quot; để sửa.">
-          <ul className="mt-1 mb-1.5 list-disc pl-4.5">
+          <ul className="mt-1 mb-1.5 list-disc pl-4">
             <li>Bài chưa có câu cho chữ N, O, P.</li>
             <li>Câu 3 quá ngắn.</li>
           </ul>

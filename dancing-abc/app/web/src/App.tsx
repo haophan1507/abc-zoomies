@@ -119,7 +119,7 @@ export function useLeaveGuard(dirty: boolean): { leaving: string | null; leave: 
 
 // The nav's links: the one for the page that is open is marked.
 const NAV_LINK =
-  "inline-flex min-h-11 items-center gap-2 rounded-full px-4.5 font-semibold text-muted-foreground no-underline hover:bg-muted hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:text-primary-strong";
+  "inline-flex min-h-11 items-center gap-2 rounded-md px-4 font-medium text-muted-foreground no-underline hover:bg-muted hover:text-foreground aria-[current=page]:bg-secondary aria-[current=page]:text-foreground";
 
 function TopBar({ route }: { route: Route }) {
   const connected = useConnected();
@@ -129,10 +129,10 @@ function TopBar({ route }: { route: Route }) {
   const videos = ["home", "video", "review", "new", "join", "compilation"].includes(route.name);
   const current = (on: boolean) => (on ? ("page" as const) : undefined);
   return (
-    <header className="sticky top-0 z-10 border-b border-border bg-background/92 backdrop-blur-[8px]">
-      <div className="mx-auto flex max-w-[1160px] items-center gap-7 px-8 py-2.5">
-        <a className="flex items-center gap-2.5 text-[19px] font-bold whitespace-nowrap text-foreground no-underline" href="#/">
-          <span className="inline-grid size-[38px] place-items-center rounded-[11px] bg-primary text-[15px] tracking-[0.5px] text-primary-foreground" aria-hidden>
+    <header className="sticky top-0 z-10 border-b border-border bg-card">
+      <div className="mx-auto flex max-w-[1160px] items-center gap-7 px-8 py-2">
+        <a className="flex items-center gap-3 text-lg font-semibold whitespace-nowrap text-foreground no-underline" href="#/">
+          <span className="inline-grid size-9 place-items-center rounded-md bg-foreground text-xs font-semibold text-background" aria-hidden>
             ABC
           </span>
           Xưởng video ABC
@@ -145,7 +145,7 @@ function TopBar({ route }: { route: Route }) {
             Hàng đợi
             {active > 0 ? (
               <span
-                className="h-6.5 min-w-6.5 rounded-full bg-primary px-2 text-center text-[14px] leading-6.5 text-primary-foreground"
+                className="h-6 min-w-6 rounded-md bg-foreground px-1.5 text-center text-sm leading-6 text-background"
                 aria-label={`${active} việc đang chạy hoặc chờ`}
               >
                 {active}
@@ -219,12 +219,12 @@ function Restarting() {
   }, [restarting]);
   if (!restarting) return null;
   return (
-    <div className="fixed inset-0 z-[60] grid place-items-center bg-background/80 backdrop-blur-[3px]" role="status" aria-live="polite">
-      <div className="flex max-w-110 items-center gap-3.5 rounded-lg border border-border bg-card px-6 py-5 shadow-dialog">
+    <div className="fixed inset-0 z-[60] grid place-items-center bg-background/85" role="status" aria-live="polite">
+      <div className="flex max-w-110 items-center gap-3 rounded-lg border border-border bg-card px-6 py-5 shadow-dialog">
         <Loader2Icon className="size-6 flex-none text-primary motion-safe:animate-spin" aria-hidden />
         <div>
-          <div className="font-bold">Đang khởi động lại ứng dụng…</div>
-          <div className="text-[15px] text-muted-foreground">
+          <div className="font-semibold">Đang khởi động lại ứng dụng…</div>
+          <div className="text-sm text-muted-foreground">
             {long ? "Lâu hơn thường lệ. Nếu cửa sổ đen đã đóng, bấm đúp lại file mở ứng dụng." : "Claude vừa sửa ứng dụng. Trang sẽ tự nối lại sau vài giây."}
           </div>
         </div>

@@ -75,24 +75,24 @@ export function BoardCompilations({ queue }: { queue?: Queue }) {
   if (error) return <Problem {...asProblem(error)} />;
   if (!data?.length) return null;
   return (
-    <section className="pt-4.5 pb-5.5">
-      <h2 className="mb-3 flex items-baseline gap-2.5 text-[21px] leading-tight font-bold">
+    <section className="pt-4 pb-5">
+      <h2 className="mb-3 flex items-baseline gap-2.5 text-lg leading-tight font-semibold">
         Video ghép
-        <span className="text-[15px] font-medium text-muted-foreground">{data.length} video</span>
+        <span className="text-sm font-medium text-muted-foreground">{data.length} video</span>
       </h2>
-      <div className="grid grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-4 gap-3">
         {[...data]
           .sort((a, b) => Math.max(b.createdAt, b.made?.at ?? 0) - Math.max(a.createdAt, a.made?.at ?? 0))
           .map((c) => {
             const job = runningJoin(queue, c.id);
             const failed = job ? undefined : failedJoin(queue, c);
             return (
-              <article key={c.id} className="flex min-w-0 flex-col gap-3 rounded-lg border border-t-4 border-border border-t-primary bg-card p-4 shadow-card">
+              <article key={c.id} className="flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-card p-4">
                 <a
                   className="group/title -m-1 flex flex-col gap-0.5 rounded-sm p-1 text-foreground no-underline outline-none focus-visible:ring-3 focus-visible:ring-ring/35"
                   href={compilationHash(c.id)}
                 >
-                  <span className="font-bold [overflow-wrap:anywhere] group-hover/title:text-accent-foreground group-hover/title:underline group-hover/title:underline-offset-3">{c.name}</span>
+                  <span className="font-semibold [overflow-wrap:anywhere] group-hover/title:text-accent-foreground group-hover/title:underline group-hover/title:underline-offset-3">{c.name}</span>
                   <span className="text-sm text-muted-foreground">
                     {c.parts.length} phần{c.made ? ` · ${clockText(c.made.seconds)}` : ""}
                   </span>
@@ -294,7 +294,7 @@ function Joiner({ sources, editing }: { sources: Source[]; editing?: Compilation
                       className={cn("flex items-center gap-2 rounded-md border border-border bg-card px-2 py-2", dragging === i && "opacity-50")}
                     >
                       <GripVertical className="size-5 flex-none cursor-grab text-muted-foreground" aria-hidden />
-                      <span className="w-6 flex-none text-center font-bold tabular-nums">{i + 1}</span>
+                      <span className="w-6 flex-none text-center font-semibold tabular-nums">{i + 1}</span>
                       <div className="min-w-0 flex-1">
                         <div className="font-semibold [overflow-wrap:anywhere]">{s.title}</div>
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
@@ -456,19 +456,19 @@ function Compilation({ c, queue }: { c: CompilationView; queue?: Queue }) {
                   {/* eslint-disable-next-line @remotion/warn-native-media-tag */}
                   <video key={c.local.file + c.local.at} src={mediaUrl(c.local)} controls preload="metadata" />
                 </Stand>
-                <div className="mt-3 flex min-h-10 items-center gap-3.5">
-                  <span className="font-bold">Video ghép</span>
-                  <span className="ml-auto text-[15px] text-muted-foreground">ghép {timeText(c.local.at)}</span>
+                <div className="mt-3 flex min-h-10 items-center gap-3">
+                  <span className="font-semibold">Video ghép</span>
+                  <span className="ml-auto text-sm text-muted-foreground">ghép {timeText(c.local.at)}</span>
                 </div>
               </div>
             ) : (
               <Stand>
                 <p>{job ? "Đang ghép…" : "Chưa có file video ghép."}</p>
-                <p className="mt-1 font-normal text-[#b9b4c2]">{job ? "Video sẽ hiện ở đây khi ghép xong." : "Bấm \"Ghép lại\" để ghép."}</p>
+                <p className="mt-1 font-normal text-media-foreground/70">{job ? "Video sẽ hiện ở đây khi ghép xong." : "Bấm \"Ghép lại\" để ghép."}</p>
               </Stand>
             )}
             {c.local && c.rejoin && !job ? (
-              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-md bg-accent px-4 py-3">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-md bg-muted px-4 py-3">
                 <span className="min-w-[200px] flex-1 font-semibold">
                   Cần ghép lại: {gone ? "một video trong danh sách đã bị xoá" : c.parts.some((p) => p.state === "changed") ? "một video trong danh sách đã được làm lại" : "danh sách đã đổi"} sau lần ghép này.
                 </span>
@@ -490,7 +490,7 @@ function Compilation({ c, queue }: { c: CompilationView; queue?: Queue }) {
               <ol className="m-0 flex list-none flex-col gap-2 p-0">
                 {c.parts.map((p, i) => (
                   <li key={`${p.videoId}-${i}`} className="flex items-center gap-3 rounded-md border border-border px-3 py-2">
-                    <span className="w-6 flex-none text-center font-bold tabular-nums">{i + 1}</span>
+                    <span className="w-6 flex-none text-center font-semibold tabular-nums">{i + 1}</span>
                     <div className="min-w-0 flex-1">
                       {p.state === "gone" ? (
                         <div className="font-semibold [overflow-wrap:anywhere]">{p.title}</div>
@@ -517,7 +517,7 @@ function Compilation({ c, queue }: { c: CompilationView; queue?: Queue }) {
             {job ? (
               <Section size="sm" title="Đang ghép">
                 <JobProgress job={job} />
-                <TextLink className="self-start text-[15px]" href="#/queue">
+                <TextLink className="self-start text-sm" href="#/queue">
                   Xem trong hàng đợi
                 </TextLink>
               </Section>

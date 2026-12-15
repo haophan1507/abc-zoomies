@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 import { cn } from "cn";
 import { Slot } from "radix-ui";
 
-const FRAME = "block aspect-video w-full rounded-lg bg-[#1f1d26]";
+const FRAME = "block aspect-video w-full rounded-lg bg-media";
 
 export function Stand({ asChild = false, className, ...props }: ComponentProps<"div"> & { asChild?: boolean }) {
   const Comp = asChild ? Slot.Root : "div";
@@ -13,7 +13,7 @@ export function Stand({ asChild = false, className, ...props }: ComponentProps<"
       data-slot="stand"
       className={cn(
         FRAME,
-        !asChild && "flex flex-col items-center justify-center px-6 text-center text-[19px] font-semibold text-[#f1eee8]",
+        !asChild && "flex flex-col items-center justify-center px-6 text-center text-lg font-medium text-media-foreground",
         className,
       )}
       {...props}
