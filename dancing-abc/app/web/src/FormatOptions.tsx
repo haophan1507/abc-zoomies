@@ -1,0 +1,305 @@
+// A format's options as the pages offer them (FlagDef in src/formats/cliTypes.ts): the main ones in a row, the others
+// under "Tuỳ chỉnh", closed until opened. Used by the drafts' step of Làm video mới and by the video page. Every word
+// shown about an option comes from the format; this file only lays them out.
+import { useId, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { Button, Checkbox, ChoiceTile, ChoiceTileTitle, cn, Field, NativeSelect } from "@/ui";
+import type { FlagDef, FlagPart } from "./data";
+
+export type FlagValues = Record<string, string | boolean>;
+
+// The options a page offers: every switch, and every valued option that lists its choices or parts.
+export const shownFlags = (defs: FlagDef[]) => defs.filter((d) => !d.valued || d.choices?.length || d.parts?.length);
+
+// "intro:title+countdown,letter:drop" <-> { intro: ["title", "countdown"], letter: ["drop"] }
+const readParts = (value: string): Record<string, string[]> =>
+  Object.fromEntries(
+    value
+      .split(",")
+      .filter(Boolean)
+      .map((p) => [p.split(":")[0], (p.split(":")[1] ?? "").split("+").filter(Boolean)]),
+  );
+// the list's own entry for a refined preset (no option value can start with a NUL)
+const CUSTOM = "\u0000custom";
+const sameList = (a: string[] = [], b: string[] = []) => a.length === b.length && a.every((x) => b.includes(x));
+
+// A valued option as a list of its choices; the first, "" = no value: the format picks as it does by itself
+// (`short` = how the format names a script: "Theo mặc định của bài"). custom = the option's value has been refined
+// elsewhere: the list says so on a choice of its own. busy = a change is being saved: the list keeps the focus and
+// ignores changes meanwhile.
+export function ChoiceField({
+  def,
+  short,
+  value,
+  custom,
+  disabled,
+  busy = false,
+  onChange,
+}: {
+  def: FlagDef;
+  short: string;
+  value: string;
+  custom?: string;
+  disabled?: boolean;
+  busy?: boolean;
+  onChange: (value: string) => void;
+}) {
+  const hint = custom ? undefined : (def.choices?.find((c) => c.value === value)?.hint ?? def.hint);
+  // the browser's own list (not the kit's Select): every choice stays in the page's text, and the keys work as ever
+  return (
+    <Field label={def.label} hint={hint}>
+      <NativeSelect
+        className="w-full"
+        value={custom ? CUSTOM : value}
+        disabled={disabled}
+        aria-disabled={busy || undefined}
+        aria-busy={busy || undefined}
+        onChange={(e) => {
+          if (!busy && e.target.value !== CUSTOM) onChange(e.target.value);
+        }}
+      >
+        {custom ? <option value={CUSTOM}>{custom}</option> : null}
+        <option value="">Theo mặc định của {short}</option>
+        {def.choices?.map((c) => (
+          <option key={c.value} value={c.value}>
+            {c.label}
+          </option>
+        ))}
+      </NativeSelect>
+    </Field>
+  );
+}
+
+// A switch: a tick box with its label (a click on the label ticks it too) and its hint under it. busy = its change is
+// being saved: it keeps the focus and ignores clicks meanwhile.
+export function Switch({
+  label,
+  hint,
+  checked,
+  disabled,
+  busy,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  checked: boolean;
+  disabled?: boolean;
+  busy?: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="flex items-start gap-2.5 py-1">
+      <Checkbox
+        id={id}
+        className="mt-0.5 aria-disabled:cursor-default aria-disabled:opacity-50"
+        checked={checked}
+        disabled={disabled}
+        aria-disabled={busy || undefined}
+        aria-busy={busy || undefined}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+        onCheckedChange={(c) => {
+          if (!busy) onChange(c === true);
+        }}
+      />
+      <label htmlFor={id} className={cn("flex flex-col", disabled || busy ? "cursor-default" : "cursor-pointer")}>
+        <span>{label}</span>
+        {hint ? (
+          <span id={`${id}-hint`} className="text-sm text-muted-foreground">
+            {hint}
+          </span>
+        ) : null}
+      </label>
+    </div>
+  );
+}
+
+// One part of a parts option: its choices as tiles with their picture, any number pressed but never none.
+function PartTiles({ part, chosen, disabled, busy, onChange }: { part: FlagPart; chosen: string[]; disabled?: boolean; busy?: boolean; onChange: (next: string[]) => void }) {
+  const id = useId();
+  return (
+    <div role="group" aria-labelledby={`${id}-name`} aria-describedby={`${id}-hint`} className="flex flex-col gap-1.5">
+      <div>
+        <div id={`${id}-name`} className="font-semibold">
+          {part.label}
+        </div>
+        <div id={`${id}-hint`} className="text-sm text-muted-foreground">
+          {part.hint}
+          {chosen.length > 1 ? " Các kiểu đã chọn thay phiên nhau." : ""}
+        </div>
+      </div>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(132px,1fr))] gap-2">
+        {part.choices.map((c) => {
+          const on = chosen.includes(c.value);
+          const last = on && chosen.length === 1;
+          return (
+            <ChoiceTile
+              key={c.value}
+              pressed={on}
+              busy={busy}
+              disabled={disabled}
+              title={last ? `${c.hint ?? c.label} (cần ít nhất một kiểu)` : c.hint}
+              className="min-h-0 gap-1 p-1.5"
+              onClick={() => {
+                if (last) return;
+                onChange(on ? chosen.filter((x) => x !== c.value) : [...chosen, c.value]);
+              }}
+            >
+              {/* a page, not a video: the browser's own image */}
+              {/* eslint-disable-next-line @remotion/warn-native-media-tag */}
+              {c.image ? <img src={`/${c.image}`} alt="" width={320} height={180} loading="lazy" className="aspect-video w-full rounded-[6px] bg-muted object-cover" /> : null}
+              <ChoiceTileTitle className="px-1 text-[15px] leading-tight">{c.label}</ChoiceTileTitle>
+            </ChoiceTile>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The options of `defs` with their `values`; onChange gets all the values after a change (an option set back to its
+ * default is left out). applied = what applies for an option left at its default, by option name (a video's page
+ * knows it from the video's options: FlagDef.option). short = how the format names a script. switches = also show the
+ * switches outside "Tuỳ chỉnh" (the drafts' step shows only the choices there).
+ */
+export function FormatOptions({
+  defs,
+  values,
+  applied = {},
+  short,
+  disabled,
+  busy,
+  switches = true,
+  onChange,
+}: {
+  defs: FlagDef[];
+  values: FlagValues;
+  applied?: Record<string, string>;
+  short: string;
+  disabled?: boolean;
+  busy?: boolean;
+  switches?: boolean;
+  onChange: (next: FlagValues) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const panel = useId();
+  const shown = shownFlags(defs);
+  const main = shown.filter((d) => !d.more && (d.valued || switches));
+  const more = shown.filter((d) => d.more);
+  const str = (name: string) => (typeof values[name] === "string" ? (values[name] as string) : "");
+  const set = (name: string, v: string | boolean) => {
+    const next = { ...values };
+    if (v === "" || v === false) delete next[name];
+    else next[name] = v;
+    // a preset chosen anew drops what refined the one before
+    for (const d of defs) if (d.presetOf === name) delete next[d.name];
+    onChange(next);
+  };
+
+  // a parts option: its parts now (over those of the preset), and how to change one
+  const partsOf = (d: FlagDef) => {
+    const preset = d.presetOf ? defs.find((x) => x.name === d.presetOf) : undefined;
+    const presetValue = (d.presetOf && str(d.presetOf)) || (d.presetOf && applied[d.presetOf]) || preset?.fallback || "";
+    const base = preset?.choices?.find((c) => c.value === presetValue)?.parts ?? {};
+    const own = readParts(str(d.name));
+    const now = (key: string) => own[key] ?? base[key] ?? [];
+    const change = (key: string, list: string[]) => {
+      const merged = { ...own, [key]: list };
+      // only what differs from the preset is kept
+      const text = (d.parts ?? [])
+        .filter((p) => merged[p.key]?.length && !sameList(merged[p.key], base[p.key]))
+        .map((p) => `${p.key}:${merged[p.key].join("+")}`)
+        .join(",");
+      const next = { ...values };
+      if (text) next[d.name] = text;
+      else delete next[d.name];
+      onChange(next);
+    };
+    return { now, change };
+  };
+  // the label of a preset whose parts were changed
+  const customOf = (d: FlagDef) => {
+    const refined = defs.find((x) => x.presetOf === d.name && str(x.name));
+    if (!refined) return undefined;
+    const from = d.choices?.find((c) => c.value === (str(d.name) || applied[d.name] || d.fallback))?.label;
+    return from ? `Tuỳ chỉnh (từ "${from}")` : "Tuỳ chỉnh";
+  };
+
+  const toggles = more.flatMap((d) => (d.parts ?? []).filter((p) => p.toggle).map((p) => ({ d, p })));
+  const changed = more.filter((d) => values[d.name] !== undefined).map((d) => d.label ?? d.name);
+
+  return (
+    <div className="flex flex-col gap-3">
+      {main.map((d) =>
+        d.valued ? (
+          <ChoiceField key={d.name} def={d} short={short} value={str(d.name)} custom={customOf(d)} disabled={disabled} busy={busy} onChange={(v) => set(d.name, v)} />
+        ) : (
+          <Switch key={d.name} label={d.label ?? d.help[0].toUpperCase() + d.help.slice(1)} checked={values[d.name] === true} disabled={disabled} busy={busy} onChange={(on) => set(d.name, on)} />
+        ),
+      )}
+      {more.length ? (
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-baseline gap-x-3">
+            <Button variant="link" size="inline" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)}>
+              Tuỳ chỉnh
+              <ChevronDown className={cn("size-4 transition-transform", open ? "rotate-180" : "")} aria-hidden />
+            </Button>
+            <span className="text-sm text-muted-foreground">{changed.length ? `Đã đổi: ${changed.join(", ")}` : "kiểu cảnh, nền, những gì hiện trên khung"}</span>
+          </div>
+          {open ? (
+            <div id={panel} className="flex flex-col gap-4 rounded-md border border-border p-3">
+              {more.map((d) => {
+                if (d.parts?.length) {
+                  const { now, change } = partsOf(d);
+                  return (
+                    <div key={d.name} className="flex flex-col gap-3">
+                      {d.hint ? <p className="m-0 text-sm text-muted-foreground">{d.hint}</p> : null}
+                      {d.parts.map((p) => (
+                        <PartTiles key={p.key} part={p} chosen={now(p.key)} disabled={disabled} busy={busy} onChange={(list) => change(p.key, list)} />
+                      ))}
+                    </div>
+                  );
+                }
+                if (d.valued) return <ChoiceField key={d.name} def={d} short={short} value={str(d.name)} disabled={disabled} busy={busy} onChange={(v) => set(d.name, v)} />;
+                return null;
+              })}
+              <div className="flex flex-col">
+                {toggles.map(({ d, p }) => {
+                  const { now, change } = partsOf(d);
+                  const t = p.toggle!;
+                  const on = now(p.key).some((x) => t.on.includes(x));
+                  const off = now(p.key).filter((x) => !t.on.includes(x));
+                  return (
+                    <Switch
+                      key={`${d.name}.${p.key}`}
+                      label={t.label}
+                      hint={t.hint}
+                      checked={on}
+                      disabled={disabled}
+                      busy={busy}
+                      onChange={(yes) => change(p.key, yes ? t.on : off.length ? off : t.off)}
+                    />
+                  );
+                })}
+                {more
+                  .filter((d) => !d.valued)
+                  .map((d) => (
+                    <Switch
+                      key={d.name}
+                      label={d.label ?? d.help}
+                      hint={d.negated ? undefined : d.hint}
+                      checked={d.negated ? values[d.name] !== true : values[d.name] === true}
+                      disabled={disabled}
+                      busy={busy}
+                      onChange={(on) => set(d.name, d.negated ? !on : on)}
+                    />
+                  ))}
+              </div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}

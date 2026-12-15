@@ -3,13 +3,12 @@
 import { z } from "zod";
 import type { Format } from "../types";
 import { CHOREOS } from "./choreo";
+import { optionProblems, type SongOptions } from "./options";
 import { songProblems, wordMismatches } from "./import/check";
 import { songDurationFrames } from "./plan";
 import { MAPS, PAIRINGS } from "./songs/registry";
 import { SongVideo } from "./SongVideo";
 import { songMapSchema, type SongMap } from "./types";
-
-type SongOptions = { /** choreography id, see choreo.ts */ choreo: string };
 
 const choreoOf = (id: string) => {
   const c = CHOREOS[id];
@@ -21,7 +20,15 @@ export const song: Format<SongMap, SongOptions> = {
   id: "song",
   title: "bài hát A→Z",
   schema: songMapSchema,
-  options: z.object({ choreo: z.string() }),
+  options: z.object({
+    choreo: z.string(),
+    scenes: z.partialRecord(z.enum(["intro", "recite", "letter", "group", "finale"]), z.array(z.string())).optional(),
+    place: z.string().optional(),
+    time: z.enum(["day", "night"]).optional(),
+    wordCard: z.boolean().optional(),
+    strip: z.boolean().optional(),
+    lyric: z.boolean().optional(),
+  }),
   defaultOptions: { choreo: "mix" },
   sample: { audio: "", bpm: 120, firstBeatSec: 0, endSec: 4, lines: [] },
   // (the sample has no lines, so it opens with the banner "chưa có câu nào": it is a placeholder, not a video)
@@ -32,9 +39,13 @@ export const song: Format<SongMap, SongOptions> = {
     const diff = wordMismatches(map, set.letters.map((l) => l.word));
     return diff.length ? [`từ trong bài khác hình của bộ chữ ${set.id} — ${diff.join("; ")}`] : [];
   },
-  checkOptions: (o) => void choreoOf(o.choreo),
+  checkOptions: (o) => {
+    choreoOf(o.choreo);
+    const bad = optionProblems(o);
+    if (bad.length) throw new Error(bad.join("; "));
+  },
   durationFrames: songDurationFrames,
-  Video: ({ script, set, options, debug }) => <SongVideo set={set} map={script} choreo={choreoOf(options.choreo)} showCues={debug} />,
+  Video: ({ script, set, options, debug }) => <SongVideo set={set} map={script} choreo={choreoOf(options.choreo)} options={options} showCues={debug} />,
   // a pairing whose map file has a bad field keeps its place: Root shows what to fix instead of the video
   library: PAIRINGS.map((p) => ({ id: p.song, script: MAPS[p.song], set: p.set, options: { choreo: p.choreo }, source: `src/formats/song/songs/${p.song}.json` })),
 };

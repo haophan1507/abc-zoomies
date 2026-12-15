@@ -71,7 +71,7 @@ Hai luật cần giữ: `kit/` và `sets/` không dùng gì của `formats/`; d�
 | `npm run make -- song <file.mp3> [--lyrics <lời.txt>] [--set …] [--final] [--concurrency <n>] [--json]` | nhập bài hát rồi render (bản nháp, trừ khi có `--final`) |
 | `npm run song -- <file.mp3> [--lyrics …] [--id …] [--force]` | chỉ nhập bài hát |
 | `npm run loop -- <songId>` | nối bài thành bản dài |
-| `npm run song:stills -- <songId> <bộ> <biên đạo> <thư mục> <mốc…>` | xuất ảnh của video bài hát tại vài thời điểm |
+| `npm run song:stills -- <songId> <bộ> <biên đạo \| tuỳ chọn JSON> <thư mục> <mốc…>` | xuất ảnh của video bài hát tại vài thời điểm (tuỳ chọn JSON như `'{"choreo":"mix","scenes":{"letter":["balloon"]}}'`) |
 | `npm run song:check [-- -v] [songId…]` | kiểm cách nhập bài (không nghe lại): bộ đọc lời trên các mẫu câu, rồi lập lại bản đồ của mỗi bài có lời và lời máy nghe trong `sets-src/songs/` và so với bản đồ đã soát tay (`-v`: liệt kê từng chỗ khác) |
 | `npm run lint` | kiểm tra kiểu và lỗi code |
 | `npm run measure`, `npm run sheets`, `npm run cut:set` | công cụ làm bộ chữ (xem mục "Bộ chữ") |
@@ -87,7 +87,10 @@ Hai luật cần giữ: `kit/` và `sets/` không dùng gì của `formats/`; d�
 ## Dạng bài hát (`song`)
 Video chạy theo bài hát: mỗi câu hát là một cảnh. Kịch bản là **bản đồ bài hát** (`src/formats/song/songs/<songId>.json`): câu nào được hát lúc nào, thuộc chữ nào, từ nào.
 
-Tuỳ chọn riêng của dạng: `--choreo <tên>` (bộ biên đạo) và `--allow-missing` (cho xuất 1080p dù bài không hát đủ 26 chữ).
+Tuỳ chọn riêng của dạng: `--choreo <tên>` (bộ biên đạo) và `--allow-missing` (cho xuất 1080p dù bài không hát đủ 26 chữ). Các tuỳ chọn sau (`src/formats/song/options.ts`) không có thì video y như trước; trang hiện chúng dưới "Tuỳ chỉnh":
+- `--scenes <loại:kiểu+kiểu,…>`: kiểu cảnh thay cho của bộ biên đạo ở những loại câu được nêu, ví dụ `--scenes letter:drop+balloon,group:circle` (nhiều kiểu thì xoay vòng như `mix`). Đếm ngược mở đầu trên trang là `intro:countdown`.
+- `--place <plain|park|jungle|road|stars|party>`, `--time <day|night>`: nền thay cho `places` của bài (`plain` = nền riêng của bộ, bỏ cả nơi chốn của bài; chỉ có buổi thì mọi nơi của bài đổi sang buổi đó, bài không có nơi nào thì ở `park`). Chỉ bộ có `places.ts` (hiện là Zoomies) vẽ nơi chốn; chưa có hoàng hôn.
+- `--no-word-card` (không thẻ từ, không hình của từ), `--no-strip` (không dải chữ A–Z), `--lyric-line` (câu đang hát ở cuối khung).
 
 ### Một lệnh từ file nhạc ra bản nháp
 ```
@@ -132,13 +135,13 @@ Bộ ảnh (zoomies, ocean, sprout) ghép được với bài bất kỳ nhưng 
 | Loại câu | Kiểu có sẵn |
 |---|---|
 | `intro` | `title` (tên bộ chữ và ba bạn nhảy ra), `countdown` (ba bạn đứng vạch xuất phát, số 3-2-1 rồi "GO!") |
-| `letter` | `drop` (rơi xuống), `slide` (chạy vào từ trái, chạy ra bên phải), `pop` (bật ra từ chùm sao); `actDrop`, `actRun`, `actPop` (nhân vật đứng giữa khung và diễn đúng động tác trong lời hát) |
-| `group` | `row` (rơi thành hàng rồi nhảy), `wave` (chạy vào, làm sóng trái→phải), `zoomChorus` (lao ngang hai lần, ba chữ đầu bật to, cả hàng chạy vào, vẫy rồi bật đi) |
+| `letter` | `drop` (rơi xuống), `slide` (chạy vào từ trái, chạy ra bên phải), `pop` (bật ra từ chùm sao), `balloon` (bay vào dưới quả bóng bay, đáp xuống, rồi bóng kéo đi sang phải); `actDrop`, `actRun`, `actPop` (nhân vật đứng giữa khung và diễn đúng động tác trong lời hát) |
+| `group` | `row` (rơi thành hàng rồi nhảy), `wave` (chạy vào, làm sóng trái→phải), `circle` (đứng thành vòng trên sàn, vòng xoay chậm, chữ đi qua phía trước thì nhảy lên đúng phách; tối đa 13 chữ một lượt, nhóm lớn hơn chia lượt), `parade` (bước theo nhịp đi ngang khung, đọc A→Z từ trái sang; quá 13 chữ thì hai hàng ngược chiều; câu ngắn thì ít chữ hơn cho khỏi vội), `zoomChorus` (lao ngang hai lần, ba chữ đầu bật to, cả hàng chạy vào, vẫy rồi bật đi) |
 | `recite` | `rows` (mỗi chữ đáp xuống đúng lúc tên nó được hát) |
-| `finale` | `party` (cả 26 chữ, pháo giấy, lời chào), `zoomParty` (nhảy, làm sóng, chào đúng câu hát, rồi cả nhóm lao khỏi khung ở tiếng "Zoom!") |
+| `finale` | `party` (cả 26 chữ, pháo giấy, lời chào), `fireworks` (trời tối đi một chút, cả 26 chữ nhảy, pháo hoa nổ mỗi phách, rồi lời chào), `zoomParty` (nhảy, làm sóng, chào đúng câu hát, rồi cả nhóm lao khỏi khung ở tiếng "Zoom!") |
 
-- Bộ biên đạo (`src/formats/song/choreo.ts`) liệt kê những kiểu một video được dùng: `classic` (chỉ kiểu cũ), `mix` (các kiểu chung), `zoom` (bài hát có động tác theo lời; điệp khúc giới thiệu trước 8 chữ sắp hát; dải chữ trên cùng làm sóng ở điệp khúc và chữ hát lại thì nhún). Kiểu được xoay vòng cố định: hai chữ liền nhau không bao giờ cùng kiểu, chữ lặp lại mỗi lần một kiểu.
-- **Thêm kiểu cảnh mới:** viết một file cảnh trong `src/formats/song/scenes/` (nhận `{ shot, t }`), đăng ký một dòng trong `scenes/registry.ts`, rồi thêm tên vào một bộ biên đạo.
+- Bộ biên đạo (`src/formats/song/choreo.ts`) liệt kê những kiểu một video được dùng: `classic` (chỉ kiểu cũ), `mix` (các kiểu chung), `festival` (bóng bay, vòng tròn, diễu hành, pháo hoa), `zoom` (bài hát có động tác theo lời; điệp khúc giới thiệu trước 8 chữ sắp hát; dải chữ trên cùng làm sóng ở điệp khúc và chữ hát lại thì nhún). Kiểu được xoay vòng cố định: hai chữ liền nhau không bao giờ cùng kiểu, chữ lặp lại mỗi lần một kiểu.
+- **Thêm kiểu cảnh mới:** viết một file cảnh trong `src/formats/song/scenes/` (nhận `{ shot, t }`), đăng ký một dòng trong `scenes/registry.ts`, thêm tên và một dòng mô tả vào `STYLES` của `options.ts` (trang hiện chúng ở "Tuỳ chỉnh"), làm ảnh nhỏ `public/choices/song/<loại>-<kiểu>.jpg` (320×180, dưới 30 kB: một ảnh của `npm run song:stills` với `{"choreo":"classic","scenes":{"<loại>":["<kiểu>"]}}`, rồi `ffmpeg -i <ảnh>.jpg -vf scale=320:180 -q:v 6 <ảnh nhỏ>.jpg`), rồi nếu muốn thêm tên vào một bộ biên đạo.
 
 ### Các trường không bắt buộc của bản đồ bài hát
 - `places`: `[{ "at": <giây>, "place": "park|jungle|road|stars|party", "time": "day|night" }]`. Nền đổi sang nơi đó (mờ dần trong 1 phách). Bộ chữ nào không vẽ được nơi đó thì giữ nền cũ.
@@ -189,7 +192,7 @@ Một dạng mới (ví dụ đố tìm chữ, id `quiz`) gồm một thư mục
 - `words`: các từ trang dùng để nói về kịch bản của dạng, viết thường (trang tự viết hoa chữ đầu câu): `script` ("bài hát"), `short` ("bài", dùng trong câu: "Bài mới", "Tên bài", "Thêm bài: …"), `newScript` ("thêm bài hát", chặng đầu trên trang video), `content` ("lời": "lời được sửa", "hình khác lời ở"), `machine` ("máy nghe": "Trả về bản máy nghe"). Dạng có bước soát khai thêm `review` ("soát lời") và `line` ("câu": "còn 3 câu cần xem"). Ý nghĩa từng mục ghi ở `FormatWords` trong `src/formats/cliTypes.ts`.
 - `prepare.source`: file người dùng đưa vào (đuôi file nhận, tên gọi như "file nhạc", lời khuyên khi file quá lớn); máy chủ từ chối file có đuôi khác. `prepare.text` (không bắt buộc): ô dán chữ đi kèm, ghi thành file cho tuỳ chọn `flag` (bài hát: lời, vào `--lyrics`). `prepare.steps`: máy làm gì ở bước này ("nghe bài, dò nhịp"). Dạng không có `prepare` thì trang chỉ cho chọn kịch bản đã có trong `scriptsDir`.
 - `review` (không bắt buộc): `pending` và `problems` cho bảng video và trang soát. Màn hình soát (React) đăng ký trong `REVIEWS` ở `src/formats/review.ts`, không ở `registry.ts`, để gói render không kéo theo nó. Dạng không có `review` thì không có nút và chặng soát.
-- Nhãn tuỳ chọn trên trang video: `label` và `choices` của mỗi mục trong `flags`; công tắc (`valued: false`) hiện bằng dòng `help` của nó.
+- Nhãn tuỳ chọn ở bước Bản nháp và trên trang video (`app/web/src/FormatOptions.tsx`): `label` và `choices` của mỗi mục trong `flags`; công tắc (`valued: false`) hiện bằng `label`, không có thì dòng `help` của nó. Mục có `more` nằm dưới nút "Tuỳ chỉnh" (đóng sẵn); `negated` là công tắc tắt một thứ (trang hiện `label` có dấu tick khi công tắc vắng); `parts` là tuỳ chọn gồm nhiều phần, mỗi phần chọn một hay nhiều `choices` có ảnh nhỏ (`image`, file trong `public/`), giá trị `phần:a+b,phần2:c`; `presetOf` nói nó tinh chỉnh tuỳ chọn nào (mỗi lựa chọn ở đó mang `parts` của nó, `fallback` là lựa chọn khi để mặc định, `option` là khoá trong options của video để trang video đọc lựa chọn đang dùng). Ý nghĩa từng trường ở `FlagDef` trong `src/formats/cliTypes.ts`.
 - Thử: chạy `npm run app`, vào "Làm video mới", chọn dạng mới, chọn một kịch bản của nó và làm một bản nháp; xem thẻ trên bảng, trang video và "Xem thử". Rồi chạy `npm run lint`.
 
 **Đồ có sẵn trong `kit/` để dựng hình:**

@@ -1,7 +1,7 @@
 // What the pages read from the server: videos, jobs, formats, tracks and letter sets, the hooks
 // that keep them current, and the few ways of saying them in words.
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { FormatWords } from "../../../src/formats/cliTypes";
+import type { FlagChoice, FlagDef, FlagPart, FormatWords } from "../../../src/formats/cliTypes";
 import { api } from "./api";
 import { useLiveState, useReconnect, useTopic } from "./live";
 import type { Rename } from "./ui";
@@ -68,10 +68,8 @@ export type Job = {
 };
 export type Queue = { jobs: Job[]; paused: Lane[] };
 
-// valued = takes a value; otherwise a switch, on or off. A valued option is shown only with its choices.
-export type FlagChoice = { value: string; label: string; hint?: string };
-export type FlagDef = { name: string; valued: boolean; help: string; label?: string; choices?: FlagChoice[] };
-export type { FormatWords };
+// valued = takes a value; otherwise a switch, on or off. A valued option is shown only with its choices or parts.
+export type { FlagChoice, FlagDef, FlagPart, FormatWords };
 // Everything a page says about a format comes from here (src/formats/cliTypes.ts): its words, the file and text its
 // prepare step takes (none = only the scripts it has are offered), whether it has a review step.
 export type Format = {

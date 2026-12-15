@@ -11,7 +11,7 @@ import { askToNotify } from "../notify";
 import { Confirm, Page } from "../ui";
 import { setWhere } from "../where";
 import { Badge, Button, ChoiceTile, ChoiceTileHint, ChoiceTileTitle, cn, Field, Input, Problem, Segment, Segmented, Textarea } from "@/ui";
-import { ChoiceField } from "./VideoPage";
+import { FormatOptions, shownFlags, type FlagValues } from "../FormatOptions";
 
 type Shown = { what: string; next: string; detail?: string };
 
@@ -342,8 +342,8 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   const [fileProblem, setFileProblem] = useState<Shown | null>(null);
   const [busy, setBusy] = useState(false);
   const [exists, setExists] = useState(false);
-  // the value chosen for each valued option with choices; "" or absent = the format's own default
-  const [picked, setPicked] = useState<Record<string, string>>({});
+  // the options chosen in the drafts' step (FormatOptions); absent = the format's own default
+  const [picked, setPicked] = useState<FlagValues>({});
   const nameRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -372,12 +372,13 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
     setFileProblem(null);
     setProblem(null);
   };
-  const choiceDefs = format?.flags.filter((f) => f.valued && f.choices?.length) ?? [];
+  // the options this step offers: the choices, and everything under "Tuỳ chỉnh" (not the other switches)
+  const offered = shownFlags(format?.flags ?? []).filter((f) => f.valued || f.more);
   // the options sent with the videos: the values chosen, over `base` (the options a video has already)
-  const withPicked = (base: Record<string, string | boolean>) => {
+  const withPicked = (base: FlagValues) => {
     const out = { ...base };
-    for (const d of choiceDefs) {
-      if (picked[d.name]) out[d.name] = picked[d.name];
+    for (const d of offered) {
+      if (picked[d.name] !== undefined) out[d.name] = picked[d.name];
       else delete out[d.name];
     }
     return out;
@@ -438,9 +439,11 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   // the step that is open and what is chosen so far, for a question asked from the Claude bubble (the hash has none)
   const step = !pickedDone ? "script" : count === 0 ? "set" : "draft";
   const chosenKey = [...chosen].sort().join(",");
+  // a switch as what it does: "tắt" for one that turns something off, else "bật"
   const pickedKey = JSON.stringify(
     Object.entries(picked)
       .filter(([, v]) => v)
+      .map(([k, v]) => [k, v === true ? (offered.find((d) => d.name === k)?.negated ? "tắt" : "bật") : v])
       .sort(),
   );
   useEffect(() => {
@@ -449,7 +452,7 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
     if (mode) q.set("mode", mode);
     if (mode === "old" && script) q.set("script", script);
     if (step !== "script" && chosenKey) q.set("set", chosenKey);
-    // the options chosen in the drafts' step (a choreography), as flag.<name>=<value>
+    // the options chosen in the drafts' step, as flag.<name>=<value>
     for (const [k, v] of JSON.parse(pickedKey) as [string, string][]) q.set(`flag.${k}`, v);
     setWhere(q.toString());
   }, [step, formatId, mode, script, chosenKey, pickedKey]);
@@ -589,15 +592,7 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
         </Step>
 
         <Step n={3} title="Bản nháp" open={pickedDone && count > 0} done={false}>
-          {choiceDefs.map((d) => (
-            <ChoiceField
-              key={d.name}
-              def={d}
-              short={words?.short ?? ""}
-              value={picked[d.name] ?? ""}
-              onChange={(v) => setPicked((p) => ({ ...p, [d.name]: v }))}
-            />
-          ))}
+          <FormatOptions defs={offered} values={picked} short={words?.short ?? ""} switches={false} onChange={setPicked} />
           <p className={hintClass}>
             {mode === "new" && prepare ? `Máy sẽ ${prepare.steps} rồi làm ` : "Máy sẽ làm "}
             {auto ? "bản nháp với bộ chữ hợp nhất" : `${count} bản nháp`}. Mỗi bản nháp mất vài phút; bạn có thể đóng trang này, việc vẫn chạy.

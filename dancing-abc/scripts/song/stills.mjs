@@ -1,5 +1,6 @@
 // Stills of a song video at chosen moments, for checking a scene by eye (bundles once, so many stills are quick).
-//   node scripts/song/stills.mjs <songId> <setId> <choreo> <outDir> <moment...>
+//   node scripts/song/stills.mjs <songId> <setId> <choreo | options JSON> <outDir> <moment...>
+//   options JSON = the song's options of a video (src/formats/song/options.ts), e.g. '{"choreo":"mix","scenes":{"letter":["balloon"]}}'
 //   a moment is seconds ("17.9"), or a beat written "b28.5" (beats from the song's first beat)
 // Writes <outDir>/<moment>.jpg at half size, and <outDir>/sheet.jpg with all of them side by side.
 import { spawnSync } from "node:child_process";
@@ -12,11 +13,11 @@ import { writeWordIndex } from "../lib/words.mjs";
 const root = path.resolve(import.meta.dirname, "../..");
 const [song, set, choreo, outDir, ...moments] = process.argv.slice(2);
 if (!song || !set || !choreo || !outDir || !moments.length) {
-  console.error("usage: node scripts/song/stills.mjs <songId> <setId> <choreo> <outDir> <seconds | b<beat>...>");
+  console.error("usage: node scripts/song/stills.mjs <songId> <setId> <choreo | options JSON> <outDir> <seconds | b<beat>...>");
   process.exit(1);
 }
 const map = JSON.parse(fs.readFileSync(path.join(root, "src/formats/song/songs", `${song}.json`), "utf8"));
-const inputProps = { script: map, set, options: { choreo }, debug: false };
+const inputProps = { script: map, set, options: choreo.startsWith("{") ? JSON.parse(choreo) : { choreo }, debug: false };
 fs.mkdirSync(outDir, { recursive: true });
 // the videos import the list of the word pictures, made on this machine
 writeWordIndex();

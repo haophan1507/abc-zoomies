@@ -1,0 +1,114 @@
+// What a song video can be told besides its choreography: other scene styles per kind of shot, the backdrop, and what
+// shows on top (word card, letter strip, lyric line). Plain TypeScript, read by the video, the command line and the app's
+// page (through cli.ts). Every option is absent by default, and an absent option leaves the video exactly as before.
+import type { PlaceMark, TimeOfDay } from "../../kit/places.ts";
+import { CHOREOS, type Choreo, type ShotKind } from "./choreo.ts";
+
+export const KINDS: ShotKind[] = ["intro", "recite", "letter", "group", "finale"];
+
+/** a scene style as the app's page offers it: its name in scenes/registry.ts, its name and one line in plain words */
+export type StyleInfo = { id: string; label: string; hint: string };
+
+/** every style of scenes/registry.ts, by kind of shot (a style missing here is not offered on the page) */
+export const STYLES: Record<ShotKind, StyleInfo[]> = {
+  intro: [
+    { id: "title", label: "Tên bộ chữ", hint: "Tên bộ chữ rơi xuống từng chữ, ba bạn nhảy ra chào." },
+    { id: "countdown", label: "Đếm ngược", hint: "Ba bạn đứng vạch xuất phát, số 3-2-1 rồi \"GO!\"." },
+  ],
+  recite: [{ id: "rows", label: "Xếp hàng", hint: "Mỗi chữ đáp xuống đúng lúc tên nó được hát." }],
+  letter: [
+    { id: "drop", label: "Rơi xuống", hint: "Chữ rơi xuống sân khấu cạnh thẻ từ." },
+    { id: "slide", label: "Chạy ngang", hint: "Chữ chạy vào từ trái, chạy ra bên phải." },
+    { id: "pop", label: "Bật ra", hint: "Chữ bật ra từ chùm sao." },
+    { id: "balloon", label: "Bóng bay", hint: "Chữ bay vào dưới quả bóng bay, đáp xuống, rồi bóng kéo đi." },
+    { id: "actDrop", label: "Diễn: rơi xuống", hint: "Chữ to giữa sân khấu, rơi xuống rồi diễn theo lời." },
+    { id: "actRun", label: "Diễn: chạy vào", hint: "Chữ to giữa sân khấu, chạy vào rồi diễn theo lời." },
+    { id: "actPop", label: "Diễn: bật ra", hint: "Chữ to giữa sân khấu, bật ra rồi diễn theo lời." },
+  ],
+  group: [
+    { id: "row", label: "Xếp hàng", hint: "Các chữ rơi thành hàng rồi nhảy." },
+    { id: "wave", label: "Lượn sóng", hint: "Cả hàng chạy vào, làm sóng từ trái sang phải." },
+    { id: "circle", label: "Vòng tròn", hint: "Các chữ đứng thành vòng, xoay chậm, chữ đi qua phía trước thì nhảy lên." },
+    { id: "parade", label: "Diễu hành", hint: "Các chữ bước theo nhịp, đi ngang qua màn hình." },
+    { id: "zoomChorus", label: "Lao ngang", hint: "Lao ngang hai lần, ba chữ đầu bật to, cả hàng chạy vào rồi bật đi." },
+  ],
+  finale: [
+    { id: "party", label: "Tiệc cuối", hint: "Cả 26 chữ, pháo giấy và lời chào." },
+    { id: "fireworks", label: "Pháo hoa", hint: "Cả 26 chữ ngắm pháo hoa nổ theo nhịp, rồi lời chào." },
+    { id: "zoomParty", label: "Nhảy rồi lao đi", hint: "Nhảy, làm sóng, chào, rồi cả nhóm lao khỏi khung." },
+  ],
+};
+
+/** the places the backdrop of a set may draw (the song map's `places`; only sets with a places.ts draw them) */
+export const PLACES: { id: string; label: string }[] = [
+  { id: "park", label: "Công viên" },
+  { id: "jungle", label: "Rừng" },
+  { id: "road", label: "Phố" },
+  { id: "stars", label: "Đồi sao" },
+  { id: "party", label: "Bữa tiệc" },
+];
+/** `--place plain`: no place at all, the set's own backdrop, even where the song map names places */
+export const PLAIN = "plain";
+export const TIMES: { id: TimeOfDay; label: string }[] = [
+  { id: "day", label: "Ban ngày" },
+  { id: "night", label: "Ban đêm" },
+];
+/** a time of day with no place named anywhere needs one to be seen: this one */
+const TIME_PLACE = "park";
+
+/**
+ * The song's options of a video. choreo = choreography id (choreo.ts); scenes = styles that replace the choreography's for
+ * some kinds of shot; place, time = the backdrop instead of the song map's places; wordCard/strip false = hide the word
+ * card / the letter strip; lyric = show the line being sung at the bottom.
+ */
+export type SongOptions = {
+  choreo: string;
+  scenes?: Partial<Record<ShotKind, string[]>>;
+  place?: string;
+  time?: TimeOfDay;
+  wordCard?: boolean;
+  strip?: boolean;
+  lyric?: boolean;
+};
+
+/** "intro:countdown,letter:drop+balloon" -> the styles per kind, or the mistake in words */
+export const parseScenes = (text: string): { scenes: Partial<Record<ShotKind, string[]>> } | { problem: string } => {
+  const scenes: Partial<Record<ShotKind, string[]>> = {};
+  for (const part of text.split(",").filter(Boolean)) {
+    const [kind, list = ""] = part.split(":");
+    const known = STYLES[kind as ShotKind];
+    if (!known) return { problem: `kiểu cảnh "${part}": không có loại câu "${kind}". Đang có: ${KINDS.join(", ")}` };
+    const names = list.split("+").filter(Boolean);
+    const bad = names.filter((n) => !known.some((s) => s.id === n));
+    if (!names.length || bad.length) return { problem: `kiểu cảnh "${part}": loại "${kind}" có ${known.map((s) => s.id).join(", ")}` };
+    scenes[kind as ShotKind] = [...new Set(names)];
+  }
+  return { scenes };
+};
+
+/** what is wrong with the options a video was given, in words; empty = fine */
+export const optionProblems = (o: Partial<SongOptions>): string[] => {
+  const out: string[] = [];
+  if (o.choreo !== undefined && !CHOREOS[o.choreo]) out.push(`không có bộ biên đạo "${o.choreo}". Đang có: ${Object.keys(CHOREOS).join(", ")}`);
+  for (const [kind, names] of Object.entries(o.scenes ?? {})) {
+    const known = STYLES[kind as ShotKind];
+    if (!known || !names?.length || names.some((n) => !known.some((s) => s.id === n))) out.push(`kiểu cảnh cho "${kind}" không đúng`);
+  }
+  if (o.place !== undefined && o.place !== PLAIN && !PLACES.some((p) => p.id === o.place)) out.push(`không có nơi "${o.place}". Đang có: ${[PLAIN, ...PLACES.map((p) => p.id)].join(", ")}`);
+  if (o.time !== undefined && !TIMES.some((t) => t.id === o.time)) out.push(`không có buổi "${o.time}". Đang có: ${TIMES.map((t) => t.id).join(", ")}`);
+  return out;
+};
+
+/** the choreography with the styles the options choose instead of its own */
+export const withScenes = (choreo: Choreo, scenes: SongOptions["scenes"]): Choreo => (scenes ? { ...choreo, ...scenes } : choreo);
+
+/**
+ * The places of a video: the song map's, unless the options name a place (plain = none) or a time of day
+ * (then every place at that time; a song without places goes to the park, where a time of day shows).
+ */
+export const placesOf = (marks: PlaceMark[] | undefined, place: string | undefined, time: TimeOfDay | undefined): PlaceMark[] | undefined => {
+  if (place === PLAIN) return undefined;
+  if (place) return [{ at: 0, place, time: time ?? marks?.[0]?.time ?? "day" }];
+  if (!time) return marks;
+  return marks?.length ? marks.map((m) => ({ ...m, time })) : [{ at: 0, place: TIME_PLACE, time }];
+};

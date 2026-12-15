@@ -1,13 +1,14 @@
 // Trang video: the player (the 1080p version first, the draft a click away), the stages this
 // video has passed, and every action on it.
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Download, FolderOpen } from "lucide-react";
-import { Button, Checkbox, cn, Field, NativeSelect, Section, Segment, Segmented, Separator, Stand, TextLink } from "@/ui";
+import { Button, cn, Section, Segment, Segmented, Separator, Stand, TextLink } from "@/ui";
 import { api, asProblem } from "../api";
 import { capital, isActive, mediaUrl, pendingText, renameOf, reviewHash, reviewText, timeText, useFormats, useQueue, useSetTitles, useVideos, videoPath, wordsOf } from "../data";
 import type { FlagDef, FormatWords, VideoView } from "../data";
 import { askToNotify } from "../notify";
+import { FormatOptions, shownFlags } from "../FormatOptions";
 import { Preview } from "../Preview";
 import { AskClaude, Confirm, Page, PageLoading, Problem } from "../ui";
 import { JobProgress } from "./Queue";
@@ -100,52 +101,6 @@ function Stages({ video, words }: { video: VideoView; words: FormatWords }) {
 // ["a", "b", "c"] -> "a, b và c"
 const andList = (items: string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} và ${items[items.length - 1]}`);
 
-// The options the page offers: every switch, and every valued option that lists its choices.
-const shownFlags = (defs: FlagDef[]) => defs.filter((d) => !d.valued || d.choices?.length);
-
-// A valued option as a list of its choices; the first, "" = no value: the format picks as it does by itself
-// (`short` = how the format names a script: "Theo mặc định của bài"). busy = a change is being saved: the list keeps
-// the focus and ignores changes meanwhile.
-export function ChoiceField({
-  def,
-  short,
-  value,
-  disabled,
-  busy = false,
-  onChange,
-}: {
-  def: FlagDef;
-  short: string;
-  value: string;
-  disabled?: boolean;
-  busy?: boolean;
-  onChange: (value: string) => void;
-}) {
-  const hint = def.choices?.find((c) => c.value === value)?.hint;
-  // the browser's own list (not the kit's Select): every choice stays in the page's text, and the keys work as ever
-  return (
-    <Field label={def.label} hint={hint}>
-      <NativeSelect
-        className="w-full"
-        value={value}
-        disabled={disabled}
-        aria-disabled={busy || undefined}
-        aria-busy={busy || undefined}
-        onChange={(e) => {
-          if (!busy) onChange(e.target.value);
-        }}
-      >
-        <option value="">Theo mặc định của {short}</option>
-        {def.choices?.map((c) => (
-          <option key={c.value} value={c.value}>
-            {c.label}
-          </option>
-        ))}
-      </NativeSelect>
-    </Field>
-  );
-}
-
 // A live preview of the video as it is now (its script and options), without a render.
 function LivePreview({ video }: { video: VideoView }) {
   const [script, setScript] = useState<unknown>(undefined);
@@ -167,87 +122,32 @@ function LivePreview({ video }: { video: VideoView }) {
   return <Preview format={video.format} script={script} set={video.set} options={video.options} />;
 }
 
-// The format's options: a switch is a checkbox labelled with its help, a valued option a list of its choices.
+// The format's options (FormatOptions): each change is saved at once and marks the files made before as made with
+// other options.
 function Options({ video, defs, words, working }: { video: VideoView; defs: FlagDef[]; words: FormatWords; working: boolean }) {
-  const [busy, setBusy] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Shown | null>(null);
-  if (!defs.length && !problem) return null;
-  // on/off for a switch; a value, or "" for none, for a valued option
-  const change = async (name: string, value: boolean | string) => {
-    setBusy(name);
+  if (!shownFlags(defs).length && !problem) return null;
+  // what applies to an option left at its default, read from the video's options
+  const applied = Object.fromEntries(defs.flatMap((d) => (d.option && typeof video.options[d.option] === "string" ? [[d.name, video.options[d.option] as string]] : [])));
+  const change = async (flags: Record<string, string | boolean>) => {
+    setBusy(true);
     setProblem(null);
     try {
-      // the server keeps exactly the options sent: the others go along as they are
-      await api.put(`${videoPath(video.id)}/flags`, { flags: { ...video.flags, [name]: value } });
+      // the server keeps exactly the options sent
+      await api.put(`${videoPath(video.id)}/flags`, { flags });
     } catch (e) {
       setProblem(asProblem(e));
     } finally {
-      setBusy(null);
+      setBusy(false);
     }
   };
   return (
     <Section size="sm" title="Tuỳ chọn">
-      {defs.map((d) =>
-        d.valued ? (
-          <ChoiceField
-            key={d.name}
-            def={d}
-            short={words.short}
-            value={typeof video.flags[d.name] === "string" ? (video.flags[d.name] as string) : ""}
-            disabled={working}
-            busy={busy !== null}
-            onChange={(v) => void change(d.name, v)}
-          />
-        ) : (
-          <Switch
-            key={d.name}
-            label={d.help[0].toUpperCase() + d.help.slice(1)}
-            checked={video.flags[d.name] === true}
-            disabled={working}
-            busy={busy !== null}
-            onChange={(on) => void change(d.name, on)}
-          />
-        ),
-      )}
-      {working && defs.length ? <p className={WHY}>Đợi việc đang làm xong rồi đổi tuỳ chọn.</p> : null}
+      <FormatOptions defs={defs} values={video.flags} applied={applied} short={words.short} disabled={working} busy={busy} onChange={(f) => void change(f)} />
+      {working ? <p className={WHY}>Đợi việc đang làm xong rồi đổi tuỳ chọn.</p> : null}
       {problem ? <Problem {...problem} /> : null}
     </Section>
-  );
-}
-
-// A switch: a tick box with its help as the label (a click on the label ticks it too). busy = its change is being
-// saved: it keeps the focus and ignores clicks meanwhile.
-function Switch({
-  label,
-  checked,
-  disabled,
-  busy,
-  onChange,
-}: {
-  label: string;
-  checked: boolean;
-  disabled: boolean;
-  busy: boolean;
-  onChange: (on: boolean) => void;
-}) {
-  const id = useId();
-  return (
-    <div className="flex items-start gap-2.5 py-1">
-      <Checkbox
-        id={id}
-        className="mt-0.5 aria-disabled:cursor-default aria-disabled:opacity-50"
-        checked={checked}
-        disabled={disabled}
-        aria-disabled={busy || undefined}
-        aria-busy={busy || undefined}
-        onCheckedChange={(c) => {
-          if (!busy) onChange(c === true);
-        }}
-      />
-      <label htmlFor={id} className={disabled || busy ? "cursor-default" : "cursor-pointer"}>
-        <span>{label}</span>
-      </label>
-    </div>
   );
 }
 
@@ -471,7 +371,7 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
 
             <Files video={video} setTitle={setTitle} />
 
-            <Options video={video} defs={shownFlags(flags)} words={words} working={working} />
+            <Options video={video} defs={flags} words={words} working={working} />
 
             <Section size="sm" title="Các chặng">
               <Stages video={video} words={words} />

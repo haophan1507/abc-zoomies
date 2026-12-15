@@ -11,4 +11,6 @@ export const CHOREOS: Record<string, Choreo> = {
   // the character centre stage, acting out its line; choruses show the letters coming up
   zoom: { id: "zoom", label: "Nhân vật diễn giữa sân khấu", hint: "Đếm ngược mở màn; mỗi chữ đứng to giữa sân khấu, diễn theo lời; điệp khúc đưa ra các chữ sắp tới.", groupIds: "upcoming", groupMax: 8, strip: "lively", intro: ["countdown"], recite: ["rows"], letter: ["actDrop", "actRun", "actPop"], group: ["zoomChorus"], finale: ["zoomParty"] },
   mix: { id: "mix", label: "Pha trộn", hint: "Chữ vào sân khấu mỗi lần một kiểu (rơi, chạy ngang, bật ra); câu hát chung lúc xếp hàng, lúc lượn sóng.", intro: ["title"], recite: ["rows"], letter: ["drop", "slide", "pop"], group: ["row", "wave"], finale: ["party"] },
+  // the newer styles: balloons, a ring, a parade and fireworks
+  festival: { id: "festival", label: "Lễ hội", hint: "Chữ bay vào dưới bóng bay, chạy ngang hay bật ra; câu hát chung lúc nhảy vòng tròn, lúc diễu hành; kết bằng pháo hoa.", intro: ["title"], recite: ["rows"], letter: ["balloon", "slide", "pop"], group: ["circle", "parade"], finale: ["fireworks"] },
 };

@@ -1,13 +1,18 @@
 // Scene registry: every way a shot can be staged, by kind and style name.
-// To add a style: write the scene (props: SceneProps), add it here, and name it in a choreography (song/choreo.ts).
+// To add a style: write the scene (props: SceneProps), add it here and to STYLES in song/options.ts (its name on the
+// app's page, and its picture public/choices/song/<kind>-<style>.jpg), and name it in a choreography (song/choreo.ts).
 import React from "react";
 import type { ShotKind } from "../choreo";
 import type { Shot } from "../plan";
 import { ActDrop, ActPop, ActRun } from "./ActLetter";
 import { Countdown } from "./Countdown";
+import { Fireworks } from "./Fireworks";
+import { GroupCircle } from "./GroupCircle";
+import { GroupParade } from "./GroupParade";
 import { GroupRow } from "./GroupRow";
 import { GroupWave } from "./GroupWave";
 import { Intro } from "../../../kit/acts/Intro";
+import { LetterBalloon } from "./LetterBalloon";
 import { LetterPop } from "./LetterPop";
 import { LetterScene } from "../../../kit/acts/LetterScene";
 import { LetterSlide } from "./LetterSlide";
@@ -26,9 +31,9 @@ const LetterDrop: React.FC<SceneProps> = ({ shot, t }) => h(LetterScene, { i: sh
 export const SCENES: Record<ShotKind, Record<string, React.FC<SceneProps>>> = {
   intro: { title: Title, countdown: Countdown },
   recite: { rows: Recite },
-  letter: { drop: LetterDrop, slide: LetterSlide, pop: LetterPop, actDrop: ActDrop, actRun: ActRun, actPop: ActPop },
-  group: { row: GroupRow, wave: GroupWave, zoomChorus: ZoomChorus },
-  finale: { party: Party, zoomParty: ZoomParty },
+  letter: { drop: LetterDrop, slide: LetterSlide, pop: LetterPop, balloon: LetterBalloon, actDrop: ActDrop, actRun: ActRun, actPop: ActPop },
+  group: { row: GroupRow, wave: GroupWave, circle: GroupCircle, parade: GroupParade, zoomChorus: ZoomChorus },
+  finale: { party: Party, fireworks: Fireworks, zoomParty: ZoomParty },
 };
 
 const warned = new Set<string>();

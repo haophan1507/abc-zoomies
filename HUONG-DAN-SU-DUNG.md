@@ -116,10 +116,14 @@ Muốn làm thêm video cho bài đã thêm từ trước, bấm **Bài đã có
 
 ### Bước 3: Kiểu dàn cảnh và bản nháp
 
-1. Ở bước **Bản nháp**, ô **Kiểu dàn cảnh** để mặc định là "Theo mặc định của bài". Có thể đổi sang **Cổ điển**, **Nhân vật diễn giữa sân khấu** hoặc **Pha trộn**; chọn xong, dưới ô có một dòng giải thích kiểu đó.
-2. Bấm **Làm bản nháp**.
-3. Trình duyệt có thể hỏi có cho trang gửi thông báo không. Bấm Cho phép: khi việc xong, máy báo "Xong: …" dù bạn đang làm việc khác.
-4. Trang quay về bảng Video. Bài mới hiện dạng một thẻ đang chạy, ghi "Video sẽ hiện trên bảng khi máy nghe xong bài và chọn được bộ chữ."
+1. Ở bước **Bản nháp**, ô **Kiểu dàn cảnh** để mặc định là "Theo mặc định của bài". Có thể đổi sang **Cổ điển**, **Nhân vật diễn giữa sân khấu**, **Pha trộn** hoặc **Lễ hội** (bóng bay, vòng tròn, diễu hành, pháo hoa); chọn xong, dưới ô có một dòng giải thích kiểu đó.
+2. Không bắt buộc: bấm **Tuỳ chỉnh** để mở thêm lựa chọn.
+   - Với mỗi loại câu (Mở đầu, Đọc tên các chữ, Mỗi chữ, Câu hát chung, Kết): bấm vào ảnh nhỏ để chọn một hay nhiều kiểu cảnh; chọn nhiều thì các kiểu thay phiên nhau. Sửa ở đây thì ô Kiểu dàn cảnh ghi "Tuỳ chỉnh"; chọn lại một kiểu trong ô đó thì bỏ phần đã sửa.
+   - **Nơi chốn** và **Buổi** (ban ngày, ban đêm) của nền. Hiện chỉ bộ chữ Zoomies vẽ được nơi chốn; bộ khác giữ nền riêng.
+   - Bật/tắt: **Đếm ngược mở đầu**, **Thẻ từ minh hoạ**, **Dải chữ A–Z phía trên**, **Dòng lời hát** (câu đang hát ở cuối khung).
+3. Bấm **Làm bản nháp**.
+4. Trình duyệt có thể hỏi có cho trang gửi thông báo không. Bấm Cho phép: khi việc xong, máy báo "Xong: …" dù bạn đang làm việc khác.
+5. Trang quay về bảng Video. Bài mới hiện dạng một thẻ đang chạy, ghi "Video sẽ hiện trên bảng khi máy nghe xong bài và chọn được bộ chữ."
 
 Máy làm lần lượt: chỉnh âm lượng, tìm nhịp, nghe lời, lập bản đồ, rồi làm bản nháp. **Lần đầu thêm bài, máy phải tải bộ nghe khoảng 590 MB**, nên lâu hơn hẳn; những lần sau không phải tải nữa. **Bản nháp đầu tiên trên máy còn tải thêm một phần trình duyệt khoảng 100 MB** (cần mạng): thanh tiến độ có thể đứng ở "Đang đóng gói" vài phút, rồi tự chạy tiếp. Mỗi bản nháp mất vài phút. Bạn có thể đóng trang, việc vẫn chạy (miễn cửa sổ đen còn mở).
 
@@ -143,7 +147,7 @@ Lỡ tay thì bấm **Bỏ thay đổi** (bỏ những gì chưa lưu), hoặc *
 
 1. Trên bảng Video, bấm **Xem bản nháp** trên thẻ. Trang video mở ra, video phát ngay trong trang.
 2. Khối **Làm tiếp** bên phải có các nút: **Xem thử** (chạy thử ngay trên trang theo lời hiện tại, không cần đợi), **Soát lời**, **Làm lại bản nháp**, **Làm bản đẹp (1080p)**, **Thêm bộ chữ khác cho bài này**.
-3. Khối **Tuỳ chọn** có ô **Kiểu dàn cảnh** để đổi kiểu, và ô đánh dấu "Cho làm bản đẹp dù bài không hát đủ 26 chữ".
+3. Khối **Tuỳ chọn** có ô **Kiểu dàn cảnh** để đổi kiểu, ô đánh dấu "Cho làm bản đẹp dù bài không hát đủ 26 chữ", và **Tuỳ chỉnh** như ở bước Bản nháp. Đổi tuỳ chọn sau khi đã có bản nháp thì trang ghi "Bản nháp này làm trước khi đổi tuỳ chọn." và nút **Làm lại bản nháp**.
 4. Nếu bản nháp ghi "Bản nháp này làm trước khi lời được sửa." thì bấm **Làm lại bản nháp** bên cạnh.
 
 ### Bước 6: Làm bản đẹp và lấy file

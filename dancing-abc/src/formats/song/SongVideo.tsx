@@ -7,9 +7,11 @@ import { Show, useBeat } from "../../kit/Show";
 import { colorAt } from "../../kit/stageColor";
 import type { SetDef } from "../../kit/types";
 import type { Choreo } from "./choreo";
+import { placesOf, withScenes, type SongOptions } from "./options";
 import { placeAt } from "./places";
 import { planShots, shotsAt, type Shot } from "./plan";
 import { sceneFor } from "./scenes/registry";
+import { LyricLine } from "./scenes/LyricLine";
 import { SongOverlay } from "./scenes/SongOverlay";
 import { Strip } from "./scenes/Strip";
 import { cardsAt } from "./scenes/zoomMarks";
@@ -17,8 +19,11 @@ import { shotColorKeys } from "./stageColor";
 import { planStrip } from "./strip";
 import type { SongMap } from "./types";
 
-/** What the song puts on the stage of the shared Show: its shots, the letter strip, cards, title, goodbye, and the Studio overlay. */
-const SongStage: React.FC<{ map: SongMap; choreo: Choreo; shots: Shot[]; showCues: boolean }> = ({ map, choreo, shots, showCues }) => {
+/**
+ * What the song puts on the stage of the shared Show: its shots, the letter strip, cards, title, goodbye, and the Studio overlay.
+ * strip = draw the letter strip; lyric = the line being sung along the bottom.
+ */
+const SongStage: React.FC<{ map: SongMap; choreo: Choreo; shots: Shot[]; strip: boolean; lyric: boolean; showCues: boolean }> = ({ map, choreo, shots, strip: withStrip, lyric, showCues }) => {
   const { beat, sec } = useBeat();
   const strip = useMemo(() => planStrip(shots, choreo), [shots, choreo]);
   const active = shotsAt(shots, beat);
@@ -27,7 +32,7 @@ const SongStage: React.FC<{ map: SongMap; choreo: Choreo; shots: Shot[]; showCue
 
   return (
     <>
-      <Strip beat={beat} plan={strip} />
+      {withStrip ? <Strip beat={beat} plan={strip} /> : null}
       {active.map(({ shot, t }) => {
         const Scene = sceneFor(shot);
         return <Scene key={shot.id} shot={shot} t={t} />;
@@ -38,18 +43,29 @@ const SongStage: React.FC<{ map: SongMap; choreo: Choreo; shots: Shot[]; showCue
       {/* title for songs that start singing at once: at least 3 seconds, at least 8 beats */}
       {banner ? <TitleBanner b={beat - Math.min(0, banner.start) + 0.5} hold={Math.max(8, (3 * map.bpm) / 60)} /> : null}
       {farewell ? <Goodbye t={beat - farewell.start - (farewell.goodbyeAt ?? 0)} c={beat} top={30} size={120} oneLine /> : null}
+      {lyric ? <LyricLine shots={shots} beat={beat} /> : null}
       {showCues ? <SongOverlay active={active} beat={beat} sec={sec} /> : null}
     </>
   );
 };
 
-/** showCues = Studio only: show the song line that is playing (guessed lines in red) */
-export const SongVideo: React.FC<{ set: SetDef; map: SongMap; choreo: Choreo; showCues: boolean }> = ({ set, map, choreo, showCues }) => {
-  const shots = useMemo(() => planShots(map, choreo), [map, choreo]);
+/**
+ * options = the video's song options besides the choreography (options.ts): absent ones leave everything as the map and the
+ * choreography say. showCues = Studio only: show the song line that is playing (guessed lines in red)
+ */
+export const SongVideo: React.FC<{ set: SetDef; map: SongMap; choreo: Choreo; options?: Omit<SongOptions, "choreo">; showCues: boolean }> = ({ set, map: songMap, choreo: base, options = {}, showCues }) => {
+  const { scenes, place, time, wordCard } = options;
+  const choreo = useMemo(() => withScenes(base, scenes), [base, scenes]);
+  const map = useMemo(() => (place || time ? { ...songMap, places: placesOf(songMap.places, place, time) } : songMap), [songMap, place, time]);
+  const shots = useMemo(() => {
+    const planned = planShots(map, choreo);
+    // no word card: a letter line shows no word (and so no picture of it)
+    return wordCard === false ? planned.map((s) => (s.kind === "letter" ? { ...s, word: "" } : s)) : planned;
+  }, [map, choreo, wordCard]);
   const keys = useMemo(() => shotColorKeys(shots, set.letters.map((l) => l.stageColor ?? l.color), set.palette.neutralStage), [shots, set]);
   return (
     <Show set={set} bpm={map.bpm} firstBeatSec={map.firstBeatSec} audio={map.audio || null} stageColor={(beat) => colorAt(keys, beat)} place={(beat) => placeAt(map, beat)}>
-      <SongStage map={map} choreo={choreo} shots={shots} showCues={showCues} />
+      <SongStage map={map} choreo={choreo} shots={shots} strip={options.strip !== false} lyric={options.lyric === true} showCues={showCues} />
     </Show>
   );
 };
