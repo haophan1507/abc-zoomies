@@ -1,6 +1,7 @@
 // The song format on the command line: checks before a render, the set that suits a song, and the import step of `make`.
 import { WORD_DIR, wordKey } from "../../kit/wordKey.ts";
-import type { FlagDef, Flags, FormatCli } from "../cliTypes.ts";
+import { pickSets } from "../../sets/mixPick.ts";
+import type { FlagDef, Flags, FormatCli, SetInfo } from "../cliTypes.ts";
 import { CHOREOS, type ShotKind } from "./choreo.ts";
 import { ALLOW_MISSING, renderGate, reviewProblems, wordMismatches } from "./import/check.ts";
 import { pickSet } from "./import/fit.ts";
@@ -9,7 +10,7 @@ import { relyricApply, relyricPrompt } from "./relyric.ts";
 import { PAIRING_ROWS } from "./songs/pairings.ts";
 import { suggestLook } from "./suggest.ts";
 import { songMapSchema, type SongMap } from "./types.ts";
-import { songVariant, SPEEDS, speedOf } from "./variant.ts";
+import { AGAIN_TEXTS, songVariant, SPEEDS, speedOf } from "./variant.ts";
 
 /** the mixed set's id (src/sets/mixed.ts MIX_ID, scripts/lib/args.mjs MIX_ID): that module draws, so it is not imported here */
 const MIX_ID = "mix";
@@ -42,7 +43,7 @@ const wordAssets = (map: SongMap, index: Record<string, string>): string[] => {
 
 const badSpeed = (flags: Flags) => (speedOf(flags.opt("--speed")) === null ? [`không có tốc độ "${flags.opt("--speed")}". Đang có: ${SPEEDS.map((s) => s.value).join(", ")}`] : []);
 /** the song a video sings, as its options make it (variant.ts); null = the song as it is */
-const variantOf = (map: SongMap, scriptId: string, flags: Flags) => songVariant(map, scriptId, flags.opt("--speed"), flags.flag("--twice"));
+const variantOf = (map: SongMap, scriptId: string, flags: Flags) => songVariant(map, scriptId, flags.opt("--speed"), flags.flag("--twice"), flags.flag("--twice") ? flags.opt("--twice-text") : undefined);
 
 const badChoreo = (id: string | undefined) => (id !== undefined && !CHOREOS[id] ? [`không có bộ biên đạo "${id}". Đang có: ${Object.keys(CHOREOS).join(", ")}`] : []);
 
@@ -94,8 +95,18 @@ const SONG_FLAGS: FlagDef[] = [
     valued: false,
     at: "script",
     label: "Hát hai lượt",
-    hint: "Bài được hát hai lần liền nhau. Giữa hai lần, màn hình hiện dòng chữ \"One more time!\". Video dài gấp đôi.",
+    hint: "Bài được hát hai lần liền nhau, lần hai vào buổi tối. Giữa hai lần, màn hình hiện một dòng chữ. Video dài gấp đôi.",
     help: "hát hai lượt: hết bài thì hát lại từ câu đầu (lời chào cuối chỉ hát một lần, ở cuối)",
+  },
+  {
+    name: "--twice-text",
+    valued: true,
+    at: "script",
+    label: "Chữ giữa hai lượt",
+    hint: "Dòng chữ hiện lên khi lượt hai bắt đầu. Chỉ có tác dụng khi bật \"Hát hai lượt\". Chỉ là chữ trên màn hình, không có giọng đọc.",
+    help: `hát hai lượt: dòng chữ hiện khi lượt hai bắt đầu: ${AGAIN_TEXTS.map((a) => a.value).join(", ")} (mặc định: "One more time!")`,
+    none: "One more time!",
+    choices: AGAIN_TEXTS,
   },
 ];
 
@@ -114,6 +125,20 @@ const badSeed = (flags: Flags) => {
 /** the mixed set's part of a video's options: only for the set "mix" */
 const mixOptions = (set: string, flags: Flags): Pick<SongOptions, "mix"> =>
   set === MIX_ID ? { mix: { sets: (flags.opt("--mix-sets") ?? "").split(",").filter(Boolean), seed: Number(flags.opt("--mix-seed") ?? 0) } } : {};
+
+/**
+ * the word each letter of a mixed video was drawn for: that of the set the letter comes from ("" where that set draws
+ * any word, or the mix cannot be worked out here)
+ */
+const mixWords = (set: SetInfo, flags: Flags): string[] => {
+  const mix = mixOptions(MIX_ID, flags).mix;
+  const ids = [...new Set(mix?.sets ?? [])].filter((id) => set.wordsOf && id in set.wordsOf);
+  const none = new Array<string>(26).fill("");
+  if (!mix || !ids.length || !Number.isSafeInteger(mix.seed)) return none;
+  // only sets with all 26 letters take part in a mix (scripts/lib/args.mjs withMix)
+  const pick = pickSets(ids.map(() => new Array<boolean>(26).fill(true)), mix.seed);
+  return pick ? pick.map((s, i) => set.wordsOf?.[ids[s]]?.[i] ?? "") : none;
+};
 
 /** the song's options as the app's page offers them, after the choreography: under "Tuỳ chỉnh" */
 const MORE_FLAGS: FlagDef[] = [
@@ -214,7 +239,7 @@ export const songCli: FormatCli<SongMap> = {
     if (bad.length) return { ok: false, messages: bad.map((m) => (plain ? `${m[0].toUpperCase()}${m.slice(1)}.` : `LỖI: ${m}`)) };
     const gate = renderGate(script, draft, flags.flag("--allow-missing"), plain);
     // a picture set was drawn for fixed words: say where the song sings something else
-    const diff = set.words ? wordMismatches(script, set.words) : [];
+    const diff = set.words ? wordMismatches(script, set.words) : set.id === MIX_ID ? wordMismatches(script, mixWords(set, flags)) : [];
     if (plain) return { ok: gate.ok, messages: gate.messages, warnings: [...(gate.warnings ?? []), ...(diff.length ? [`Từ trong bài khác hình của bộ chữ ${set.title} — ${diff.join("; ")}.`] : [])] };
     const words = `Cảnh báo: từ trong bài khác hình của bộ chữ ${set.id} — ${diff.join("; ")}`;
     return { ok: gate.ok, messages: [...gate.messages, ...(diff.length ? [words] : [])] };

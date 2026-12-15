@@ -12,8 +12,18 @@ export const SPEEDS: { value: string; label: string; hint: string }[] = [
   { value: "1.25", label: "Nhanh hơn (1,25)", hint: "Hát nhanh hẳn, giọng vẫn như cũ. Video ngắn hơn." },
 ];
 
+/** "Hát hai lượt": the words shown as the second pass begins, to choose from (absent = "One more time!") */
+export const NO_TEXT = "none";
+export const AGAIN_TEXTS: { value: string; label: string; hint?: string }[] = [
+  { value: "again", label: "Again!" },
+  { value: "sing-again", label: "Let's sing again!" },
+  { value: "sing-with-me", label: "Sing with me!" },
+  { value: "one-two-three", label: "One, two, three!" },
+  { value: NO_TEXT, label: "Không hiện chữ", hint: "Lượt hai bắt đầu luôn, không có dòng chữ nào." },
+];
+
 /** a new way of making the sound or the map changes this: the files made before are made again */
-const VERSION = 1;
+const VERSION = 2;
 const round3 = (v: number) => Math.round(v * 1000) / 1000;
 
 /** every second of the map divided by `speed`; the beats stay where they were sung (bpm times speed) */
@@ -33,6 +43,7 @@ export const speedMap = (map: SongMap, speed: number, audio: string): SongMap =>
     endSec: t(map.endSec),
     lines: map.lines.map(line),
     ...(map.places ? { places: map.places.map((p) => ({ ...p, at: t(p.at) })) } : {}),
+    ...(map.secondAt !== undefined ? { secondAt: t(map.secondAt) } : {}),
   };
 };
 
@@ -43,12 +54,18 @@ export const speedOf = (value: string | undefined): number | null => (value === 
  * The song a video sings: null = the song as it is (no option asks for more). A song too short to sing twice, or a
  * speed not offered, is a problem in words.
  */
-export const songVariant = (map: SongMap, songId: string, speedValue: string | undefined, twice: boolean): Derived<SongMap> | null | { problem: string } => {
+export const songVariant = (map: SongMap, songId: string, speedValue: string | undefined, twice: boolean, againText?: string): Derived<SongMap> | null | { problem: string } => {
   const speed = speedOf(speedValue);
   if (speed === null) return { problem: `không có tốc độ "${speedValue}". Đang có: ${SPEEDS.map((s) => s.value).join(", ")}` };
   if (speed === 1 && !twice) return null;
   if (!map.audio) return { problem: "bài chưa có file nhạc" };
-  const cut = twice ? (HAND_CUTS[songId] ?? autoCut(map)) : null;
+  if (againText !== undefined && !AGAIN_TEXTS.some((a) => a.value === againText)) {
+    return { problem: `không có dòng chữ "${againText}". Đang có: ${AGAIN_TEXTS.map((a) => a.value).join(", ")}` };
+  }
+  const found = twice ? (HAND_CUTS[songId] ?? autoCut(map)) : null;
+  // the words shown as the second pass begins: the song's own unless the video chose others (none = no words)
+  const card = againText === undefined ? undefined : againText === NO_TEXT ? "" : AGAIN_TEXTS.find((a) => a.value === againText)?.label;
+  const cut = found && card !== undefined ? { ...found, second: { ...found.second, card: card || undefined } } : found;
   if (twice && !cut) return { problem: "bài này ngắn quá, không hát hai lượt được" };
   const filters = [...(cut ? [loopFilter(cut, speed === 1 ? "o" : "j")] : []), ...(speed !== 1 ? [`[${cut ? "j" : "0:a"}]atempo=${speed}[o]`] : [])];
   const make = (audio: string) => {

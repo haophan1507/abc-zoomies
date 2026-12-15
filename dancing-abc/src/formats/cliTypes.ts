@@ -8,7 +8,7 @@ import type { z } from "zod";
  * backdrop can draw; title = its name; kind = how its characters are drawn; missing = letters it has no picture of
  * (such a set cannot take part in the mixed set)
  */
-export type SetInfo = { id: string; words: string[] | null; places: string[]; title: string; kind: "sprite" | "glyph" | "solid"; missing?: string[] };
+export type SetInfo = { id: string; words: string[] | null; places: string[]; title: string; kind: "sprite" | "glyph" | "solid"; missing?: string[]; /** the mixed set only: the words of every set it can take letters from, by set id */ wordsOf?: Record<string, string[] | null> };
 /** the options typed on the command line */
 export type Flags = { opt: (name: string) => string | undefined; flag: (name: string) => boolean };
 /**

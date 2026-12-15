@@ -82,7 +82,8 @@ const missingOf = (id, kind) => {
 export const mixInfo = { id: MIX_ID, words: null, places: [], title: "Trộn bộ", kind: "glyph", missing: [] };
 
 /** a set by id, the mixed set included (undefined = no such set) */
-export const setInfoOf = (infos, id) => (id === MIX_ID ? mixInfo : infos.find((s) => s.id === id));
+/** (the mixed set carries the words of every set, so a format can tell which word each of its letters was drawn for) */
+export const setInfoOf = (infos, id) => (id === MIX_ID ? { ...mixInfo, wordsOf: Object.fromEntries(infos.map((s) => [s.id, s.words])) } : infos.find((s) => s.id === id));
 
 /** the sets that can take part in the mixed set: every set with all 26 letters */
 export const completeIds = (infos) => infos.filter((s) => !s.missing?.length).map((s) => s.id);

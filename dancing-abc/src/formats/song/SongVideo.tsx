@@ -58,8 +58,8 @@ export const SongVideo: React.FC<{ set: SetDef; map: SongMap; choreo: Choreo; op
   const { scenes, place, time, wordCard, moves, cycle } = options;
   const choreo = useMemo(() => withScenes(base, scenes), [base, scenes]);
   const map = useMemo(() => {
-    if (cycle && place !== PLAIN) return { ...songMap, places: cyclePlaces(songMap.lines, place, time) };
-    return place || time ? { ...songMap, places: placesOf(songMap.places, place, time) } : songMap;
+    if (cycle && place !== PLAIN) return { ...songMap, places: cyclePlaces(songMap.lines, place, time, songMap.secondAt) };
+    return place || time ? { ...songMap, places: placesOf(songMap.places, place, time, songMap.secondAt) } : songMap;
   }, [songMap, place, time, cycle]);
   const shots = useMemo(() => {
     const planned = planShots(map, choreo);

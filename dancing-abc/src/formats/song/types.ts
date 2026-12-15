@@ -16,7 +16,7 @@ export type LetterLine = LineBase & { kind: "letter"; letter: string; word?: str
 export type GroupLine = LineBase & { kind: "group"; text: string };
 export type SongLine = ReciteLine | LetterLine | GroupLine;
 /** tailSec = seconds of picture after endSec (0.5 when absent) */
-export type SongMap = { audio: string; bpm: number; firstBeatSec: number; endSec: number; lines: SongLine[]; places?: PlaceMark[]; tailSec?: number };
+export type SongMap = { audio: string; bpm: number; firstBeatSec: number; endSec: number; lines: SongLine[]; places?: PlaceMark[]; /** a song sung twice: where its second pass starts, in seconds */ secondAt?: number; tailSec?: number };
 
 const base = {
   start: z.number().min(0),

@@ -86,7 +86,7 @@ export const loopMap = (map: SongMap, cut: LoopCut, audio: string): SongMap => {
   const again = map.lines.filter((l) => l.start >= cut.resumeSec).map(shift);
   if (again.length && cut.second?.card) again[0] = { ...again[0], card: cut.second.card };
   const before = cut.keep !== undefined ? map.lines.slice(0, cut.keep) : map.lines.filter((l) => l.start < cut.cutSec);
-  const out: SongMap = { ...map, audio, endSec: round3(map.endSec + offset), lines: [...before, ...again] };
+  const out: SongMap = { ...map, audio, endSec: round3(map.endSec + offset), lines: [...before, ...again], secondAt: round3(cut.cutSec + cut.padSec) };
   if (map.places) {
     const time = cut.second?.time;
     const mark = (at: number, place: string, t?: TimeOfDay) => ({ at: round3(at), place, ...(time ?? t ? { time: time ?? t } : {}) });

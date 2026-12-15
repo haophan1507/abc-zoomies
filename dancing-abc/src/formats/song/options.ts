@@ -147,13 +147,20 @@ export const optionProblems = (o: Partial<SongOptions>): string[] => {
 /** the choreography with the styles the options choose instead of its own */
 export const withScenes = (choreo: Choreo, scenes: SongOptions["scenes"]): Choreo => (scenes ? { ...choreo, ...scenes } : choreo);
 
+/** the time of day of the second pass of a song sung twice (import/loop.ts SECOND) */
+const SECOND_TIME: TimeOfDay = "night";
+
 /**
  * The places of a video: the song map's, unless the options name a place (plain = none) or a time of day
  * (then every place at that time; a song without places goes to the park, where a time of day shows).
  */
-export const placesOf = (marks: PlaceMark[] | undefined, place: string | undefined, time: TimeOfDay | undefined): PlaceMark[] | undefined => {
+export const placesOf = (marks: PlaceMark[] | undefined, place: string | undefined, time: TimeOfDay | undefined, secondAt?: number): PlaceMark[] | undefined => {
   if (place === PLAIN) return undefined;
-  if (place) return [{ at: 0, place, time: time ?? marks?.[0]?.time ?? "day" }];
+  if (place) {
+    const first = time ?? marks?.[0]?.time ?? "day";
+    // a song sung twice goes on at night in its second pass, unless the video chose its time of day
+    return [{ at: 0, place, time: first }, ...(secondAt !== undefined && !time && first !== SECOND_TIME ? [{ at: secondAt, place, time: SECOND_TIME }] : [])];
+  }
   if (!time) return marks;
   return marks?.length ? marks.map((m) => ({ ...m, time })) : [{ at: 0, place: TIME_PLACE, time }];
 };
@@ -163,19 +170,25 @@ export const placesOf = (marks: PlaceMark[] | undefined, place: string | undefin
  * the same list (the shared places, or the Zoomies' own when `place` is one of those) each time a part sung by the whole
  * group begins (a run of group lines; one that starts the song stays at the first place). All at `time` (day when none).
  */
-export const cyclePlaces = (lines: SongLine[], place: string | undefined, time: TimeOfDay | undefined): PlaceMark[] => {
+export const cyclePlaces = (lines: SongLine[], place: string | undefined, time: TimeOfDay | undefined, secondAt?: number): PlaceMark[] => {
   const list: string[] = PLACES.some((p) => p.id === place) ? PLACES.map((p) => p.id) : SHARED_PLACES.map((p) => p.id);
   let i = Math.max(0, list.indexOf(place ?? ""));
-  const t = time ?? "day";
-  const marks: PlaceMark[] = [{ at: 0, place: list[i], time: t }];
+  const night = (at: number): TimeOfDay => time ?? (secondAt !== undefined && at >= secondAt ? SECOND_TIME : "day");
+  const marks: PlaceMark[] = [{ at: 0, place: list[i], time: night(0) }];
   let inGroup = false;
   for (const l of [...lines].sort((a, b) => a.start - b.start)) {
     const group = l.kind === "group";
     if (group && !inGroup && l.start > 0) {
       i = (i + 1) % list.length;
-      marks.push({ at: l.start, place: list[i], time: t });
+      marks.push({ at: l.start, place: list[i], time: night(l.start) });
     }
     inGroup = group;
+  }
+  // the second pass opens at night where it starts, in the place the video is in by then
+  if (secondAt !== undefined && !time && !marks.some((m) => m.at === secondAt)) {
+    const before = [...marks].reverse().find((m) => m.at < secondAt);
+    if (before) marks.push({ at: secondAt, place: before.place, time: SECOND_TIME });
+    marks.sort((a, b) => a.at - b.at);
   }
   return marks;
 };
