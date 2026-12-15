@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<g fill="none" stroke="#2D2440" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
+<path d="M140 366 H264 L246 456 H158 Z" fill="#E8553E"/><path d="M200 214 L332 364 H68 Z" fill="#2E9E5B"/><path d="M200 120 L302 262 H98 Z" fill="#3CB371"/><path d="M200 52 L270 168 H130 Z" fill="#5CC24A"/><polygon points="200,16 207,35 228,36 212,50 217,70 200,59 182,70 187,50 171,36 192,35" fill="#FFD84A"/><circle cx="170" cy="140" r="14" fill="#F24B4B" stroke-width="9"/><circle cx="220" cy="230" r="14" fill="#FFD84A" stroke-width="9"/><circle cx="150" cy="320" r="14" fill="#4F9CFF" stroke-width="9"/><circle cx="240" cy="330" r="14" fill="#F24B4B" stroke-width="9"/><circle cx="190" cy="300" r="14" fill="#FFD84A" stroke-width="9"/><circle cx="210" cy="150" r="14" fill="#4F9CFF" stroke-width="9"/><rect x="312" y="384" width="150" height="86" rx="10" fill="#4F7CFF"/><rect x="371" y="384" width="32" height="86" fill="#FFD84A" stroke-width="9"/><path d="M387 384 C350 340 340 370 370 380 M387 384 C424 340 434 370 404 380" fill="#F24B4B" stroke-width="10"/>
+</g>
+</svg>

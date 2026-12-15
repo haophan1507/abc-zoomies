@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<g fill="none" stroke="#2D2440" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
+<path d="M60 300 C50 270 70 250 90 250 M452 300 C462 270 442 250 422 250" stroke="#8A5A2B" stroke-width="12"/>
+<path d="M50 280 C70 440 180 470 256 470 C332 470 442 440 462 280 Z" fill="#B07A3E"/>
+<path d="M90 330 C160 360 350 360 422 330 M120 400 C190 420 320 420 392 400 M200 300 L160 450 M312 300 L352 450" stroke="#7A4E22" stroke-width="9"/>
+<path d="M190 300 C170 220 190 150 256 150 C322 150 342 220 322 300 Z" fill="#FFD23F"/>
+<path d="M256 150 C250 130 262 118 282 120 L300 140 Z" fill="#FF9A3C" stroke-width="10"/>
+<path d="M222 190 L216 150 M256 148 L256 110" stroke="#FFD23F" stroke-width="8"/>
+<circle cx="230" cy="204" r="12" fill="#2D2440" stroke="none"/><circle cx="234" cy="200" r="4" fill="#FFFFFF" stroke="none"/>
+<circle cx="288" cy="204" r="12" fill="#2D2440" stroke="none"/><circle cx="292" cy="200" r="4" fill="#FFFFFF" stroke="none"/>
+<path d="M246 224 L272 224 L259 240 Z" fill="#FF9A3C" stroke-width="9"/>
+<path d="M44 272 C140 320 372 320 468 272 C430 250 360 262 256 266 C150 262 80 250 44 272 Z" fill="#8A5A2B"/>
+</g>
+</svg>
