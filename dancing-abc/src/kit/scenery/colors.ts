@@ -21,6 +21,14 @@ const DAY: Record<SharedPlace, Land> = {
   city: L("#D6DDEE", "#C5CEE6", "#F2CDB8", "#DCD9E4", "#E8E6EE", "#FFD98A"),
   farm: L("#D8EBBE", "#C8E2A6", "#EBA79E", "#E9DDB0", "#F1E8C6", "#FFF1B8"),
   undersea: L("#A9DCE4", "#8FD0C2", "#F5B9C4", "#F2E2BE", "#F7ECD2", "#FFD6A0"),
+  desert: L("#F3DDBB", "#EFCB9E", "#9FD0A0", "#F4E2BC", "#F8EBCF", "#F7A9A0"),
+  mountain: L("#C9D4EC", "#B3C4E0", "#A9D3B0", "#CFE6C0", "#DCEDD0", "#FFC2D3"),
+  candy: L("#F9D3E4", "#F6BFD8", "#C7E8F4", "#FBE3EE", "#FDEEF4", "#FFE08A"),
+  castle: L("#D3DBEE", "#B8D8A8", "#E6DDEE", "#CDE8B8", "#DCEFCB", "#F59FB0"),
+  playground: L("#CDEBC4", "#B8E0A8", "#F7B3A8", "#E6DDB8", "#F0E8C8", "#FFD36E"),
+  rainbowSky: L("#EAF1FC", "#DDE8FA", "#F6E8F4", "#F2F0FB", "#F8F6FD", "#FFC2D3"),
+  jungleRiver: L("#BFE2C4", "#9FD3B4", "#86C79C", "#CFE6BC", "#DDEECB", "#F7A6C0"),
+  circus: L("#F6D0D6", "#F9E3B0", "#F2A8A8", "#F5E1C2", "#F9ECD6", "#9ED3F0"),
 };
 
 /** sky colours by time; the sea and space have their own */

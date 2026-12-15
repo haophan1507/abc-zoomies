@@ -10,6 +10,14 @@ export const SHARED_PLACES = [
   { id: "city", label: "Thành phố", hint: "Nhà cao tầng có cửa sổ, đèn đường, mây trôi." },
   { id: "farm", label: "Nông trại", hint: "Chuồng đỏ, cối xay gió quay chậm, ruộng và hàng rào." },
   { id: "undersea", label: "Dưới biển", hint: "Nước xanh, tia nắng, bong bóng nổi, cá bơi, rong biển." },
+  { id: "desert", label: "Sa mạc", hint: "Đồi cát vàng và xương rồng." },
+  { id: "mountain", label: "Núi", hint: "Những đỉnh núi phủ tuyết, hồ nước xanh và cây thông." },
+  { id: "candy", label: "Xứ kẹo", hint: "Kẹo mút to, đồi kẹo hồng và kẹo rắc rơi nhẹ." },
+  { id: "castle", label: "Lâu đài", hint: "Lâu đài trên đồi với những lá cờ bay." },
+  { id: "playground", label: "Sân chơi", hint: "Xích đu đung đưa, cầu trượt và quả bóng nảy." },
+  { id: "rainbowSky", label: "Trên mây", hint: "Cầu vồng, mây trôi và khinh khí cầu." },
+  { id: "jungleRiver", label: "Bờ sông", hint: "Dòng sông, lau sậy và lá sen nổi." },
+  { id: "circus", label: "Rạp xiếc", hint: "Lều xiếc sọc màu, cờ đuôi nheo và bóng bay." },
 ] as const;
 
 export type SharedPlace = (typeof SHARED_PLACES)[number]["id"];

@@ -8,6 +8,7 @@ import { ACT_FOOT, H, W } from "../stage";
 import { mix } from "../theme";
 import { lookOf, type Look } from "./colors";
 import type { SharedPlace } from "./places";
+import { MORE_DRAW } from "./More";
 
 const GROUND = ACT_FOOT + 22;
 const PASTELS = ["#F6C9D6", "#F6E4B4", "#BFE6D0", "#C4DCF4", "#D9CCF2", "#F8D2B8"];
@@ -463,7 +464,7 @@ const Undersea: React.FC<P> = ({ c, t, time }) => {
   );
 };
 
-const DRAW: Record<SharedPlace, React.FC<P>> = { garden: Garden, beach: Beach, forest: Forest, snow: Snow, space: Space, city: City, farm: Farm, undersea: Undersea };
+const DRAW: Record<SharedPlace, React.FC<P>> = { garden: Garden, beach: Beach, forest: Forest, snow: Snow, space: Space, city: City, farm: Farm, undersea: Undersea, ...MORE_DRAW } as Record<SharedPlace, React.FC<P>>;
 
 /** One shared place at one time of day, full frame. beat moves its layers; color (the letter on stage) tints the floor a little. */
 export const SharedScenery: React.FC<{ place: SharedPlace; time: TimeOfDay; beat: number; color: string }> = ({ place, time, beat, color }) => {
