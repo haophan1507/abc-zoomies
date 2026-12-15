@@ -27,6 +27,7 @@ src/
     characters/        nhân vật: ảnh vẽ (sprite), vẽ bằng code (glyph), 3D (solid)
     fx/                pháo giấy, khói, sao, bóng đổ
     acts/              các màn diễn dùng lại được: một chữ lên sân khấu, nhóm nhảy, tiệc cuối, thẻ chữ, tiêu đề, băng báo lỗi
+    scenery/           nơi chốn dùng chung cho mọi bộ chữ (8 nơi × ngày, hoàng hôn, đêm), vẽ bằng code
     Show.tsx           vỏ chung của một video: nền, đồng hồ phách, mờ dần ở cuối, tiếng
     motion poses moves stage word theme stageColor places SetContext types
   sets/                16 bộ chữ, mỗi bộ một thư mục
@@ -89,7 +90,7 @@ Video chạy theo bài hát: mỗi câu hát là một cảnh. Kịch bản là 
 
 Tuỳ chọn riêng của dạng: `--choreo <tên>` (bộ biên đạo) và `--allow-missing` (cho xuất 1080p dù bài không hát đủ 26 chữ). Các tuỳ chọn sau (`src/formats/song/options.ts`) không có thì video y như trước; trang hiện chúng dưới "Tuỳ chỉnh":
 - `--scenes <loại:kiểu+kiểu,…>`: kiểu cảnh thay cho của bộ biên đạo ở những loại câu được nêu, ví dụ `--scenes letter:drop+balloon,group:circle` (nhiều kiểu thì xoay vòng như `mix`). Đếm ngược mở đầu trên trang là `intro:countdown`.
-- `--place <plain|park|jungle|road|stars|party>`, `--time <day|night>`: nền thay cho `places` của bài (`plain` = nền riêng của bộ, bỏ cả nơi chốn của bài; chỉ có buổi thì mọi nơi của bài đổi sang buổi đó, bài không có nơi nào thì ở `park`). Chỉ bộ có `places.ts` (hiện là Zoomies) vẽ nơi chốn; chưa có hoàng hôn.
+- `--place <plain|garden|beach|forest|snow|space|city|farm|undersea|park|jungle|road|stars|party>`, `--time <day|sunset|night>`: nền thay cho `places` của bài (`plain` = nền riêng của bộ, bỏ cả nơi chốn của bài; chỉ có buổi thì mọi nơi của bài đổi sang buổi đó, bài không có nơi nào thì ở `park`). Tám nơi đầu là nơi dùng chung (`src/kit/scenery/`: `places.ts` tên, `colors.ts` màu theo buổi, `Scenery.tsx` vẽ, `Backdrop.tsx` chọn giữa nền của bộ và nơi dùng chung) — mọi bộ chữ đứng được ở đó, mỗi nơi có ngày, hoàng hôn, đêm. Năm nơi sau chỉ bộ có `places.ts` (Zoomies) vẽ; bộ khác giữ nền riêng. `--place-cycle` ("Đổi nơi theo đoạn"): nền sang nơi kế tiếp mỗi khi bắt đầu một đoạn hát chung (`cyclePlaces` trong `options.ts`). Ảnh nhỏ của nơi: `public/choices/song/place-<id>.jpg`.
 - `--no-word-card` (không thẻ từ, không hình của từ), `--no-strip` (không dải chữ A–Z), `--lyric-line` (câu đang hát ở cuối khung).
 - `--mix-sets <bộ,bộ,…>`, `--mix-seed <số>` (trang hiện ở bước Bộ chữ khi chọn "Trộn bộ", `at: "set"`): chỉ dùng cho video có bộ `mix` (`src/sets/mixed.ts`); không có thì trộn mọi bộ đủ 26 chữ, hạt 0. Video bộ khác không giữ hai tuỳ chọn này.
 - `--speed <0.85|1.15|1.25>` và `--twice` (trang hiện ở bước Bài hát, `at: "script"`): bài hát nhanh/chậm hơn (ffmpeg atempo, giữ cao độ) và/hoặc hai lượt. Không tạo bài mới: lúc render, `scripts/lib/derive.mjs` làm nhạc biến thể (một lần, giữ ở `public/variants/`, git bỏ qua; tên file gồm mã của bài + nhạc gốc và mã của lựa chọn, bài gốc đổi thì làm lại và xoá bản cũ) và bản đồ biến thể (`src/formats/song/variant.ts`: mọi mốc giây chia cho tốc độ, bpm nhân theo). Hai lượt: điểm cắt đo tay trong `HAND_CUTS` (`src/formats/song/import/loop.ts`, hiện có zoomies-sing-it) thắng; bài khác dùng `autoCut`: hát lại từ một phách trước câu đầu, lùi thêm cho đủ số ô nhịp (4 phách) so với điểm cắt nếu còn chỗ; cắt ở đầu câu hát chung cuối (câu chào, hát một lần ở cuối), bài kết bằng câu của một chữ thì cắt ở cuối bài; nối bằng 40 ms hoà tiếng; lượt hai có thẻ "One more time!" và (bài có `places`) buổi tối. Hợp đồng dạng: `FormatCli.derive`. Trang soát lời vẫn soát bài gốc.
@@ -146,7 +147,7 @@ Bộ ảnh (zoomies, ocean, sprout) ghép được với bài bất kỳ nhưng 
 - **Thêm kiểu cảnh mới:** viết một file cảnh trong `src/formats/song/scenes/` (nhận `{ shot, t }`), đăng ký một dòng trong `scenes/registry.ts`, thêm tên và một dòng mô tả vào `STYLES` của `options.ts` (trang hiện chúng ở "Tuỳ chỉnh"), làm ảnh nhỏ `public/choices/song/<loại>-<kiểu>.jpg` (320×180, dưới 30 kB: một ảnh của `npm run song:stills` với `{"choreo":"classic","scenes":{"<loại>":["<kiểu>"]}}`, rồi `ffmpeg -i <ảnh>.jpg -vf scale=320:180 -q:v 6 <ảnh nhỏ>.jpg`), rồi nếu muốn thêm tên vào một bộ biên đạo.
 
 ### Các trường không bắt buộc của bản đồ bài hát
-- `places`: `[{ "at": <giây>, "place": "park|jungle|road|stars|party", "time": "day|night" }]`. Nền đổi sang nơi đó (mờ dần trong 1 phách). Bộ chữ nào không vẽ được nơi đó thì giữ nền cũ.
+- `places`: `[{ "at": <giây>, "place": "<nơi>", "time": "day|sunset|night" }]`. Nền đổi sang nơi đó (mờ dần trong 1 phách). Nơi dùng chung (garden, beach, forest, snow, space, city, farm, undersea) thì mọi bộ vẽ; nơi riêng (park, jungle, road, stars, party) thì bộ nào không vẽ được giữ nền cũ.
 - `cues` trong một câu: mốc giây cho cảnh của câu đó. Câu chữ cái: `act` (lúc bắt đầu động tác), `pose` (lúc đổi sang tư thế động tác). Câu kết: `goodbye` (lúc hiện lời chào), `zoom` (lúc cả nhóm lao đi).
 - `card`: dòng chữ bật lên khi câu đó bắt đầu ("One more time!").
 - `tailSec`: số giây hình còn giữ sau khi hết nhạc (mặc định 0,5).

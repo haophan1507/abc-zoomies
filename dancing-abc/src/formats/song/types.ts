@@ -47,6 +47,6 @@ export const songMapSchema: z.ZodType<SongMap> = z.object({
       z.object({ ...base, kind: z.literal("group"), text: z.string() }),
     ]),
   ),
-  places: z.array(z.object({ at: z.number().min(0), place: z.string(), time: z.enum(["day", "night"]).optional() })).optional(),
+  places: z.array(z.object({ at: z.number().min(0), place: z.string(), time: z.enum(["day", "night", "sunset"]).optional() })).optional(),
   tailSec: z.number().min(0).optional(),
 });

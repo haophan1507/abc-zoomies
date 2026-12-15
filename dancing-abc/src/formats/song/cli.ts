@@ -4,7 +4,7 @@ import type { FlagDef, Flags, FormatCli } from "../cliTypes.ts";
 import { CHOREOS, type ShotKind } from "./choreo.ts";
 import { ALLOW_MISSING, renderGate, reviewProblems, wordMismatches } from "./import/check.ts";
 import { pickSet } from "./import/fit.ts";
-import { KINDS, MOVES, optionProblems, parseScenes, PLACES, PLAIN, STYLES, TIMES, type SongOptions } from "./options.ts";
+import { KINDS, MOVES, optionProblems, parseScenes, PLACES, PLAIN, SHARED_PLACES, STYLES, TIMES, type SongOptions } from "./options.ts";
 import { relyricApply, relyricPrompt } from "./relyric.ts";
 import { PAIRING_ROWS } from "./songs/pairings.ts";
 import { suggestLook } from "./suggest.ts";
@@ -59,6 +59,7 @@ const flagOptions = (flags: Flags): Omit<SongOptions, "choreo"> => {
     ...(flags.flag("--no-strip") ? { strip: false } : {}),
     ...(flags.flag("--lyric-line") ? { lyric: true } : {}),
     ...(flags.opt("--moves") ? { moves: flags.opt("--moves") as SongOptions["moves"] } : {}),
+    ...(flags.flag("--place-cycle") ? { cycle: true } : {}),
   };
 };
 /** what is wrong with the song's flags, in words */
@@ -135,18 +136,22 @@ const MORE_FLAGS: FlagDef[] = [
   {
     name: "--place",
     valued: true,
-    help: `nơi chốn của nền: ${[PLAIN, ...PLACES.map((p) => p.id)].join(", ")} (mặc định: theo bài)`,
+    help: `nơi chốn của nền: ${[PLAIN, ...SHARED_PLACES.map((p) => p.id)].join(", ")} (mọi bộ chữ), ${PLACES.map((p) => p.id).join(", ")} (chỉ bộ Zoomies) (mặc định: theo bài)`,
     label: "Nơi chốn",
-    hint: "Hiện chỉ bộ chữ Zoomies vẽ được nơi chốn; bộ khác giữ nền riêng.",
+    hint: "Tám nơi đầu dùng được với mọi bộ chữ, thay cho nền riêng của bộ. Các nơi \"Zoomies: …\" chỉ bộ Zoomies vẽ; bộ khác giữ nền riêng.",
     more: true,
-    choices: [{ value: PLAIN, label: "Nền riêng của bộ chữ" }, ...PLACES.map((p) => ({ value: p.id, label: p.label }))],
+    choices: [
+      { value: PLAIN, label: "Nền riêng của bộ chữ" },
+      ...SHARED_PLACES.map((p) => ({ value: p.id, label: p.label, hint: p.hint, image: `choices/song/place-${p.id}.jpg` })),
+      ...PLACES.map((p) => ({ value: p.id, label: `Zoomies: ${p.label}`, hint: "Chỉ bộ chữ Zoomies vẽ nơi này; bộ khác giữ nền riêng.", image: `choices/song/place-${p.id}.jpg` })),
+    ],
   },
   {
     name: "--time",
     valued: true,
     help: `buổi: ${TIMES.map((t) => t.id).join(", ")} (mặc định: theo bài)`,
     label: "Buổi",
-    hint: "Bộ chữ mới vẽ ban ngày và ban đêm (chưa có hoàng hôn). Chưa chọn nơi chốn thì ban đêm ở công viên.",
+    hint: "Ban ngày, hoàng hôn hay ban đêm, cho mọi bộ chữ khi đã chọn một trong tám nơi đầu. Chưa chọn nơi chốn thì chỉ bộ Zoomies đổi (ở công viên của nó); bộ khác giữ nền riêng.",
     more: true,
     choices: TIMES.map((t) => ({ value: t.id, label: t.label })),
   },
@@ -162,6 +167,14 @@ const MORE_FLAGS: FlagDef[] = [
     more: true,
     none: "Theo bài",
     choices: MOVES.map((m) => ({ value: m.id, label: m.label, hint: m.hint })),
+  },
+  {
+    name: "--place-cycle",
+    valued: false,
+    more: true,
+    label: "Đổi nơi theo đoạn",
+    hint: "Mỗi lần cả nhóm cùng hát, nền chuyển sang nơi kế tiếp (Công viên → Bãi biển → Rừng cây → …), bắt đầu từ nơi đã chọn.",
+    help: "nền đổi sang nơi kế tiếp ở mỗi đoạn hát chung, bắt đầu từ --place (không có thì công viên)",
   },
 ];
 
@@ -232,7 +245,7 @@ export const songCli: FormatCli<SongMap> = {
       "Nhập bài từ file nhạc: scripts/song/import.mjs (npm run song -- <file.mp3> --id <id> --lyrics <file lời>); phần nghe, dò nhịp và dò lời ở src/formats/song/import/.",
       "Tốc độ (--speed 0.85, 1.15, 1.25) và hát hai lượt (--twice) là lựa chọn của một video, người dùng tự chọn ở bước chọn bài và ở trang video, không tạo bài mới: lúc render, scripts/lib/derive.mjs làm nhạc và bản đồ biến thể từ bài gốc (cách làm ở src/formats/song/variant.ts: ffmpeg atempo giữ cao độ, mọi mốc giây chia cho tốc độ, bpm nhân theo) và giữ file nhạc ở public/variants/ (git bỏ qua; bài gốc đổi thì tự làm lại). Hai lượt: điểm cắt và điểm hát lại tự tìm từ bản đồ (autoCut trong src/formats/song/import/loop.ts: hát lại từ một phách trước câu đầu, cắt ở đầu câu chào cuối, cả hai đúng lưới phách, nối bằng một đoạn hoà tiếng ngắn); bài có điểm cắt đo bằng tai ghi trong HAND_CUTS của file đó, chỗ nối nghe chưa êm thì đo rồi thêm điểm cắt cho bài vào đó. Ghép hai bài thành một bài mới thì làm bài mới (nhạc nối bằng ffmpeg concat, bản đồ bài sau cộng thêm độ dài bài trước: start, at, cues, places, endSec), lưu vào src/formats/song/songs/<id mới>.json và public/songs/<id mới>.mp3.",
       "Kiểu dàn cảnh (bộ biên đạo) ở src/formats/song/choreo.ts: mỗi mục của CHOREOS có id, label và hint (trang hiện hai chữ này) và các kiểu cảnh cho từng loại câu (intro, recite, letter, group, finale). Kiểu cảnh là các file trong src/formats/song/scenes/ (mỗi file một component nhận { shot, t }), đăng ký trong scenes/registry.ts. Thêm kiểu dàn cảnh = một mục mới trong CHOREOS (dùng kiểu cảnh có sẵn, hoặc cảnh mới đã đăng ký); trang tự có thêm lựa chọn đó.",
-      "Người dùng tự chọn được trên trang, không cần sửa mã (nút \"Tuỳ chỉnh\" ở bước Bản nháp và ở trang video): kiểu dàn cảnh, một hay nhiều kiểu cảnh cho từng loại câu (--scenes), nơi chốn (--place) và buổi ngày/đêm (--time) của nền (chỉ bộ vẽ được nơi chốn mới đổi), tắt thẻ từ (--no-word-card) hay dải chữ A–Z (--no-strip), bật dòng lời hát (--lyric-line), đếm ngược mở đầu. Các tuỳ chọn này ở src/formats/song/options.ts và MORE_FLAGS trong cli.ts. Một kiểu cảnh mới: file cảnh trong scenes/, một dòng trong scenes/registry.ts, một mục trong STYLES của options.ts và ảnh nhỏ public/choices/song/<loại>-<kiểu>.jpg (320×180).",
+      "Người dùng tự chọn được trên trang, không cần sửa mã (nút \"Tuỳ chỉnh\" ở bước Bản nháp và ở trang video): kiểu dàn cảnh, một hay nhiều kiểu cảnh cho từng loại câu (--scenes), nơi chốn (--place: tám nơi dùng chung cho mọi bộ chữ vẽ ở src/kit/scenery/, và năm nơi riêng của bộ Zoomies) và buổi ngày/hoàng hôn/đêm (--time) của nền, đổi nơi theo đoạn hát chung (--place-cycle), tắt thẻ từ (--no-word-card) hay dải chữ A–Z (--no-strip), bật dòng lời hát (--lyric-line), đếm ngược mở đầu. Các tuỳ chọn này ở src/formats/song/options.ts và MORE_FLAGS trong cli.ts. Một kiểu cảnh mới: file cảnh trong scenes/, một dòng trong scenes/registry.ts, một mục trong STYLES của options.ts và ảnh nhỏ public/choices/song/<loại>-<kiểu>.jpg (320×180).",
       "Hoạt cảnh riêng cho một chữ: động tác theo lời là `move` của chữ đó trong set.ts của bộ chữ (xem src/sets/zoomies/set.ts) và các cảnh act* (scenes/ActLetter.tsx); một câu của bản đồ có thể ép kiểu cảnh bằng \"scene\".",
     ],
   },
