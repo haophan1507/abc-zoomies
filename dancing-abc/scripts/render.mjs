@@ -17,6 +17,7 @@ import { derive } from "./lib/derive.mjs";
 import { emit, jsonMode, say } from "./lib/events.mjs";
 import { isHeld, retryHeld } from "./lib/files.mjs";
 import { readMachine } from "./lib/machine.mjs";
+import { appendRender, codeCommit, readableOptions } from "./lib/renderlog.mjs";
 import { writeWordIndex } from "./lib/words.mjs";
 import { FORMAT_CLIS, cliById, parseScript } from "../src/formats/cli.ts";
 
@@ -197,6 +198,8 @@ const todo = sets.filter((set) => {
   return false;
 });
 
+// the code's version, for the log of renders
+const code = todo.length ? codeCommit() : null;
 if (todo.length) {
   say(`số luồng: ${concurrency}`);
   // one bundle for every set; rspack as in remotion.config.ts (the Node API does not read that file)
@@ -236,6 +239,7 @@ if (todo.length) {
     emit({ t: "temp", path: out.replace(/\.mp4$/, ".part.mp4") });
     const { cancelSignal, cancel } = makeCancelSignal();
     active = { part, cancel };
+    const setStarted = Date.now();
     try {
       const inputProps = { script, set, options: cli.defaultOptions(scriptId, set, withMix(a, set, infos)), debug: false };
       const composition = await selectComposition({ serveUrl, id: cli.id, inputProps, chromiumOptions: { gl: RENDER.gl }, cancelSignal, logLevel: "warn" });
@@ -283,6 +287,35 @@ if (todo.length) {
       }
       done.push(made);
       emit({ t: "file", path: made, set, draft });
+      // the log of successful renders (out/da-render.json): a note instead when it cannot be written, never a failure
+      let logNote;
+      try {
+        const typed = Object.fromEntries(cli.flags.map((f) => [f.name, f.valued ? a.opt(f.name) : a.flag(f.name)]).filter(([, v]) => v));
+        const scale = draft ? RENDER.draft.scale : 1;
+        logNote = appendRender({
+          kind: draft ? "draft" : "final",
+          format: cli.id,
+          formatTitle: cli.title,
+          script: scriptId,
+          set,
+          setTitle: infos.find((s) => s.id === set)?.title ?? set,
+          options: inputProps.options,
+          flags: typed,
+          readable: readableOptions(cli, inputProps.options, typed),
+          file: made,
+          seconds: Math.round((frames / composition.fps) * 100) / 100,
+          frames,
+          fps: composition.fps,
+          width: Math.round(composition.width * scale),
+          height: Math.round(composition.height * scale),
+          bytes: fs.statSync(path.join(root, made), { throwIfNoEntry: false })?.size ?? null,
+          renderSeconds: Math.round((Date.now() - setStarted) / 100) / 10,
+          commit: code,
+        });
+      } catch (e) {
+        logNote = `Video đã xong, nhưng không ghi được vào sổ các lần render: ${e instanceof Error ? e.message : String(e)}`;
+      }
+      if (logNote) say(logNote);
     } catch (e) {
       // one set failing does not stop the others
       removePart(part);
