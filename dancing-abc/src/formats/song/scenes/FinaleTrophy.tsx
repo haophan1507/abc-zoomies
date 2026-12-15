@@ -1,5 +1,5 @@
 // Last line of the song, "trophy" style: a three-step podium stands in the middle with two soft spotlights crossing on it
-// and 26 letters drop in round it (8 along the back, 10 beside the trophy's place, 8 in front, none hiding the cup). Then
+// and 26 letters drop in round it (8 along the back, 10 beside the cup, 8 in front: every row inside x 60..1860 with clear space round the cup). Then
 // the gold cup, with a happy face, floats down from the sky on a small parachute of ribbon, lands on the top step with a
 // squash and a bounce, a ring of stars bursts off it, a glint sweeps over its gold, confetti falls and the letters keep
 // dancing; the goodbye pops above. Timing follows the goodbye cue so even a short shot has the cup land before it.
@@ -18,9 +18,9 @@ const FLOOR = 985;
 const TOP = 835; // top of the middle step
 const homes: Home[] = (() => {
   const out: Home[] = [];
-  for (let k = 0; k < 8; k++) out.push({ x: CX + (k < 4 ? -1 : 1) * (190 + (k < 4 ? 3 - k : k - 4) * 190), y: 600, h: 172 });
-  for (let k = 0; k < 10; k++) out.push({ x: CX + (k < 5 ? -1 : 1) * (205 + (k < 5 ? 4 - k : k - 5) * 163), y: 790, h: 185 });
-  for (let k = 0; k < 8; k++) out.push({ x: CX + (k < 4 ? -1 : 1) * (370 + (k < 4 ? 3 - k : k - 4) * 160), y: FLOOR, h: 190 });
+  for (let k = 0; k < 8; k++) out.push({ x: CX + (k < 4 ? -1 : 1) * (215 + (k < 4 ? 3 - k : k - 4) * 185), y: 600, h: 165 });
+  for (let k = 0; k < 10; k++) out.push({ x: CX + (k < 5 ? -1 : 1) * (225 + (k < 5 ? 4 - k : k - 5) * 150), y: 790, h: 150 });
+  for (let k = 0; k < 8; k++) out.push({ x: CX + (k < 4 ? -1 : 1) * (370 + (k < 4 ? 3 - k : k - 4) * 150), y: FLOOR, h: 170 });
   return out;
 })();
 
@@ -67,7 +67,7 @@ export const FinaleTrophy: React.FC<SceneProps> = ({ shot, t: c }) => {
       <Group c={c} len={Math.max(len, 12)} ids={IDS} homes={homes} exitAt={Infinity} dropStep={0.04} callStart={0} callStep={0} callAt={[]} />
       {/* the cup */}
       <svg width={W} height={1100} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
-        <g transform={`translate(${CX} ${cupY}) scale(${1 + 0.1 * squash} ${1 - 0.14 * squash})`}>
+        <g transform={`translate(${CX} ${cupY}) scale(${0.8 * (1 + 0.1 * squash)} ${0.8 * (1 - 0.14 * squash)})`}>
           {chute > 0.02 ? (
             <g opacity={chute}>
               <path d="M -150 -300 Q 0 -420 150 -300 Q 75 -330 0 -300 Q -75 -330 -150 -300 Z" fill="#FF8FB1" stroke="#FFFFFF" strokeWidth={7} strokeLinejoin="round" />
@@ -97,8 +97,8 @@ export const FinaleTrophy: React.FC<SceneProps> = ({ shot, t: c }) => {
           <path d={`M 0 -234 l 6 14 l 15 1 l -11 10 l 4 15 l -14 -8 l -14 8 l 4 -15 l -11 -10 l 15 -1 Z`} fill="#FFFFFF" opacity={0.75} transform="translate(0 6) scale(0.8)" />
         </g>
       </svg>
-      <Sparkle x={CX} y={TOP - 180} t={hit} color="#F6C445" size={330} />
-      <Sparkle x={CX} y={TOP - 180} t={hit - 0.3} color="#FF8FB1" size={260} />
+      <Sparkle x={CX} y={TOP - 150} t={hit} color="#F6C445" size={330} />
+      <Sparkle x={CX} y={TOP - 150} t={hit - 0.3} color="#FF8FB1" size={260} />
       <Confetti t={c - landAt} seed="trophy" colors={confetti} count={80} />
       <Goodbye t={c - bye} c={c} top={150} size={170} oneLine />
     </>

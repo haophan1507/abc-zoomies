@@ -1,5 +1,5 @@
 // Last line of the song, "sky lanterns" style: the sky dims to dusk and the 26 letters drop into their three rows; each
-// one holds up a glowing paper lantern of its own colour above its head, bobbing softly. Then, one letter after another,
+// one holds a small glowing paper lantern of its own colour beside it at chest height, bobbing softly. Then, one letter after another,
 // each throws its arms up (a small hop and a spark) and lets its lantern go: the lantern climbs slowly, swaying, drifting
 // a little to the right with the same breeze, glowing brighter as it rises, until a river of lights has floated out of the
 // top of the frame and only the goodbye remains with a few stars. Releases are spread up to the goodbye cue.
@@ -73,16 +73,16 @@ export const FinaleLanterns: React.FC<SceneProps> = ({ shot, t: c }) => {
       }
     }
     const col = mix(L.color, "#FFD86B", 0.45);
-    const hold = { x: home.x, y: home.y - home.h - 36 + Math.sin(c * 1.4 + i) * 6 };
+    const hold = { x: home.x + 92, y: home.y - home.h * 0.5 + Math.sin(c * 1.4 + i) * 5 }; // held small, beside the letter
     const grown = backOut(clamp01((t - DROP_TOTAL + 0.2) / 0.5));
     const fl = (c - tr) / FLY;
     if (fl <= 0) {
-      if (grown > 0) lamps.push(<Lantern key={i} id={`ln${i}`} x={hold.x} y={hold.y} s={0.55 * grown} col={col} glow={0.3} tilt={Math.sin(c * 1.2 + i) * 4} />);
+      if (grown > 0) lamps.push(<Lantern key={i} id={`ln${i}`} x={hold.x} y={hold.y} s={0.42 * grown} col={col} glow={0.3} tilt={Math.sin(c * 1.2 + i) * 4} />);
     } else if (fl < 1.1) {
       const e = Math.pow(fl, 1.35);
       const x = hold.x + Math.sin(fl * 5 + i) * 34 * Math.min(1, fl * 3) + 180 * e;
       const y = hold.y - (hold.y + 160) * e;
-      lamps.push(<Lantern key={i} id={`ln${i}`} x={x} y={y} s={0.55 + 0.45 * Math.min(1, fl * 1.6) - 0.15 * fl} col={col} glow={Math.min(1, 0.3 + fl)} tilt={Math.sin(fl * 6 + i) * 8} />);
+      lamps.push(<Lantern key={i} id={`ln${i}`} x={x} y={y} s={0.42 + 0.55 * Math.min(1, fl * 1.6) - 0.15 * fl} col={col} glow={Math.min(1, 0.3 + fl)} tilt={Math.sin(fl * 6 + i) * 8} />);
     }
     sparks.push(<Sparkle key={`s${i}`} x={hold.x} y={hold.y} t={(c - tr) / 1} color="#FFD86B" size={110} />);
     return (
