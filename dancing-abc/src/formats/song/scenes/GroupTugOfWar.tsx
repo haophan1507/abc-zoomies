@@ -3,7 +3,7 @@
 // hangs on the rope over a white line on the ground. Then the teams pull: slowly, the flag drifts to one side and back
 // again over four beats, the teams and the rope go with it, each letter stepping in time with a small hop and a puff
 // of dust from the feet of the team that is winning. A line with one letter pulls against a friendly round rock. As the
-// line ends the teams let go and run off the way they came. Up to 26 letters (rows of 6 a side, up to three ropes).
+// line ends the teams let go and run off the way they came. Up to 26 letters (rows of 4 or 5 a side, up to three ropes).
 import React from "react";
 import { Actor } from "../../../kit/characters/Character";
 import { Puff } from "../../../kit/fx/Puff";
@@ -39,14 +39,15 @@ export const GroupTugOfWar: React.FC<SceneProps> = ({ shot, t: c }) => {
   const mL = Math.ceil(n / 2);
   const mR = n - mL;
   const m = Math.max(mL, mR);
-  const rows = m <= 6 ? 1 : m <= 12 ? 2 : 3;
-  const perRow = m <= 12 ? 6 : 5;
+  const rows = m <= 4 ? 1 : m <= 8 ? 2 : 3;
+  const perRow = m <= 8 ? 4 : 5;
   const feet = rows === 1 ? [900] : rows === 2 ? [690, 925] : [570, 750, 930];
   const h0 = rows === 1 ? 250 : rows === 2 ? 175 : 135;
   const cols = Math.min(m, perRow);
   // the outer letter, with the flag at its furthest drift, must stay inside the frame
-  const gap = Math.min(200, (W / 2 - SWAY - 90 - h0 * 0.35 - 20) / Math.max(1, cols - 1));
-  const h = Math.min(h0, gap * 1.15);
+  const near = 100 + h0 * 0.45; // a clear gap round the flag
+  const gap = Math.min(240, (W / 2 - SWAY - near - h0 * 0.45 - 20) / Math.max(1, cols - 1));
+  const h = Math.min(h0, gap * 0.98); // neighbours do not overlap
   const exitAt = len - 1.6;
   // the flag's drift: 0 until the pull begins, then a slow swing, eased in
   const amp = smooth((c - PULL_FROM) / 1.5) * (1 - smooth((c - exitAt + 0.3) / 0.6));
@@ -71,7 +72,6 @@ export const GroupTugOfWar: React.FC<SceneProps> = ({ shot, t: c }) => {
   };
   place(sizesL, -1, 0);
   place(sizesR, 1, mL);
-  const near = 90;
   const ropeY = (row: number) => feet[Math.min(row, rows - 1)] - h * 0.42;
   const winner = Math.cos((Math.PI * (c - PULL_FROM)) / 2) > 0 ? -1 : 1; // the team the flag is moving away from is winning
   const out: React.ReactNode[] = [];

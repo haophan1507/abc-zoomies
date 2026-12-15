@@ -1,8 +1,8 @@
-// Group line, "pyramid" style: the letters drop in tier by tier, the bottom tier first, and stand on the shoulders of the
+// Group line, "pyramid" style: the letters drop in tier by tier, the bottom tier first, and stand on the heads of the
 // tier below, each one between two below it, until they make a pyramid (the top tier has one or two letters, the lowest
 // as many as the pyramid is tiers tall). Then the whole pyramid bends its knees together on every beat, the bottom
 // tiers most, and the top ones wave. A golden star pops onto the peak when it is built and wobbles with the bounce. As the line ends the top tier springs away first. Up to 26 letters fit one pyramid
-// (seven tiers): the letters and the pyramid shrink as it grows.
+// (five to seven tiers): the letters and the pyramid shrink as it grows.
 import React from "react";
 import { Actor } from "../../../kit/characters/Character";
 import { Puff } from "../../../kit/fx/Puff";
@@ -15,12 +15,20 @@ import { DANCE } from "../../../kit/acts/danceOrder";
 import type { SceneProps } from "./registry";
 
 const BASE = FOOT_Y - 15; // foot line of the lowest tier
-const PITCH = 0.74; // a tier stands this much of a letter's height above the one below
+const PITCH = 0.93; // a tier stands this much of a letter's height above the one below: only the feet overlap the heads below
 const TIER_STEP = 0.22; // beats between tiers dropping in
 const SQUASH = 0.07; // how far the lowest tier bends on a beat
 
 /** letters per tier, top first: 1, 2, 3 …, the top tiers left out when there are fewer letters than a full pyramid */
 const tiers = (n: number): number[] => {
+  if (n > 15) {
+    // a flat-topped pyramid of five tiers, each one letter wider than the one above, the lowest taking the spare letters
+    const a = Math.floor((n - 10) / 5);
+    const sizes = Array.from({ length: 5 }, (_, j) => a + j);
+    let extra = n - sizes.reduce((x, y) => x + y, 0);
+    for (let j = 4; extra > 0; j = j === 0 ? 4 : j - 1, extra--) sizes[j]++;
+    return sizes;
+  }
   let r = 1;
   while ((r * (r + 1)) / 2 < n) r++;
   const sizes = Array.from({ length: r }, (_, j) => j + 1);
@@ -41,8 +49,8 @@ export const GroupPyramid: React.FC<SceneProps> = ({ shot, t: c }) => {
   const R = rows.length;
   const widest = rows[R - 1];
   // the pyramid fits 700 px of height and 1700 of width
-  const h = Math.min(270, 700 / ((R - 1) * PITCH + 1), 1700 / (widest * 0.85));
-  const gap = Math.min(h * 0.85, 1700 / widest);
+  const h = Math.min(250, 700 / ((R - 1) * PITCH + 1), 1700 / (widest * 0.92));
+  const gap = Math.min(h * 0.92, 1700 / widest);
   const exitAt = len - 1.5;
   const landed = 0.15 + (R - 1) * TIER_STEP + DROP_TOTAL;
   const dipAmount = Math.min(1, Math.max(0, (c - landed + 0.3) / 0.5)) * (c < exitAt ? 1 : 0);
