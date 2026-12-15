@@ -7,7 +7,7 @@ import { Show, useBeat } from "../../kit/Show";
 import { colorAt } from "../../kit/stageColor";
 import type { SetDef } from "../../kit/types";
 import type { Choreo } from "./choreo";
-import { placesOf, withScenes, type SongOptions } from "./options";
+import { cyclePlaces, PLAIN, placesOf, withScenes, type SongOptions } from "./options";
 import { placeAt } from "./places";
 import { planShots, shotsAt, type Shot } from "./plan";
 import { sceneFor } from "./scenes/registry";
@@ -54,9 +54,12 @@ const SongStage: React.FC<{ map: SongMap; choreo: Choreo; shots: Shot[]; strip: 
  * choreography say. showCues = Studio only: show the song line that is playing (guessed lines in red)
  */
 export const SongVideo: React.FC<{ set: SetDef; map: SongMap; choreo: Choreo; options?: Omit<SongOptions, "choreo">; showCues: boolean }> = ({ set, map: songMap, choreo: base, options = {}, showCues }) => {
-  const { scenes, place, time, wordCard } = options;
+  const { scenes, place, time, wordCard, cycle } = options;
   const choreo = useMemo(() => withScenes(base, scenes), [base, scenes]);
-  const map = useMemo(() => (place || time ? { ...songMap, places: placesOf(songMap.places, place, time) } : songMap), [songMap, place, time]);
+  const map = useMemo(() => {
+    if (cycle && place !== PLAIN) return { ...songMap, places: cyclePlaces(songMap.lines, place, time) };
+    return place || time ? { ...songMap, places: placesOf(songMap.places, place, time) } : songMap;
+  }, [songMap, place, time, cycle]);
   const shots = useMemo(() => {
     const planned = planShots(map, choreo);
     // no word card: a letter line shows no word (and so no picture of it)

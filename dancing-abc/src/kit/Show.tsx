@@ -4,6 +4,7 @@ import React, { createContext, useContext, useMemo } from "react";
 import { AbsoluteFill, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Audio } from "@remotion/media";
 import type { PlaceNow } from "./places";
+import { Backdrop } from "./scenery/Backdrop";
 import { makeSetCtx, SetContext } from "./SetContext";
 import type { SetDef } from "./types";
 
@@ -45,7 +46,7 @@ export const Show: React.FC<{
       <ClockContext.Provider value={clock}>
         <AbsoluteFill style={{ opacity: fadeEnd, backgroundColor: "#000" }}>
           <AbsoluteFill>
-            <Background beat={beat} color={stageColor(beat)} place={place ? place(beat) : null} />
+            <Backdrop Background={Background} beat={beat} color={stageColor(beat)} place={place ? place(beat) : null} />
             {children}
           </AbsoluteFill>
           {audio ? <Audio src={staticFile(audio)} volume={fadeEnd} /> : null}

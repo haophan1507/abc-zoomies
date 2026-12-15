@@ -1,6 +1,6 @@
 // Where a video is at a beat: the place and time of day its script names, cross-fading for one beat at each change. Pure.
 // A letter set's backdrop decides what a place looks like; a set that cannot draw a place ignores it.
-export type TimeOfDay = "day" | "night";
+export type TimeOfDay = "day" | "night" | "sunset";
 /** from second `at` on the video is at `place` */
 export type PlaceMark = { at: number; place: string; time?: TimeOfDay };
 export type PlaceNow = { place: string; time: TimeOfDay; prev: { place: string; time: TimeOfDay } | null; mix: number };

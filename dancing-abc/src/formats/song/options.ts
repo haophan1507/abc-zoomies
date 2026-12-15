@@ -2,7 +2,9 @@
 // shows on top (word card, letter strip, lyric line). Plain TypeScript, read by the video, the command line and the app's
 // page (through cli.ts). Every option is absent by default, and an absent option leaves the video exactly as before.
 import type { PlaceMark, TimeOfDay } from "../../kit/places.ts";
+import { SHARED_PLACES } from "../../kit/scenery/places.ts";
 import { CHOREOS, type Choreo, type ShotKind } from "./choreo.ts";
+import type { SongLine } from "./types.ts";
 
 export const KINDS: ShotKind[] = ["intro", "recite", "letter", "group", "finale"];
 
@@ -39,7 +41,7 @@ export const STYLES: Record<ShotKind, StyleInfo[]> = {
   ],
 };
 
-/** the places the backdrop of a set may draw (the song map's `places`; only sets with a places.ts draw them) */
+/** the Zoomies' own places (the song map's `places`; only sets with a places.ts draw them, other sets keep their backdrop) */
 export const PLACES: { id: string; label: string }[] = [
   { id: "park", label: "Công viên" },
   { id: "jungle", label: "Rừng" },
@@ -51,8 +53,11 @@ export const PLACES: { id: string; label: string }[] = [
 export const PLAIN = "plain";
 export const TIMES: { id: TimeOfDay; label: string }[] = [
   { id: "day", label: "Ban ngày" },
+  { id: "sunset", label: "Hoàng hôn" },
   { id: "night", label: "Ban đêm" },
 ];
+/** the places every set can stand in (kit/scenery): any set draws them instead of its own backdrop */
+export { SHARED_PLACES };
 /** a time of day with no place named anywhere needs one to be seen: this one */
 const TIME_PLACE = "park";
 
@@ -69,6 +74,8 @@ export type SongOptions = {
   wordCard?: boolean;
   strip?: boolean;
   lyric?: boolean;
+  /** move on to the next place at each part the whole group sings (off when absent) */
+  cycle?: boolean;
 };
 
 /** "intro:countdown,letter:drop+balloon" -> the styles per kind, or the mistake in words */
@@ -94,7 +101,8 @@ export const optionProblems = (o: Partial<SongOptions>): string[] => {
     const known = STYLES[kind as ShotKind];
     if (!known || !names?.length || names.some((n) => !known.some((s) => s.id === n))) out.push(`kiểu cảnh cho "${kind}" không đúng`);
   }
-  if (o.place !== undefined && o.place !== PLAIN && !PLACES.some((p) => p.id === o.place)) out.push(`không có nơi "${o.place}". Đang có: ${[PLAIN, ...PLACES.map((p) => p.id)].join(", ")}`);
+  if (o.place !== undefined && o.place !== PLAIN && !PLACES.some((p) => p.id === o.place) && !SHARED_PLACES.some((p) => p.id === o.place))
+    out.push(`không có nơi "${o.place}". Đang có: ${[PLAIN, ...SHARED_PLACES.map((p) => p.id), ...PLACES.map((p) => p.id)].join(", ")}`);
   if (o.time !== undefined && !TIMES.some((t) => t.id === o.time)) out.push(`không có buổi "${o.time}". Đang có: ${TIMES.map((t) => t.id).join(", ")}`);
   return out;
 };
@@ -111,4 +119,26 @@ export const placesOf = (marks: PlaceMark[] | undefined, place: string | undefin
   if (place) return [{ at: 0, place, time: time ?? marks?.[0]?.time ?? "day" }];
   if (!time) return marks;
   return marks?.length ? marks.map((m) => ({ ...m, time })) : [{ at: 0, place: TIME_PLACE, time }];
+};
+
+/**
+ * "Đổi nơi theo đoạn": the video starts at `place` (the first shared place when none) and moves on to the next place of
+ * the same list (the shared places, or the Zoomies' own when `place` is one of those) each time a part sung by the whole
+ * group begins (a run of group lines; one that starts the song stays at the first place). All at `time` (day when none).
+ */
+export const cyclePlaces = (lines: SongLine[], place: string | undefined, time: TimeOfDay | undefined): PlaceMark[] => {
+  const list: string[] = PLACES.some((p) => p.id === place) ? PLACES.map((p) => p.id) : SHARED_PLACES.map((p) => p.id);
+  let i = Math.max(0, list.indexOf(place ?? ""));
+  const t = time ?? "day";
+  const marks: PlaceMark[] = [{ at: 0, place: list[i], time: t }];
+  let inGroup = false;
+  for (const l of [...lines].sort((a, b) => a.start - b.start)) {
+    const group = l.kind === "group";
+    if (group && !inGroup && l.start > 0) {
+      i = (i + 1) % list.length;
+      marks.push({ at: l.start, place: list[i], time: t });
+    }
+    inGroup = group;
+  }
+  return marks;
 };

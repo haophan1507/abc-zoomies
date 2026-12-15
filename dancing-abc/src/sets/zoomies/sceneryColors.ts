@@ -27,4 +27,13 @@ const NIGHT: Record<PlaceName, SceneryColors> = {
   party: DAY.party, // the party is an evening party
 };
 
-export const sceneryColors = (place: PlaceName, time: TimeOfDay): SceneryColors => (time === "night" ? NIGHT : DAY)[place];
+/** sunset (added with the shared places): warm skies, the same layers a little warmer */
+const SUNSET: Record<PlaceName, SceneryColors> = {
+  park: C("#D9B2DC", "#FFDDB6", "#E3D6B4", "#D6CFA0", "#FFF4EA", "#DCD6AA", "#D2C99B", "#FFD9A0"),
+  jungle: C("#D7B4D6", "#FFE0BC", "#D3D2B0", "#BCC79E", "#A9BB8E", "#D2D6A6", "#C6CB98", "#FFD9A0"),
+  road: C("#E6A9B8", "#FFD9B0", "#EDBBB0", "#E2AEA2", "#B98F8C", "#E6C9BE", "#DBBBAE", "#FFD08A"),
+  stars: DAY.stars,
+  party: DAY.party,
+};
+
+export const sceneryColors = (place: PlaceName, time: TimeOfDay): SceneryColors => (time === "night" ? NIGHT : time === "sunset" ? SUNSET : DAY)[place];
