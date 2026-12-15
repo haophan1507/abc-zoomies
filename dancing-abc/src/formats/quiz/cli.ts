@@ -1,5 +1,5 @@
 // The quiz format on the command line: checks before a render, the set that suits it, and its options for the app's page.
-import type { FlagDef, Flags, FormatCli } from "../cliTypes.ts";
+import type { FlagDef, Flags, FormatCli, ReviewProblem } from "../cliTypes.ts";
 import { COUNTS, DEFAULT_OPTIONS, DISTRACTORS, optionProblems, REVEALS, SHARED_PLACES, TIMES, type QuizOptions } from "./options.ts";
 import { quizProblems, quizScriptSchema, type QuizScript } from "./types.ts";
 
@@ -13,6 +13,22 @@ const REVEAL_LABELS: Record<(typeof REVEALS)[number], { label: string; hint: str
   spotlight: { label: "Đèn chiếu", hint: "Màn hình tối đi, chỉ chữ đúng được chiếu sáng." },
   balloon: { label: "Bóng bay", hint: "Một quả bóng bay nhấc chữ đúng lên." },
 };
+
+/** quiz id: lower case latin letters, digits and dashes */
+export const quizIdOf = (name: string) =>
+  name
+    .replace(/^.*[\\/]/, "")
+    .replace(/\.[^.]*$/, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+/** what quizProblems says ("Câu 3: …") as the review page wants it: the round's index apart, the text without its number */
+const reviewProblems = (script: QuizScript): ReviewProblem[] =>
+  quizProblems(script).map((m) => {
+    const n = /^Câu (\d+): (.*)$/.exec(m);
+    return n ? { line: Number(n[1]) - 1, text: `${n[2][0].toUpperCase()}${n[2].slice(1)}` } : { text: m };
+  });
 
 /** a whole number from 0 up, as typed; undefined when it is not one */
 const whole = (s: string | undefined) => (s !== undefined && /^\d{1,9}$/.test(s) ? Number(s) : undefined);
@@ -118,15 +134,38 @@ const FLAGS: FlagDef[] = [
 export const quizCli: FormatCli<QuizScript> = {
   id: "quiz",
   title: "Đố tìm chữ",
-  words: { script: "bộ câu đố", short: "bộ đố", newScript: "thêm bộ câu đố", content: "câu hỏi", line: "câu", machine: "máy nghe" },
+  words: { script: "bộ câu đố", short: "bộ đố", newScript: "thêm bộ câu đố", review: "soát câu đố", line: "câu", content: "câu hỏi", machine: "máy nghe" },
   schema: quizScriptSchema,
   scriptsDir: "src/formats/quiz/scripts",
+  // what scripts/quiz/import.mjs writes with a script: its sound, and the folder of the questions and what was heard
+  scriptFiles: (id) => [`public/quiz/${id}.mp3`, `../sets-src/quiz/${id}/`],
   flags: FLAGS,
   checkFlags: badFlags,
   defaultOptions: (_scriptId, _set, flags) => ({ ...optionsOf(flags) }),
   gate: ({ script, flags, plain }) => {
     const bad = [...badFlags(flags), ...quizProblems(script)];
     return { ok: bad.length === 0, messages: bad.map((m) => (plain ? `${m[0].toUpperCase()}${m.slice(1)}${m.endsWith(".") ? "" : "."}` : `LỖI: ${m}`)) };
+  },
+  review: { pending: (script) => script.rounds.filter((r) => r.status === "guess").length, problems: reviewProblems },
+  listen: (script) => (script.audio ? { file: script.audio, seconds: script.endSec } : null),
+  prepare: {
+    script: "scripts/quiz/import.mjs",
+    usage: "<file.mp3> [--questions <questions.txt>] [--id <quizId>] [--force]",
+    flags: [
+      { name: "--questions", valued: true, help: "file các câu hỏi, mỗi dòng một câu" },
+      { name: "--id", valued: true, help: "tên bộ đố (mặc định: theo tên file tiếng)" },
+      { name: "--force", valued: false, help: "ghi đè bộ đố đã có" },
+    ],
+    scriptId: (rest, flags) => (rest[0] ? quizIdOf(flags.opt("--id") ?? rest[0]) || null : null),
+    files: (rest, flags) => [rest[0], flags.opt("--questions")].filter((f): f is string => Boolean(f)),
+    source: { accept: [".mp3", ".wav", ".m4a"], label: "file tiếng", hint: "Chọn một file nhỏ hơn, ví dụ bản mp3 đã trộn sẵn tiếng đọc và nhạc nền." },
+    text: {
+      flag: "--questions",
+      label: "Các câu hỏi",
+      hint: "Mỗi dòng một câu hỏi, đúng như trong file tiếng. Máy sẽ tìm xem mỗi câu được hỏi lúc nào.",
+      placeholder: "Where is the letter B?\nCan you find the letter M?",
+    },
+    steps: "nghe file tiếng, tìm lúc hỏi từng câu",
   },
   // any set with all 26 letters will do: the first
   pickSet: (_script, sets) => (sets.find((s) => !s.missing?.length) ?? sets[0]).id,

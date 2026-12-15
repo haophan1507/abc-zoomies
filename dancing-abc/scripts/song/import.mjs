@@ -7,15 +7,14 @@
 //   --json: progress as JSON lines on stdout (scripts/lib/events.mjs); steps loudness, tempo, listen, map (part 1..4 of 4);
 //           problems in words for the app (no command-line options in them); the files a stopped run removes are `temp` events
 // Stopped by Ctrl+C / SIGTERM: the sound and the words of this run are dropped, what was there before stays.
-import { spawn } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import readline from "node:readline";
 import { detectBpm } from "../lib/bpm.mjs";
 import { setInfos } from "../lib/args.mjs";
 import { emit, jsonMode, say } from "../lib/events.mjs";
 import { isHeld, retryHeld } from "../lib/files.mjs";
+import { listener } from "../lib/listen.mjs";
 import { originalFile } from "../lib/machine.mjs";
 import { remotionBin } from "../lib/run.mjs";
 import { songCli, songIdOf } from "../../src/formats/song/cli.ts";
@@ -52,9 +51,8 @@ if (!id) fail(jsonMode ? "Tên file không có chữ cái Latin nào. Hãy đặ
 if (args.includes("--lyrics") && (!opt("--lyrics") || opt("--lyrics").startsWith("--"))) fail("--lyrics cần đường dẫn file lời");
 const force = args.includes("--force");
 
-// what runs now and what this run has written so far, for Ctrl+C / SIGTERM
-let child = null;
-let stopping = false;
+// the child processes (ffmpeg, the transcriber) and how Ctrl+C / SIGTERM stop them
+const { run, ffmpeg, normalise, soundEnd, transcribe, interrupt, stopChild } = listener({ root, jsonMode, fail });
 const audioRel = `songs/${id}.mp3`;
 const audio = path.join(root, "public", audioRel);
 // the new sound is written next to the old one and takes its place once the words are heard too
@@ -69,57 +67,14 @@ dropThisRun = () => {
     if (/^\.remotion-transcribe-.*\.tmp$|^\.relisten-/.test(f)) fs.rmSync(path.join(srcDir, f), { force: true });
   if (newSrcDir && fs.existsSync(srcDir) && !fs.readdirSync(srcDir).length) fs.rmdirSync(srcDir);
 };
-const onSignal = (signal) => {
-  if (stopping) return;
-  stopping = true;
-  const code = signal === "SIGINT" ? 130 : 143;
-  const end = () => {
+const onSignal = (signal) =>
+  interrupt(signal, (code) => {
     dropThisRun();
     process.exit(code);
-  };
-  // the file a child is writing goes once the child has stopped writing it
-  if (child && child.exitCode === null && child.signalCode === null) {
-    child.once("close", end);
-    child.kill(signal);
-  } else end();
-};
+  });
 process.on("SIGINT", onSignal);
 process.on("SIGTERM", onSignal);
 
-/** a child process; stdout and stderr as text, or `lines` gets each line of both as it comes; missing = the command is not installed */
-const run = (cmd, args, { lines, inherit } = {}) =>
-  new Promise((resolve) => {
-    let out = "";
-    let err = "";
-    let missing = false;
-    child = spawn(cmd, args, { cwd: root, stdio: inherit ? "inherit" : ["ignore", "pipe", "pipe"] });
-    if (!inherit) {
-      child.stdout.setEncoding("utf8");
-      child.stderr.setEncoding("utf8");
-      if (lines) for (const s of [child.stdout, child.stderr]) readline.createInterface({ input: s, crlfDelay: Infinity }).on("line", lines);
-      else {
-        child.stdout.on("data", (d) => (out += d));
-        child.stderr.on("data", (d) => (err += d));
-      }
-    }
-    child.on("error", (e) => {
-      err += e.message;
-      missing ||= e.code === "ENOENT";
-    });
-    child.on("close", (status) => {
-      child = null;
-      // a stopped run ends in onSignal
-      if (!stopping) resolve({ status, stdout: out, stderr: err, missing });
-    });
-  });
-const ffmpeg = async (a) => {
-  const r = await run("ffmpeg", ["-hide_banner", "-nostdin", ...a]);
-  if (r.status === 0) return r.stderr;
-  if (!jsonMode) fail(`ffmpeg lỗi:\n${r.stderr}`);
-  // for the app: what ffmpeg said goes to the log, the problem says it in words
-  for (const line of r.stderr.split(/\r?\n/)) if (line.trim()) say(line);
-  fail(r.missing ? "Máy chưa có ffmpeg. Mở Cài đặt để xem cách cài." : "Không đọc được file nhạc này. Thử một file .mp3 khác.");
-};
 /** a file (or the start of the names of files, or a folder once empty) this run may leave behind if it is killed */
 const temp = (p) => emit({ t: "temp", path: path.relative(root, p).split(path.sep).join("/") });
 
@@ -143,22 +98,8 @@ if (changed && fs.existsSync(mapFile) && !force)
 const reuse = !force && !changed && fs.existsSync(audio) && (known !== null || fs.existsSync(mapFile));
 if (reuse) say(`âm lượng: dùng lại public/${audioRel} (file nguồn không đổi)`);
 else {
-  const TARGET = "I=-14:TP=-1:LRA=11";
-  const pass1 = await ffmpeg(["-i", src, "-af", `loudnorm=${TARGET}:print_format=json`, "-f", "null", "-"]);
-  const m = JSON.parse(pass1.slice(pass1.lastIndexOf("{"), pass1.lastIndexOf("}") + 1));
   temp(audioPart);
-  await ffmpeg([
-    "-y",
-    "-i",
-    src,
-    "-af",
-    `loudnorm=${TARGET}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`,
-    "-ar",
-    "44100",
-    "-b:a",
-    "192k",
-    audioPart,
-  ]);
+  const m = await normalise(src, audioPart);
   say(`âm lượng: ${m.input_i} LUFS (đỉnh ${m.input_tp} dB) → -14 LUFS  →  public/${audioRel}`);
 }
 // the sound the next steps read: the new one until it takes its place
@@ -167,12 +108,7 @@ const sound = reuse ? audio : audioPart;
 // 2. where the sound ends (trailing silence is cut from the video, not from the file)
 emit({ t: "step", id: "tempo", label: "tìm nhịp", part: 2, parts: 4 });
 const { durationSec, bpm, firstBeatSec } = detectBpm(sound);
-const silence = await ffmpeg(["-i", sound, "-af", "silencedetect=noise=-40dB:d=0.5", "-f", "null", "-"]);
-const sil = [...silence.matchAll(/silence_start: ([0-9.]+)/g)].map((x) => +x[1]);
-const ends = [...silence.matchAll(/silence_end: ([0-9.]+)/g)].map((x) => +x[1]);
-const lastSil = sil.length ? sil[sil.length - 1] : null;
-const trailing = lastSil !== null && (ends.length < sil.length || ends[ends.length - 1] >= durationSec - 0.1);
-const endSec = trailing ? lastSil : durationSec;
+const endSec = await soundEnd(sound, durationSec);
 say(`nhịp: ${bpm} BPM, phách đầu ${firstBeatSec}s, hết tiếng ${endSec.toFixed(2)}s / ${durationSec}s`);
 
 // 3. words with timestamps (cached next to the lyric sheet); no percentage: whisper tells none
@@ -184,14 +120,7 @@ if (!fs.existsSync(transcript) || !reuse) {
   fs.rmSync(relistenFile, { force: true });
   say("đang nghe lời (lần đầu sẽ tải model ~590 MB)…");
   temp(path.join(srcDir, ".remotion-transcribe-"));
-  // with --json what whisper prints becomes log lines (its progress rewrites a line with \r and colours it)
-  const r = await run(process.execPath, [remotionBin(), "whisper", "transcribe", sound, "--raw", "--output", transcript], {
-    inherit: !jsonMode,
-    lines: (line) => {
-      for (const text of line.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").split("\r")) if (text.trim()) say(text);
-    },
-  });
-  if (r.status !== 0) fail("nghe lời thất bại");
+  await transcribe(sound, transcript);
 }
 // the sound and the words are both new now: they take the place of the old ones, with the source they came from
 if (!reuse) {
@@ -253,7 +182,7 @@ if (built.gaps.length) {
     // null: not heard at all (the cut or the transcriber failed, or ran out of time): not kept, tried again next import
     let heard = null;
     if (cut.status === 0) {
-      const timer = setTimeout(() => child?.kill("SIGTERM"), left);
+      const timer = setTimeout(() => stopChild("SIGTERM"), left);
       const r = await run(process.execPath, [remotionBin(), "whisper", "transcribe", clip, "--raw", "--output", out, "-q"]);
       clearTimeout(timer);
       if (r.status === 0 && fs.existsSync(out)) {
