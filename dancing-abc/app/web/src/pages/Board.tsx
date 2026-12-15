@@ -1,7 +1,9 @@
-// Bảng video: every video of this machine in the column of its stage, the videos of one track
-// on one row. Each card has one main button, the next thing to do with that video.
-import { useState } from "react";
+// Bảng video: every video of this machine, grouped by track. A track is one line saying how many of its videos are at
+// each stage; opened, its cards sit in a grid, each naming its stage (a track with a job running or a video to look
+// at again starts open). A filter above shows one stage only. Each card has one main button, the next thing to do.
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import { ChevronRightIcon } from "lucide-react";
 import { Badge, Button, Card, cn, EmptyState, Segment, Segmented, Skeleton, TextLink } from "@/ui";
 import { api, asProblem } from "../api";
 import { capital, isActive, orList, reviewHash, reviewText, useFormats, useQueue, useSetTitles, useVideos, videoHash, videoPath, wordsOf } from "../data";
@@ -39,6 +41,20 @@ function rows(videos: VideoView[]): Row[] {
   return [...by.values()].sort((a, b) => last(b) - last(a));
 }
 
+// Which tracks the person opened or closed, kept over a reload of the page.
+const OPENED_KEY = "abc.board.opened";
+function loadOpened(): Record<string, boolean> {
+  try {
+    const o = JSON.parse(sessionStorage.getItem(OPENED_KEY) ?? "{}") as unknown;
+    return o && typeof o === "object" ? (o as Record<string, boolean>) : {};
+  } catch {
+    return {};
+  }
+}
+// A board this small shows every track open.
+const FEW_VIDEOS = 8;
+const STAGE_ORDER: Record<Stage, number> = { review: 0, ready: 1, draft: 2, final: 3 };
+
 // The last job of a video that ended badly, unless a file came after it or the job made this
 // video's file before something else in it failed.
 function lastFailure(v: VideoView, jobs: Job[]): Job | undefined {
@@ -75,7 +91,7 @@ function endedComing(jobs: Job[]): Job[] {
   );
 }
 
-// The stage's colour: a column's dot (a card carries none: its column says it).
+// The stage's colour: the dot before its name (the filter, a track's line, a card).
 const DOT: Record<Stage, string> = {
   review: "bg-stage-review",
   ready: "bg-stage-ready",
@@ -172,7 +188,10 @@ function VideoCard({
         <span className="font-semibold [overflow-wrap:anywhere] group-hover/title:text-accent-foreground group-hover/title:underline group-hover/title:underline-offset-3">
           {setTitle}
         </span>
-        <span className="text-sm text-muted-foreground">{video.title}</span>
+        <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          <span className={cn("size-2 flex-none rounded-full", DOT[video.stage])} aria-hidden />
+          {COLUMNS.find((c) => c.stage === video.stage)?.title}
+        </span>
         {showFormat ? (
           <Badge variant="secondary" className="mt-1 text-muted-foreground">
             {video.formatTitle}
@@ -310,6 +329,17 @@ export function Board() {
   // "" = every format; the choice is offered only when the project has several
   const [only, setOnly] = useState("");
   const several = (formats.data?.length ?? 0) > 1;
+  // "" = every stage
+  const [stage, setStage] = useState<Stage | "">("");
+  // the tracks the person opened or closed themself (the others open on their own: see `opens`)
+  const [opened, setOpened] = useState<Record<string, boolean>>(loadOpened);
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(OPENED_KEY, JSON.stringify(opened));
+    } catch {
+      // kept while the page lives
+    }
+  }, [opened]);
 
   const add = (
     <Button asChild>
@@ -364,44 +394,79 @@ export function Board() {
           </Card>
         ) : null}
         {list?.length ? (
-          <div>
-            {/* the columns' names stay in view under the top bar */}
-            <div className="sticky top-[61px] z-5 grid grid-cols-4 gap-3 border-b border-border bg-background py-2.5">
-              {COLUMNS.map((c) => (
-                <div key={c.stage} className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-                  <span className={cn("size-2.5 flex-none rounded-full", DOT[c.stage])} aria-hidden />
-                  {c.title}
-                  <span className="font-normal tabular-nums">{list.filter((v) => v.stage === c.stage).length}</span>
-                </div>
+          <div className="flex flex-col gap-3">
+            <Segmented label="Lọc theo giai đoạn">
+              {[{ stage: "" as const, title: "Tất cả" }, ...COLUMNS].map((c) => (
+                <Segment key={c.stage} pressed={stage === c.stage} onClick={() => setStage(c.stage)}>
+                  {c.stage ? <span className={cn("mr-1.5 inline-block size-2.5 rounded-full", DOT[c.stage])} aria-hidden /> : null}
+                  {c.title}{" "}
+                  <span className="text-muted-foreground tabular-nums">{c.stage ? list.filter((v) => v.stage === c.stage).length : list.length}</span>
+                </Segment>
               ))}
-            </div>
-            {rows(list).map((r) => (
-              <section key={r.key} className="border-b border-border pt-4 pb-5">
-                <h2 className="mb-3 flex items-baseline gap-2.5 text-lg leading-tight font-semibold">
-                  {r.title}
-                  <span className="text-sm font-medium text-muted-foreground">{r.videos.length} video</span>
-                </h2>
-                <div className="grid grid-cols-4 gap-3">
-                  {COLUMNS.map((c) => (
-                    <div key={c.stage} className="flex min-h-6 min-w-0 flex-col gap-3">
-                      {r.videos
-                        .filter((v) => v.stage === c.stage)
-                        .map((v) => (
-                          <VideoCard
-                            key={v.id}
-                            video={v}
-                            setTitle={title(v.format, v.set)}
-                            words={wordsOf(formats.data, v.format)}
-                            showFormat={several}
-                            queue={queue}
-                            onProblem={setProblem}
-                          />
-                        ))}
+            </Segmented>
+            {stage && !list.some((v) => v.stage === stage) ? (
+              <Card className="py-0">
+                <EmptyState
+                  title="Không có video nào ở giai đoạn này."
+                  action={
+                    <Button variant="outline" onClick={() => setStage("")}>
+                      Bỏ lọc
+                    </Button>
+                  }
+                />
+              </Card>
+            ) : null}
+            {rows(list).map((r, _i, every) => {
+              const shown = r.videos.filter((v) => !stage || v.stage === stage).sort((a, b) => STAGE_ORDER[a.stage] - STAGE_ORDER[b.stage]);
+              if (!shown.length) return null;
+              // open on its own: a filter is on, the board is small, or something here is running or waits to be looked at
+              const opens = !!stage || every.length === 1 || list.length <= FEW_VIDEOS || r.videos.some((v) => v.job || v.stage === "review");
+              const open = opened[r.key] ?? opens;
+              const body = `track-${r.key}`;
+              return (
+                <section key={r.key} className="rounded-lg border border-border bg-card/50">
+                  <h2 className="m-0">
+                    <button
+                      type="button"
+                      className="flex min-h-14 w-full cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-4 py-3 text-left outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/35"
+                      aria-expanded={open}
+                      aria-controls={body}
+                      onClick={() => setOpened((o) => ({ ...o, [r.key]: !open }))}
+                    >
+                      <ChevronRightIcon className={cn("size-5 flex-none text-muted-foreground transition-transform", open && "rotate-90")} aria-hidden />
+                      <span className="text-lg leading-tight font-semibold">{r.title}</span>
+                      <span className="text-sm font-medium text-muted-foreground">{r.videos.length} video</span>
+                      <span className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-normal text-muted-foreground">
+                        {COLUMNS.map((c) => {
+                          const n = r.videos.filter((v) => v.stage === c.stage).length;
+                          return n ? (
+                            <span key={c.stage} className="flex items-center gap-1.5">
+                              <span className={cn("size-2.5 flex-none rounded-full", DOT[c.stage])} aria-hidden />
+                              <span className="tabular-nums">{n}</span> {c.title.toLowerCase()}
+                            </span>
+                          ) : null;
+                        })}
+                      </span>
+                    </button>
+                  </h2>
+                  {open ? (
+                    <div id={body} className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-3 px-4 pt-1 pb-4">
+                      {shown.map((v) => (
+                        <VideoCard
+                          key={v.id}
+                          video={v}
+                          setTitle={title(v.format, v.set)}
+                          words={wordsOf(formats.data, v.format)}
+                          showFormat={several}
+                          queue={queue}
+                          onProblem={setProblem}
+                        />
+                      ))}
                     </div>
-                  ))}
-                </div>
-              </section>
-            ))}
+                  ) : null}
+                </section>
+              );
+            })}
           </div>
         ) : null}
         {all ? <BoardCompilations queue={queue} /> : null}
