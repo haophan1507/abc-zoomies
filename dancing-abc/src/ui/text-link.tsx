@@ -1,4 +1,4 @@
-// A link inside a line of text ("Xem trong hàng đợi", "Cài đặt"): teal, underlined, with the kit's focus ring.
+// A link inside a line of text ("Xem trong hàng đợi", "Cài đặt"): orange, underlined, with the kit's focus ring.
 // A link that looks like a button is <Button asChild><a …></Button> instead.
 import type { ComponentProps } from "react";
 import { cn } from "cn";

@@ -4,7 +4,7 @@ import { cn } from "cn"
 import { Slot } from "radix-ui"
 import { Loader2Icon } from "lucide-react"
 
-// The app's buttons: 44px high, the teal one for the main step (one per part of the page), white with a line for the others, a soft red for what cannot be undone. A disabled
+// The app's buttons: 44px high, the orange one for the main step (one per part of the page), white with a line for the others, a soft red for what cannot be undone. A disabled
 // button still shows its title on hover (no pointer-events-none). busy = an action runs: a spinner, no clicks; the
 // button stays focusable (aria-disabled, not disabled), so the focus is still on it when the action ends or asks a
 // question.

@@ -81,43 +81,43 @@
 
 :root {
   --radius: 12px;
-  /* light grey page, white surfaces, cool grey lines, near-black text */
-  --background: #f6f7f8;
-  --foreground: #14181f;
+  /* the owner's palette ("Giáo dục cam"): #1F2937 text, #C2410C accent, #FB923C light accent, #FFEDD5 tint, #FFFBF5 page; white surfaces, warm lines */
+  --background: #fffbf5;
+  --foreground: #1f2937;
   --card: #ffffff;
-  --card-foreground: #14181f;
+  --card-foreground: #1f2937;
   --popover: #ffffff;
-  --popover-foreground: #14181f;
-  /* the one accent colour: deep teal, for the main step and for what is chosen; its light tint marks the chosen one */
-  --primary: #0f766e;
+  --popover-foreground: #1f2937;
+  /* the one accent colour: burnt orange, for the main step and for what is chosen; its light tint marks the chosen one */
+  --primary: #c2410c;
   --primary-foreground: #ffffff;
-  --primary-strong: #0b5f58;
-  --secondary: #eceef1;
-  --secondary-foreground: #14181f;
-  --muted: #f0f2f4;
-  --muted-foreground: #566070;
-  --accent: #e3f2f0;
-  --accent-foreground: #0b5f58;
-  /* red, green and amber mean only "problem", "ok" and "look at this"; all above 4.5:1 as text on white */
-  --destructive: #b42318;
-  --destructive-soft: #fdecea;
+  --primary-strong: #9a3412;
+  --secondary: #f6eee3;
+  --secondary-foreground: #1f2937;
+  --muted: #f9f2e8;
+  --muted-foreground: #5b6472;
+  --accent: #ffedd5;
+  --accent-foreground: #9a3412;
+  /* rose (kept apart from the orange accent), green and amber mean only "problem", "ok" and "look at this"; all above 4.5:1 as text on white */
+  --destructive: #be123c;
+  --destructive-soft: #ffe4e6;
   --success: #3d7a1f;
   --success-soft: #eaf4e2;
   --warning: #8a5a00;
   --warning-soft: #fdf1d6;
   /* hairline for boxes and rules; the stronger one for boxes you type in and for hover on a choice */
-  --border: #e1e4e8;
-  --line-soft: #eceef1;
-  --border-strong: #c5cbd3;
-  --input: #c5cbd3;
-  --ring: #0f766e;
+  --border: #ebe0d2;
+  --line-soft: #f3eadd;
+  --border-strong: #d5c6b2;
+  --input: #d5c6b2;
+  --ring: #c2410c;
   /* the dark frame of a video and the text on it */
-  --media: #171a21;
+  --media: #1f2937;
   --media-foreground: #eef0f3;
   /* the board's four columns: to review, ready for a draft, draft made, final made */
-  --stage-review: #b42318;
-  --stage-ready: #8b94a3;
-  --stage-draft: #0f766e;
+  --stage-review: #be123c;
+  --stage-ready: #9aa1ab;
+  --stage-draft: #fb923c;
   --stage-final: #3d7a1f;
 }
 

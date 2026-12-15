@@ -50,7 +50,7 @@ const button: CSSProperties = {
   padding: "10px 18px",
   borderRadius: 10,
   border: "none",
-  background: "#0f766e",
+  background: "#c2410c",
   color: "white",
   cursor: "pointer",
 };
