@@ -118,7 +118,8 @@ export function Switch({
   );
 }
 
-// One part of a parts option: its choices as tiles with their picture, any number pressed but never none.
+// One part of a parts option: its choices as tiles with their picture, any number pressed but never none (a `single`
+// part: exactly one, a tap replaces it). The chosen ones are kept in the choices' own order, whatever the order of taps.
 function PartTiles({ part, chosen, disabled, busy, onChange }: { part: FlagPart; chosen: string[]; disabled?: boolean; busy?: boolean; onChange: (next: string[]) => void }) {
   const id = useId();
   return (
@@ -129,7 +130,7 @@ function PartTiles({ part, chosen, disabled, busy, onChange }: { part: FlagPart;
         </div>
         <div id={`${id}-hint`} className="text-sm text-muted-foreground">
           {part.hint}
-          {chosen.length > 1 ? " Các kiểu đã chọn thay phiên nhau." : ""}
+          {chosen.length > 1 && !part.single ? " Các kiểu đã chọn thay phiên nhau." : ""}
         </div>
       </div>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(132px,1fr))] gap-2">
@@ -146,7 +147,9 @@ function PartTiles({ part, chosen, disabled, busy, onChange }: { part: FlagPart;
               className="min-h-0 gap-1 p-1.5"
               onClick={() => {
                 if (last) return;
-                onChange(on ? chosen.filter((x) => x !== c.value) : [...chosen, c.value]);
+                if (part.single) return onChange([c.value]);
+                const next = on ? chosen.filter((x) => x !== c.value) : [...chosen, c.value];
+                onChange(part.choices.map((x) => x.value).filter((v) => next.includes(v)));
               }}
             >
               {/* a page, not a video: the browser's own image */}

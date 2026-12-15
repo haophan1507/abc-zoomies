@@ -14,6 +14,7 @@ const RISE = 0.5; // beats a rocket climbs
 const BURST = 1.4; // beats a burst lasts
 const SPARKS = 16;
 const LONG = 16; // a finale this long has a roll call
+const BYE_BOTTOM = 380; // the goodbye's lowest line (top 150, at most 170 high, its outline and bob)
 
 /** one firework: a rocket from the floor line to (x, y), then a ring of sparks falling a little as it fades; t = beats since launch */
 const Rocket: React.FC<{ x: number; y: number; r: number; color: string; t: number }> = ({ x, y, r, color, t }) => {
@@ -55,15 +56,18 @@ export const Fireworks: React.FC<SceneProps> = ({ shot, t: c }) => {
   const colors = set.palette.confetti;
   // a rocket on every beat, up to a beat before now (each lasts less than two beats)
   const rockets: React.ReactNode[] = [];
+  const lateRockets: React.ReactNode[] = []; // in front of the dancers: under the goodbye they would hide them
   for (let n = Math.max(0, Math.floor(c - FIRST - RISE - BURST)); FIRST + n <= c; n++) {
     const at = FIRST + n;
-    // before the goodbye high over the dancers; after it, smaller ones at its two ends
-    const late = at >= bye - RISE;
+    // before the goodbye high over the dancers; any still bursting once it pops: smaller ones under its two ends, never
+    // behind it. Every burst stays inside the frame (its sparks reach r + 14 from the centre).
+    const late = at + RISE + BURST >= bye;
     const side = n % 2 ? 1 : -1; // left and right in turn
-    const x = W / 2 + side * (late ? 560 + random(`fwx${n}`) * 260 : 120 + random(`fwx${n}`) * 640);
-    const y = late ? 90 + random(`fwy${n}`) * 40 : 150 + random(`fwy${n}`) * 160;
-    const r = late ? 120 : 170 + random(`fwr${n}`) * 60;
-    rockets.push(<Rocket key={n} x={x} y={y} r={r} color={colors[n % colors.length]} t={c - at} />);
+    const r = late ? 110 : 170 + random(`fwr${n}`) * 60;
+    const near = late ? 500 : 120;
+    const x = W / 2 + side * (near + random(`fwx${n}`) * (W / 2 - r - 30 - near));
+    const y = late ? BYE_BOTTOM + r + 20 + random(`fwy${n}`) * 30 : r + 20 + random(`fwy${n}`) * 100;
+    (late ? lateRockets : rockets).push(<Rocket key={n} x={x} y={y} r={r} color={colors[n % colors.length]} t={c - at} />);
   }
   const long = len >= LONG;
   return (
@@ -72,6 +76,7 @@ export const Fireworks: React.FC<SceneProps> = ({ shot, t: c }) => {
       <div style={{ position: "absolute", left: 0, top: 0, width: W, height: 620, background: "linear-gradient(180deg, rgba(28,24,72,0.5) 0%, rgba(28,24,72,0) 100%)", opacity: smooth(c / 2) }} />
       {rockets}
       <Group c={c} len={Math.max(len, 12)} ids={IDS} homes={finHomes} exitAt={Infinity} dropStep={long ? 0.1 : 0.04} callStart={4} callStep={0.42} {...(long ? {} : { callAt: [] })} />
+      {lateRockets}
       <Goodbye t={c - bye} c={c} top={150} size={170} oneLine />
     </>
   );

@@ -352,6 +352,10 @@ route("DELETE", "/api/videos/:id", (req) => {
   notBusy(v);
   const files = local(v);
   const withFiles = req.query.get("files") === "1";
+  // a join waiting or running reads its files ("Ghép video dài": the job's plan names them)
+  const mine = [true, false].map((draft) => `out/${fileOf(v, draft)}`);
+  const joining = listJobs().find((j) => active(j) && j.kind === "join" && mine.some((f) => (j.run.input ?? "").includes(JSON.stringify(f))));
+  if (joining) throw new UserError(`Video này đang được dùng trong "${joining.title}".`, "Đợi việc ghép xong, hoặc huỷ nó trong hàng đợi, rồi xoá lại.");
   // its files would bring it back at the next look at out/
   if (!withFiles && (files.draft || files.final)) {
     throw new UserError("Video này còn file trên máy.", "Chọn xoá cả file để bỏ video khỏi danh sách.");

@@ -509,6 +509,12 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   const applied = Object.fromEntries(
     Object.entries(appliedSets[0]?.applied ?? {}).filter(([k, v]) => appliedSets.every((s) => s.applied?.[k] === v)),
   );
+  // sets that disagree: "Tuỳ chỉnh" starts from the first set's default, and a quiet line says so
+  const differ = Object.keys(appliedSets[0]?.applied ?? {}).filter((k) => !(k in applied));
+  Object.assign(applied, differ.length ? appliedSets[0].applied : {});
+  const differNote = differ.length
+    ? `Các bộ chữ đã chọn không cùng mặc định ở: ${differ.map((k) => offered.find((f) => f.name === k)?.label ?? k).join(", ")}. "Tuỳ chỉnh" bắt đầu từ mặc định của bộ ${appliedSets[0].title}.`
+    : "";
 
   // the step that is open and what is chosen so far, for a question asked from the Claude bubble (the hash has none)
   const step = !pickedDone ? "script" : count === 0 ? "set" : "draft";
@@ -670,6 +676,7 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
 
         <Step n={3} title="Bản nháp" open={pickedDone && count > 0} done={false}>
           <FormatOptions defs={offered} values={picked} applied={applied} short={words?.short ?? ""} switches={false} onChange={setPicked} />
+          {differNote ? <p className={hintClass}>{differNote}</p> : null}
           <p className={hintClass}>
             {mode === "new" && prepare ? `Máy sẽ ${prepare.steps} rồi làm ` : "Máy sẽ làm "}
             {auto ? "bản nháp với bộ chữ hợp nhất" : `${count} bản nháp`}. Mỗi bản nháp mất vài phút; bạn có thể đóng trang này, việc vẫn chạy.

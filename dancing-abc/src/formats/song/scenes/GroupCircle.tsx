@@ -18,6 +18,7 @@ const CX = W / 2;
 const CY = 790; // centre of the ring on the floor
 const DROP_STEP = 0.12;
 const HOP_T = 0.9;
+const OVERLAP = 1.3; // beats a turn comes in before the one before it ends
 
 /**
  * The angle on an ellipse (x = rx cos a, y = ry sin a) a fraction f of the way round from the front, measured along the
@@ -117,6 +118,14 @@ export const GroupCircle: React.FC<SceneProps> = ({ shot, t }) => {
   // even turns, each as full as it may be (26 in three turns = 9 + 9 + 8; in two, 13 + 13)
   const per = Math.min(MAX_RING, Math.ceil(ids.length / turns));
   const turnLen = len / turns;
-  const k = Math.min(turns - 1, Math.floor(t / turnLen));
-  return <Ring key={k} ids={ids.slice(k * per, (k + 1) * per)} c={t - k * turnLen} len={turnLen} />;
+  // the next turn drops in while the one before leaves, so the stage is never empty between them
+  const from = (k: number) => Math.max(0, k * turnLen - OVERLAP);
+  const on = Array.from({ length: turns }, (_, k) => k).filter((k) => t >= from(k) && (t < (k + 1) * turnLen || k === turns - 1));
+  return (
+    <>
+      {on.map((k) => (
+        <Ring key={k} ids={ids.slice(k * per, (k + 1) * per)} c={t - from(k)} len={(k + 1) * turnLen - from(k)} />
+      ))}
+    </>
+  );
 };

@@ -107,6 +107,7 @@ const MORE_FLAGS: FlagDef[] = [
       key: kind,
       ...KIND_LABELS[kind],
       choices: STYLES[kind].map((st) => ({ value: st.id, label: st.label, hint: st.hint, image: image(kind, st.id) })),
+      ...(kind === "intro" || kind === "finale" ? { single: true } : {}),
       ...(kind === "intro" ? { toggle: { label: "Đếm ngược mở đầu", hint: "Số 3-2-1 rồi \"GO!\" ở phần nhạc dạo.", on: ["countdown"], off: ["title"] } } : {}),
     })),
   },
