@@ -11,8 +11,8 @@ export const KINDS: ShotKind[] = ["intro", "recite", "letter", "group", "finale"
 /** a scene style as the app's page offers it: its name in scenes/registry.ts, its name and one line in plain words */
 export type StyleInfo = { id: string; label: string; hint: string };
 
-/** every style of scenes/registry.ts, by kind of shot (a style missing here is not offered on the page) */
-export const STYLES: Record<ShotKind, StyleInfo[]> = {
+/** every style of scenes/registry.ts, by kind of shot */
+const EVERY_STYLE: Record<ShotKind, StyleInfo[]> = {
   intro: [
     { id: "title", label: "Tên bộ chữ", hint: "Tên bộ chữ hiện ra, ba nhân vật nhảy ra chào." },
     { id: "countdown", label: "Đếm ngược", hint: "Màn hình đếm 3-2-1 rồi \"GO!\"." },
@@ -24,7 +24,7 @@ export const STYLES: Record<ShotKind, StyleInfo[]> = {
     { id: "book", label: "Sách mở", hint: "Cuốn sách to lật trang, ba nhân vật bật lên như sách nổi, tên bộ chữ hiện ra." },
     { id: "train", label: "Tàu vào ga", hint: "Tàu hoả chạy vào rồi dừng lại, ba nhân vật bước xuống, tên bộ chữ hiện ra." },
     { id: "rocket", label: "Tên lửa đáp", hint: "Tên lửa hạ xuống, cửa mở, ba nhân vật nhảy ra, tên bộ chữ hiện ra." },
-    { id: "egg", label: "Trứng nở", hint: "Quả trứng to rung rồi nứt, ba nhân vật chui ra, tên bộ chữ hiện ra." },
+    { id: "egg", label: "Trứng nở", hint: "Ba quả trứng rung rồi nứt, mỗi quả một nhân vật chui ra, tên bộ chữ hiện ra." },
     { id: "rainbow", label: "Vẽ cầu vồng", hint: "Cầu vồng vẽ ngang trời, ba nhân vật trượt xuống, tên bộ chữ hiện ra." },
     { id: "knock", label: "Gõ cửa", hint: "Tiếng gõ làm cánh cửa rung, cửa mở, ba nhân vật ùa ra, tên bộ chữ hiện ra." },
     { id: "bubbles", label: "Bong bóng nổ", hint: "Ba bong bóng to bay lên rồi nổ, mỗi bóng một nhân vật, tên bộ chữ hiện ra." },
@@ -124,6 +124,15 @@ export const STYLES: Record<ShotKind, StyleInfo[]> = {
     { id: "lanterns", label: "Thả đèn trời", hint: "Mỗi chữ thả một chiếc đèn lồng bay lên trời, rồi lời chào tạm biệt." },
   ],
 };
+
+/** styles drawn but still being put right (letters hidden or crowded) or not looked over yet: registered, not offered */
+const NOT_READY: Partial<Record<ShotKind, string[]>> = {
+  recite: ["lilyPads", "eggs", "conveyor", "clouds", "drums", "boats", "cards"],
+  group: ["pyramid", "carousel", "tugOfWar", "rowBoat"],
+  finale: ["train", "hotAir", "rainbow", "marching", "trophy", "lanterns"],
+};
+/** the styles a video can be given, by kind of shot (a style missing here is not offered on the page) */
+export const STYLES = Object.fromEntries(KINDS.map((k) => [k, EVERY_STYLE[k].filter((st) => !NOT_READY[k]?.includes(st.id))])) as Record<ShotKind, StyleInfo[]>;
 
 /** the Zoomies' own places (the song map's `places`; only sets with a places.ts draw them, other sets keep their backdrop) */
 export const PLACES: { id: string; label: string }[] = [

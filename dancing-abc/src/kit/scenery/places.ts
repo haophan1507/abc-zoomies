@@ -1,7 +1,7 @@
 // The places every letter set can stand in: drawn by kit/scenery (not by the set), each by day, at sunset and at night.
 // Plain data (no React, no imports): read by the video, the command line and the app's page through the song's options.
 // The ids differ from the Zoomies' own places (park, jungle, road, stars, party), which that set still draws itself.
-export const SHARED_PLACES = [
+const ALL_PLACES = [
   { id: "garden", label: "Công viên", hint: "Đồi cỏ, cây tròn, hoa đung đưa, mây trôi." },
   { id: "beach", label: "Bãi biển", hint: "Cát vàng, sóng biển gợn, hai cây dừa đung đưa." },
   { id: "forest", label: "Rừng cây", hint: "Rặng thông xanh, nấm nhỏ, lá rơi chầm chậm." },
@@ -54,5 +54,15 @@ export const SHARED_PLACES = [
   { id: "lanternFest", label: "Hội đèn lồng", hint: "Dây đèn lồng nhiều màu, cờ và nhà nhỏ, đèn sáng lúc đêm." },
 ] as const;
 
-export type SharedPlace = (typeof SHARED_PLACES)[number]["id"];
-export const isSharedPlace = (s: string | undefined): s is SharedPlace => SHARED_PLACES.some((p) => p.id === s);
+export type SharedPlace = (typeof ALL_PLACES)[number]["id"];
+/** places listed above whose drawing is not finished or not looked over yet: they can be drawn by name, but are not offered */
+const NOT_READY: readonly string[] = [
+  "island", "arctic", "volcano", "cave", "waterfall", "flowerField", "riceField",
+  "orchard", "pond", "autumn", "bamboo", "savanna", "dino", "moon",
+  "zoo", "stadium", "station", "airport", "harbor", "construction",
+  "market", "raceTrack", "village", "lighthouse", "camp", "pirate",
+  "classroom", "bedroom", "kitchen", "bakery", "toyRoom", "library", "rainy", "lanternFest",
+];
+/** the places a video can be given */
+export const SHARED_PLACES = ALL_PLACES.filter((place) => !NOT_READY.includes(place.id));
+export const isSharedPlace = (s: string | undefined): s is SharedPlace => ALL_PLACES.some((p) => p.id === s);
