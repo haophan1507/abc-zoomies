@@ -38,6 +38,8 @@ export type FlagPart = { key: string; label: string; hint?: string; choices: Fla
  * none = the name of the list's first entry, no value, when it is a choice of its own ("Thường"; default: the format's own).
  * at = the step of the new-video page that offers it: "script" = with the script chosen (how it is sung), "set" = with the
  * mixed set (src/sets/mix.ts: its page picks it itself); absent = the drafts' step. A video's page offers every option.
+ * spread = the values the new-video page may share out, one each, among several videos made together ("Mỗi video một
+ * kiểu khác nhau"), for an option left at its default: values that every set can take.
  */
 export type FlagDef = {
   name: string;
@@ -54,6 +56,7 @@ export type FlagDef = {
   option?: string;
   none?: string;
   at?: "script" | "set";
+  spread?: string[];
 };
 /**
  * A script as some options make it from the one on disk (a song sung faster, or twice): the script a render gets instead,

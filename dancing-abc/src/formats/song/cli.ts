@@ -165,6 +165,7 @@ const MORE_FLAGS: FlagDef[] = [
     label: "Nơi chốn",
     hint: "Chọn nơi làm nền cho video. Các nơi không ghi \"Zoomies\" dùng được với mọi bộ chữ. Nơi có chữ \"Zoomies\" chỉ dùng được với bộ Zoomies.",
     more: true,
+    spread: SHARED_PLACES.map((p) => p.id),
     choices: [
       { value: PLAIN, label: "Nền riêng của bộ chữ" },
       ...SHARED_PLACES.map((p) => ({ value: p.id, label: p.label, hint: p.hint, image: `choices/song/place-${p.id}.jpg` })),
@@ -225,6 +226,7 @@ export const songCli: FormatCli<SongMap> = {
       choices: Object.values(CHOREOS).map((c) => ({ value: c.id, label: c.label, hint: c.hint, parts: Object.fromEntries(KINDS.map((k) => [k, c[k]])) })),
       fallback: "mix",
       option: "choreo",
+      spread: Object.keys(CHOREOS),
     },
     { name: "--allow-missing", valued: false, help: ALLOW_MISSING },
     ...SONG_FLAGS,

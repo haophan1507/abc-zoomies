@@ -10,7 +10,7 @@ import { useTopic } from "../live";
 import { askToNotify } from "../notify";
 import { Confirm, Page } from "../ui";
 import { setWhere } from "../where";
-import { Badge, Button, ChoiceTile, ChoiceTileHint, ChoiceTileTitle, cn, Field, Input, Problem, Segment, Segmented, Textarea } from "@/ui";
+import { Badge, Button, Checkbox, ChoiceTile, ChoiceTileHint, ChoiceTileTitle, cn, Field, Input, Problem, Segment, Segmented, Textarea } from "@/ui";
 import { FormatOptions, shownFlags, type FlagValues } from "../FormatOptions";
 import { MIX, MixPicker, withMixDefaults } from "../MixPicker";
 import { useSuggestion } from "../useSuggestion";
@@ -413,6 +413,7 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   const [problem, setProblem] = useState<Shown | null>(null);
   const [fileProblem, setFileProblem] = useState<Shown | null>(null);
   const [busy, setBusy] = useState(false);
+  const [spread, setSpread] = useState(false);
   const [exists, setExists] = useState(false);
   // the options chosen in the drafts' step (FormatOptions); absent = the format's own default
   const [picked, setPicked] = useState<FlagValues>({});
@@ -553,17 +554,38 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   }, [step, formatId, mode, script, chosenKey, pickedKey]);
   useEffect(() => () => setWhere(""), []);
 
+  // "Mỗi video một kiểu khác nhau": the options that can be shared out (FlagDef.spread) and that the user left alone
+  // here (an option refined under "Tuỳ chỉnh" counts as chosen). Only for a track the project has: a new track's
+  // drafts are one job with one list of options.
+  const spreadDefs = offered.filter((d) => d.spread?.length && picked[d.name] === undefined && !offered.some((o) => o.presetOf === d.name && picked[o.name] !== undefined));
+  const canSpread = mode === "old" && !auto && count > 1 && spreadDefs.length > 0;
+  // each option's values in an order drawn anew at every click: the videos take them in turn
+  const drawSpread = () =>
+    spreadDefs.map((d) => {
+      const vs = [...(d.spread ?? [])];
+      for (let i = vs.length - 1; i > 0; i--) {
+        const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1);
+        [vs[i], vs[j]] = [vs[j], vs[i]];
+      }
+      return { name: d.name, values: vs };
+    });
+
   // A track the project has: the videos, then a draft of each.
   const makeOld = async () => {
     if (!format || !script || !sets) return;
     const chosenSets = auto ? [sets.find((s) => s.suggested)?.id ?? sets[0].id] : sets.filter((s) => chosen.has(s.id)).map((s) => s.id);
     const videos = await api.post<VideoView[]>("/api/videos", { format: format.id, script, sets: chosenSets, flags: withPicked({}) });
     const failed: Shown[] = [];
+    const shared = canSpread && spread ? drawSpread() : [];
+    let nth = 0;
     for (const v of videos) {
       if (v.job) continue;
       try {
         // a video that existed already keeps its options, but for the ones chosen here
         const flags = withPicked(v.flags);
+        // and a value of its own for each option shared out
+        for (const s of shared) flags[s.name] = s.values[nth % s.values.length];
+        nth++;
         const same = Object.keys(flags).length === Object.keys(v.flags).length && Object.entries(flags).every(([k, x]) => v.flags[k] === x);
         if (!same) await api.put(`${videoPath(v.id)}/flags`, { flags });
         await api.post(`${videoPath(v.id)}/render`, { quality: "draft" });
@@ -707,6 +729,18 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
             }}
           />
           {differNote ? <p className={hintClass}>{differNote}</p> : null}
+          {canSpread ? (
+            <div className="flex flex-col gap-1">
+              <label className="flex cursor-pointer items-center gap-2 self-start">
+                <Checkbox checked={spread} onCheckedChange={(c) => setSpread(c === true)} />
+                <span className="font-semibold">Mỗi video một kiểu khác nhau</span>
+              </label>
+              <p className={hintClass}>
+                Máy chia cho mỗi video một lựa chọn riêng ở: {spreadDefs.map((d) => `${d.label} (${d.spread?.length} lựa chọn)`).join(", ")}. Nhiều video hơn số lựa chọn thì dùng lại từ đầu. Mục nào bạn
+                tự chọn ở trên thì mọi video theo bạn chọn. Sau đó vẫn sửa được ở trang từng video.
+              </p>
+            </div>
+          ) : null}
           <p className={hintClass}>
             {mode === "new" && prepare ? `Máy sẽ ${prepare.steps} rồi làm ` : "Máy sẽ làm "}
             {auto ? "bản nháp với bộ chữ hợp nhất" : `${count} bản nháp`}. Mỗi bản nháp mất vài phút; bạn có thể đóng trang này, việc vẫn chạy.

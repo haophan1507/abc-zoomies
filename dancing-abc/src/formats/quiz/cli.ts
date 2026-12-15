@@ -92,6 +92,7 @@ const FLAGS: FlagDef[] = [
     hint: "Chữ đúng làm gì khi tới lúc có đáp án.",
     fallback: DEFAULT_OPTIONS.reveal,
     option: "reveal",
+    spread: [...REVEALS],
     choices: REVEALS.map((d) => ({ value: d, ...REVEAL_LABELS[d] })),
   },
   {
@@ -102,6 +103,7 @@ const FLAGS: FlagDef[] = [
     hint: "Chọn nơi làm nền cho video.",
     more: true,
     none: "Nền riêng của bộ chữ",
+    spread: SHARED_PLACES.map((p) => p.id),
     choices: SHARED_PLACES.map((p) => ({ value: p.id, label: p.label, hint: p.hint, image: `choices/song/place-${p.id}.jpg` })),
   },
   {
