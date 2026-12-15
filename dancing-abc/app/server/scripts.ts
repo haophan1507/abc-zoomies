@@ -2,17 +2,20 @@
 // The file is always one the format's schema reads: nothing else is ever written over it.
 // The first save keeps the file as it was (the machine's version) in app/data/originals/.
 // A format's assists ask Claude to rewrite the script being edited; the answer comes back to the page as unsaved changes.
+import { execFile } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { isHeld, writeAtomic } from "../../scripts/lib/files.mjs";
+import { VARIANTS } from "../../scripts/lib/derive.mjs";
+import { root, setInfos, withMix } from "../../scripts/lib/args.mjs";
+import { isHeld, retryHeld, writeAtomic } from "../../scripts/lib/files.mjs";
 import { publish } from "./bus.ts";
 import { addClaudeJob, contextOf, onClaudeReply } from "./claude.ts";
 import { capital } from "../../src/formats/cliTypes.ts";
-import { formatOf, originalFile, scriptFile, scriptIds, scriptName, setScriptName, type Cli } from "./catalog.ts";
+import { dropScriptName, formatOf, listenOf, optionsOf, originalFile, readScript, scriptFile, scriptIds, scriptName, setScriptName, type Cli } from "./catalog.ts";
 import { route, UserError, type Res } from "./http.ts";
 import { listJobs, setResult, type Job } from "./jobs.ts";
 import { writing } from "./updating.ts";
-import { preparingScript } from "./videos.ts";
+import { guardVideo, preparingScript, removeVideos, videosOfScript } from "./videos.ts";
 
 const reload = "Tải lại trang rồi thử lại.";
 
@@ -124,6 +127,43 @@ function refusal(cli: Cli, script: unknown): { text: string; issues: { text: str
 function write(cli: Cli, file: string, script: unknown): void {
   saveFile(cli, file, cli.stringify ? cli.stringify(script) : JSON.stringify(script, null, 2) + "\n");
 }
+
+// The scripts of a format with what the lists show of each: the sound to hear, how many videos of this machine use it,
+// the places still guessed and mistakes (a format with a review), whether a prepare job is making it, and whether
+// its file cannot be read. NewVideo's list of scripts reads the same.
+route("GET", "/api/scripts", (req) => {
+  const cli = formatOf(req.query.get("format"));
+  return {
+    json: scriptIds(cli).map((id) => {
+      const read = readScript(cli, id);
+      const ok = "script" in read;
+      return {
+        id,
+        title: scriptName(cli, id),
+        ...listenOf(cli, id),
+        videos: videosOfScript(cli, id).length,
+        pending: ok ? (cli.review?.pending(read.script) ?? 0) : 0,
+        problems: ok ? (cli.review?.problems(read.script).length ?? 0) : 0,
+        busy: preparingScript(cli, id),
+        ...(ok ? {} : { unreadable: true }),
+      };
+    }),
+  };
+});
+
+// What the review page needs to show a script that has no video yet: the set the format suggests for it and the
+// options a video of the script with that set would have (the preview plays with them).
+route("GET", "/api/scripts/:format/:id/preview", async (req) => {
+  const cli = formatOf(req.params.format);
+  const id = req.params.id;
+  scriptOf(cli, id);
+  const read = readScript(cli, id);
+  if ("problem" in read) throw new UserError(read.problem, reload);
+  const infos = await setInfos();
+  const set = cli.pickSet(read.script, infos, id);
+  const options = cli.defaultOptions(id, set, withMix(optionsOf({}, cli.flags).flags, set, infos));
+  return { json: { title: scriptName(cli, id), set, options } };
+});
 
 route("GET", "/api/scripts/:format/:id", (req) => state(formatOf(req.params.format), req.params.id));
 
@@ -270,3 +310,68 @@ onClaudeReply("assist", (job, assistId, text) => {
   if (refusal(cli, done.script)) return "Câu trả lời của Claude không dùng được. Bấm lại để thử lần nữa.";
   if (!setResult(job.id, { sent: context.script, script: done.script, changed: done.changed ?? [] })) return "Việc này đã bị xoá khỏi danh sách.";
 }, { prompt: assistAgain });
+
+// --- deleting a script ---
+
+// One of the script's own files, or a folder (a path ending in "/"), from the project root: gone, nothing if it is not
+// there. Only what lies inside the project's folder or the folder beside it (../sets-src) is ever removed.
+function removePath(cli: Cli, p: string): void {
+  const full = path.resolve(root, p);
+  const inside = [root, path.resolve(root, "..", "sets-src")].some((base) => path.relative(base, full) !== "" && !path.relative(base, full).startsWith("..") && !path.isAbsolute(path.relative(base, full)));
+  if (!inside) throw new Error(`${cli.id}: ${p} is outside the project`);
+  try {
+    retryHeld(() => fs.rmSync(full, { recursive: /[\\/]$/.test(p), force: true }));
+  } catch (err) {
+    if (!isHeld(err)) throw err;
+    throw new UserError(`Chưa xoá được hết file của ${cli.words.short} này vì một file đang được chương trình khác mở.`, "Đóng chương trình đang mở file đó rồi xoá lại.", String(err));
+  }
+}
+
+// The sounds made for this script's options (scripts/lib/derive.mjs: <format>-<script>-<12 hex>-<12 hex>.mp3).
+function removeVariants(cli: Cli, id: string): void {
+  const dir = path.join(root, "public", VARIANTS);
+  if (!fs.existsSync(dir)) return;
+  const own = new RegExp(`^${`${cli.id}-${id}-`.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[0-9a-f]{12}-[0-9a-f]{12}\\.mp3$`);
+  for (const f of fs.readdirSync(dir)) if (own.test(f)) removePath(cli, `public/${VARIANTS}/${f}`);
+}
+
+// What takes the script out of the format's own lists (FormatCli.forget), run as a child process.
+function forget(cli: Cli, id: string): Promise<void> {
+  const script = cli.forget?.script;
+  if (!script) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    execFile(process.execPath, ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", path.join(root, script), id], { cwd: root, windowsHide: true }, (err, _out, stderr) => {
+      if (err) reject(new UserError(`Chưa xoá được ${cli.words.short} này khỏi danh sách của dự án.`, "Thử lại, hoặc nhờ Claude xoá giúp.", `${String(err)}\n${stderr}`));
+      else resolve();
+    });
+  });
+}
+
+// The script, all its videos with their draft and final files, and everything that was made for it, off this machine.
+// Refused while a prepare job makes it, or a job waits or runs for one of its videos, or a join reads their files.
+route("DELETE", "/api/scripts/:format/:id", (req) => writing(async () => {
+  const cli = formatOf(req.params.format);
+  const id = req.params.id;
+  const file = scriptOf(cli, id);
+  const { short } = cli.words;
+  if (preparingScript(cli, id)) throw new UserError(`${capital(short)} này đang được nhập.`, `Đợi việc 'Thêm ${short}' của ${short} này xong, hoặc huỷ nó trong hàng đợi, rồi xoá lại.`);
+  const mine = videosOfScript(cli, id);
+  for (const v of mine) {
+    try {
+      guardVideo(v);
+    } catch (err) {
+      if (err instanceof UserError) throw new UserError(`Chưa xoá được ${short} này: ${err.what}`, err.next);
+      throw err;
+    }
+  }
+  // the project's own lists first: a script file gone while they still name it would break them
+  await forget(cli, id);
+  removeVideos(mine, true);
+  for (const p of [path.relative(root, file), path.relative(root, file).replace(/\.json$/, ".new.json"), ...(cli.scriptFiles?.(id) ?? [])]) removePath(cli, p);
+  // the machine's version is under the app's data folder, which may lie anywhere
+  retryHeld(() => fs.rmSync(originalFile(cli, id), { force: true }));
+  removeVariants(cli, id);
+  dropScriptName(cli, id);
+  publish("videos", null);
+  return { json: { ok: true, videos: mine.length } };
+}));

@@ -65,6 +65,16 @@ export function setScriptName(cli: Cli, scriptId: string, given: unknown): void 
   names = next;
 }
 
+// The script's own name goes with the script (it is deleted); the id then shows its default name again.
+export function dropScriptName(cli: Cli, scriptId: string): void {
+  const key = `${cli.id}/${scriptId}`;
+  if (!(key in namesOf())) return;
+  const next = { ...namesOf() };
+  delete next[key];
+  writeJson(NAMES, next);
+  names = next;
+}
+
 export function scriptFile(cli: Cli, scriptId: string): string {
   return path.join(root, cli.scriptsDir, `${scriptId}.json`);
 }
@@ -193,7 +203,7 @@ route("GET", "/api/formats", () => ({
 
 // What the page can play of a script before it is chosen (FormatCli.listen): the URL of a file of public/,
 // which the app serves at "/", and how long it lasts. Nothing when the format has no sound or the file is not there.
-function listenOf(cli: Cli, scriptId: string): { listen?: string; seconds?: number } {
+export function listenOf(cli: Cli, scriptId: string): { listen?: string; seconds?: number } {
   if (!cli.listen) return {};
   const read = readScript(cli, scriptId);
   const sound = "script" in read ? cli.listen(read.script) : null;
@@ -222,11 +232,6 @@ route("POST", "/api/scripts/:format/:id/variant", async (req) => {
   const made = await derive(cli, id, read.script, opts.flags);
   if (made && "problem" in made) throw new UserError(`${capital(made.problem)}.`, "Thử lại sau.", made.detail);
   return { json: made ? { listen: `/${made.file}`, seconds: made.seconds } : listenOf(cli, id) };
-});
-
-route("GET", "/api/scripts", (req) => {
-  const cli = formatOf(req.query.get("format"));
-  return { json: scriptIds(cli).map((id) => ({ id, title: scriptName(cli, id), ...listenOf(cli, id) })) };
 });
 
 // The value that applies to each option of a video left at its default (FlagDef.option): read from the options the format

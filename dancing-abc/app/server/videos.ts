@@ -89,7 +89,8 @@ const MAKE = "scripts/make.mjs";
 
 // The format and the script a prepare job (scripts/make.mjs <format> <source> <options>) makes,
 // read back from its arguments the way make.mjs reads them; null for any other job.
-function preparing(job: Job): { cli: Cli; scriptId: string } | null {
+// onlyScript = it was asked for `--set none`: no video comes of it.
+function preparing(job: Job): { cli: Cli; scriptId: string; onlyScript: boolean } | null {
   if (job.run.script !== MAKE) return null;
   const cli = FORMAT_CLIS.find((c) => c.id === job.run.args[0]);
   if (!cli?.prepare) return null;
@@ -97,7 +98,7 @@ function preparing(job: Job): { cli: Cli; scriptId: string } | null {
     const valued = ["--set", "--concurrency", ...[...cli.prepare.flags, ...cli.flags].filter((f) => f.valued).map((f) => f.name)];
     const a = flagsOf(job.run.args.slice(1), valued);
     const scriptId = cli.prepare.scriptId(a.rest, a);
-    return scriptId ? { cli, scriptId } : null;
+    return scriptId ? { cli, scriptId, onlyScript: a.opt("--set") === "none" } : null;
   } catch {
     return null;
   }
@@ -305,13 +306,14 @@ onJobEnd((job) => {
     changed = true;
   }
   const auto = !job.videoIds.length ? preparing(job) : null;
+  const wantsVideo = auto && !auto.onlyScript;
   linkVideos(job, made);
   // the script was made again by the machine (written after the job started, however the job ended):
   // the copy kept of its last machine-made version is out of date
   const prepared = job.startedAt ? preparing(job) : null;
   const scriptAt = prepared ? (fs.statSync(scriptFile(prepared.cli, prepared.scriptId), { throwIfNoEntry: false })?.mtimeMs ?? 0) : 0;
   if (prepared && scriptAt > (job.startedAt ?? 0)) fs.rmSync(originalFile(prepared.cli, prepared.scriptId), { force: true });
-  if (auto && !made.length) void addPicked(job, auto.cli, auto.scriptId).catch((err) => console.error(err));
+  if (auto && wantsVideo && !made.length) void addPicked(job, auto.cli, auto.scriptId).catch((err) => console.error(err));
   if (job.state !== "done") {
     const left = videos.filter((v) => {
       if (!job.videoIds.includes(v.id) || jobOf(v)) return true;
@@ -350,33 +352,53 @@ route("POST", "/api/videos", async (req) => {
   return { json: await views(made) };
 });
 
-route("DELETE", "/api/videos/:id", (req) => {
-  const v = get(req.params.id);
+// The videos of one script, as the list holds them.
+export function videosOfScript(cli: Cli, scriptId: string): Video[] {
+  sync();
+  return videos.filter((v) => v.format === cli.id && v.script === scriptId);
+}
+
+// Why a video cannot be deleted now, in words: a job waiting or running for it, or a join reading its files
+// ("Ghép video dài": the job's plan names them).
+export function guardVideo(v: Video): void {
   notBusy(v);
-  const files = local(v);
-  const withFiles = req.query.get("files") === "1";
-  // a join waiting or running reads its files ("Ghép video dài": the job's plan names them)
   const mine = [true, false].map((draft) => `out/${fileOf(v, draft)}`);
   const joining = listJobs().find((j) => active(j) && j.kind === "join" && mine.some((f) => (j.run.input ?? "").includes(JSON.stringify(f))));
   if (joining) throw new UserError(`Video này đang được dùng trong "${joining.title}".`, "Đợi việc ghép xong, hoặc huỷ nó trong hàng đợi, rồi xoá lại.");
-  // its files would bring it back at the next look at out/
-  if (!withFiles && (files.draft || files.final)) {
-    throw new UserError("Video này còn file trên máy.", "Chọn xoá cả file để bỏ video khỏi danh sách.");
-  }
+}
+
+// The videos taken off the list (guardVideo first); with files, their draft and final files in out/ go too
+// (otherwise the files would bring a video back at the next look at out/). Saves and publishes.
+export function removeVideos(list: Video[], withFiles: boolean): void {
   if (withFiles) {
-    for (const f of [files.draft, files.final]) {
-      if (!f) continue;
-      try {
-        retryHeld(() => fs.rmSync(path.join(outDir, f.file), { force: true }));
-      } catch (err) {
-        if (!isHeld(err)) throw err;
-        throw new UserError("File của video này đang được mở ở một chương trình khác (ví dụ một trình phát video).", "Đóng chương trình đó rồi xoá lại.", String(err));
+    for (const v of list) {
+      const files = local(v);
+      for (const f of [files.draft, files.final]) {
+        if (!f) continue;
+        try {
+          retryHeld(() => fs.rmSync(path.join(outDir, f.file), { force: true }));
+        } catch (err) {
+          if (!isHeld(err)) throw err;
+          throw new UserError("File của video này đang được mở ở một chương trình khác (ví dụ một trình phát video).", "Đóng chương trình đó rồi xoá lại.", String(err));
+        }
       }
     }
   }
-  videos = videos.filter((x) => x !== v);
+  videos = videos.filter((x) => !list.includes(x));
   save();
   publish("videos", null);
+}
+
+route("DELETE", "/api/videos/:id", (req) => {
+  const v = get(req.params.id);
+  guardVideo(v);
+  const withFiles = req.query.get("files") === "1";
+  // its files would bring it back at the next look at out/
+  const files = local(v);
+  if (!withFiles && (files.draft || files.final)) {
+    throw new UserError("Video này còn file trên máy.", "Chọn xoá cả file để bỏ video khỏi danh sách.");
+  }
+  removeVideos([v], withFiles);
   return { json: { ok: true } };
 });
 
@@ -465,7 +487,7 @@ route("PUT", "/api/videos/:id/flags", async (req) => {
 type Prepare = { format?: unknown; source?: unknown; text?: unknown; id?: unknown; force?: unknown; sets?: unknown; flags?: unknown };
 
 // A source file (uploaded to app/data/inbox/) becomes a script, then a draft of each set:
-// `scripts/make.mjs`. With sets "auto" the format picks one set once the script exists.
+// `scripts/make.mjs`. With sets "auto" the format picks one set once the script exists; with "none" no video is made.
 // Refused while the app updates (updating.ts), before any video is added for it.
 route("POST", "/api/prepare", (req) => writing(async () => {
   const b = await req.json<Prepare>();
@@ -510,9 +532,10 @@ route("POST", "/api/prepare", (req) => writing(async () => {
       },
     };
   }
-  const sets = b.sets === "auto" ? "auto" : setsOf(b.sets);
+  // "none" = the script only, no video (scripts/make.mjs --set none)
+  const sets = b.sets === "auto" || b.sets === "none" ? b.sets : setsOf(b.sets);
   checkOptions(cli, checked.flags);
-  if (sets !== "auto" && sets.includes(MIX_ID)) await checkMix(values);
+  if (typeof sets !== "string" && sets.includes(MIX_ID)) await checkMix(values);
 
   if (text && textFlag) {
     const file = path.join(path.dirname(source), `${scriptId}.pasted.txt`);
@@ -524,13 +547,13 @@ route("POST", "/api/prepare", (req) => writing(async () => {
   if (missing.length) throw new UserError(`Thiếu file cần cho bước thêm ${short}.`, "Tải file lên lại rồi thử lại.");
 
   const render = optionsOf(Object.fromEntries(Object.entries(values).filter(([k]) => cli.flags.some((f) => f.name === k))), cli.flags);
-  const made = sets === "auto" ? [] : sets.map((set) => add(cli.id, scriptId, set, valuesFor(cli, set, render.values)));
+  const made = typeof sets === "string" ? [] : sets.map((set) => add(cli.id, scriptId, set, valuesFor(cli, set, render.values)));
   if (made.length) save();
   const job = addJob({
     lane: "machine",
     title: `Thêm ${short}: ${scriptName(cli, scriptId)}`,
     videoIds: made.map((v) => v.id),
-    run: { script: "scripts/make.mjs", args: [cli.id, source, ...prepOpts.argv, ...render.argv, "--set", sets === "auto" ? "auto" : sets.join(",")] },
+    run: { script: "scripts/make.mjs", args: [cli.id, source, ...prepOpts.argv, ...render.argv, "--set", typeof sets === "string" ? sets : sets.join(",")] },
   });
   publish("videos", null);
   return { json: { job, videos: await views(made) } };

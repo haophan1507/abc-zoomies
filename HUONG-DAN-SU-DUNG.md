@@ -96,17 +96,29 @@ Nếu đang làm video mà tắt ứng dụng, việc đó dừng lại và ghi 
 
 ## 3. Làm một video từ đầu đến cuối
 
-Ứng dụng có ba trang, chọn ở thanh trên cùng: **Video** (bảng mọi video, xếp theo bài), **Hàng đợi** (các việc máy đang làm), **Cài đặt**. Claude nằm ở nút tròn màu cam góc phải dưới mọi trang.
+Ứng dụng có bốn trang, chọn ở thanh trên cùng: **Video** (bảng mọi video, xếp theo bài), **Bài hát & bộ đố** (các bài hát và bộ đố của máy: thêm, đổi tên, soát, xoá), **Hàng đợi** (các việc máy đang làm), **Cài đặt**. Claude nằm ở nút tròn màu cam góc phải dưới mọi trang.
 
-### Bước 1: Thêm bài hát
+### Bước 1: Thêm bài hát và chọn bài
 
-1. Ở trang **Video**, bấm **Làm video mới**. Trang "Làm video mới" mở ra với ba bước: Bài hát, Bộ chữ, Bản nháp.
-2. Ở bước **Bài hát**, trang mở sẵn ở thẻ **Bài đã có** nếu máy đã có bài. Muốn thêm bài, bấm thẻ **Bài mới**. Máy chưa có bài nào thì trang mở sẵn ở **Bài mới**.
-3. Kéo file nhạc thả vào khung "Kéo file nhạc thả vào đây", hoặc bấm **Chọn file nhạc**. Máy nhận file .mp3, .wav hoặc .m4a. Khi xong, khung ghi cỡ file và chữ "đã nhận".
-4. Ô **Tên bài** đã điền sẵn theo tên file. Sửa lại nếu muốn: tên này hiện trên bảng video, dấu tiếng Việt sẽ được bỏ đi.
-5. Nếu có lời bài hát, dán vào ô **Lời bài hát**, mỗi câu một dòng. Có lời thì máy làm đúng hơn nhiều: lời cho biết hát những gì (chữ nào, từ nào), máy chỉ nghe xem hát lúc nào. Không có lời cũng được, nhưng bạn sẽ phải soát lại nhiều câu hơn.
+Thêm bài hát ở trang **Bài hát & bộ đố**. Làm xong một lần thì bài nằm đó, lần sau chỉ việc chọn bài để làm video.
 
-Muốn làm thêm video cho bài đã thêm từ trước, chọn bài trong danh sách ở thẻ **Bài đã có**.
+1. Bấm **Bài hát & bộ đố** ở thanh trên cùng, rồi bấm **Thêm bài hát mới**. Một khung mở ra ngay trên danh sách.
+2. Kéo file nhạc thả vào khung "Kéo file nhạc thả vào đây", hoặc bấm **Chọn file nhạc**. Máy nhận file .mp3, .wav hoặc .m4a. Khi xong, khung ghi cỡ file và chữ "đã nhận".
+3. Ô **Tên bài** đã điền sẵn theo tên file. Sửa lại nếu muốn: tên này hiện trên bảng video, dấu tiếng Việt sẽ được bỏ đi.
+4. Nếu có lời bài hát, dán vào ô **Lời bài hát**, mỗi câu một dòng. Có lời thì máy làm đúng hơn nhiều: lời cho biết hát những gì (chữ nào, từ nào), máy chỉ nghe xem hát lúc nào. Không có lời cũng được, nhưng bạn sẽ phải soát lại nhiều câu hơn.
+5. Bấm **Thêm bài**. Trang vẫn ở đó: bài mới hiện trong danh sách với dòng "Máy đang nghe…". Máy làm lần lượt: chỉnh âm lượng, tìm nhịp, nghe lời, lập bản đồ. **Lần đầu thêm bài, máy phải tải bộ nghe khoảng 590 MB**, nên lâu hơn hẳn; những lần sau không phải tải nữa. Bạn có thể đóng trang, việc vẫn chạy (miễn cửa sổ đen còn mở). Lúc này máy chưa làm video nào.
+
+Khi dòng "Máy đang nghe…" mất đi, bài đã sẵn sàng. Mỗi bài trong danh sách có một thẻ ghi tên, độ dài, số video đang dùng bài và, nếu máy còn đoán chỗ nào, dòng đỏ "Còn N câu cần soát". Trên thẻ có các nút:
+- **Nghe thử**: nghe bài ngay trong trang.
+- **Làm video với bài này**: mở trang "Làm video mới" với bài đã chọn sẵn.
+- **Đổi tên**: chỉ đổi tên hiện trên các trang. Video đã làm không đổi.
+- **Soát lời**: mở trang soát (xem Bước 4). Dùng được cả khi bài chưa có video nào.
+- **Nhập lại từ đầu**: thêm lại bài từ một file nhạc, giữ tên cũ. Trang hỏi lại, vì nhập lại từ đầu sẽ mất những gì bạn đã sửa tay trong bài này. Sau đó làm như khi thêm bài mới (file nhạc, lời), rồi bấm **Nhập lại bài**.
+- **Xoá bài**: trang hỏi lại. File của bài bị xoá khỏi máy, không lấy lại được. Nếu có video dùng bài này, các video đó cũng bị xoá, cùng bản nháp và bản đẹp của chúng. Bài đang được nhập, hoặc có video đang có việc chờ hay đang chạy, thì chưa xoá được: đợi hoặc huỷ việc đó trong hàng đợi rồi xoá lại.
+
+Bài có sẵn trong dự án (không phải bài bạn tự thêm) mà bạn xoá thì mới chỉ mất trên máy này. Lần cập nhật ứng dụng sau sẽ báo có thay đổi và hỏi có bỏ chúng không: bỏ thì bài có sẵn trở lại (xem mục 6, khối **Phiên bản**).
+
+Để làm video: bấm **Video**, rồi **Làm video mới**. Trang mở ra với ba bước: Bài hát, Bộ chữ, Bản nháp. Ở bước **Bài hát**, bấm một bài trong danh sách. Bài nào cũng có nút **Nghe thử** để nghe trước khi chọn. Chưa thấy bài mình cần thì bấm **Thêm bài hát mới** dưới danh sách: nút đó đưa bạn tới trang **Bài hát & bộ đố**.
 
 Chọn bài xong, dưới danh sách có các lựa chọn (không bắt buộc):
 - **Tốc độ**: Chậm (0,85), Nhanh (1,15), Nhanh hơn (1,25). Giọng hát vẫn như cũ, chỉ nhanh hay chậm hơn.
@@ -139,9 +151,9 @@ Chọn bài xong, dưới danh sách có các lựa chọn (không bắt buộc)
    - Nhiều video hơn số lựa chọn thì máy dùng lại từ đầu. Sau đó vẫn sửa được ở trang từng video.
 4. Bấm **Làm bản nháp**.
 5. Trình duyệt có thể hỏi có cho trang gửi thông báo không. Bấm Cho phép: khi việc xong, máy báo "Xong: …" dù bạn đang làm việc khác.
-6. Trang quay về bảng Video. Bài mới hiện dạng một thẻ đang chạy, ghi "Video sẽ hiện trên bảng khi máy nghe xong bài và chọn được bộ chữ."
+6. Trang quay về bảng Video, nơi mỗi bản nháp hiện thành một video đang chạy.
 
-Máy làm lần lượt: chỉnh âm lượng, tìm nhịp, nghe lời, lập bản đồ, rồi làm bản nháp. **Lần đầu thêm bài, máy phải tải bộ nghe khoảng 590 MB**, nên lâu hơn hẳn; những lần sau không phải tải nữa. **Bản nháp đầu tiên trên máy còn tải thêm một phần trình duyệt khoảng 100 MB** (cần mạng): thanh tiến độ có thể đứng ở "Đang đóng gói" vài phút, rồi tự chạy tiếp. Mỗi bản nháp mất vài phút. Bạn có thể đóng trang, việc vẫn chạy (miễn cửa sổ đen còn mở).
+**Bản nháp đầu tiên trên máy còn tải thêm một phần trình duyệt khoảng 100 MB** (cần mạng): thanh tiến độ có thể đứng ở "Đang đóng gói" vài phút, rồi tự chạy tiếp. Mỗi bản nháp mất vài phút. Bạn có thể đóng trang, việc vẫn chạy (miễn cửa sổ đen còn mở).
 
 ### Bảng Video
 
@@ -154,7 +166,7 @@ Máy làm lần lượt: chỉnh âm lượng, tìm nhịp, nghe lời, lập b�
 
 Máy nghe bài không phải lúc nào cũng đúng. Máy đánh dấu "đoán" những câu nó không chắc: câu nghe không rõ, câu có trong lời mà máy không nghe ra (máy nghe lại riêng đoạn đó; vẫn không ra thì đặt các câu đều vào chỗ trống, đúng nhịp), và câu đọc tên chữ mà máy nghe ra chưa được một nửa số chữ. Khi còn câu máy đoán, thẻ trên bảng có dòng "Còn N câu cần xem." (hoặc "Bản nháp xong; còn N câu cần xem."). Bài có chỗ sai thì dòng đó ghi thêm "bài có N chỗ sai".
 
-1. Bấm nút **Soát lời** trên thẻ (hoặc dòng nhỏ "Soát lời →").
+1. Bấm nút **Soát lời** trên thẻ (hoặc dòng nhỏ "Soát lời →"). Nút này cũng có ở trang **Bài hát & bộ đố**, ngay khi máy nghe xong bài, trước khi có video.
 2. Trang soát mở ra: bên trái là danh sách câu, bên phải là khung xem thử video. Câu máy đoán có nhãn "máy đoán" và tô đỏ.
 3. Bấm **Chỉ câu cần xem** để chỉ hiện những câu đó.
 4. Với từng câu, bấm **▶ Nghe câu này** để nghe đúng đoạn đó.
@@ -183,7 +195,7 @@ Lỡ tay thì bấm **Bỏ thay đổi** (bỏ những gì chưa lưu), hoặc *
    - **Mở thư mục chứa file**: mở Finder (Mac) hay Explorer (Windows) ở thư mục chứa video, file đó được chọn sẵn. Kéo nó đi nơi khác để dùng.
 5. Video nằm trong thư mục dự án, ở `dancing-abc` → `out`.
 
-Không cần video nào nữa thì bấm **Xoá video trên máy** ở cuối trang video. Bài hát vẫn còn.
+Không cần video nào nữa thì bấm **Xoá video trên máy** ở cuối trang video. Bài hát vẫn còn. Muốn bỏ cả bài hát thì xoá ở trang **Bài hát & bộ đố** (xem Bước 1).
 
 Muốn bỏ hết video của một bài cùng lúc: ở trang **Video**, mở nhóm của bài đó rồi bấm **Xoá cả … video này** ở góc dưới bên phải nhóm, sau đó bấm **Xoá hết**. Video nào đang có việc chờ hoặc đang chạy thì chưa xoá được: huỷ việc đó trong hàng đợi rồi xoá lại.
 
@@ -205,14 +217,15 @@ Máy hết chỗ trống thì ứng dụng báo trước khi ghép: xoá bớt v
 
 Ngoài bài hát, ứng dụng làm được video đố: hỏi "Where is the letter B?", vài chữ đứng trên màn, đếm ngược, rồi chữ đúng nhảy lên.
 
-1. Bấm **Làm video mới**, chọn **Đố tìm chữ** ở hàng nút trên cùng.
-2. Ở bước **Bộ câu đố**: chọn bộ có sẵn, hoặc bấm **Bộ đố mới** để thêm.
+1. Thêm bộ đố ở trang **Bài hát & bộ đố**: bấm **Thêm bộ câu đố mới**. Khung mở ra có:
    - Đưa vào **một file tiếng** cho cả video (giọng hỏi và nhạc nền đã trộn sẵn).
    - Dán **Các câu hỏi**, mỗi dòng một câu, đúng như trong file tiếng. Ví dụ: `Where is the letter B?`
    - Máy nghe file và tìm xem mỗi câu được hỏi lúc nào, lúc nào thì đáp.
+   Bấm **Thêm bộ đố**. Máy nghe file, chưa làm video nào. Mỗi bộ đố trên trang có các nút như bài hát: **Nghe thử**, **Đổi tên**, **Soát câu đố**, **Nhập lại từ đầu**, **Xoá bộ đố**.
+2. Làm video: bấm **Làm video mới**, chọn **Đố tìm chữ** ở hàng nút trên cùng, rồi chọn một bộ đố (hoặc bấm **Làm video với bộ đố này** trên thẻ của bộ).
 3. Chọn **Bộ chữ** như với bài hát.
 4. Ở bước **Bản nháp** có các lựa chọn: **Số chữ mỗi câu** (3, 4 hoặc 6), **Các chữ sai** (chữ bất kỳ hoặc chữ dễ nhầm), **Cách hiện đáp án** (Nhảy lên, Đèn chiếu, Bóng bay). Bấm **Tuỳ chỉnh** để chọn thêm nơi chốn và buổi.
-5. **Soát câu đố**: mỗi câu có chữ cần tìm, câu hỏi, **Lúc hỏi**, **Lúc đáp**. Bấm **Nghe câu này** để nghe lại. Câu nào máy không nghe ra thì được đánh dấu để bạn xem và chỉnh giờ. Sửa xong bấm **Lưu**.
+5. **Soát câu đố** (nút trên thẻ bộ đố ở trang **Bài hát & bộ đố**, hoặc trên bảng Video): mỗi câu có chữ cần tìm, câu hỏi, **Lúc hỏi**, **Lúc đáp**. Bấm **Nghe câu này** để nghe lại. Câu nào máy không nghe ra thì được đánh dấu để bạn xem và chỉnh giờ. Sửa xong bấm **Lưu**.
 
 Các bước còn lại (xem bản nháp, làm bản đẹp, ghép video dài) giống như với bài hát.
 

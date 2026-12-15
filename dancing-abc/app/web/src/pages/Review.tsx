@@ -174,9 +174,11 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
     requestAnimationFrame(() => setFocus(line));
   };
 
+  // a script reviewed with no video of its own (video.id empty) goes back to the page of scripts
+  const own = video.id === "";
   const back = (
     <KitButton asChild variant="outline">
-      <a href={videoHash(video.id)}>Về trang video</a>
+      <a href={own ? "#/scripts" : videoHash(video.id)}>{own ? "Về danh sách" : "Về trang video"}</a>
     </KitButton>
   );
   const revertButton = saved?.hasOriginal || unreadable?.hasOriginal ? (
@@ -354,6 +356,55 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
       {dialogs}
     </Page>
   );
+}
+
+// The review of a script from the page of scripts: no video of its own, so a video is made up for the page, with the set the
+// format suggests (the preview needs one); nothing of it is saved or listed.
+export function ScriptReviewPage({ format, script }: { format: string; script: string }) {
+  const formats = useFormats();
+  const [video, setVideo] = useState<VideoView | null>(null);
+  const [problem, setProblem] = useState<Shown | null>(null);
+  useEffect(() => {
+    api.get<{ title: string; set: string; options: Record<string, unknown> }>(`/api/scripts/${encodeURIComponent(format)}/${encodeURIComponent(script)}/preview`).then(
+      (p) =>
+        setVideo({
+          id: "",
+          format,
+          script,
+          set: p.set,
+          flags: {},
+          createdAt: 0,
+          title: p.title,
+          formatTitle: "",
+          local: {},
+          stage: "review",
+          stale: {},
+          staleOptions: {},
+          staleAssets: {},
+          options: p.options,
+          problems: [],
+          warnings: [],
+        }),
+      (e: unknown) => setProblem(asProblem(e)),
+    );
+  }, [format, script]);
+  const failed = problem ?? (formats.error ? asProblem(formats.error) : null);
+  if (failed) {
+    return (
+      <Page title="Trang soát">
+        <Problem
+          {...failed}
+          action={
+            <KitButton asChild variant="outline">
+              <a href="#/scripts">Về danh sách</a>
+            </KitButton>
+          }
+        />
+      </Page>
+    );
+  }
+  if (!video || !formats.data) return <PageLoading />;
+  return <Review video={video} words={wordsOf(formats.data, format)} assists={formats.data.find((f) => f.id === format)?.assists ?? []} />;
 }
 
 export function ReviewPage({ id }: { id: string }) {

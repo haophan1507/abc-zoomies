@@ -134,6 +134,12 @@ export type FormatCli<Script = unknown> = {
    * kept aside and put back together. Absent = the script file alone.
    */
   scriptFiles?: (scriptId: string) => string[];
+  /**
+   * what takes a script out of the project's own lists when the app deletes it: a node script (from the project root) run
+   * with the script id as its only argument, which undoes whatever lists the script by hand (a song's import in
+   * songs/registry.ts and its pairing). It never fails for a script that is not listed. Absent = nothing lists the script.
+   */
+  forget?: { script: string };
   /** the format's own options of `render` */
   flags: FlagDef[];
   /**

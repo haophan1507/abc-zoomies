@@ -33,7 +33,7 @@ const prep = cli.prepare;
 const own = [...prep.flags, ...cli.flags];
 const USAGE = [
   `usage: npm run make -- ${cli.id} ${prep.usage} [--set <bộ|a,b,c|all|auto>] [--final] [--new-only] [--concurrency <n>] [--json]${cli.flags.map((f) => ` [${f.name}${f.valued ? " <…>" : ""}]`).join("")}`,
-  "  --set nhận một bộ, nhiều bộ cách nhau dấu phẩy (neon,chalk), all, hoặc bỏ trống để dự án tự chọn",
+  "  --set nhận một bộ, nhiều bộ cách nhau dấu phẩy (neon,chalk), all, none (chỉ thêm, không làm video), hoặc bỏ trống để dự án tự chọn",
   ...own.map((f) => `  ${f.name}: ${f.help}`),
   `Các bộ chữ: ${setIds().join(", ")}`,
 ].join("\n");
@@ -51,7 +51,7 @@ if (!scriptId) fail(USAGE);
 // everything that can be wrong is checked before the slow steps
 const set = a.opt("--set") ?? "auto";
 try {
-  if (set !== "auto") expandSets(set, setIds());
+  if (set !== "auto" && set !== "none") expandSets(set, setIds());
 } catch (e) {
   fail(e.message);
 }
@@ -107,13 +107,16 @@ const end = (ok) => {
   process.stdout.write("", () => process.exit(ok ? 0 : 1));
 };
 
-if (!jsonMode) console.log(`\n── 1/2 chuẩn bị "${scriptId}" ──`);
-emit({ t: "step", id: "prepare", label: `chuẩn bị "${scriptId}"`, index: 1, of: 2 });
+if (!jsonMode) console.log(`\n── ${set === "none" ? "" : "1/2 "}chuẩn bị "${scriptId}" ──`);
+emit({ t: "step", id: "prepare", label: `chuẩn bị "${scriptId}"`, index: 1, of: set === "none" ? 1 : 2 });
 const prepared = (await node(prep.script, [...a.rest, ...typed(prep.flags)])) === 0 && stepDone?.ok !== false;
 if (!prepared) {
   // the prepare step made no video
   stepDone = null;
   end(false);
+} else if (set === "none") {
+  // --set none: the script is made and no video
+  end(true);
 } else {
   if (!jsonMode) console.log(`\n── 2/2 render ${final ? "bản 1080p" : "bản nháp"} với bộ chữ: ${set === "auto" ? "tự chọn" : set} ──`);
   emit({ t: "step", id: "render", label: final ? "làm bản đẹp (1080p)" : "làm bản nháp", index: 2, of: 2 });
