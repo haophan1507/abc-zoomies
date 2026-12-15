@@ -363,6 +363,26 @@ export function Board() {
     if (failed.length) setProblem({ what: `Còn ${failed.length} video chưa xoá được. ${failed.map((f) => f.what).join(" ")}`, next: failed[0].next });
   };
 
+  // every video of a group that has a draft and no final yet, and nothing running or waiting: their finals, one job each
+  const waitsForFinal = (r: Row) => r.videos.filter((v) => v.stage === "draft" && !queue?.jobs.some((j) => isActive(j) && j.videoIds.includes(v.id)));
+  const [finishing, setFinishing] = useState<string | null>(null);
+  const finishAll = async (r: Row) => {
+    setFinishing(r.key);
+    setProblem(null);
+    askToNotify();
+    const failed: Shown[] = [];
+    for (const v of waitsForFinal(r)) {
+      try {
+        await api.post(`${videoPath(v.id)}/render`, { quality: "final" });
+      } catch (e) {
+        const p = asProblem(e);
+        failed.push({ ...p, what: `${title(v.format, v.set)}: ${p.what}` });
+      }
+    }
+    setFinishing(null);
+    if (failed.length) setProblem({ what: `Còn ${failed.length} video chưa xếp được vào hàng đợi. ${failed.map((f) => f.what).join(" ")}`, next: failed[0].next });
+  };
+
   const add = (
     <Button asChild>
       <a href="#/new">Làm video mới</a>
@@ -486,9 +506,16 @@ export function Board() {
                           />
                         ))}
                       </div>
-                      <Button variant="destructive-outline" size="sm" className="self-end" busy={removing} onClick={() => setAsking(r)}>
-                        Xoá cả {r.videos.length} video này
-                      </Button>
+                      <div className="flex flex-wrap justify-end gap-2">
+                        {waitsForFinal(r).length ? (
+                          <Button variant="outline" size="sm" busy={finishing === r.key} onClick={() => void finishAll(r)}>
+                            Làm bản đẹp cho {waitsForFinal(r).length} video có bản nháp
+                          </Button>
+                        ) : null}
+                        <Button variant="destructive-outline" size="sm" busy={removing} onClick={() => setAsking(r)}>
+                          Xoá cả {r.videos.length} video này
+                        </Button>
+                      </div>
                     </div>
                   ) : null}
                 </section>
