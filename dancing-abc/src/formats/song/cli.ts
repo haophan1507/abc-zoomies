@@ -138,7 +138,7 @@ const MORE_FLAGS: FlagDef[] = [
     valued: true,
     help: `nơi chốn của nền: ${[PLAIN, ...SHARED_PLACES.map((p) => p.id)].join(", ")} (mọi bộ chữ), ${PLACES.map((p) => p.id).join(", ")} (chỉ bộ Zoomies) (mặc định: theo bài)`,
     label: "Nơi chốn",
-    hint: "Chọn nơi làm nền cho video. Tám nơi đầu dùng được với mọi bộ chữ. Nơi có chữ \"Zoomies\" chỉ dùng được với bộ Zoomies.",
+    hint: "Chọn nơi làm nền cho video. Các nơi không ghi \"Zoomies\" dùng được với mọi bộ chữ. Nơi có chữ \"Zoomies\" chỉ dùng được với bộ Zoomies.",
     more: true,
     choices: [
       { value: PLAIN, label: "Nền riêng của bộ chữ" },
