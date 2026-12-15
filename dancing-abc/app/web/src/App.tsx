@@ -146,9 +146,6 @@ function TopBar({ route }: { route: Route }) {
               </span>
             ) : null}
           </a>
-          <a className={NAV_LINK} href="#/claude" aria-current={current(route.name === "claude")}>
-            Claude
-          </a>
           <a className={NAV_LINK} href="#/settings" aria-current={current(route.name === "settings")}>
             Cài đặt
           </a>

@@ -96,7 +96,7 @@ Nếu đang làm video mà tắt ứng dụng, việc đó dừng lại và ghi 
 
 ## 3. Làm một video từ đầu đến cuối
 
-Ứng dụng có bốn trang, chọn ở thanh trên cùng: **Video** (bảng mọi video), **Hàng đợi** (các việc máy đang làm), **Claude** (hỏi Claude về ứng dụng), **Cài đặt**.
+Ứng dụng có ba trang, chọn ở thanh trên cùng: **Video** (bảng mọi video), **Hàng đợi** (các việc máy đang làm), **Cài đặt**. Claude nằm ở nút tròn màu cam góc phải dưới mọi trang.
 
 ### Bước 1: Thêm bài hát
 
@@ -179,7 +179,7 @@ Claude là trợ lý trong lúc làm video. Bạn hỏi bằng tiếng Việt th
 Có hai chỗ hỏi:
 
 - **Bong bóng Claude** (nút tròn màu cam ở góc phải dưới mọi trang). Bấm vào để mở khung trò chuyện ngay trên trang đang làm; Claude biết bạn đang ở trang nào, bước nào của "Làm video mới", đã chọn bài, bộ chữ, kiểu dàn cảnh nào. Bấm dấu **×** hoặc phím **Esc** để đóng; chữ đang gõ dở vẫn còn khi mở lại. Nút **Cuộc trò chuyện mới** để hỏi chuyện khác, nút hình hai mũi tên để mở trang Claude đầy đủ. Trên bong bóng có chấm xanh khi Claude đang làm, và số **1** đỏ khi có một thay đổi đang chờ bạn quyết.
-- **Trang Claude** (mục **Claude** trên thanh trên cùng): các cuộc trò chuyện nằm ở cột bên trái, mới nhất ở trên.
+- **Trang Claude** (mở bằng nút hình hai mũi tên trong khung của bong bóng): các cuộc trò chuyện nằm ở cột bên trái, mới nhất ở trên.
 
 **Nên hỏi gì ở từng bước làm video**
 
