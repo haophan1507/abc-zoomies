@@ -3,7 +3,6 @@
 import { songMapSchema, type SongMap } from "../types";
 import { PAIRING_ROWS } from "./pairings";
 import aToZAbcSong from "./a-to-z-abc-song.json";
-import ourAlphabetSong from "./our-alphabet-song.json";
 import singTheLetters from "./sing-the-letters.json";
 import zoomiesSingIt from "./zoomies-sing-it.json";
 
@@ -24,7 +23,6 @@ export const loadMap = (id: string, json: unknown): { map: SongMap; problem?: st
 /** the map files as they are on disk (unchecked) */
 export const MAPS: Record<string, unknown> = {
   "a-to-z-abc-song": aToZAbcSong,
-  "our-alphabet-song": ourAlphabetSong,
   "sing-the-letters": singTheLetters,
   "zoomies-sing-it": zoomiesSingIt,
 };
