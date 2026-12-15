@@ -85,7 +85,7 @@ export const ReciteEggs: React.FC<SceneProps> = ({ shot, t: c }) => {
               </>
             ) : (
               <>
-                {t >= 0.05 ? <Performer i={i} k={k} at={at + 0.05} c={c} exitAt={exitAt} dance={dance} x={cell.x} y={cell.floor - eh * 0.4} h={lh} m={m} bob={3} shadow={false} /> : null}
+                {t >= 0.05 ? <Performer i={i} k={k} at={at + 0.05} c={c} exitAt={exitAt} dance={dance} x={cell.x} y={cell.floor - eh * 0.53} h={lh} m={m} bob={3} shadow={false} /> : null}
                 {body(BOTTOM)}
                 {topFade > 0.01 ? body(TOP, (k % 2 ? 1 : -1) * 110 * backOut(fly), -(eh * 1.1) * Math.sin(Math.min(1, fly) * Math.PI * 0.62) + 40 * fly * fly, (k % 2 ? 1 : -1) * 260 * fly, topFade) : null}
                 {/* shell chips */}

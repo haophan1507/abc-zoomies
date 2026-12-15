@@ -74,6 +74,9 @@ export const ReciteLanterns: React.FC<SceneProps> = ({ shot, t: c }) => {
               <rect x={-bw * 0.16} y={-bh * 0.64} width={bw * 0.32} height={bh * 0.1} rx={6} fill="#E8B04D" stroke="#FFFFFF" strokeWidth={4} />
               <ellipse cx={0} cy={0} rx={bw / 2} ry={bh * 0.52} fill={paper} stroke="#FFFFFF" strokeWidth={6} />
               {lit > 0 ? <ellipse cx={0} cy={0} rx={bw / 2 - 6} ry={bh * 0.52 - 6} fill={inner} opacity={0.85 * lit} /> : null}
+              {[-0.55, -0.2, 0.2, 0.55].map((e, j) => (
+                <path key={j} d={`M0,${-bh * 0.52} Q${e * bw * 1.1},0 0,${bh * 0.52}`} fill="none" stroke={rgba(mix(L.color, "#000000", 0.25), 0.28)} strokeWidth={4} />
+              ))}
               <ellipse cx={-bw * 0.2} cy={-bh * 0.2} rx={bw * 0.07} ry={bh * 0.14} fill="#FFFFFF" opacity={0.5} />
               <rect x={-bw * 0.16} y={bh * 0.5} width={bw * 0.32} height={bh * 0.1} rx={6} fill="#E8B04D" stroke="#FFFFFF" strokeWidth={4} />
               {/* tassel */}
@@ -83,9 +86,6 @@ export const ReciteLanterns: React.FC<SceneProps> = ({ shot, t: c }) => {
             {t >= 0.08 ? <Performer i={i} k={k} at={at + 0.08} c={c} exitAt={exitAt} dance={dance} x={cx} y={cy + lh * 0.5} h={lh} m={m} rot={swing} bob={3} shadow={false} /> : null}
             {/* ribs over the letter, so it glows from inside the paper */}
             <svg width={bw * 1.4} height={bh * 1.9} viewBox={`${-bw * 0.7} ${-bh * 0.7} ${bw * 1.4} ${bh * 1.9}`} style={{ position: "absolute", left: cell.x - bw * 0.7, top: topY + hangL - bh * 0.7, transformOrigin: `${bw * 0.7}px ${bh * 0.7 - hangL}px`, rotate: `${swing}deg`, overflow: "visible", scale: grow, pointerEvents: "none" }}>
-              {[-0.55, -0.2, 0.2, 0.55].map((e, j) => (
-                <path key={j} d={`M0,${-bh * 0.52} Q${e * bw * 1.1},0 0,${bh * 0.52}`} fill="none" stroke={rgba(mix(L.color, "#000000", 0.25), 0.28)} strokeWidth={4} />
-              ))}
               <ellipse cx={0} cy={0} rx={bw / 2} ry={bh * 0.52} fill="none" stroke="#FFFFFF" strokeWidth={6} />
               {/* sparks drifting up */}
               {lit > 0.5

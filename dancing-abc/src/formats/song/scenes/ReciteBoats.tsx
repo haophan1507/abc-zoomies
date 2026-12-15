@@ -6,7 +6,7 @@
 import React from "react";
 import { clamp01, popIn, smooth, type Motion } from "../../../kit/motion";
 import { useSet } from "../../../kit/SetContext";
-import { lighten, mix } from "../../../kit/theme";
+import { rgba } from "../../../kit/stage";
 import type { SceneProps } from "./registry";
 import { danceSched } from "./landing";
 import { cells, outAt, Performer } from "./ReciteClothesline";
@@ -15,7 +15,8 @@ const JUMP_T = 0.62;
 const WAVE_L = 190;
 
 export const ReciteBoats: React.FC<SceneProps> = ({ shot, t: c }) => {
-  const { letters } = useSet();
+  const { set, letters } = useSet();
+  const { ink } = set.palette;
   const calls = shot.calls;
   const len = shot.beats;
   const cs = cells(calls.length, { caps: [290, 180, 125], pitch: [320, 205] });
@@ -64,20 +65,20 @@ export const ReciteBoats: React.FC<SceneProps> = ({ shot, t: c }) => {
         const L = letters[i];
         const cell = cs[k];
         const w = bw(cell);
-        const hh = w * 0.24;
+        const hh = w * 0.25;
         const ts = Math.max(0, c - at);
         const drift = Math.sin(c * 0.7 + k * 1.3) * 10 + sail;
         const bx = cell.x + drift;
         const slope = (waveAt(cell, bx + 20, 0) - waveAt(cell, bx - 20, 0)) / 40;
         const dip = c >= at ? 14 * Math.exp(-ts * 5) * Math.cos(ts * 11) : 0;
         const rock = Math.atan(slope) * 14 + (c >= at ? 7 * Math.exp(-ts * 4) * Math.cos(ts * 9) : 0);
-        const by = waveAt(cell, bx, 0) - hh * 0.75 + dip;
+        const by = waveAt(cell, bx, 0) - hh * 1.0 + dip;
         const grow = Math.min(1, popIn(c + 0.5 - k * 0.04, 0.45)) * out;
         const p = (c - (at - JUMP_T)) / JUMP_T;
         // the letter: out of the sea on the right of the boat, a somersault, into the boat
         const sx0 = cell.x + cell.pitch * 0.7;
         const sy0 = waveAt(cell, sx0, 0) + 30;
-        const deckY = by + hh * 0.35;
+        const deckY = by;
         let x = bx;
         let y = deckY;
         let m: Motion | undefined;
@@ -96,22 +97,19 @@ export const ReciteBoats: React.FC<SceneProps> = ({ shot, t: c }) => {
         const sx2 = sx0 + 0;
         return (
           <div key={L.upper} style={{ position: "absolute", inset: 0, zIndex: cell.row * 10 + 1 }}>
-            {/* the boat: back half, then the letter, then the front of the hull */}
+            {/* the boat (cream paper, a stripe and a flag in the letter's colour) is drawn under the letter, which stands on its deck line */}
             {grow > 0.01 ? (
               <svg width={w + 80} height={w * 0.9} viewBox={`${-w / 2 - 40} ${-w * 0.8} ${w + 80} ${w * 0.9}`} style={{ position: "absolute", left: bx - w / 2 - 40, top: by - w * 0.8, rotate: `${rock}deg`, transformOrigin: `50% ${w * 0.8}px`, scale: grow, overflow: "visible" }}>
-                <path d={`M${-w * 0.5},${-hh} L${w * 0.5},${-hh} L${w * 0.36},${hh * 0.7} L${-w * 0.36},${hh * 0.7} Z`} fill={mix(L.color, "#000000", 0.15)} stroke="#FFFFFF" strokeWidth={5} strokeLinejoin="round" />
-                <line x1={w * 0.3} y1={-hh} x2={w * 0.3} y2={-hh - w * 0.4} stroke="#FFFFFF" strokeWidth={6} strokeLinecap="round" />
-                <path d={`M${w * 0.3},${-hh - w * 0.4} L${w * 0.3 + w * 0.2},${-hh - w * 0.32} L${w * 0.3},${-hh - w * 0.24} Z`} fill="#FFE45E" stroke="#FFFFFF" strokeWidth={4} strokeLinejoin="round" />
+                <line x1={w * 0.34} y1={0} x2={w * 0.34} y2={-w * 0.46} stroke="#FFFFFF" strokeWidth={7} strokeLinecap="round" />
+                <line x1={w * 0.34} y1={0} x2={w * 0.34} y2={-w * 0.46} stroke="#B89A6B" strokeWidth={3} strokeLinecap="round" />
+                <path d={`M${w * 0.34},${-w * 0.46} L${w * 0.34 + w * 0.2},${-w * 0.37} L${w * 0.34},${-w * 0.28} Z`} fill={L.color} stroke="#FFFFFF" strokeWidth={4} strokeLinejoin="round" />
+                <path d={`M${-w * 0.5},${6} L${w * 0.5},${6} L${w * 0.36},${hh + 6} L${-w * 0.36},${hh + 6} Z`} fill={rgba(ink, 0.18)} />
+                <path d={`M${-w * 0.5},0 L${w * 0.5},0 L${w * 0.36},${hh} L${-w * 0.36},${hh} Z`} fill="#FFF8E6" stroke="#FFFFFF" strokeWidth={5} strokeLinejoin="round" />
+                <path d={`M${-w * 0.5},0 L${-w * 0.14},0 L${-w * 0.04},${hh} L${-w * 0.36},${hh} Z`} fill="#EADFC6" opacity={0.9} />
+                <path d={`M${-w * 0.47},${hh * 0.28} L${w * 0.47},${hh * 0.28}`} stroke={L.color} strokeWidth={Math.max(5, hh * 0.3)} strokeLinecap="round" />
               </svg>
             ) : null}
             {p >= 0 ? <Performer i={i} k={k} at={at} c={c} exitAt={exitAt} dance={dance} x={x} y={y} h={cell.h} m={m} rot={rot} bob={4} shadow={false} /> : null}
-            {grow > 0.01 ? (
-              <svg width={w + 80} height={w * 0.9} viewBox={`${-w / 2 - 40} ${-w * 0.8} ${w + 80} ${w * 0.9}`} style={{ position: "absolute", left: bx - w / 2 - 40, top: by - w * 0.8, rotate: `${rock}deg`, transformOrigin: `50% ${w * 0.8}px`, scale: grow, overflow: "visible" }}>
-                <path d={`M${-w * 0.5},${-hh * 0.35} L${w * 0.5},${-hh * 0.35} L${w * 0.36},${hh * 0.7} L${-w * 0.36},${hh * 0.7} Z`} fill={L.color} stroke="#FFFFFF" strokeWidth={5} strokeLinejoin="round" />
-                <path d={`M${-w * 0.5},${-hh * 0.35} L${-w * 0.2},${-hh * 0.35} L${-w * 0.06},${hh * 0.7} L${-w * 0.36},${hh * 0.7} Z`} fill={lighten(L.color, 0.45)} opacity={0.85} />
-                <path d={`M${-w * 0.4},${-hh * 0.2} L${w * 0.44},${-hh * 0.2}`} stroke="#FFFFFF" strokeWidth={4} strokeLinecap="round" opacity={0.7} />
-              </svg>
-            ) : null}
             {splash < 1
               ? Array.from({ length: 6 }, (_, d) => {
                   const a = ((d + 0.5) / 6) * Math.PI;

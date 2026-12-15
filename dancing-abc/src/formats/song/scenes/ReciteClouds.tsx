@@ -18,7 +18,7 @@ export const ReciteClouds: React.FC<SceneProps> = ({ shot, t: c }) => {
   const { ink } = set.palette;
   const calls = shot.calls;
   const len = shot.beats;
-  const cs = cells(calls.length, { floors: CLOUD_FLOORS, caps: [300, 190, 130], pitch: [320, 205] });
+  const cs = cells(calls.length, { floors: CLOUD_FLOORS, caps: [300, 175, 115], pitch: [320, 205] });
   const lastCall = Math.max(0, ...calls.map((x) => x.at));
   const exitAt = len - 1.5;
   const dance = danceSched(lastCall, exitAt);
@@ -44,10 +44,11 @@ export const ReciteClouds: React.FC<SceneProps> = ({ shot, t: c }) => {
         const top = cell.floor - chh + bob;
         const m: Motion | undefined = t < 0.55 ? { h: 0, sx: 1, sy: 1, scale: t < 0.05 ? 0 : popIn(t - 0.05, 0.5) } : undefined;
         const eyeY = chh * 0.1;
+        // the letter stands on the top of the middle puff (the cloud is drawn first, so it hides nothing of the letter)
+        const stand = cy - chh * 0.22 - cw * 0.24 + 16;
         return (
           <React.Fragment key={L.upper}>
             <div style={{ position: "absolute", left: x - cw * 0.45, top: cell.floor + 14, width: cw * 0.9, height: 16, borderRadius: "50%", background: rgba(ink, 0.1), opacity: out * (1 - away), scale: `${1 - bob / 400} 1` }} />
-            {t >= 0.05 && out > 0.01 ? <Performer i={i} k={k} at={at + 0.05} c={c} exitAt={exitAt} dance={dance} x={x} y={top + 18 + sq * chh * 0.5} h={cell.h} m={m} bob={4} shadow={false} /> : null}
             <svg width={cw * 1.3} height={cw * 0.9} viewBox={`${-cw * 0.65} ${-cw * 0.5} ${cw * 1.3} ${cw * 0.9}`} style={{ position: "absolute", left: x - cw * 0.65, top: cy - cw * 0.5, opacity: out * grow, overflow: "visible", scale: `${(1 + sq * 0.6) * grow} ${(1 - sq) * grow}`, transformOrigin: "50% 78%" }}>
               <defs>
                 <linearGradient id={`cl${k}`} x1="0" y1="0" x2="0" y2="1">
@@ -84,6 +85,7 @@ export const ReciteClouds: React.FC<SceneProps> = ({ shot, t: c }) => {
               {/* z z z while asleep */}
               {!awake ? <text x={cw * 0.3} y={-chh * 0.3 - clamp01(Math.sin(c * 1.2 + k)) * 8} fontSize={cw * 0.1} fontWeight={700} fill="#9AA7E8" fontFamily={set.font.family}>z</text> : null}
             </svg>
+            {t >= 0.05 && out > 0.01 ? <Performer i={i} k={k} at={at + 0.05} c={c} exitAt={exitAt} dance={dance} x={x} y={stand + sq * chh * 0.5} h={cell.h} m={m} bob={4} shadow={false} /> : null}
             <Sparkle x={x} y={top - cell.h * 0.3} t={t - 0.05} color="#FFFFFF" size={cell.h * 0.8} />
           </React.Fragment>
         );
