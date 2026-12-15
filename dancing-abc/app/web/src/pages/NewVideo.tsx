@@ -33,7 +33,8 @@ function mismatchText(messages: string[]): string {
   return letters.length > SHOWN ? `${letters.slice(0, SHOWN).join(", ")} và ${letters.length - SHOWN} chữ khác` : letters.join(", ");
 }
 
-function Step({ n, title, open, done, children }: { n: number; title: string; open: boolean; done: boolean; children: ReactNode }) {
+// badges = small counts beside the title (how many there are to choose from, how many are chosen)
+function Step({ n, title, badges, open, done, children }: { n: number; title: string; badges?: { text: string; strong?: boolean }[]; open: boolean; done: boolean; children: ReactNode }) {
   return (
     <section aria-disabled={!open} className={cn("rounded-lg border border-border px-6 py-5", open ? "bg-card" : "bg-transparent")}>
       <div className="flex items-center gap-3">
@@ -47,6 +48,13 @@ function Step({ n, title, open, done, children }: { n: number; title: string; op
           {done ? "✓" : n}
         </span>
         <h2 className={cn("m-0 text-lg leading-tight font-semibold", open ? "" : "text-muted-foreground")}>{title}</h2>
+        {open
+          ? badges?.map((b) => (
+              <Badge key={b.text} variant={b.strong ? "default" : "muted"}>
+                {b.text}
+              </Badge>
+            ))
+          : null}
       </div>
       {open ? <div className="mt-4 flex flex-col gap-4 pl-11">{children}</div> : null}
     </section>
@@ -453,7 +461,7 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
           </Segmented>
         ) : null}
 
-        <Step n={1} title={capital(words?.script ?? "")} open={Boolean(format)} done={pickedDone}>
+        <Step n={1} title={capital(words?.script ?? "")} badges={scripts && words ? [{ text: `${scripts.length} ${words.short}` }] : undefined} open={Boolean(format)} done={pickedDone}>
           {words ? (
             <>
               <TrackList words={words} canAdd={Boolean(prepare)} scripts={scripts} chosen={script} onChoose={setScript} />
@@ -462,7 +470,21 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
           ) : null}
         </Step>
 
-        <Step n={2} title="Bộ chữ" open={pickedDone} done={pickedDone && count > 0}>
+        <Step
+          n={2}
+          title="Bộ chữ"
+          badges={
+            sets
+              ? [
+                  { text: `${sets.filter((s) => s.id !== MIX).length} bộ` },
+                  ...(made.size ? [{ text: `${made.size} đã có video` }] : []),
+                  ...(!auto && count > 0 ? [{ text: `đã chọn ${count}`, strong: true }] : []),
+                ]
+              : undefined
+          }
+          open={pickedDone}
+          done={pickedDone && count > 0}
+        >
           {words ? (
             <SetGrid words={words} sets={sets} chosen={chosen} made={made} onToggle={toggle}>
               {sets && chosen.has(MIX) ? <MixPicker sets={sets} values={picked} onChange={setPicked} /> : null}
