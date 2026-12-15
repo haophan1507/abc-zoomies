@@ -11,8 +11,8 @@ import { useTopic } from "../live";
 import { askToNotify } from "../notify";
 import { Page } from "../ui";
 import { setWhere } from "../where";
-import { Badge, Button, Checkbox, ChoiceTile, ChoiceTileHint, ChoiceTileTitle, cn, Problem, Segment, Segmented, TextLink } from "@/ui";
-import { FormatOptions, onePerVideo, sharedParts, shownFlags, type FlagValues } from "../FormatOptions";
+import { Badge, Button, ChoiceTile, ChoiceTileHint, ChoiceTileTitle, cn, Problem, Segment, Segmented, TextLink } from "@/ui";
+import { FormatOptions, shownFlags, type FlagValues } from "../FormatOptions";
 import { MIX, MixPicker, withMixDefaults } from "../MixPicker";
 import { useSuggestion } from "../useSuggestion";
 
@@ -237,7 +237,6 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   const [chosen, setChosen] = useState<Set<string>>(new Set());
   const [problem, setProblem] = useState<Shown | null>(null);
   const [busy, setBusy] = useState(false);
-  const [spread, setSpread] = useState(false);
   // the options chosen in the drafts' step (FormatOptions); absent = the format's own default
   const [picked, setPicked] = useState<FlagValues>({});
 
@@ -268,7 +267,8 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   const withPicked = (base: FlagValues) => {
     const out = { ...base };
     for (const d of [...scriptDefs, ...setDefs, ...offered]) {
-      if (picked[d.name] !== undefined) out[d.name] = picked[d.name];
+      // several sets: the drafts' step offers nothing, and what was chosen there before does not count
+      if (picked[d.name] !== undefined && !(many && offered.includes(d))) out[d.name] = picked[d.name];
       else delete out[d.name];
     }
     return out;
@@ -307,6 +307,8 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   };
   const auto = chosen.has(AUTO);
   const count = auto ? 1 : chosen.size;
+  // several sets: each video gets a look of its own, and the drafts' step offers no option
+  const many = !auto && count > 1;
   // what applies to the options left at their default: the same for every set chosen, or nothing said
   const appliedSets = (sets ?? []).filter((s) => (auto ? s.suggested : chosen.has(s.id)));
   const applied = Object.fromEntries(
@@ -314,12 +316,6 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   );
   // a look not yet used with the one set chosen (none with several), until the user chooses by hand
   const suggestion = useSuggestion(formatId, script, pickedDone && appliedSets.length === 1 ? appliedSets[0].id : null, setPicked);
-  // sets that disagree: "Tuỳ chỉnh" starts from the first set's default, and a quiet line says so
-  const differ = Object.keys(appliedSets[0]?.applied ?? {}).filter((k) => !(k in applied));
-  Object.assign(applied, differ.length ? appliedSets[0].applied : {});
-  const differNote = differ.length
-    ? `Các bộ chữ đã chọn không cùng mặc định ở: ${differ.map((k) => offered.find((f) => f.name === k)?.label ?? k).join(", ")}. "Tuỳ chỉnh" bắt đầu từ mặc định của bộ ${appliedSets[0].title}.`
-    : "";
 
   // the step that is open and what is chosen so far, for a question asked from the Claude bubble (the hash has none)
   const step = !pickedDone ? "script" : count === 0 ? "set" : "draft";
@@ -342,21 +338,9 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   }, [step, formatId, script, chosenKey, pickedKey]);
   useEffect(() => () => setWhere(""), []);
 
-  // "Mỗi video một kiểu khác nhau": the options that can be shared out (FlagDef.spread) and that the user left alone
-  // here (parts chosen under "Tuỳ chỉnh" stay as chosen in every video, over the preset each video gets).
-  const spreadDefs = offered.filter((d) => d.spread?.length && picked[d.name] === undefined);
-  // the parts options whose `single` parts can hold several choices then, one a video (onePerVideo)
-  const partDefs = offered.filter((d) => d.parts?.some((p) => p.single));
-  const canSpread = !auto && count > 1 && (spreadDefs.length > 0 || partDefs.length > 0);
-  const sharing = canSpread && spread;
-  // the options of the nth video: every part that takes one choice a video holds one
-  const forVideo = (flags: FlagValues, nth: number) => {
-    const out = { ...flags };
-    for (const d of partDefs) if (typeof out[d.name] === "string") out[d.name] = onePerVideo(d, out[d.name] as string, sharing ? nth : 0);
-    return out;
-  };
-  const sharedNow = partDefs.flatMap((d) => (typeof picked[d.name] === "string" ? sharedParts(d, picked[d.name] as string) : []));
-  const spreadList = [...spreadDefs.map((d) => `${d.label} (${d.spread?.length} lựa chọn)`), ...(spread ? sharedNow.map((x) => `${x.label} (${x.count} kiểu đã chọn)`) : [])];
+  // Several sets chosen: each video gets a look of its own. The options that can be shared out (FlagDef.spread) are, and
+  // the drafts' step offers no option then (a video's page still does).
+  const spreadDefs = offered.filter((d) => d.spread?.length);
   // each option's values in an order drawn anew at every click: the videos take them in turn
   const drawSpread = () =>
     spreadDefs.map((d) => {
@@ -372,15 +356,15 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   const makeOld = async () => {
     if (!format || !script || !sets) return;
     const chosenSets = auto ? [sets.find((s) => s.suggested)?.id ?? sets[0].id] : sets.filter((s) => chosen.has(s.id)).map((s) => s.id);
-    const videos = await api.post<VideoView[]>("/api/videos", { format: format.id, script, sets: chosenSets, flags: forVideo(withPicked({}), 0) });
+    const videos = await api.post<VideoView[]>("/api/videos", { format: format.id, script, sets: chosenSets, flags: withPicked({}) });
     const failed: Shown[] = [];
-    const shared = sharing ? drawSpread() : [];
+    const shared = many ? drawSpread() : [];
     let nth = 0;
     for (const v of videos) {
       if (v.job) continue;
       try {
         // a video that existed already keeps its options, but for the ones chosen here
-        const flags = forVideo(withPicked(v.flags), nth);
+        const flags = withPicked(v.flags);
         // and a value of its own for each option shared out
         for (const s of shared) flags[s.name] = s.values[nth % s.values.length];
         nth++;
@@ -449,40 +433,24 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
         </Step>
 
         <Step n={3} title="Bản nháp" open={pickedDone && count > 0} done={false}>
-          <FormatOptions
-            defs={offered}
-            values={picked}
-            applied={applied}
-            switches={false}
-            share={sharing}
-            note={suggestion.why ?? undefined}
-            onChange={(v) => {
-              suggestion.byHand();
-              setPicked(v);
-            }}
-          />
-          {differNote ? <p className={hintClass}>{differNote}</p> : null}
-          {canSpread ? (
-            <div className="flex flex-col gap-1">
-              <label className="flex cursor-pointer items-center gap-2 self-start">
-                <Checkbox
-                  checked={spread}
-                  onCheckedChange={(c) => {
-                    setSpread(c === true);
-                    // unticked: a part that takes one choice a video goes back to one
-                    if (c !== true) setPicked((p) => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, typeof v === "string" && partDefs.some((d) => d.name === k) ? onePerVideo(partDefs.find((d) => d.name === k)!, v, 0) : v])));
-                  }}
-                />
-                <span className="font-semibold">Mỗi video một kiểu khác nhau</span>
-              </label>
-              <p className={hintClass}>
-                {spreadList.length ? `Máy chia cho mỗi video một lựa chọn riêng ở: ${spreadList.join(", ")}. ` : ""}
-                {partDefs.length ? `Tích ô này thì trong "Tuỳ chỉnh", ${partDefs.flatMap((d) => (d.parts ?? []).filter((p) => p.single).map((p) => p.label)).join(" và ")} chọn được nhiều kiểu, mỗi video lấy một kiểu. ` : ""}
-                Nhiều video hơn số lựa chọn thì dùng lại từ đầu. Mục nào bạn
-                tự chọn ở trên thì mọi video theo bạn chọn. Sau đó vẫn sửa được ở trang từng video.
-              </p>
-            </div>
-          ) : null}
+          {many ? (
+            <p className="m-0">
+              Máy tự chia cho mỗi video một lựa chọn riêng ở: {spreadDefs.map((d) => `${d.label} (${d.spread?.length} lựa chọn)`).join(", ")}, để các video không giống nhau. Muốn tự chọn thì
+              sửa ở trang từng video sau khi làm, hoặc chỉ chọn một bộ chữ.
+            </p>
+          ) : (
+            <FormatOptions
+              defs={offered}
+              values={picked}
+              applied={applied}
+              switches={false}
+              note={suggestion.why ?? undefined}
+              onChange={(v) => {
+                suggestion.byHand();
+                setPicked(v);
+              }}
+            />
+          )}
           <p className={hintClass}>
             Máy sẽ làm{" "}
             {auto ? "bản nháp với bộ chữ hợp nhất" : `${count} bản nháp`}. Mỗi bản nháp mất vài phút; bạn có thể đóng trang này, việc vẫn chạy.
