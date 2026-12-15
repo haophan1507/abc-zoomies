@@ -1,0 +1,133 @@
+// The quiz format on the command line: checks before a render, the set that suits it, and its options for the app's page.
+import type { FlagDef, Flags, FormatCli } from "../cliTypes.ts";
+import { COUNTS, DEFAULT_OPTIONS, DISTRACTORS, optionProblems, REVEALS, SHARED_PLACES, TIMES, type QuizOptions } from "./options.ts";
+import { quizProblems, quizScriptSchema, type QuizScript } from "./types.ts";
+
+const COUNT_LABELS: Record<number, string> = { 3: "3 chữ (dễ)", 4: "4 chữ", 6: "6 chữ (khó)" };
+const DISTRACTOR_LABELS: Record<(typeof DISTRACTORS)[number], { label: string; hint: string }> = {
+  random: { label: "Chữ bất kỳ", hint: "Các chữ sai được chọn lẫn lộn." },
+  alike: { label: "Chữ dễ nhầm", hint: "Ưu tiên chữ trông giống chữ đúng, ví dụ B với D hoặc P." },
+};
+const REVEAL_LABELS: Record<(typeof REVEALS)[number], { label: string; hint: string }> = {
+  jump: { label: "Nhảy lên", hint: "Chữ đúng nhảy hai cái rồi to lên." },
+  spotlight: { label: "Đèn chiếu", hint: "Màn hình tối đi, chỉ chữ đúng được chiếu sáng." },
+  balloon: { label: "Bóng bay", hint: "Một quả bóng bay nhấc chữ đúng lên." },
+};
+
+/** a whole number from 0 up, as typed; undefined when it is not one */
+const whole = (s: string | undefined) => (s !== undefined && /^\d{1,9}$/.test(s) ? Number(s) : undefined);
+
+/** what is wrong with the quiz's flags, in words */
+const badFlags = (flags: Flags): string[] => {
+  const out: string[] = [];
+  const count = flags.opt("--count");
+  if (count !== undefined && !COUNTS.some((c) => String(c) === count)) out.push(`không có số chữ "${count}". Đang có: ${COUNTS.join(", ")}`);
+  const dis = flags.opt("--distractors");
+  if (dis !== undefined && !DISTRACTORS.some((d) => d === dis)) out.push(`không có kiểu chữ sai "${dis}". Đang có: ${DISTRACTORS.join(", ")}`);
+  const rev = flags.opt("--reveal");
+  if (rev !== undefined && !REVEALS.some((d) => d === rev)) out.push(`không có kiểu hiện đáp án "${rev}". Đang có: ${REVEALS.join(", ")}`);
+  for (const name of ["--place-every", "--seed"]) {
+    const v = flags.opt(name);
+    if (v !== undefined && whole(v) === undefined) out.push(`${name} cần một số nguyên từ 0 trở lên, không phải "${v}"`);
+  }
+  return [...out, ...optionProblems({ place: flags.opt("--place"), time: flags.opt("--time") as QuizOptions["time"] })];
+};
+
+const optionsOf = (flags: Flags): QuizOptions => {
+  const place = flags.opt("--place");
+  const time = flags.opt("--time") as QuizOptions["time"];
+  return {
+    count: (Number(flags.opt("--count") ?? DEFAULT_OPTIONS.count) as QuizOptions["count"]),
+    distractors: (flags.opt("--distractors") ?? DEFAULT_OPTIONS.distractors) as QuizOptions["distractors"],
+    reveal: (flags.opt("--reveal") ?? DEFAULT_OPTIONS.reveal) as QuizOptions["reveal"],
+    ...(place ? { place } : {}),
+    ...(time ? { time } : {}),
+    placeEvery: whole(flags.opt("--place-every")) ?? DEFAULT_OPTIONS.placeEvery,
+    seed: whole(flags.opt("--seed")) ?? DEFAULT_OPTIONS.seed,
+  };
+};
+
+const FLAGS: FlagDef[] = [
+  {
+    name: "--count",
+    valued: true,
+    help: `số chữ hiện ra mỗi câu: ${COUNTS.join(", ")} (mặc định ${DEFAULT_OPTIONS.count})`,
+    label: "Số chữ mỗi câu",
+    hint: "Càng nhiều chữ thì càng khó tìm.",
+    fallback: String(DEFAULT_OPTIONS.count),
+    option: "count",
+    choices: COUNTS.map((c) => ({ value: String(c), label: COUNT_LABELS[c] })),
+  },
+  {
+    name: "--distractors",
+    valued: true,
+    help: `kiểu chữ sai: ${DISTRACTORS.join(", ")} (mặc định ${DEFAULT_OPTIONS.distractors})`,
+    label: "Các chữ sai",
+    hint: "Chọn chữ sai lẫn lộn, hay chọn chữ trông giống chữ đúng.",
+    fallback: DEFAULT_OPTIONS.distractors,
+    option: "distractors",
+    choices: DISTRACTORS.map((d) => ({ value: d, ...DISTRACTOR_LABELS[d] })),
+  },
+  {
+    name: "--reveal",
+    valued: true,
+    help: `cách hiện đáp án: ${REVEALS.join(", ")} (mặc định ${DEFAULT_OPTIONS.reveal})`,
+    label: "Cách hiện đáp án",
+    hint: "Chữ đúng làm gì khi tới lúc có đáp án.",
+    fallback: DEFAULT_OPTIONS.reveal,
+    option: "reveal",
+    choices: REVEALS.map((d) => ({ value: d, ...REVEAL_LABELS[d] })),
+  },
+  {
+    name: "--place",
+    valued: true,
+    help: `nơi chốn của nền: ${SHARED_PLACES.map((p) => p.id).join(", ")} (mặc định: nền riêng của bộ chữ)`,
+    label: "Nơi chốn",
+    hint: "Chọn nơi làm nền cho video.",
+    more: true,
+    none: "Nền riêng của bộ chữ",
+    choices: SHARED_PLACES.map((p) => ({ value: p.id, label: p.label, hint: p.hint, image: `choices/song/place-${p.id}.jpg` })),
+  },
+  {
+    name: "--time",
+    valued: true,
+    help: `buổi: ${TIMES.map((t) => t.id).join(", ")} (mặc định: ban ngày)`,
+    label: "Buổi",
+    hint: "Trời sáng, chiều hay tối.",
+    more: true,
+    choices: TIMES.map((t) => ({ value: t.id, label: t.label })),
+  },
+  {
+    name: "--place-every",
+    valued: true,
+    help: "đổi sang nơi kế tiếp sau mỗi N câu (0 = không đổi, mặc định 0)",
+    label: "Đổi nơi sau mỗi bao nhiêu câu",
+    hint: "Ví dụ 2: cứ hai câu, nền đổi sang nơi khác. 0 là không đổi.",
+    more: true,
+  },
+  {
+    name: "--seed",
+    valued: true,
+    help: "số chọn các chữ sai và chỗ đứng của chữ đúng (mặc định 0); cùng số thì ra cùng một video",
+    label: "Số xáo chữ",
+    hint: "Đổi số này thì các chữ sai và chỗ đứng của chữ đúng đổi theo. Cùng số thì video giống hệt.",
+    more: true,
+  },
+];
+
+export const quizCli: FormatCli<QuizScript> = {
+  id: "quiz",
+  title: "Đố tìm chữ",
+  words: { script: "bộ câu đố", short: "bộ đố", newScript: "thêm bộ câu đố", content: "câu hỏi", line: "câu", machine: "máy nghe" },
+  schema: quizScriptSchema,
+  scriptsDir: "src/formats/quiz/scripts",
+  flags: FLAGS,
+  checkFlags: badFlags,
+  defaultOptions: (_scriptId, _set, flags) => ({ ...optionsOf(flags) }),
+  gate: ({ script, flags, plain }) => {
+    const bad = [...badFlags(flags), ...quizProblems(script)];
+    return { ok: bad.length === 0, messages: bad.map((m) => (plain ? `${m[0].toUpperCase()}${m.slice(1)}${m.endsWith(".") ? "" : "."}` : `LỖI: ${m}`)) };
+  },
+  // any set with all 26 letters will do: the first
+  pickSet: (_script, sets) => (sets.find((s) => !s.missing?.length) ?? sets[0]).id,
+};

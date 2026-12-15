@@ -1,0 +1,56 @@
+{
+  "title": "Find the Letter!",
+  "bpm": 120,
+  "outroAt": 76,
+  "endSec": 81,
+  "rounds": [
+    {
+      "letter": "B",
+      "ask": "Where is the letter B?",
+      "askAt": 4,
+      "revealAt": 10
+    },
+    {
+      "letter": "M",
+      "ask": "Where is the letter M?",
+      "askAt": 13,
+      "revealAt": 19
+    },
+    {
+      "letter": "S",
+      "ask": "Where is the letter S?",
+      "askAt": 22,
+      "revealAt": 28
+    },
+    {
+      "letter": "A",
+      "ask": "Where is the letter A?",
+      "askAt": 31,
+      "revealAt": 37
+    },
+    {
+      "letter": "T",
+      "ask": "Where is the letter T?",
+      "askAt": 40,
+      "revealAt": 46
+    },
+    {
+      "letter": "C",
+      "ask": "Where is the letter C?",
+      "askAt": 49,
+      "revealAt": 55
+    },
+    {
+      "letter": "P",
+      "ask": "Where is the letter P?",
+      "askAt": 58,
+      "revealAt": 64
+    },
+    {
+      "letter": "O",
+      "ask": "Where is the letter O?",
+      "askAt": 67,
+      "revealAt": 73
+    }
+  ]
+}
