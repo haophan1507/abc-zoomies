@@ -1,8 +1,8 @@
-// Letter line, "swing" style: a swing with flower-wrapped ropes hangs from the top edge at the right; the letter swings in
+// Letter line, "swing" style: a swing with flower-wrapped ropes hangs from a small smiling cloud just under the letter strip, at the right; the letter swings in
 // standing on its seat, one big swing from the right edge to the left; at the far left it lets go and leaps down with its
 // arms up, landing with a squash beside its word card at full size. The empty swing keeps rocking, slower and slower, until
-// the line ends, then the ropes are pulled up out of the frame while the letter springs away in a sparkle.
-// The swing hangs from x 1600 and lies behind the letter; the ropes carry their own colours, so they read on any backdrop.
+// the line ends, then the cloud drifts away to the right with the swing while the letter springs away in a sparkle.
+// The cloud sits at x 1600 (y 125-245) and the swing lies behind the letter; the ropes carry their own colours, so they read on any backdrop.
 import React from "react";
 import { Actor } from "../../../kit/characters/Character";
 import { Puff } from "../../../kit/fx/Puff";
@@ -19,8 +19,8 @@ import { useSet } from "../../../kit/SetContext";
 import type { SceneProps } from "./registry";
 
 const PX = 1600; // where the swing hangs from
-const PY = -40;
-const ROPE = 640;
+const PY = 210; // the hook: under a small cloud, clear below the letter strip (nothing is drawn above y 120)
+const ROPE = 450;
 const AMP = 24; // degrees
 const HALF = 1.5; // beats from one end of the swing to the other
 const JUMP = 0.95; // beat the letter lets go (at the far left)
@@ -56,9 +56,10 @@ export const LetterSwing: React.FC<SceneProps> = ({ shot, t: b }) => {
   // the swing: one big swing in, then it rocks down to rest (the angle is positive to the right)
   const t0 = b - JUMP;
   const ang = -AMP * Math.cos((Math.PI * t0) / HALF) * (t0 > 0 ? Math.exp(-t0 * 0.9) : 1);
-  const rope = ROPE * (1 - smooth((b - EXIT - 0.2) / 0.7));
+  const rope = ROPE;
+  const px = PX + 800 * Math.pow(smooth((b - EXIT - 0.1) / 1.1), 2); // the cloud drifts away at the end
   const rad = (ang * Math.PI) / 180;
-  const sx = PX + rope * Math.sin(rad);
+  const sx = px + rope * Math.sin(rad);
   const sy = PY + rope * Math.cos(rad);
 
   const riding = b < JUMP;
@@ -95,7 +96,7 @@ export const LetterSwing: React.FC<SceneProps> = ({ shot, t: b }) => {
 
   // ropes and seat as one group turning about the hook
   const ropes = (
-    <svg width={1} height={1} style={{ position: "absolute", left: PX, top: PY, overflow: "visible", rotate: `${ang}deg`, transformOrigin: "0 0" }}>
+    <svg width={1} height={1} style={{ position: "absolute", left: px, top: PY, overflow: "visible", rotate: `${ang}deg`, transformOrigin: "0 0" }}>
       {[-GAP, GAP].map((rx) => (
         <g key={rx}>
           <line x1={rx * 0.3} y1={0} x2={rx} y2={rope} stroke="#FFFFFF" strokeWidth={13} strokeLinecap="round" />
@@ -114,10 +115,26 @@ export const LetterSwing: React.FC<SceneProps> = ({ shot, t: b }) => {
     </svg>
   );
 
+  const cloud = (
+    <svg width={1} height={1} style={{ position: "absolute", left: px, top: PY, overflow: "visible" }}>
+      <ellipse cx={0} cy={-8} rx={140} ry={36} fill="#FFFFFF" stroke="#C8D6F6" strokeWidth={6} />
+      {[[-72, -30, 38], [0, -42, 46], [72, -28, 40]].map(([cx, cy, r]) => (
+        <circle key={cx} cx={cx} cy={cy} r={r} fill="#FFFFFF" stroke="#C8D6F6" strokeWidth={6} />
+      ))}
+      <ellipse cx={0} cy={-8} rx={132} ry={28} fill="#FFFFFF" />
+      <circle cx={0} cy={-42} r={40} fill="#FFFFFF" />
+      <path d="M -40 -20 q 12 -14 24 0 M 16 -20 q 12 -14 24 0" fill="none" stroke="#2B2350" strokeWidth={5} strokeLinecap="round" />
+      <path d="M -14 -4 q 14 16 28 0 z" fill="#E0577A" stroke="#2B2350" strokeWidth={3.5} strokeLinejoin="round" />
+      <circle cx={-62} cy={-6} r={11} fill="#FFB3C7" opacity={0.85} />
+      <circle cx={62} cy={-6} r={11} fill="#FFB3C7" opacity={0.85} />
+    </svg>
+  );
+
   return (
     <>
       <LetterText i={i} b={b} exit={EXIT} word={shot.word ?? ""} hi={shot.hi} />
       {ropes}
+      {cloud}
       <Puff x={CHAR_X} y={FOOT_Y} t={b - LAND} spread={CHAR_H * 0.5} />
       <Actor upper={L.upper} look={poseAt(sched, b)} x={x + mv.out.dx} footY={foot} height={height} m={mv.on ? withMove(m, mv.out) : m} rot={rot + mv.out.rot} spin={mv.out.spin} />
       <Sparkle x={CHAR_X} y={FOOT_Y - 260 - CHAR_H * 0.5} t={b - EXIT - SPARKLE_AT} color={L.color} size={240} />
