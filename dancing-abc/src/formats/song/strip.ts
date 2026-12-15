@@ -45,9 +45,12 @@ export const planStrip = (shots: Shot[], choreo: Choreo, bpm?: number): StripPla
   const groups = shots.filter((s, k) => k > 0 && s.kind === "group");
   // the banner starts half a beat in and leaves over the last beat of its hold (TitleBanner): the strip comes in behind it
   const bannerGone = first?.titleBanner && bpm ? Math.min(0, first.start) - 0.5 + bannerHold(bpm) - 0.7 : -Infinity;
+  const farewell = shots.find((s) => s.kind === "letter" && s.goodbyeAt !== undefined);
+  const farewellFrom = farewell ? farewell.start + (farewell.goodbyeAt ?? 0) - 1 : Infinity;
   return {
     showFrom: Math.max(bannerGone, first ? (opener ? first.start + first.beats : first.start) - 1 : 0),
-    hideFrom: shots.find((s) => s.kind === "finale")?.start ?? Infinity,
+    // it leaves for the finale, or (a song that ends on a letter's line) for the goodbye written across the top
+    hideFrom: shots.find((s) => s.kind === "finale")?.start ?? farewellFrom,
     startOf,
     doneAt,
     // a recital, or a full-alphabet group, needs the room; a lively choreography keeps the strip for its wave
