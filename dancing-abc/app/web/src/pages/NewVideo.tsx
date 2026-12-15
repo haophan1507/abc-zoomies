@@ -336,7 +336,7 @@ function ScriptWay({
   if (!defs.length) return null;
   return (
     <div className="flex flex-col gap-3 border-t border-border pt-4">
-      <FormatOptions defs={defs} values={values} short={format.words.short} onChange={onChange} />
+      <FormatOptions defs={defs} values={values} onChange={onChange} />
       {script && ownKey !== "{}" ? (
         <div className="flex flex-wrap items-center gap-3">
           <ListenButton on={listen.playing === ownKey} name={`${format.words.short} theo lựa chọn này`} onClick={() => void hear()} />
@@ -720,7 +720,6 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
             defs={offered}
             values={picked}
             applied={applied}
-            short={words?.short ?? ""}
             switches={false}
             note={suggestion.why ?? undefined}
             onChange={(v) => {

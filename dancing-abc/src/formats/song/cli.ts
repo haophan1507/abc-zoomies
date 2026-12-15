@@ -189,9 +189,9 @@ const MORE_FLAGS: FlagDef[] = [
     valued: true,
     help: `động tác của chữ: ${MOVES.map((m) => m.id).join(", ")} (mặc định: theo bài)`,
     label: "Động tác của chữ",
-    hint: "Chữ có nhảy múa khi hát tới nó hay không. \"Theo bài\": chỉ những chữ đã có sẵn động tác mới làm.",
+    hint: "Chữ có nhảy múa khi hát tới nó hay không. \"Mặc định\": chỉ những chữ đã có sẵn động tác mới làm.",
     more: true,
-    none: "Theo bài",
+    none: "Mặc định",
     choices: MOVES.map((m) => ({ value: m.id, label: m.label, hint: m.hint })),
   },
   {

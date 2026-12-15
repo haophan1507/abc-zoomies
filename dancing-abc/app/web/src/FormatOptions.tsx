@@ -24,13 +24,12 @@ const CUSTOM = "\u0000custom";
 const sameList = (a: string[] = [], b: string[] = []) => a.length === b.length && a.every((x) => b.includes(x));
 
 // A valued option as a list of its choices; the first, "" = no value: the format picks as it does by itself
-// (`short` = how the format names a script). applied = the choice that applies then, when the page knows it: the first
-// says which ("Theo bài: Pha trộn"), else "Theo mặc định của bài". custom = the option's value has been refined
+// applied = the choice that applies then, when the page knows it: the first
+// says which ("Mặc định: Pha trộn"), else "Mặc định". custom = the option's value has been refined
 // elsewhere: the list says so on a choice of its own. The hint of the choice that applies is always shown under the list.
 // busy = a change is being saved: the list keeps the focus and ignores changes meanwhile.
 export function ChoiceField({
   def,
-  short,
   value,
   applied,
   custom,
@@ -39,7 +38,6 @@ export function ChoiceField({
   onChange,
 }: {
   def: FlagDef;
-  short: string;
   value: string;
   applied?: string;
   custom?: string;
@@ -63,7 +61,7 @@ export function ChoiceField({
         }}
       >
         {custom ? <option value={CUSTOM}>{custom}</option> : null}
-        <option value="">{def.none ?? (defaultChoice ? `Theo ${short}: ${defaultChoice.label}` : `Theo mặc định của ${short}`)}</option>
+        <option value="">{def.none ?? (defaultChoice ? `Mặc định: ${defaultChoice.label}` : "Mặc định")}</option>
         {def.choices?.map((c) => (
           <option key={c.value} value={c.value}>
             {c.label}
@@ -167,14 +165,13 @@ function PartTiles({ part, chosen, disabled, busy, onChange }: { part: FlagPart;
 /**
  * The options of `defs` with their `values`; onChange gets all the values after a change (an option set back to its
  * default is left out). applied = what applies for an option left at its default, by option name (a video's page
- * knows it from the video's options: FlagDef.option). short = how the format names a script. switches = also show the
+ * knows it from the video's options: FlagDef.option). switches = also show the
  * switches outside "Tuỳ chỉnh" (the drafts' step shows only the choices there). note = a quiet line under the main options.
  */
 export function FormatOptions({
   defs,
   values,
   applied = {},
-  short,
   disabled,
   busy,
   switches = true,
@@ -184,7 +181,6 @@ export function FormatOptions({
   defs: FlagDef[];
   values: FlagValues;
   applied?: Record<string, string>;
-  short: string;
   disabled?: boolean;
   busy?: boolean;
   switches?: boolean;
@@ -245,7 +241,6 @@ export function FormatOptions({
           <ChoiceField
             key={d.name}
             def={d}
-            short={short}
             value={str(d.name)}
             applied={applied[d.name]}
             custom={customOf(d)}
@@ -289,7 +284,7 @@ export function FormatOptions({
                     </div>
                   );
                 }
-                if (d.valued) return <ChoiceField key={d.name} def={d} short={short} value={str(d.name)} applied={applied[d.name]} disabled={disabled} busy={busy} onChange={(v) => set(d.name, v)} />;
+                if (d.valued) return <ChoiceField key={d.name} def={d} value={str(d.name)} applied={applied[d.name]} disabled={disabled} busy={busy} onChange={(v) => set(d.name, v)} />;
                 return null;
               })}
               <div className="flex flex-col">

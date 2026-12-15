@@ -275,7 +275,7 @@ export default function UiSample() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="auto">Theo mặc định của bài</SelectItem>
+                  <SelectItem value="auto">Mặc định</SelectItem>
                   <SelectItem value="classic">Cổ điển</SelectItem>
                   <SelectItem value="mix">Pha trộn</SelectItem>
                   <SelectItem value="off" disabled>
@@ -287,7 +287,7 @@ export default function UiSample() {
           </Field>
           <Field label="Kiểu dàn cảnh (NativeSelect)" hint="Danh sách của trình duyệt: các lựa chọn nằm trong chữ của trang.">
             <NativeSelect className="w-full" defaultValue="">
-              <option value="">Theo mặc định của bài</option>
+              <option value="">Mặc định</option>
               <option value="classic">Cổ điển</option>
               <option value="mix">Pha trộn</option>
             </NativeSelect>

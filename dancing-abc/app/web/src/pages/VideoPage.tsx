@@ -129,7 +129,7 @@ function LivePreview({ video }: { video: VideoView }) {
 
 // The format's options (FormatOptions): each change is saved at once and marks the files made before as made with
 // other options.
-function Options({ video, defs, words, working }: { video: VideoView; defs: FlagDef[]; words: FormatWords; working: boolean }) {
+function Options({ video, defs, working }: { video: VideoView; defs: FlagDef[]; working: boolean }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Shown | null>(null);
   // a video of the mixed set: the sets it can mix, for its own choices (MixPicker)
@@ -155,7 +155,7 @@ function Options({ video, defs, words, working }: { video: VideoView; defs: Flag
   };
   return (
     <Section size="sm" title="Tuỳ chọn">
-      <FormatOptions defs={defs} values={video.flags} applied={applied} short={words.short} disabled={working} busy={busy} onChange={(f) => void change(f)} />
+      <FormatOptions defs={defs} values={video.flags} applied={applied} disabled={working} busy={busy} onChange={(f) => void change(f)} />
       {mixed && sets ? <MixPicker sets={sets} values={video.flags} disabled={working} busy={busy} onChange={(f) => void change(f)} /> : null}
       {working ? <p className={WHY}>Đợi việc đang làm xong rồi đổi tuỳ chọn.</p> : null}
       {problem ? <Problem {...problem} /> : null}
@@ -392,7 +392,7 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
 
             <Files video={video} setTitle={setTitle} />
 
-            <Options video={video} defs={flags} words={words} working={working} />
+            <Options video={video} defs={flags} working={working} />
 
             <Section size="sm" title="Các chặng">
               <Stages video={video} words={words} />
