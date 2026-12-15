@@ -423,10 +423,23 @@ const r = await run(
     },
   },
 );
+// a part the concat list could not open still lets ffmpeg end "well" (-xerror is no cure: it also stops on the harmless
+// "Non-monotonic DTS" every stream copy of AAC sound prints)
+if (r.status === 0 && r.stderr.some((l) => /Impossible to open/i.test(l))) fail("Có một video không mở được trong lúc ghép (có thể nó vừa bị xoá). File ghép cũ (nếu có) vẫn giữ nguyên. Ghép lại.", r.stderr);
 if (r.status !== 0) {
   if (r.missing) fail(NO_FFMPEG);
   if (r.stderr.some((l) => /No space left on device|ENOSPC/i.test(l))) fail("Ổ đĩa đầy trong lúc ghép nên đã dừng. Xoá bớt video không cần (hoặc dọn ổ đĩa) rồi ghép lại.", r.stderr);
   fail("ffmpeg không ghép được các video này.", r.stderr);
+}
+// a part that could not be read to its end (gone, or cut short) can still leave ffmpeg "done": the file must be as long
+// as planned before it replaces the one there
+const length = await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", part]);
+const made = Number(length.stdout.trim());
+if (length.status !== 0 || !Number.isFinite(made) || Math.abs(made - total) > 0.5) {
+  fail(
+    `Video ghép ra không đủ dài (${Number.isFinite(made) ? Math.round(made * 10) / 10 : "?"} giây, cần ${Math.round(total * 10) / 10} giây): có một video không đọc được hết, có thể nó đã bị xoá hay hỏng. File ghép cũ (nếu có) vẫn giữ nguyên. Xem lại các video rồi ghép lại.`,
+    length.stderr,
+  );
 }
 try {
   retryHeld(() => fs.renameSync(part, out));

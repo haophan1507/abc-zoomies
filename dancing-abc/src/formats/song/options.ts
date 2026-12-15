@@ -78,7 +78,7 @@ export const parseScenes = (text: string): { scenes: Partial<Record<ShotKind, st
   const scenes: Partial<Record<ShotKind, string[]>> = {};
   for (const part of text.split(",").filter(Boolean)) {
     const [kind, list = ""] = part.split(":");
-    const known = STYLES[kind as ShotKind];
+    const known = Object.hasOwn(STYLES, kind) ? STYLES[kind as ShotKind] : undefined;
     if (!known) return { problem: `kiểu cảnh "${part}": không có loại câu "${kind}". Đang có: ${KINDS.join(", ")}` };
     const names = list.split("+").filter(Boolean);
     const bad = names.filter((n) => !known.some((s) => s.id === n));
@@ -93,8 +93,8 @@ export const optionProblems = (o: Partial<SongOptions>): string[] => {
   const out: string[] = [];
   if (o.choreo !== undefined && !CHOREOS[o.choreo]) out.push(`không có bộ biên đạo "${o.choreo}". Đang có: ${Object.keys(CHOREOS).join(", ")}`);
   for (const [kind, names] of Object.entries(o.scenes ?? {})) {
-    const known = STYLES[kind as ShotKind];
-    if (!known || !names?.length || names.some((n) => !known.some((s) => s.id === n))) out.push(`kiểu cảnh cho "${kind}" không đúng`);
+    const known = Object.hasOwn(STYLES, kind) ? STYLES[kind as ShotKind] : undefined;
+    if (!known || !Array.isArray(names) || !names?.length || names.some((n) => !known.some((s) => s.id === n))) out.push(`kiểu cảnh cho "${kind}" không đúng`);
   }
   if (o.place !== undefined && o.place !== PLAIN && !PLACES.some((p) => p.id === o.place)) out.push(`không có nơi "${o.place}". Đang có: ${[PLAIN, ...PLACES.map((p) => p.id)].join(", ")}`);
   if (o.time !== undefined && !TIMES.some((t) => t.id === o.time)) out.push(`không có buổi "${o.time}". Đang có: ${TIMES.map((t) => t.id).join(", ")}`);

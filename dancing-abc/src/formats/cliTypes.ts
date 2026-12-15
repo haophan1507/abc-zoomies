@@ -19,10 +19,11 @@ export type Flags = { opt: (name: string) => string | undefined; flag: (name: st
 export type FlagChoice = { value: string; label: string; hint?: string; image?: string; parts?: Record<string, string[]> };
 /**
  * one part of a valued option made of parts: key = its name in the value, label/hint = its name and a line on it, choices =
- * what it can take, one or more. toggle = it is also offered as a switch among the switches: ticked while the part takes
+ * what it can take, one or more (single = exactly one: the video has that moment once, a second would never show).
+ * toggle = it is also offered as a switch among the switches: ticked while the part takes
  * any of `on`; ticking makes it `on`, unticking takes those away (`off` when nothing is left).
  */
-export type FlagPart = { key: string; label: string; hint?: string; choices: FlagChoice[]; toggle?: { label: string; hint?: string; on: string[]; off: string[] } };
+export type FlagPart = { key: string; label: string; hint?: string; choices: FlagChoice[]; single?: boolean; toggle?: { label: string; hint?: string; on: string[]; off: string[] } };
 /**
  * valued = takes a value (`--choreo zoom`); otherwise it is a switch (`--allow-missing`); help = its line in the command's usage.
  * For the app's page only (the command line ignores them): label = the option's name in plain words;

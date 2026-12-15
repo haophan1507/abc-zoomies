@@ -520,6 +520,12 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   );
   // a look not yet used with the one set chosen (none with several), until the user chooses by hand
   const suggestion = useSuggestion(formatId, mode === "old" ? script : null, pickedDone && appliedSets.length === 1 ? appliedSets[0].id : null, setPicked);
+  // sets that disagree: "Tuỳ chỉnh" starts from the first set's default, and a quiet line says so
+  const differ = Object.keys(appliedSets[0]?.applied ?? {}).filter((k) => !(k in applied));
+  Object.assign(applied, differ.length ? appliedSets[0].applied : {});
+  const differNote = differ.length
+    ? `Các bộ chữ đã chọn không cùng mặc định ở: ${differ.map((k) => offered.find((f) => f.name === k)?.label ?? k).join(", ")}. "Tuỳ chỉnh" bắt đầu từ mặc định của bộ ${appliedSets[0].title}.`
+    : "";
 
   // the step that is open and what is chosen so far, for a question asked from the Claude bubble (the hash has none)
   const step = !pickedDone ? "script" : count === 0 ? "set" : "draft";
@@ -696,6 +702,7 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
               setPicked(v);
             }}
           />
+          {differNote ? <p className={hintClass}>{differNote}</p> : null}
           <p className={hintClass}>
             {mode === "new" && prepare ? `Máy sẽ ${prepare.steps} rồi làm ` : "Máy sẽ làm "}
             {auto ? "bản nháp với bộ chữ hợp nhất" : `${count} bản nháp`}. Mỗi bản nháp mất vài phút; bạn có thể đóng trang này, việc vẫn chạy.
