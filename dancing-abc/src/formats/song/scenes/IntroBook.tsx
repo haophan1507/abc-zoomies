@@ -63,6 +63,7 @@ export const IntroBook: React.FC<SceneProps> = ({ shot, t: beat }) => {
     <>
       <svg width={W} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>
         <g transform={`translate(0 ${dy})`}>
+          <ellipse cx={W / 2} cy={PBOT + 52} rx={PW + 20} ry={22} fill={rgba(set.palette.ink, 0.14)} />
           <rect x={W / 2 - PW - 36} y={PTOP - 26} width={PW * 2 + 72} height={PBOT - PTOP + 70} rx={34} fill={cover} stroke="#FFFFFF" strokeWidth={8} />
           <rect x={W / 2 - PW - 6} y={PTOP + 4} width={PW} height={PBOT - PTOP} rx={14} fill={page} />
           <rect x={W / 2 + 6 - 6} y={PTOP + 4} width={PW + 6} height={PBOT - PTOP} rx={14} fill={page} />

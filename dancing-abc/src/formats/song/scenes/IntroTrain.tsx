@@ -76,6 +76,9 @@ export const IntroTrain: React.FC<SceneProps> = ({ shot, t: beat }) => {
           <rect x={-215} y={570} width={220} height={30} rx={14} fill="#4A4A55" />
           <rect x={60} y={595} width={60} height={100} rx={10} fill="#4A4A55" stroke="#FFFFFF" strokeWidth={6} />
           <rect x={50} y={575} width={80} height={28} rx={12} fill="#4A4A55" />
+          <circle cx={30} cy={760} r={9} fill="#35506B" />
+          <circle cx={78} cy={760} r={9} fill="#35506B" />
+          <path d="M 28 785 Q 54 808 82 785" fill="none" stroke="#35506B" strokeWidth={7} strokeLinecap="round" />
           <circle cx={175} cy={778} r={20} fill="#F6C445" stroke="#FFFFFF" strokeWidth={5} />
           <Wheel x={-130} r={42} turn={turn} />
           <Wheel x={-20} r={42} turn={turn} />
