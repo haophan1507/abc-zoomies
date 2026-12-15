@@ -119,7 +119,7 @@ export function useLeaveGuard(dirty: boolean): { leaving: string | null; leave: 
 
 // The nav's links: the one for the page that is open is marked.
 const NAV_LINK =
-  "inline-flex min-h-11 items-center gap-2 rounded-md px-4 font-medium text-muted-foreground no-underline hover:bg-muted hover:text-foreground aria-[current=page]:bg-secondary aria-[current=page]:text-foreground";
+  "inline-flex min-h-11 items-center gap-2 rounded-md px-4 font-medium text-muted-foreground no-underline hover:bg-muted hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground";
 
 function TopBar({ route }: { route: Route }) {
   const connected = useConnected();
@@ -132,7 +132,7 @@ function TopBar({ route }: { route: Route }) {
     <header className="sticky top-0 z-10 border-b border-border bg-card">
       <div className="mx-auto flex max-w-[1160px] items-center gap-7 px-8 py-2">
         <a className="flex items-center gap-3 text-lg font-semibold whitespace-nowrap text-foreground no-underline" href="#/">
-          <span className="inline-grid size-9 place-items-center rounded-md bg-foreground text-xs font-semibold text-background" aria-hidden>
+          <span className="inline-grid size-9 place-items-center rounded-md bg-primary text-xs font-semibold text-primary-foreground" aria-hidden>
             ABC
           </span>
           Xưởng video ABC
@@ -145,7 +145,7 @@ function TopBar({ route }: { route: Route }) {
             Hàng đợi
             {active > 0 ? (
               <span
-                className="h-6 min-w-6 rounded-md bg-foreground px-1.5 text-center text-sm leading-6 text-background"
+                className="h-6 min-w-6 rounded-md bg-primary px-1.5 text-center text-sm leading-6 text-primary-foreground"
                 aria-label={`${active} việc đang chạy hoặc chờ`}
               >
                 {active}

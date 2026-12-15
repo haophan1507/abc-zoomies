@@ -38,11 +38,11 @@ const box: CSSProperties = {
   maxWidth: 560,
   margin: "12vh auto",
   padding: "28px 32px",
-  border: "1px solid #e1e4e8",
+  border: "1px solid #ebe0d2",
   borderRadius: 12,
   background: "#ffffff",
   font: "17px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif",
-  color: "#14181f",
+  color: "#1f2937",
 };
 const button: CSSProperties = {
   font: "inherit",
