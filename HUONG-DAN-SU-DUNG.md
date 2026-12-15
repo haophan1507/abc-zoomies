@@ -298,9 +298,9 @@ Khối này liệt kê những gì Claude đã sửa: thay đổi đã gửi lê
 Mỗi lần một video render xong (bản nháp hay bản hoàn chỉnh, làm trong ứng dụng hay bằng lệnh), máy ghi một dòng vào sổ: lúc nào, loại gì, bài nào, bộ chữ nào, mọi lựa chọn đã dùng (kể cả những lựa chọn để mặc định), độ dài, tên file, kích thước, render mất bao lâu và phiên bản mã. Nhờ vậy bạn xem lại được video nào đã làm với lựa chọn gì mà không phải mở từng video.
 
 - Khối **Sổ các lần render** cho xem sổ thành bảng, mới nhất ở trên. Chọn một bài hay một bộ chữ ở hai ô phía trên bảng để chỉ xem những lần đó.
-- Sổ là file `da-render.json` trong thư mục `out` (cạnh các video, đường dẫn đầy đủ ghi ngay trong khối). Bấm **Tải file JSON** để lưu một bản, hoặc **Mở thư mục chứa file** để thấy nó trong thư mục. Mỗi máy có sổ riêng; sổ không được gửi lên mạng.
-- Xoá video không xoá dòng của nó trong sổ: dòng đó ghi "file không còn".
-- Nếu không ghi được vào sổ (ví dụ file sổ bị khoá chỉ đọc), video vẫn render xong bình thường; trong Hàng đợi, việc đó có một dòng nói không ghi được vào sổ. Nếu file sổ bị hỏng, máy giữ nó lại thành `da-render.hong-<ngày giờ>.json` và bắt đầu một sổ mới.
+- Sổ là file `da-render.jsonl` trong thư mục `dancing-abc` (đường dẫn đầy đủ ghi ngay trong khối), mỗi dòng là một lần render. Sổ **dùng chung cho mọi máy**: render xong, máy tự gửi sổ lên GitHub; máy khác bấm **Cập nhật ứng dụng** là thấy các lần render của nhau. Chưa gửi được (mất mạng, máy khác vừa gửi trước) thì lần sau tự gửi lại. Bấm **Tải file sổ** để lưu một bản, hoặc **Mở thư mục chứa file**.
+- Video không có trên máy này (đã xoá, hoặc render ở máy khác) vẫn giữ dòng trong sổ: dòng đó ghi "file không còn".
+- Nếu không ghi hoặc không gửi được sổ, video vẫn render xong bình thường; trong Hàng đợi, việc đó có một dòng nói rõ.
 
 ### Cập nhật ứng dụng
 

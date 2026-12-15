@@ -287,7 +287,7 @@ if (todo.length) {
       }
       done.push(made);
       emit({ t: "file", path: made, set, draft });
-      // the log of successful renders (out/da-render.json): a note instead when it cannot be written, never a failure
+      // the log of successful renders (da-render.jsonl, shared through git): a note instead when it cannot be written, never a failure
       let logNote;
       try {
         const typed = Object.fromEntries(cli.flags.map((f) => [f.name, f.valued ? a.opt(f.name) : a.flag(f.name)]).filter(([, v]) => v));

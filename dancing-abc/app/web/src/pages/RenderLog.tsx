@@ -1,4 +1,4 @@
-// Cài đặt → "Sổ các lần render": every successful render of this machine (out/da-render.json, app/server/renderlog.ts),
+// Cài đặt → "Sổ các lần render": every successful render of every machine (da-render.jsonl, in git, app/server/renderlog.ts),
 // newest first, as a table: when, kind, song, set, the options as chips in the format's own words, length, file.
 // Filtered by song and by set; the file itself can be downloaded or shown in its folder. Only a record: nothing compared.
 import { useMemo, useState } from "react";
@@ -85,7 +85,7 @@ export function RenderLog() {
   return (
     <Section title="Sổ các lần render">
       <p className="m-0 text-muted-foreground">
-        Mỗi lần render xong (bản nháp, bản hoàn chỉnh) máy ghi lại ở đây: bài, bộ chữ và mọi lựa chọn đã dùng, để xem lại mà không phải mở từng video.
+        Mỗi lần render xong (bản nháp, bản hoàn chỉnh) máy ghi lại ở đây: bài, bộ chữ và mọi lựa chọn đã dùng, để xem lại mà không phải mở từng video. Sổ dùng chung cho mọi máy: render xong là tự gửi lên, máy khác bấm "Cập nhật ứng dụng" là thấy.
       </p>
       {error && !data ? <Problem {...asProblem(error)} /> : null}
       {data ? (
@@ -94,8 +94,8 @@ export function RenderLog() {
           <code className="rounded bg-muted px-2 py-1 text-[14px] break-all">{data.path}</code>
           <div className="mt-2 flex flex-wrap gap-3">
             {has ? (
-              <a className={buttonVariants({ variant: "outline" })} href="/api/render-log/download" download="da-render.json">
-                Tải file JSON
+              <a className={buttonVariants({ variant: "outline" })} href="/api/render-log/download" download="da-render.jsonl">
+                Tải file sổ
               </a>
             ) : null}
             {has ? (

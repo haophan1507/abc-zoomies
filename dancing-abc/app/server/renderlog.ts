@@ -1,4 +1,4 @@
-// The log of successful renders (out/da-render.json, written by scripts/render.mjs through scripts/lib/renderlog.mjs)
+// The log of successful renders (da-render.jsonl in the project folder, in git and shared by every machine; written by scripts/render.mjs through scripts/lib/renderlog.mjs)
 // for the Settings page's "Sổ các lần render": its entries with whether each file is still on the machine and the
 // script's name, the file itself to download, and the folder that holds it. The server only reads the log.
 import fs from "node:fs";
@@ -31,13 +31,13 @@ route("GET", "/api/render-log", () => {
     scriptTitle: nameOf(e.format, e.script),
     exists: typeof e.file === "string" && Boolean(fs.statSync(path.resolve(root, e.file), { throwIfNoEntry: false })?.isFile()),
   }));
-  return { json: { path: file, entries, keptAside: log.keptAside ?? null } };
+  return { json: { path: file, entries, keptAside: null } };
 });
 
 route("GET", "/api/render-log/download", () => {
   const file = logFile();
   if (!fs.existsSync(file)) return { status: 404, json: { error: { what: "Chưa có sổ các lần render.", next: "Sổ có sau lần render xong đầu tiên." } } };
-  return { file, headers: { "cache-control": "no-store", "content-disposition": 'attachment; filename="da-render.json"' } };
+  return { file, headers: { "cache-control": "no-store", "content-disposition": 'attachment; filename="da-render.jsonl"' } };
 });
 
 route("POST", "/api/render-log/reveal", async () => {

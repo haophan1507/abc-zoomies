@@ -34,10 +34,11 @@ export type RenderEntry = {
 
 export declare const LOG_VERSION: number;
 export declare const logFile: () => string;
+export declare const LOG_NAME: string;
 export declare const readLog: () => {
   entries: RenderEntry[];
-  keptAside?: string;
 };
+export declare const shareLog: (what?: string) => string | null;
 export declare const codeCommit: () => string | null;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- any format's contract
 export declare const readableOptions: (

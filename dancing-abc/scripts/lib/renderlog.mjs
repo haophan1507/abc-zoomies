@@ -1,47 +1,66 @@
-// The log of every successful render of this machine: out/da-render.json, next to the videos (not in git).
-// One JSON object { version, entries: [...] }, newest entry last, pretty-printed. Written by scripts/render.mjs
-// when a video is done (drafts and full renders, from the app or the command line: `make` renders through it too);
-// a script that makes another kind of video (a compilation) calls appendRender with kind "compilation".
+// The log of every successful render, shared by every machine: da-render.jsonl in the project folder, IN GIT.
+// One JSON object per line (JSON Lines), so that two machines adding entries merge without a conflict
+// (.gitattributes: merge=union); readers sort by `at`. Written by scripts/render.mjs when a video is done (drafts
+// and full renders, from the app or the command line); a script that makes another kind of video (a compilation)
+// calls appendRender with kind "compilation". After each entry the file is committed alone and pushed (shareLog);
+// a push that does not go through is left for the next render or the next update of the app.
 // Writing never makes a render fail: appendRender returns a note to show instead of throwing.
-// A file that cannot be read as a log is kept aside under another name and a new log is started.
-// Entries are never removed (a deleted video keeps its entry; the app's page says "file không còn").
+// The repository is public: an entry holds nothing private (no machine name, no absolute path).
+// Entries are never removed (a video that is not on this machine keeps its entry; the page says "file không còn").
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { root } from "./args.mjs";
-import { writeAtomic } from "./files.mjs";
 
-export const LOG_VERSION = 1;
-export const logFile = () => path.join(root, "out", "da-render.json");
+export const LOG_VERSION = 2;
+export const LOG_NAME = "da-render.jsonl";
+export const logFile = () => path.join(root, LOG_NAME);
+/** where the log was before it was shared (one JSON object, this machine only): taken into the shared log once */
+const oldFile = () => path.join(root, "out", "da-render.json");
 
-const stamp = (d = new Date()) => {
-  const p = (n) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
-};
-
-/**
- * The log's entries (newest last). A missing file is an empty log. A file that is not a log (broken JSON, another
- * shape) is renamed to da-render.hong-<time>.json and an empty log is returned: `keptAside` = that file's name.
- */
+/** The log's entries, oldest first. A missing file is an empty log; a line that is not an entry is skipped. */
 export const readLog = () => {
-  const file = logFile();
   let text;
   try {
-    text = fs.readFileSync(file, "utf8");
+    text = fs.readFileSync(logFile(), "utf8");
   } catch (err) {
     if (err?.code === "ENOENT") return { entries: [] };
     throw err;
   }
-  try {
-    const v = JSON.parse(text);
-    if (v && typeof v === "object" && Array.isArray(v.entries))
-      return { entries: v.entries.filter((e) => e && typeof e === "object") };
-  } catch {
-    // not JSON: kept aside below
+  const entries = [];
+  for (const line of text.split("\n")) {
+    if (!line.trim()) continue;
+    try {
+      const e = JSON.parse(line);
+      if (e && typeof e === "object" && !Array.isArray(e)) entries.push(e);
+    } catch {
+      // a line a hand edit or a merge broke: skipped
+    }
   }
-  const aside = path.join(path.dirname(file), `da-render.hong-${stamp()}.json`);
-  fs.renameSync(file, aside);
-  return { entries: [], keptAside: path.basename(aside) };
+  entries.sort((x, y) => String(x.at ?? "").localeCompare(String(y.at ?? "")));
+  return { entries };
+};
+
+const git = (args, timeout = 5000) => spawnSync("git", args, { cwd: root, encoding: "utf8", windowsHide: true, timeout });
+
+/**
+ * The log committed alone and pushed, so every machine has it after its next update. Never throws and never pulls
+ * (new code must come through the app's own update): when the push is refused the commit stays here and goes out
+ * later. Skipped on a trial instance (ABC_DATA), with ABC_LOG_SHARE=0, off the main branch and without a remote.
+ * null = shared or skipped; otherwise a line (Vietnamese) for the job's notes.
+ */
+export const shareLog = (what = "") => {
+  try {
+    if (process.env.ABC_DATA || process.env.ABC_LOG_SHARE === "0") return null;
+    if (git(["rev-parse", "--abbrev-ref", "HEAD"]).stdout?.trim() !== "main") return null;
+    if (git(["remote", "get-url", "origin"]).status !== 0) return null;
+    git(["add", "--", LOG_NAME]);
+    git(["-c", "user.name=ABC (sổ render)", "-c", "user.email=render-log@abc.invalid", "commit", "-q", "--only", "-m", `render log: ${what}`.trim(), "--", LOG_NAME]);
+    const pushed = git(["push", "-q", "origin", "HEAD:main"], 60000);
+    return pushed.status === 0 ? null : "Sổ render đã ghi trên máy này nhưng chưa gửi lên mạng được. Bấm \"Cập nhật ứng dụng\" rồi render lần sau, sổ sẽ tự gửi lại.";
+  } catch {
+    return null;
+  }
 };
 
 /** the commit the code was at (short hash, "+" when files were changed since); null without git */
@@ -118,24 +137,28 @@ export const readableOptions = (cli, options, typed = {}) => {
 };
 
 /**
- * One successful render added at the end of the log, written atomically. null = written; otherwise a line (Vietnamese)
- * for the job's notes: the render itself stays a success. A log made read-only is left as it is.
+ * One successful render added to the log (one line), then shared (shareLog). null = written and shared; otherwise a
+ * line (Vietnamese) for the job's notes: the render itself stays a success.
  */
 export const appendRender = (entry) => {
   const file = logFile();
   try {
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    if (fs.existsSync(file)) fs.accessSync(file, fs.constants.W_OK);
-    const { entries, keptAside } = readLog();
-    entries.push({ at: new Date().toISOString(), ...entry });
-    writeAtomic(
-      file,
-      JSON.stringify({ version: LOG_VERSION, entries }, null, 2) + "\n",
-    );
-    return keptAside
-      ? `Sổ các lần render cũ đọc không được nên đã được giữ lại thành file ${keptAside} trong thư mục out; sổ mới bắt đầu từ lần render này.`
-      : null;
+    const lines = [];
+    const old = oldFile();
+    if (fs.existsSync(old)) {
+      // this machine's earlier log, from before the log was shared
+      try {
+        for (const e of JSON.parse(fs.readFileSync(old, "utf8")).entries ?? []) if (e && typeof e === "object") lines.push(JSON.stringify(e));
+      } catch {
+        // unreadable: left behind
+      }
+      fs.renameSync(old, path.join(path.dirname(old), "da-render.da-chuyen.json"));
+    }
+    lines.push(JSON.stringify({ at: new Date().toISOString(), os: process.platform, ...entry }));
+    const before = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+    fs.appendFileSync(file, (before && !before.endsWith("\n") ? "\n" : "") + lines.join("\n") + "\n");
   } catch (err) {
     return `Video đã xong, nhưng không ghi được vào sổ các lần render (${path.basename(file)}): ${err instanceof Error ? err.message : String(err)}`;
   }
+  return shareLog([entry.kind, entry.script, entry.set].filter(Boolean).join(" "));
 };

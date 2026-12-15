@@ -1,2 +1,5 @@
 # Windows launchers must keep CRLF line endings, whatever the checkout machine.
 *.bat text eol=crlf
+
+# The shared render log: one entry per line, so entries added on two machines merge without a conflict.
+dancing-abc/da-render.jsonl merge=union
