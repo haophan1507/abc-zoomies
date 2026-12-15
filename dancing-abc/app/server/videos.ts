@@ -383,7 +383,7 @@ route("POST", "/api/videos/:id/render", async (req) => {
 
 // The system's file manager, open on the folder of the file with the file picked out. Explorer
 // answers 1 even when it opened, so its answer tells nothing.
-function reveal(file: string): Promise<void> {
+export function reveal(file: string): Promise<void> {
   return new Promise((resolve, reject) => {
     if (process.platform === "win32") {
       // the path quoted as Explorer wants it after /select, (a Windows path holds no ")

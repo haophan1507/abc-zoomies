@@ -9,6 +9,7 @@ import { StateBadge } from "../ChangeCard";
 import { changePath, chatHash, timeText, useChanges } from "../data";
 import type { Change } from "../data";
 import { Button, Confirm, Page, Problem } from "../ui";
+import { RenderLog } from "./RenderLog";
 
 type CheckId = "node" | "ffmpeg" | "git" | "claude" | "youtube";
 type Check = { id: CheckId; ok: boolean; found?: string; fix: { mac: string; windows: string } };
@@ -491,6 +492,7 @@ export function Settings() {
               <Version version={sys.version} />
             </div>
             <ClaudeChanges />
+            <RenderLog />
             <Studio />
           </>
         ) : checking ? (
