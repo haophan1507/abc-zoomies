@@ -6,10 +6,11 @@ import { Sparkle } from "../../../kit/fx/Sparkle";
 import { clamp01, drop, DROP_TOTAL, FALL, idle, leave, popIn, smooth, SPARKLE_AT, type Motion } from "../../../kit/motion";
 import { poseAt, type Sched } from "../../../kit/poses";
 import { useSet } from "../../../kit/SetContext";
-import { outlineText, slotX } from "../../../kit/stage";
+import { outlineText, slotX, W } from "../../../kit/stage";
 import { DANCE } from "../../../kit/acts/Chorus";
 import { finHomes } from "../../../kit/acts/Finale";
 import type { SceneProps } from "./registry";
+import { rowPlaces } from "./rowSplit";
 
 export const Recite: React.FC<SceneProps> = ({ shot, t: c }) => {
   const { set, letters } = useSet();
@@ -19,9 +20,22 @@ export const Recite: React.FC<SceneProps> = ({ shot, t: c }) => {
   const lastCall = Math.max(0, ...shot.calls.map((x) => x.at));
   // with the title on top, the row of names sits below it
   const top = shot.titleBanner ? 230 : 70;
+  // A line that recites only some letters ("Q, R, S, T") has them centre stage, bigger, in the order sung; only a whole
+  // alphabet takes each letter's own place among the 26 (as the finale does).
+  const n = shot.calls.length;
+  const whole = n >= 26;
+  const places = rowPlaces(n, 9);
+  const FOOT = [[900], [650, 940], [600, 790, 985]];
+  const spot = (k: number) => {
+    const { row, col, per, rows } = places[k];
+    const gap = Math.min(300, 1640 / per);
+    const h = rows === 1 ? Math.max(175, Math.min(330, gap * 1.1)) : rows === 2 ? Math.min(230, gap * 1.1) : 180;
+    return { x: W / 2 + (col - (per - 1) / 2) * gap, y: FOOT[Math.min(rows, 3) - 1][Math.min(row, 2)], h };
+  };
+  const nameX = (k: number, i: number) => (whole ? slotX(i) : W / 2 + (k - (n - 1) / 2) * Math.min(110, 1700 / n));
   return (
     <>
-      {shot.calls.map(({ i, at }) => {
+      {shot.calls.map(({ i, at }, k) => {
         const L = letters[i];
         const p = popIn(c - at, 0.5);
         const call = Math.sin(Math.PI * clamp01((c - at) / 0.9));
@@ -30,7 +44,7 @@ export const Recite: React.FC<SceneProps> = ({ shot, t: c }) => {
             key={`n${i}`}
             style={{
               position: "absolute",
-              left: slotX(i) - 60,
+              left: nameX(k, i) - 60,
               width: 120,
               top,
               textAlign: "center",
@@ -47,7 +61,7 @@ export const Recite: React.FC<SceneProps> = ({ shot, t: c }) => {
       })}
       {shot.calls.map(({ i, at }, k) => {
         const L = letters[i];
-        const home = finHomes[i];
+        const home = whole ? finHomes[i] : spot(k);
         const t = c - (at - FALL); // lands exactly on its name
         if (t < 0) return null;
         const sched: Sched = [
