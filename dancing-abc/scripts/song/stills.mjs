@@ -22,8 +22,10 @@ fs.mkdirSync(outDir, { recursive: true });
 // the videos import the list of the word pictures, made on this machine
 writeWordIndex();
 const serveUrl = await bundle({ entryPoint: path.join(root, "src/index.ts"), publicDir: path.join(root, "public") });
-const composition = await selectComposition({ serveUrl, id: "song", inputProps });
 const files = [];
+// the bundle is a copy of public/ (about 130 MB) in the temp folder: it goes when the stills are made, or the disk fills up
+process.on("exit", () => fs.rmSync(serveUrl, { recursive: true, force: true }));
+const composition = await selectComposition({ serveUrl, id: "song", inputProps });
 for (const m of moments) {
   const sec = m.startsWith("b") ? map.firstBeatSec + (parseFloat(m.slice(1)) * 60) / map.bpm : parseFloat(m);
   const frame = Math.max(0, Math.min(composition.durationInFrames - 1, Math.round(sec * composition.fps)));

@@ -242,7 +242,9 @@ if (todo.length) {
     const setStarted = Date.now();
     try {
       const inputProps = { script, set, options: cli.defaultOptions(scriptId, set, withMix(a, set, infos)), debug: false };
-      const composition = await selectComposition({ serveUrl, id: cli.id, inputProps, chromiumOptions: { gl: RENDER.gl }, cancelSignal, logLevel: "warn" });
+      const full = await selectComposition({ serveUrl, id: cli.id, inputProps, chromiumOptions: { gl: RENDER.gl }, cancelSignal, logLevel: "warn" });
+      // a draft is drawn at fewer frames a second: the videos take their timing from the composition's fps, so only the smoothness changes
+      const composition = draft && RENDER.draft.fps < full.fps ? { ...full, fps: RENDER.draft.fps, durationInFrames: Math.ceil((full.durationInFrames * RENDER.draft.fps) / full.fps) } : full;
       const frames = composition.durationInFrames;
       const where = { set, index, of: sets.length };
       step("render", "vẽ khung hình", where);

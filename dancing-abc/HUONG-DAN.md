@@ -79,7 +79,7 @@ Hai luật cần giữ: `kit/` và `sets/` không dùng gì của `formats/`; d�
 
 - `<kịch bản>` là tên một file trong thư mục kịch bản của dạng (bài hát: `src/formats/song/songs/`), hoặc đường dẫn tới một file `.json` bất kỳ.
 - `--set` nhận một bộ, nhiều bộ cách nhau dấu phẩy, `all`, hoặc `auto` (mặc định: dự án tự chọn). Một bộ lỗi không làm dừng các bộ còn lại. `--new-only` bỏ qua những bộ đã có video.
-- `--draft`: bản nháp 960×540, nhanh hơn nhiều. Không có `--draft` là bản 1080p để đăng.
+- `--draft`: bản nháp 960×540, 15 hình/giây, nhanh hơn nhiều. Không có `--draft` là bản 1080p để đăng.
 - `--concurrency <n>`: số luồng cho riêng lần render này, thay cho số đã đặt ở trang Cài đặt. `--json`: tiến độ dạng dòng JSON cho ứng dụng (mục "Ứng dụng web").
 - Bản thử thứ hai (cho người viết code, chạy cạnh ứng dụng đang mở): `ABC_PORT=4181 ABC_DATA=/tmp/thu/data ABC_DIST=/tmp/thu/dist npm run app`. `ABC_PORT` là cổng (chỉ đúng cổng đó, không tự mở trình duyệt), `ABC_DATA` thay `app/data/` (khoá `server.lock`, hàng đợi, danh sách video, `originals/`, `inbox/`, `machine.json`; các việc render của bản thử dùng chung thư mục này), `ABC_DIST` thay `app/web/dist/`; đường dẫn tương đối tính từ `dancing-abc/`. Thư mục `out/` vẫn dùng chung. Trang chạy với Vite cho bản thử: `ABC_PORT=4181 npx vite app/web --port 5181`. Không có ba biến này thì ứng dụng chạy y như cũ.
 - Gõ sai tên dạng, kịch bản, bộ chữ hay tuỳ chọn, gõ thừa một đối số, hoặc kịch bản có trường sai thì lệnh dừng ngay, trước khi render, và nói rõ chỗ sai.
@@ -231,7 +231,7 @@ Một dạng mới (ví dụ đố tìm chữ, id `quiz`) gồm một thư mục
 
 ## Render trên máy này
 - Số luồng render là của từng máy: đặt ở trang Cài đặt (lưu trong `app/data/machine.json`), mặc định `min(6, số nhân − 2)`. Một lần render riêng thì thêm `--concurrency <n>`. Studio (`npm run dev`) cũng dùng số đó. Đo trên Apple M2, 16 GB: 6 luồng là nhanh nhất.
-- Các thông số khác ở `render.settings.mjs`, dùng chung cho Studio và lệnh render: OpenGL `angle`, ảnh JPEG chất lượng 92, CRF 18; bản nháp thu nửa kích thước, CRF 28. Video 30 fps.
+- Các thông số khác ở `render.settings.mjs`, dùng chung cho Studio và lệnh render: OpenGL `angle`, ảnh JPEG chất lượng 92, CRF 18; bản nháp thu nửa kích thước, CRF 28, 15 hình/giây (vẽ khung hình là phần tốn thời gian, nên bớt khung hình mới làm nháp nhanh hơn). Video 30 fps.
 - Chỉnh sửa thì xem trong `npm run dev`, không cần render lại mỗi lần.
 
 ## Đã gỡ ngày 14/12/2026

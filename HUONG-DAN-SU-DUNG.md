@@ -156,6 +156,8 @@ Chọn bài xong, dưới danh sách có các lựa chọn (không bắt buộc)
 5. Trình duyệt có thể hỏi có cho trang gửi thông báo không. Bấm Cho phép: khi việc xong, máy báo "Xong: …" dù bạn đang làm việc khác.
 6. Trang quay về bảng Video, nơi mỗi bản nháp hiện thành một video đang chạy.
 
+Bản nháp là để xem thử cho nhanh: hình nhỏ hơn và chuyển động hơi giật hơn bản đẹp (15 hình mỗi giây thay vì 30). Bản đẹp vẫn mượt như cũ.
+
 **Bản nháp đầu tiên trên máy còn tải thêm một phần trình duyệt khoảng 100 MB** (cần mạng): thanh tiến độ có thể đứng ở "Đang đóng gói" vài phút, rồi tự chạy tiếp. Mỗi bản nháp mất vài phút. Bạn có thể đóng trang, việc vẫn chạy (miễn cửa sổ đen còn mở).
 
 ### Bảng Video
