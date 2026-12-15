@@ -3,7 +3,7 @@
 // and its cards at the bottom of the video board.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { DragEvent } from "react";
-import { ArrowDown, ArrowUp, Download, GripVertical, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRightIcon, Download, GripVertical, X } from "lucide-react";
 import { Badge, Button, Checkbox, cn, EmptyState, Field, Input, Section, Stand, TextLink } from "@/ui";
 import { api, asProblem } from "../api";
 import { isActive, mediaUrl, timeText, useQueue, useSetTitles, useVideos, videoHash } from "../data";
@@ -70,17 +70,65 @@ const PART_STATE: Record<PartView["state"], string | null> = { ok: null, changed
 
 // --- the board ---
 
+const JOINED_KEY = "abc.board.joined";
+
 export function BoardCompilations({ queue }: { queue?: Queue }) {
   const { data, error } = useCompilations();
+  // whether the person opened or closed the part themself, kept over a reload
+  const [chosen, setChosen] = useState<boolean | null>(() => {
+    try {
+      const v = sessionStorage.getItem(JOINED_KEY);
+      return v === null ? null : v === "1";
+    } catch {
+      return null;
+    }
+  });
+  const choose = (o: boolean) => {
+    setChosen(o);
+    try {
+      sessionStorage.setItem(JOINED_KEY, o ? "1" : "0");
+    } catch {
+      // kept while the page lives
+    }
+  };
   if (error) return <Problem {...asProblem(error)} />;
   if (!data?.length) return null;
+  // one line like a track of the board; open on its own while there are few, or one is being joined or needs it again
+  const busy = data.some((c) => runningJoin(queue, c.id) || (c.local && c.rejoin) || (!c.local && failedJoin(queue, c)));
+  const open = chosen ?? (data.length <= 8 || busy);
+  const made = data.filter((c) => c.local && !c.rejoin).length;
+  const again = data.filter((c) => c.local && c.rejoin).length;
+  const counts = [
+    [made, "đã ghép"],
+    [again, "cần ghép lại"],
+    [data.length - made - again, "chưa ghép"],
+  ] as const;
   return (
-    <section className="pt-4 pb-5">
-      <h2 className="mb-3 flex items-baseline gap-2.5 text-lg leading-tight font-semibold">
-        Video ghép
-        <span className="text-sm font-medium text-muted-foreground">{data.length} video</span>
+    <section className="rounded-lg border border-border bg-card/50">
+      <h2 className="m-0">
+        <button
+          type="button"
+          className="flex min-h-14 w-full cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-4 py-3 text-left outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/35"
+          aria-expanded={open}
+          aria-controls="board-joined"
+          onClick={() => choose(!open)}
+        >
+          <ChevronRightIcon className={cn("size-5 flex-none text-muted-foreground transition-transform", open && "rotate-90")} aria-hidden />
+          <span className="text-lg leading-tight font-semibold">Video ghép</span>
+          <span className="text-sm font-medium text-muted-foreground">{data.length} video</span>
+          <span className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-normal text-muted-foreground">
+            {counts.map(([n, what]) =>
+              n ? (
+                <span key={what}>
+                  <span className="tabular-nums">{n}</span> {what}
+                </span>
+              ) : null,
+            )}
+          </span>
+        </button>
       </h2>
-      <div className="grid grid-cols-4 gap-3">
+      {open ? (
+      <div id="board-joined" className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-3 px-4 pt-1 pb-4">
         {[...data]
           .sort((a, b) => Math.max(b.createdAt, b.made?.at ?? 0) - Math.max(a.createdAt, a.made?.at ?? 0))
           .map((c) => {
@@ -120,6 +168,7 @@ export function BoardCompilations({ queue }: { queue?: Queue }) {
             );
           })}
       </div>
+      ) : null}
     </section>
   );
 }
