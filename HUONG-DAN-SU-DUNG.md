@@ -139,16 +139,15 @@ Chọn bài xong, dưới danh sách có các lựa chọn (không bắt buộc)
 
 1. Ở bước **Bản nháp**, ô **Kiểu dàn cảnh** để mặc định là "Mặc định: …" (kèm tên kiểu bài đó dùng, ví dụ "Mặc định: Pha trộn"). Có 20 kiểu làm sẵn để đổi: **Cổ điển**, **Nhân vật diễn theo lời**, **Pha trộn**, **Lễ hội**, **Sân chơi**, **Hội chợ**, **Bầu trời**, **Bất ngờ**, **Sân khấu**, **Chuyến đi**, **Nắng mưa**, **Vườn chơi**, **Biển cả**, **Rạp xiếc**, **Sinh nhật**, **Du hành**, **Chúc ngủ ngon**, **Truyện tranh**, **Mùa xuân**, **Bánh xe**. Chọn xong, dưới ô có một dòng giải thích kiểu đó.
    - Nếu bộ chữ đã chọn đã có video trên máy này, ô Kiểu dàn cảnh tự chọn sẵn một kiểu bộ đó chưa có (bộ Zoomies đã có đủ các kiểu thì chọn sẵn buổi chưa có), và một dòng dưới ô nói vì sao. Đó chỉ là gợi ý: bạn đổi lại được, và đã tự chọn thì ứng dụng không đổi theo nữa.
+   - Dưới ô đó là các ô bật/tắt: **Đếm ngược mở đầu**, **Thẻ từ minh hoạ**, **Dải chữ A–Z phía trên**, **Dòng lời hát** (câu đang hát ở cuối khung), **Đổi nơi theo đoạn** (mỗi lần tới điệp khúc, nền đổi sang nơi khác).
 2. Không bắt buộc: bấm **Tuỳ chỉnh** để mở thêm lựa chọn.
    - Với mỗi lúc trong bài (Mở đầu video, Lúc đọc liền tên các chữ, Lúc hát về một chữ, Lúc hát chung, Kết video): bấm tên lúc đó ở hàng nút phía trên, rồi bấm vào ảnh nhỏ để chọn một hay nhiều kiểu cảnh. Lúc nào đã đổi thì có chấm cam cạnh tên. Mỗi lúc có 20 kiểu để chọn. Chọn nhiều thì các kiểu thay phiên nhau. Sửa ở đây thì ô Kiểu dàn cảnh ghi "Tuỳ chỉnh"; chọn lại một kiểu trong ô đó thì bỏ phần đã sửa.
    - **Nơi chốn**: nền của video. Có 50 nơi dùng được với mọi bộ chữ, ví dụ Công viên, Bãi biển, Rừng cây, Tuyết, Vũ trụ, Lâu đài, Sở thú, Ga tàu, Lớp học, Hội đèn lồng. Có thêm vài nơi ghi "Zoomies" (như "Zoomies: Phố"): chỉ bộ Zoomies vẽ được. Chọn **Nền riêng của bộ chữ** để giữ nền của bộ.
    - **Buổi**: Ban ngày, Hoàng hôn, Ban đêm. Chọn một nơi chốn trước thì mới đổi được buổi (bộ Zoomies thì không cần).
-   - **Đổi nơi theo đoạn**: mỗi lần tới điệp khúc, nền đổi sang nơi khác.
    - **Động tác của chữ**: chọn "Mặc định" (chỉ chữ nào đã có động tác mới làm) hoặc **Tự thêm cho mọi chữ** (chữ nào được hát tới cũng làm một động tác).
    - **Bộ hình minh hoạ**: mỗi từ trong bài (apple, bear, kite…) có ba hình vẽ khác nhau, xếp thành Bộ 1, Bộ 2, Bộ 3. Chọn bộ nào thì video hiện hình của bộ đó. Không chọn thì dùng Bộ 1. Hình bạn tự thêm cho một từ vẫn được dùng trước, dù chọn bộ nào.
-   - Bật/tắt: **Đếm ngược mở đầu**, **Thẻ từ minh hoạ**, **Dải chữ A–Z phía trên**, **Dòng lời hát** (câu đang hát ở cuối khung).
-3. Nếu bạn chọn **từ 2 bộ chữ trở lên**, bước Bản nháp không có ô Kiểu dàn cảnh và nút Tuỳ chỉnh. Máy tự chia cho mỗi video một kiểu riêng ở từng phần, để các video không giống nhau:
-   - **Mở đầu video**, **Lúc đọc liền tên các chữ**, **Kết video**: mỗi video một kiểu.
+3. Nếu bạn chọn **từ 2 bộ chữ trở lên**, bước Bản nháp không có ô Kiểu dàn cảnh và nút Tuỳ chỉnh. Các ô bật/tắt ở trên nằm trong mục **Chung cho cả … video**: bật hay tắt thì mọi video đều theo, không chia ngẫu nhiên. Phần còn lại máy tự chia cho mỗi video một kiểu riêng, để các video không giống nhau:
+   - **Mở đầu video**, **Lúc đọc liền tên các chữ**, **Kết video**: mỗi video một kiểu. Bật **Đếm ngược mở đầu** thì mọi video đều mở đầu bằng đếm ngược; tắt thì không video nào có.
    - **Lúc hát về một chữ**: mỗi video ba kiểu, thay phiên nhau. **Lúc hát chung**: mỗi video hai kiểu.
    - **Nơi chốn**: mỗi video một nơi.
    - **Bộ hình minh hoạ**: mỗi video một bộ (có ba bộ, nên từ video thứ tư bộ hình quay lại từ đầu).

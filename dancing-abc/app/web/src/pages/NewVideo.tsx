@@ -12,7 +12,7 @@ import { askToNotify } from "../notify";
 import { Page } from "../ui";
 import { setWhere } from "../where";
 import { Badge, Button, ChoiceTile, ChoiceTileHint, ChoiceTileTitle, cn, Problem, Segment, Segmented, TextLink } from "@/ui";
-import { FormatOptions, shownFlags, type FlagValues } from "../FormatOptions";
+import { FormatOptions, hasShared, SharedSwitches, shownFlags, toggledIn, type FlagValues } from "../FormatOptions";
 import { MIX, MixPicker, withMixDefaults } from "../MixPicker";
 import { useSuggestion } from "../useSuggestion";
 
@@ -314,8 +314,8 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   const withPicked = (base: FlagValues) => {
     const out = { ...base };
     for (const d of [...scriptDefs, ...setDefs, ...offered]) {
-      // several sets: the drafts' step offers nothing, and what was chosen there before does not count
-      if (picked[d.name] !== undefined && !(many && offered.includes(d))) out[d.name] = picked[d.name];
+      // several sets: the drafts' step offers only its switches, and what else was chosen there before does not count
+      if (picked[d.name] !== undefined && !(many && d.valued && offered.includes(d))) out[d.name] = picked[d.name];
       else delete out[d.name];
     }
     return out;
@@ -368,7 +368,7 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   };
   const auto = chosen.has(AUTO);
   const count = auto ? 1 : chosen.size;
-  // several sets: each video gets a look of its own, and the drafts' step offers no option
+  // several sets: each video gets a look of its own, and the drafts' step offers only the switches, for all of them
   const many = !auto && count > 1;
   // what applies to the options left at their default: the same for every set chosen, or nothing said
   const appliedSets = (sets ?? []).filter((s) => (auto ? s.suggested : chosen.has(s.id)));
@@ -400,10 +400,17 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
   useEffect(() => () => setWhere(""), []);
 
   // Several sets chosen: each video gets a look of its own. The options that can be shared out (FlagDef.spread) are, and
-  // the drafts' step offers no option then (a video's page still does).
+  // the drafts' step offers only the switches then, the same for every video (a video's page still offers all).
   const spreadDefs = offered.filter((d) => d.spread?.length);
   // and the parts of a parts option that are shared out (FlagPart.spread): each video takes that many of the part's choices
-  const spreadParts = offered.flatMap((d) => (d.parts ?? []).filter((p) => p.spread).map((p) => ({ d, p })));
+  // a part that is also a switch is not left to chance there: ticked, every video has it and the part is not shared out;
+  // not ticked, no video gets it
+  const spreadParts = offered.flatMap((d) =>
+    (d.parts ?? [])
+      .filter((p) => p.spread && !toggledIn(d, p, picked))
+      .map((p) => ({ d, p: p.toggle ? { ...p, choices: p.choices.filter((c) => !p.toggle?.on.includes(c.value)) } : p })),
+  );
+  const fixedParts = offered.flatMap((d) => (d.parts ?? []).filter((p) => p.toggle && toggledIn(d, p, picked)).map((p) => ({ name: d.name, text: `${p.key}:${p.toggle?.on.join("+")}` })));
   const shuffled = (list: string[]) => {
     const vs = [...list];
     for (let i = vs.length - 1; i > 0; i--) {
@@ -420,11 +427,9 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
     return (nth: number): FlagValues => {
       const out: FlagValues = {};
       for (const w of whole) out[w.name] = w.values[nth % w.values.length];
-      for (const name of new Set(parts.map((x) => x.name))) {
-        out[name] = parts
-          .filter((x) => x.name === name)
-          .map((x) => `${x.key}:${Array.from({ length: x.take }, (_, k) => x.values[(nth * x.take + k) % x.values.length]).join("+")}`)
-          .join(",");
+      for (const name of new Set([...parts, ...fixedParts].map((x) => x.name))) {
+        const drawn = parts.filter((x) => x.name === name).map((x) => `${x.key}:${Array.from({ length: x.take }, (_, k) => x.values[(nth * x.take + k) % x.values.length]).join("+")}`);
+        out[name] = [...fixedParts.filter((x) => x.name === name).map((x) => x.text), ...drawn].join(",");
       }
       return out;
     };
@@ -526,11 +531,19 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
 
         <Step id="new-video-draft" n={3} title="Bản nháp" open={pickedDone && count > 0} done={false}>
           {many ? (
-            <p className="m-0">
-              Máy tự chia cho mỗi video một kiểu riêng ở từng phần, để các video không giống nhau:{" "}
-              {[...spreadParts.map(({ p }) => `${p.label} (${(p.spread ?? 1) > 1 ? `${p.spread} trong ${p.choices.length} kiểu` : `${p.choices.length} kiểu`})`), ...spreadDefs.map((d) => `${d.label} (${d.spread?.length} lựa chọn)`)].join(", ")}. Muốn tự chọn thì
-              sửa ở trang từng video sau khi làm, hoặc chỉ chọn một bộ chữ.
-            </p>
+            <>
+              {hasShared(offered) ? (
+                <div className="flex flex-col gap-1.5">
+                  <h3 className="m-0 font-semibold">Chung cho cả {count} video</h3>
+                  <SharedSwitches several defs={offered} values={picked} applied={applied} onChange={setPicked} />
+                </div>
+              ) : null}
+              <p className="m-0">
+                {hasShared(offered) ? "Phần còn lại máy" : "Máy"} tự chia cho mỗi video một kiểu riêng ở từng phần, để các video không giống nhau:{" "}
+                {[...spreadParts.map(({ p }) => `${p.label} (${(p.spread ?? 1) > 1 ? `${p.spread} trong ${p.choices.length} kiểu` : `${p.choices.length} kiểu`})`), ...spreadDefs.map((d) => `${d.label} (${d.spread?.length} lựa chọn)`)].join(", ")}. Muốn tự chọn thì
+                sửa ở trang từng video sau khi làm, hoặc chỉ chọn một bộ chữ.
+              </p>
+            </>
           ) : (
             <FormatOptions
               defs={offered}
@@ -565,7 +578,7 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
                   </>
                 )}
               </span>
-              {step === "draft" && !many && offered.length ? (
+              {step === "draft" && (many ? hasShared(offered) : offered.length > 0) ? (
                 <Button variant="outline" onClick={() => document.getElementById("new-video-draft")?.scrollIntoView({ behavior: "smooth" })}>
                   Chỉnh kiểu video
                 </Button>

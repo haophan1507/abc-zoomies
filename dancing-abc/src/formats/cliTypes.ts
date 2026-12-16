@@ -21,7 +21,8 @@ export type FlagChoice = { value: string; label: string; hint?: string; image?: 
  * one part of a valued option made of parts: key = its name in the value, label/hint = its name and a line on it, choices =
  * what it can take, one or more (single = exactly one: the video has that moment once, a second would never show).
  * toggle = it is also offered as a switch among the switches: ticked while the part takes
- * any of `on`; ticking makes it `on`, unticking takes those away (`off` when nothing is left).
+ * any of `on`; ticking makes it `on`, unticking takes those away (`off` when nothing is left). Several videos made
+ * together: ticked, all of them take `on`; not ticked, none is given it.
  * spread = how many of its choices a video takes when the new-video page shares them out among several videos made
  * together (each video a look of its own); absent = the part is not shared out.
  */
@@ -30,7 +31,8 @@ export type FlagPart = { key: string; label: string; hint?: string; choices: Fla
  * valued = takes a value (`--choreo zoom`); otherwise it is a switch (`--allow-missing`); help = its line in the command's usage.
  * For the app's page only (the command line ignores them): label = the option's name in plain words;
  * choices = the values a valued option offers (a valued option without choices or parts is not shown).
- * more = shown under the page's "Tuỳ chỉnh", closed until opened. hint = a line under it.
+ * more = shown under the page's "Tuỳ chỉnh", closed until opened; a switch of `more` (and a part's `toggle`) is in sight
+ * above it, also when several videos are made together: it is then the same for all of them. hint = a line under it.
  * negated = a switch that turns something off: the page shows `label` ticked while the switch is absent.
  * parts = a valued option made of parts, each taking one or more of its choices, written "key:a+b,key2:c" (only the parts
  * that differ from the preset). presetOf = the valued option it refines: while it is absent, its parts are those of the

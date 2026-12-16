@@ -219,6 +219,88 @@ function Parts({
   );
 }
 
+type Given = { defs: FlagDef[]; values: FlagValues; applied: Record<string, string>; onChange: (next: FlagValues) => void };
+const strOf = (values: FlagValues, name: string) => (typeof values[name] === "string" ? (values[name] as string) : "");
+
+// A parts option: its parts now (over those of the preset), and how to change one. alone = there is no preset under it.
+function partsIn(d: FlagDef, { defs, values, applied, onChange }: Given, alone = false) {
+  const str = (name: string) => strOf(values, name);
+  const preset = d.presetOf ? defs.find((x) => x.name === d.presetOf) : undefined;
+  const presetValue = (d.presetOf && str(d.presetOf)) || (d.presetOf && applied[d.presetOf]) || preset?.fallback || "";
+  const base = (!alone && preset?.choices?.find((c) => c.value === presetValue)?.parts) || {};
+  const own = readParts(str(d.name));
+  const now = (key: string) => own[key] ?? base[key] ?? [];
+  const change = (key: string, list: string[]) => {
+    const merged = { ...own, [key]: list };
+    // only what differs from the preset is kept
+    const text = (d.parts ?? [])
+      .filter((p) => merged[p.key]?.length && !sameList(merged[p.key], base[p.key]))
+      .map((p) => `${p.key}:${merged[p.key].join("+")}`)
+      .join(",");
+    const next = { ...values };
+    if (text) next[d.name] = text;
+    else delete next[d.name];
+    onChange(next);
+  };
+  return { now, change, changed: (key: string) => own[key] !== undefined };
+}
+
+// The switches every video can be given alike: the format's switches of `more`, and the parts offered as a switch.
+const sharedOf = (defs: FlagDef[]) => ({
+  toggles: defs.filter((d) => d.more).flatMap((d) => (d.parts ?? []).filter((p) => p.toggle).map((p) => ({ d, p }))),
+  switches: defs.filter((d) => d.more && !d.valued),
+});
+export const hasShared = (defs: FlagDef[]) => Object.values(sharedOf(defs)).some((x) => x.length);
+
+// Whether a part offered as a switch is ticked by the values themselves, whatever the preset.
+export const toggledIn = (d: FlagDef, p: FlagPart, values: FlagValues) => Boolean(p.toggle && readParts(strOf(values, d.name))[p.key]?.some((x) => p.toggle?.on.includes(x)));
+
+/**
+ * Those switches, always in sight. several = they are for several videos at once, whose styles are shared out: a part's
+ * switch then says only whether all of them have it (no preset counts).
+ */
+export function SharedSwitches({ several = false, disabled, busy, ...given }: Given & { several?: boolean; disabled?: boolean; busy?: boolean }) {
+  const { toggles, switches } = sharedOf(given.defs);
+  if (!toggles.length && !switches.length) return null;
+  const set = (name: string, on: boolean) => {
+    const next = { ...given.values };
+    if (on) next[name] = true;
+    else delete next[name];
+    given.onChange(next);
+  };
+  return (
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-x-6">
+      {toggles.map(({ d, p }) => {
+        const { now, change } = partsIn(d, given, several);
+        const t = p.toggle!;
+        const off = now(p.key).filter((x) => !t.on.includes(x));
+        return (
+          <Switch
+            key={`${d.name}.${p.key}`}
+            label={t.label}
+            hint={t.hint}
+            checked={now(p.key).some((x) => t.on.includes(x))}
+            disabled={disabled}
+            busy={busy}
+            onChange={(yes) => change(p.key, yes ? t.on : several || off.length ? off : t.off)}
+          />
+        );
+      })}
+      {switches.map((d) => (
+        <Switch
+          key={d.name}
+          label={d.label ?? d.help}
+          hint={d.negated ? undefined : d.hint}
+          checked={d.negated ? given.values[d.name] !== true : given.values[d.name] === true}
+          disabled={disabled}
+          busy={busy}
+          onChange={(on) => set(d.name, d.negated ? !on : on)}
+        />
+      ))}
+    </div>
+  );
+}
+
 /**
  * The options of `defs` with their `values`; onChange gets all the values after a change (an option set back to its
  * default is left out). applied = what applies for an option left at its default, by option name (a video's page
@@ -248,8 +330,9 @@ export function FormatOptions({
   const panel = useId();
   const shown = shownFlags(defs).filter((d) => !d.needs || values[d.needs] === true);
   const main = shown.filter((d) => !d.more && (d.valued || switches));
-  const more = shown.filter((d) => d.more);
-  const str = (name: string) => (typeof values[name] === "string" ? (values[name] as string) : "");
+  // the switches of `more` are SharedSwitches, in sight above "Tuỳ chỉnh"
+  const more = shown.filter((d) => d.more && d.valued);
+  const str = (name: string) => strOf(values, name);
   const set = (name: string, v: string | boolean) => {
     const next = { ...values };
     if (v === "" || v === false) delete next[name];
@@ -261,27 +344,7 @@ export function FormatOptions({
     onChange(next);
   };
 
-  // a parts option: its parts now (over those of the preset), and how to change one
-  const partsOf = (d: FlagDef) => {
-    const preset = d.presetOf ? defs.find((x) => x.name === d.presetOf) : undefined;
-    const presetValue = (d.presetOf && str(d.presetOf)) || (d.presetOf && applied[d.presetOf]) || preset?.fallback || "";
-    const base = preset?.choices?.find((c) => c.value === presetValue)?.parts ?? {};
-    const own = readParts(str(d.name));
-    const now = (key: string) => own[key] ?? base[key] ?? [];
-    const change = (key: string, list: string[]) => {
-      const merged = { ...own, [key]: list };
-      // only what differs from the preset is kept
-      const text = (d.parts ?? [])
-        .filter((p) => merged[p.key]?.length && !sameList(merged[p.key], base[p.key]))
-        .map((p) => `${p.key}:${merged[p.key].join("+")}`)
-        .join(",");
-      const next = { ...values };
-      if (text) next[d.name] = text;
-      else delete next[d.name];
-      onChange(next);
-    };
-    return { now, change, changed: (key: string) => own[key] !== undefined };
-  };
+  const partsOf = (d: FlagDef) => partsIn(d, { defs, values, applied, onChange });
   // the label of a preset whose parts were changed
   const customOf = (d: FlagDef) => {
     const refined = defs.find((x) => x.presetOf === d.name && str(x.name));
@@ -290,7 +353,6 @@ export function FormatOptions({
     return from ? `Tuỳ chỉnh (từ "${from}")` : "Tuỳ chỉnh";
   };
 
-  const toggles = more.flatMap((d) => (d.parts ?? []).filter((p) => p.toggle).map((p) => ({ d, p })));
   const changed = more.filter((d) => values[d.name] !== undefined).map((d) => d.label ?? d.name);
 
   return (
@@ -320,6 +382,7 @@ export function FormatOptions({
         ),
       )}
       {note ? <p className="m-0 text-sm text-muted-foreground">{note}</p> : null}
+      <SharedSwitches defs={shown} values={values} applied={applied} disabled={disabled} busy={busy} onChange={onChange} />
       {more.length ? (
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-baseline gap-x-3">
@@ -327,7 +390,7 @@ export function FormatOptions({
               Tuỳ chỉnh
               <ChevronDown className={cn("size-4 transition-transform", open ? "rotate-180" : "")} aria-hidden />
             </Button>
-            <span className="text-sm text-muted-foreground">{changed.length ? `Đã đổi: ${changed.join(", ")}` : "kiểu cảnh, nền, những gì hiện trên khung"}</span>
+            <span className="text-sm text-muted-foreground">{changed.length ? `Đã đổi: ${changed.join(", ")}` : "kiểu cảnh, nền, hình minh hoạ"}</span>
           </div>
           {open ? (
             <div id={panel} className="flex flex-col gap-4 border-t border-border pt-4">
@@ -344,38 +407,6 @@ export function FormatOptions({
                 if (d.valued) return <ChoiceField key={d.name} def={d} value={str(d.name)} applied={applied[d.name]} disabled={disabled} busy={busy} onChange={(v) => set(d.name, v)} />;
                 return null;
               })}
-              <div className="flex flex-col">
-                {toggles.map(({ d, p }) => {
-                  const { now, change } = partsOf(d);
-                  const t = p.toggle!;
-                  const on = now(p.key).some((x) => t.on.includes(x));
-                  const off = now(p.key).filter((x) => !t.on.includes(x));
-                  return (
-                    <Switch
-                      key={`${d.name}.${p.key}`}
-                      label={t.label}
-                      hint={t.hint}
-                      checked={on}
-                      disabled={disabled}
-                      busy={busy}
-                      onChange={(yes) => change(p.key, yes ? t.on : off.length ? off : t.off)}
-                    />
-                  );
-                })}
-                {more
-                  .filter((d) => !d.valued)
-                  .map((d) => (
-                    <Switch
-                      key={d.name}
-                      label={d.label ?? d.help}
-                      hint={d.negated ? undefined : d.hint}
-                      checked={d.negated ? values[d.name] !== true : values[d.name] === true}
-                      disabled={disabled}
-                      busy={busy}
-                      onChange={(on) => set(d.name, d.negated ? !on : on)}
-                    />
-                  ))}
-              </div>
             </div>
           ) : null}
         </div>
