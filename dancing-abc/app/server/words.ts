@@ -1,4 +1,4 @@
-// The pictures of words (public/words/<word>.svg or .png, one per word, shared by every format and set): the page
+// The pictures of words (public/words/1/<word>.svg or .png, one per word, shared by every format and set): the page
 // adds one from a file, has Claude draw one (a job of the "claude" lane, one question per word), takes one away or
 // takes back the one before. The project's own pictures are never written: what the app does lands in
 // public/words/local/, which git ignores (a picture there wins over the project's, "<word>.none" there takes the
@@ -11,7 +11,7 @@ import path from "node:path";
 import { retryHeld, writeAtomic } from "../../scripts/lib/files.mjs";
 import { dataDir } from "../../scripts/lib/machine.mjs";
 import { writeWordIndex } from "../../scripts/lib/words.mjs";
-import { isReservedName, WORD_DIR, WORD_EXTS, WORD_HIDDEN, WORD_INDEX, WORD_LOCAL, wordKey, wordOfFile } from "../../src/kit/wordKey.ts";
+import { isReservedName, WORD_DIR, WORD_EXTS, WORD_FIRST, WORD_HIDDEN, WORD_INDEX, WORD_LOCAL, wordKey, wordOfFile } from "../../src/kit/wordKey.ts";
 import { publish } from "./bus.ts";
 import { addClaudeJob, onClaudeReply } from "./claude.ts";
 import { route, UserError } from "./http.ts";
@@ -24,6 +24,8 @@ import { checkPicture, cleanSvg, MAX_PNG, svgOfReply } from "./svg.ts";
 const root = path.resolve(import.meta.dirname, "..", "..");
 const pictures = path.join(root, "public", WORD_DIR);
 const local = path.join(pictures, WORD_LOCAL);
+// the project's own pictures (set 1)
+const shippedDir = path.join(pictures, WORD_FIRST);
 const indexFile = path.join(root, "public", WORD_INDEX);
 const previous = path.join(dataDir, "words-previous");
 // when the app last changed a word's picture in a way no file's time shows (taken away, or the project's picture back):
@@ -65,7 +67,7 @@ const hidden = (word: string) => path.join(local, word + WORD_HIDDEN);
 
 /** the word's picture now: this machine's, else the project's unless this machine took it away */
 function currentOf(word: string): { file: string; ext: string } | null {
-  return fileIn(local, word) ?? (fs.existsSync(hidden(word)) ? null : fileIn(pictures, word));
+  return fileIn(local, word) ?? (fs.existsSync(hidden(word)) ? null : fileIn(shippedDir, word));
 }
 
 /** the word's current picture, kept as its one previous picture (the one before that goes) */
@@ -83,7 +85,7 @@ function setLocal(word: string, ext: string, data: Uint8Array): void {
 /** the word has no picture of this machine any more: the project's shows again, or with `hide` stays away too */
 function clearLocal(word: string, hide: boolean): void {
   rmBoth(local, word);
-  if (hide && fileIn(pictures, word)) {
+  if (hide && fileIn(shippedDir, word)) {
     fs.mkdirSync(local, { recursive: true });
     writeAtomic(hidden(word), "");
   } else retryHeld(() => fs.rmSync(hidden(word), { force: true }));
@@ -127,7 +129,7 @@ function changed(): Record<string, Entry> {
 
 /**
  * The word pictures as a list of videos needs them, read once: the list a render reads, and for a picture's file
- * ("public/words/<word>.svg" or "public/words/local/<word>.svg") when the app last changed that word's picture in a way
+ * ("public/words/1/<word>.svg" or "public/words/local/<word>.svg") when the app last changed that word's picture in a way
  * no file's time shows (0 = never).
  */
 export function wordPictures(): { index: Record<string, string>; changedAt: (file: string) => number } {
@@ -138,7 +140,7 @@ export function wordPictures(): { index: Record<string, string>; changedAt: (fil
     // no list yet: no pictures
   }
   const times = readJson<Record<string, number>>(REMOVED, {});
-  const folders = new Set([`public/${WORD_DIR}`, `public/${WORD_DIR}/${WORD_LOCAL}`]);
+  const folders = new Set([`public/${WORD_DIR}/${WORD_FIRST}`, `public/${WORD_DIR}/${WORD_LOCAL}`]);
   const changedAt = (file: string) => {
     const word = folders.has(path.posix.dirname(file.replaceAll("\\", "/"))) ? wordOfFile(path.basename(file)) : null;
     return word && Object.hasOwn(times, word) ? times[word] : 0;
@@ -205,7 +207,7 @@ route("POST", "/api/words/:word/restore", (req) => writing(() => {
   const back = fs.readFileSync(before.file);
   const now = currentOf(word);
   const current = now ? { ext: now.ext, data: fs.readFileSync(now.file) } : null;
-  const shipped = fileIn(pictures, word);
+  const shipped = fileIn(shippedDir, word);
   if (shipped && shipped.ext === before.ext && fs.readFileSync(shipped.file).equals(back)) clearLocal(word, false);
   // written anew, not moved: its time is now, so a video made before this counts as made before the change
   else setLocal(word, before.ext, back);

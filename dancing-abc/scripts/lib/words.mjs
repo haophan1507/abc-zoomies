@@ -1,11 +1,11 @@
-// The list of the words that have a picture (public/words/index.json = { "<word>": "<file under public/words>" }),
-// read back from the two folders: the project's pictures in public/words and this machine's in public/words/local,
+// The list of the words that have a picture (public/words/index.json = { "<word>": "<file under public/words>" }, e.g. "1/apple.svg"),
+// read back from the two folders: the project's pictures in public/words/1 and this machine's in public/words/local,
 // which win (a "<word>.none" there takes the project's picture away). The videos and the app's pages look a word up
 // there instead of searching the folders. Git ignores the list: it is made here, on this machine, before anything
 // bundles the videos (the app's server, render, stills, Studio, the page's build) and by `npm run lint`.
 import fs from "node:fs";
 import path from "node:path";
-import { WORD_DIR, WORD_EXTS, WORD_HIDDEN, WORD_INDEX, WORD_LOCAL, WORD_SET_IDS, WORD_SETS, wordKey, wordOfFile } from "../../src/kit/wordKey.ts";
+import { WORD_DIR, WORD_EXTS, WORD_FIRST, WORD_HIDDEN, WORD_INDEX, WORD_LOCAL, WORD_SET_IDS, WORD_SETS, wordKey, wordOfFile } from "../../src/kit/wordKey.ts";
 import { writeAtomic } from "./files.mjs";
 
 // remotion.config.ts is bundled as CommonJS, where import.meta is empty: it runs from the project root
@@ -57,9 +57,9 @@ function readFolder(folder, local) {
  * naming rule is skipped and named in `skipped`, as is the second picture of a word that has both in one folder.
  */
 export function writeWordIndex() {
-  const shipped = readFolder(dir, false);
+  const shipped = readFolder(path.join(dir, WORD_FIRST), false);
   const local = readFolder(localDir, true);
-  const index = new Map(shipped.pics);
+  const index = new Map([...shipped.pics].map(([word, name]) => [word, `${WORD_FIRST}/${name}`]));
   for (const word of local.marks) index.delete(word);
   for (const [word, name] of local.pics) index.set(word, `${WORD_LOCAL}/${name}`);
   const sorted = Object.fromEntries([...index].sort(([a], [b]) => (a < b ? -1 : 1)));
@@ -79,5 +79,5 @@ export function writeWordIndex() {
   }
   const setsText = JSON.stringify(sets, null, 2) + "\n";
   if ((fs.existsSync(setsFile) ? fs.readFileSync(setsFile, "utf8") : null) !== setsText) writeAtomic(setsFile, setsText);
-  return { index: sorted, skipped: [...shipped.skipped, ...local.skipped, ...setSkipped], changed: before !== text };
+  return { index: sorted, skipped: [...shipped.skipped.map((s) => ({ ...s, file: `${WORD_FIRST}/${s.file}` })), ...local.skipped, ...setSkipped], changed: before !== text };
 }

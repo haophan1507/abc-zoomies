@@ -76,7 +76,7 @@ The app also changes this repository itself:
 ### Generated files
 
 - `public/words/index.json` (the word picture list) is generated and not in git. After adding or removing a picture by hand, run `npm run words`.
-- `public/words/` is the project's own pictures; `public/words/local/` is this machine's, and wins over them.
+- `public/words/1/` is the project's own pictures (set 1; `2/` and `3/` hold a second and third picture of the same words, chosen per video with `--pictures`); `public/words/local/` is this machine's, and wins over them.
 
 ## Conventions
 

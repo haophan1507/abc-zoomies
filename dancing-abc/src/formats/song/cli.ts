@@ -1,5 +1,5 @@
 // The song format on the command line: checks before a render, the set that suits a song, and the import step of `make`.
-import { WORD_DIR, wordKey } from "../../kit/wordKey.ts";
+import { WORD_DIR, WORD_FIRST, wordKey } from "../../kit/wordKey.ts";
 import { pickSets } from "../../sets/mixPick.ts";
 import type { FlagDef, Flags, FormatCli, SetInfo } from "../cliTypes.ts";
 import { CHOREOS, type ShotKind } from "./choreo.ts";
@@ -28,7 +28,7 @@ export const songIdOf = (name: string) =>
 export const choreoFor = (song: string, set: string) => PAIRING_ROWS.find((p) => p.song === song && p.set === set)?.choreo ?? "mix";
 
 /**
- * the pictures of the words a song sings (public/words, or public/words/local for this machine's). A sung word without
+ * the pictures of the words a song sings (public/words/1, or public/words/local for this machine's). A sung word without
  * one gives the path its .svg would have: it counts from when the app took that picture away, if it did (a video made
  * before still shows it).
  */
@@ -36,7 +36,7 @@ const wordAssets = (map: SongMap, index: Record<string, string>): string[] => {
   const files = new Set<string>();
   for (const l of map.lines) {
     const key = l.kind === "letter" && l.word ? wordKey(l.word) : null;
-    if (key) files.add(`public/${WORD_DIR}/${Object.hasOwn(index, key) ? index[key].split("?")[0] : `${key}.svg`}`);
+    if (key) files.add(`public/${WORD_DIR}/${Object.hasOwn(index, key) ? index[key].split("?")[0] : `${WORD_FIRST}/${key}.svg`}`);
   }
   return [...files];
 };
