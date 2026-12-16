@@ -5,10 +5,10 @@ import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { api, asProblem } from "../api";
 import { capital, clock, KIND, loadFormats, loadSets, useVideos, videoHash, videoPath } from "../data";
-import type { FlagDef, Format, FormatWords, ScriptChoice, SetChoice, VideoView } from "../data";
+import type { FlagDef, Format, FormatWords, Job, ScriptChoice, SetChoice, VideoView } from "../data";
 import { ListenButton, useListen } from "../Listen";
 import { useTopic } from "../live";
-import { askToNotify } from "../notify";
+import { askToNotify, say, sayQueued } from "../notify";
 import { Page } from "../ui";
 import { setWhere } from "../where";
 import { Badge, Button, ChoiceTile, ChoiceTileHint, ChoiceTileTitle, cn, Problem, Segment, Segmented, TextLink } from "@/ui";
@@ -441,6 +441,7 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
     const chosenSets = auto ? [sets.find((s) => s.suggested)?.id ?? sets[0].id] : sets.filter((s) => chosen.has(s.id)).map((s) => s.id);
     const videos = await api.post<VideoView[]>("/api/videos", { format: format.id, script, sets: chosenSets, flags: withPicked({}) });
     const failed: Shown[] = [];
+    const queued: string[] = [];
     const shared = many ? drawSpread() : null;
     let nth = 0;
     for (const v of videos) {
@@ -453,16 +454,18 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
         nth++;
         const same = Object.keys(flags).length === Object.keys(v.flags).length && Object.entries(flags).every(([k, x]) => v.flags[k] === x);
         if (!same) await api.put(`${videoPath(v.id)}/flags`, { flags });
-        await api.post(`${videoPath(v.id)}/render`, { quality: "draft" });
+        queued.push((await api.post<Job>(`${videoPath(v.id)}/render`, { quality: "draft" })).title);
       } catch (e) {
         const p = asProblem(e);
         failed.push({ ...p, what: `Bộ ${sets.find((s) => s.id === v.set)?.title ?? v.set}: ${p.what}` });
       }
     }
+    sayQueued(queued);
+    if (!queued.length && !failed.length) say("Video này đang được làm rồi", { hash: "#/queue", label: "Xem hàng đợi" });
     if (failed.length) {
       setProblem({
         what: failed.map((f) => f.what).join(" "),
-        next: `${failed[0].next} Các bộ khác đã vào hàng đợi.`,
+        next: queued.length ? `${failed[0].next} Các bộ khác đã vào hàng đợi.` : failed[0].next,
         detail: failed.map((f) => f.detail).filter(Boolean).join("\n") || undefined,
       });
       return;

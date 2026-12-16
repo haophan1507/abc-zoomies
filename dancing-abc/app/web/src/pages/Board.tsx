@@ -9,7 +9,7 @@ import { api, asProblem } from "../api";
 import { capital, isActive, orList, reviewHash, reviewText, useFormats, useQueue, useSetImages, useSetTitles, useVideos, videoHash, videoPath, wordsOf } from "../data";
 import type { FlagDef, FormatWords, Job, Queue, Stage, VideoView } from "../data";
 import { lookText } from "../FormatOptions";
-import { askToNotify } from "../notify";
+import { askToNotify, say, sayProblem, sayQueued } from "../notify";
 import { Confirm, Page, Problem } from "../ui";
 import { BoardCompilations } from "./Compilations";
 import { JobProgress } from "./Queue";
@@ -128,10 +128,13 @@ function VideoCard({
     setBusy(true);
     onProblem(null);
     try {
-      await api.post(`${videoPath(video.id)}/render`, { quality: "draft" });
+      sayQueued([(await api.post<Job>(`${videoPath(video.id)}/render`, { quality: "draft" })).title], Boolean(video.local.draft));
     } catch (e) {
       const p = asProblem(e);
-      onProblem({ ...p, what: `${video.title}, bộ ${setTitle}: ${p.what}` });
+      const told = { ...p, what: `${video.title}, bộ ${setTitle}: ${p.what}` };
+      // the page shows it at its top, which the card may be far from
+      onProblem(told);
+      sayProblem(told);
     } finally {
       setBusy(false);
     }
@@ -244,6 +247,7 @@ function QueueLine({ queue }: { queue?: Queue }) {
     setProblem(null);
     try {
       await api.post("/api/jobs/resume");
+      say("Hàng đợi đã chạy tiếp");
     } catch (e) {
       setProblem(asProblem(e));
     } finally {
@@ -327,7 +331,12 @@ export function Board() {
       }
     }
     setRemoving(false);
-    if (failed.length) setProblem({ what: `Còn ${failed.length} video chưa xoá được. ${failed.map((f) => f.what).join(" ")}`, next: failed[0].next });
+    if (row.videos.length > failed.length) say(`Đã xoá ${row.videos.length - failed.length} video: ${row.videos[0].title}`);
+    if (failed.length) {
+      const told = { what: `Còn ${failed.length} video chưa xoá được. ${failed.map((f) => f.what).join(" ")}`, next: failed[0].next };
+      setProblem(told);
+      sayProblem(told);
+    }
   };
 
   // a video that has a draft and no final yet, and nothing running or waiting, can be ticked; the group's button makes
@@ -350,9 +359,10 @@ export function Board() {
     setProblem(null);
     askToNotify();
     const failed: Shown[] = [];
+    const queued: string[] = [];
     for (const v of pickedOf(r)) {
       try {
-        await api.post(`${videoPath(v.id)}/render`, { quality: "final" });
+        queued.push((await api.post<Job>(`${videoPath(v.id)}/render`, { quality: "final" })).title);
         tick([v.id], false);
       } catch (e) {
         const p = asProblem(e);
@@ -360,7 +370,12 @@ export function Board() {
       }
     }
     setFinishing(null);
-    if (failed.length) setProblem({ what: `Còn ${failed.length} video chưa xếp được vào hàng đợi. ${failed.map((f) => f.what).join(" ")}`, next: failed[0].next });
+    sayQueued(queued);
+    if (failed.length) {
+      const told = { what: `Còn ${failed.length} video chưa xếp được vào hàng đợi. ${failed.map((f) => f.what).join(" ")}`, next: failed[0].next };
+      setProblem(told);
+      sayProblem(told);
+    }
   };
 
   const add = (

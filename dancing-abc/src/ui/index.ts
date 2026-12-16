@@ -27,7 +27,7 @@
    Separator       a thin line between parts
    ScrollArea      a box that scrolls on its own, with a thin bar: ScrollBar
    DropdownMenu    a menu from a button: DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem…
-   Toaster, toast  short notices in a corner: toast("…"); the Toaster is in the app's frame
+   Toaster, toast  short notices over the page: toast("…"); the Toaster is in the app's frame
    Problem         what happened + what to do next, with action and "chi tiết" (detail)
    Details         "chi tiết": a technical text, hidden until asked for
    EmptyState      nothing here yet: mark, title, hint, action

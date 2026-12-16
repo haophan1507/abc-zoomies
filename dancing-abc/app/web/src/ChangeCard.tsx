@@ -8,6 +8,7 @@ import { Badge, Button as KitButton, cn } from "@/ui";
 import { api, asProblem } from "./api";
 import { changePath } from "./data";
 import type { Change, ChangeFile } from "./data";
+import { say } from "./notify";
 import { Button, Confirm, Problem } from "./ui";
 
 type Shown = { what: string; next: string; detail?: string };
@@ -33,6 +34,7 @@ export function ChangeCard({ change, ready, ask }: { change: Change; ready: bool
     setProblem(null);
     try {
       await api.post(`${changePath(change.id)}/${what}`);
+      if (what === "discard") say("Đã bỏ thay đổi của Claude");
     } catch (e) {
       setProblem(asProblem(e));
     } finally {

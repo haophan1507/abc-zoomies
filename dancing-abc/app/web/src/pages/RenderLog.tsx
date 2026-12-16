@@ -6,6 +6,7 @@ import { Badge, buttonVariants, NativeSelect, Note, Section } from "@/ui";
 import { api, asProblem } from "../api";
 import { timeText } from "../data";
 import { useLiveState } from "../live";
+import { say } from "../notify";
 import { Button, Problem } from "../ui";
 
 type Chip = { key: string; name: string; value: string; text: string };
@@ -74,6 +75,7 @@ export function RenderLog() {
     setProblem(null);
     try {
       await api.post("/api/render-log/reveal");
+      say("Đã mở thư mục chứa sổ", { id: "reveal" });
     } catch (e) {
       setProblem(asProblem(e));
     } finally {

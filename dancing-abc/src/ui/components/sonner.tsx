@@ -11,7 +11,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       className="toaster group"
       icons={{
         success: (
-          <CircleCheckIcon className="size-4" />
+          <CircleCheckIcon className="size-5 text-success" />
         ),
         info: (
           <InfoIcon className="size-4" />
@@ -20,7 +20,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           <TriangleAlertIcon className="size-4" />
         ),
         error: (
-          <OctagonXIcon className="size-4" />
+          <OctagonXIcon className="size-5 text-destructive" />
         ),
         loading: (
           <Loader2Icon className="size-4 animate-spin" />
@@ -32,12 +32,18 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
           "--border-radius": "var(--radius)",
+          "--width": "460px",
         } as React.CSSProperties
       }
       toastOptions={{
         closeButtonAriaLabel: "Đóng",
         classNames: {
-          toast: "cn-toast",
+          // the page's own text sizes: sonner's 13px is too small here
+          toast: "cn-toast text-base! gap-3! shadow-dialog!",
+          title: "font-semibold!",
+          description: "text-sm! text-muted-foreground!",
+          icon: "size-5!",
+          actionButton: "h-9! flex-none! px-3! text-sm! font-semibold! bg-primary! text-primary-foreground!",
         },
       }}
       {...props}

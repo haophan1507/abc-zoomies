@@ -7,6 +7,7 @@ import { api, asProblem } from "./api";
 import { hasEnded, useClaude, useQueue } from "./data";
 import type { Job } from "./data";
 import { useLiveState } from "./live";
+import { say } from "./notify";
 import { TextLink } from "@/ui";
 
 // GET /api/words: word -> its file in public/words (with ?v=<time>; null = taken away) and whether a previous one is kept
@@ -62,12 +63,13 @@ export function useWordPictures(): { pictures: WordPictures; stamp: number } {
       ? lastFailed.problems.filter((p) => !p.startsWith(NOT_GOOD))
       : [];
 
-  const act = async (word: string, call: () => Promise<unknown>) => {
+  const act = async (word: string, call: () => Promise<unknown>, done: string) => {
     setBusy((b) => ({ ...b, [word]: true }));
     setActedAt((a) => ({ ...a, [word]: Date.now() }));
     setProblem(null);
     try {
       await call();
+      say(`${done}: ${word}`);
     } catch (e) {
       const { what, next } = asProblem(e);
       setProblem({ what, next, word });
@@ -100,7 +102,7 @@ export function useWordPictures(): { pictures: WordPictures; stamp: number } {
             k: Math.min(r.words.length, r.done.length + r.failed.length + 1),
             n: r.words.length,
             stop: () => {
-              api.post(`/api/jobs/${encodeURIComponent(many.id)}/cancel`).catch((e: unknown) => setProblem(asProblem(e)));
+              api.post(`/api/jobs/${encodeURIComponent(many.id)}/cancel`).then(() => say("Đã dừng vẽ hình"), (e: unknown) => setProblem(asProblem(e)));
             },
           };
         })()
@@ -117,11 +119,14 @@ export function useWordPictures(): { pictures: WordPictures; stamp: number } {
     draw: (words) => {
       for (const w of words) setActedAt((a) => ({ ...a, [w]: Date.now() }));
       setProblem(null);
-      api.post("/api/words/draw", { words }).catch((e: unknown) => setProblem(asProblem(e)));
+      api.post("/api/words/draw", { words }).then(
+        () => say(words.length === 1 ? `Đã nhờ Claude vẽ hình: ${words[0]}` : `Đã nhờ Claude vẽ hình cho ${words.length} từ`, { body: "Xong sẽ báo ở đây." }),
+        (e: unknown) => setProblem(asProblem(e)),
+      );
     },
-    choose: (w, file) => void act(w, () => api.upload(path(w), file)),
-    restore: (w) => void act(w, () => api.post(`${path(w)}/restore`)),
-    remove: (w) => void act(w, () => api.del(path(w))),
+    choose: (w, file) => void act(w, () => api.upload(path(w), file), "Đã đổi hình"),
+    restore: (w) => void act(w, () => api.post(`${path(w)}/restore`), "Đã lấy lại hình trước"),
+    remove: (w) => void act(w, () => api.del(path(w)), "Đã bỏ hình"),
   };
   return { pictures, stamp };
 }

@@ -8,6 +8,7 @@ import { api, asProblem } from "../api";
 import { StateBadge } from "../ChangeCard";
 import { changePath, chatHash, timeText, useChanges } from "../data";
 import type { Change } from "../data";
+import { say } from "../notify";
 import { Button, Confirm, Page, Problem } from "../ui";
 import { RenderLog } from "./RenderLog";
 
@@ -376,6 +377,7 @@ function ChangeRow({ change }: { change: Change }) {
     setProblem(null);
     try {
       await api.post(`${changePath(change.id)}/${waits ? "discard" : "undo"}`);
+      say(waits ? "Đã bỏ thay đổi của Claude" : "Đã hoàn tác thay đổi của Claude");
     } catch (e) {
       setProblem(asProblem(e));
     } finally {

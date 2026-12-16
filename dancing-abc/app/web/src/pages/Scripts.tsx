@@ -10,6 +10,7 @@ import { capital, clock, isActive, reviewScriptHash, scriptsTitle, useFormats, u
 import type { Format, FormatWords, Job, ScriptInfo } from "../data";
 import { ListenButton, useListen } from "../Listen";
 import { useTopic } from "../live";
+import { say, sayProblem } from "../notify";
 import { Confirm, Page, Problem } from "../ui";
 import { JobCard, JobProgress } from "./Queue";
 
@@ -106,6 +107,7 @@ function RenameBox({ format, row, onClose }: { format: Format; row: ScriptInfo; 
     setRefused(null);
     try {
       await api.put(`${scriptPath(format.id, row.id)}/name`, { name: text });
+      say(`Đã đổi tên thành “${text.trim()}”`);
       onClose();
     } catch (e) {
       const p = asProblem(e);
@@ -268,9 +270,11 @@ export function Scripts() {
     setProblem(null);
     try {
       await api.del(scriptPath(target.format.id, target.row.id));
+      say(`Đã xoá ${target.format.words.short}: ${target.row.title}`);
       load();
     } catch (e) {
       setProblem(asProblem(e));
+      sayProblem(asProblem(e));
     } finally {
       setRemoving(false);
     }

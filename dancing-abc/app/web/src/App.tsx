@@ -205,21 +205,21 @@ function useJobNotices() {
     told.current.add(j.id);
     if (j.lane === "claude") {
       const n = claudeNotice(j);
-      if (n) notify(n.title, n.body, n.hash, n.quiet);
+      if (n) notify(n.title, n.body, n.hash, { quiet: n.quiet, failed: j.state === "failed" });
     } else if (j.kind === "join" && j.about) {
       // "Ghép video dài": its own page, not a video's
       if (j.state === "done") notify(`Xong: ${j.title}`, "Video ghép đã sẵn sàng để xem.", compilationHash(j.about));
-      else notify(`Lỗi: ${j.title}`, j.problems[0] ?? "Mở hàng đợi để xem chuyện gì xảy ra.", "#/queue");
+      else notify(`Lỗi: ${j.title}`, j.problems[0] ?? "Mở hàng đợi để xem chuyện gì xảy ra.", "#/queue", { failed: true });
     } else if (j.kind === "prepare") {
       // a script was made, no video: the page of scripts says what to do with it
       const w = wordsOf(formats, (j.about ?? "").split("/")[0]);
       if (j.state === "done") notify(`Xong: ${j.title}`, `${capital(w.short)} đã sẵn sàng để làm video.`, "#/scripts");
-      else notify(`Lỗi: ${j.title}`, j.problems[0] ?? "Mở để xem chuyện gì xảy ra.", "#/scripts");
+      else notify(`Lỗi: ${j.title}`, j.problems[0] ?? "Mở để xem chuyện gì xảy ra.", "#/scripts", { failed: true });
     } else if (j.state === "done") {
       const one = j.videoIds.length === 1 ? videoHash(j.videoIds[0]) : "#/";
       notify(`Xong: ${j.title}`, "Video đã sẵn sàng để xem.", one);
     } else {
-      notify(`Lỗi: ${j.title}`, j.problems[0] ?? "Mở hàng đợi để xem chuyện gì xảy ra.", "#/queue");
+      notify(`Lỗi: ${j.title}`, j.problems[0] ?? "Mở hàng đợi để xem chuyện gì xảy ra.", "#/queue", { failed: true });
     }
   });
 }
@@ -307,7 +307,8 @@ export function App() {
       <Body key={route.name === "claude" ? "claude" : hash} route={route} />
       {route.name === "claude" ? null : <ClaudeBubble />}
       <Restarting />
-      <Toaster />
+      {/* under the top bar, in the middle: clear of the page's own buttons (right) and the Claude bubble */}
+      <Toaster position="top-center" offset={{ top: 73 }} closeButton />
     </TooltipProvider>
   );
 }

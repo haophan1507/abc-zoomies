@@ -497,7 +497,7 @@ export default function UiSample() {
         </div>
       </Group>
 
-      <Group name="Toast" note="Thông báo ngắn ở góc; chưa trang nào dùng (kết quả vẫn hiện ngay trên trang).">
+      <Group name="Toast" note="Thông báo ngắn ở trên cùng. Các trang gọi qua notify.ts (say, sayQueued, sayProblem, notify), không gọi thẳng.">
         <Row label="toast()">
           <Button variant="outline" onClick={() => toast("Đã lưu.")}>
             toast

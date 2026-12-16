@@ -5,9 +5,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { DragEvent } from "react";
 import { api, ApiError, asProblem } from "./api";
 import { capital, orList } from "./data";
-import type { Format } from "./data";
+import type { Format, Job } from "./data";
 import { ListenButton, useListen } from "./Listen";
-import { askToNotify } from "./notify";
+import { askToNotify, sayQueued } from "./notify";
 import { Confirm } from "./ui";
 import { Button, cn, Field, Input, Problem, Textarea } from "@/ui";
 
@@ -98,7 +98,7 @@ export function AddScript({
     setBusy(true);
     setProblem(null);
     try {
-      await api.post("/api/prepare", {
+      const { job } = await api.post<{ job: Job }>("/api/prepare", {
         format: format.id,
         source: upload.path,
         text: prepare.text && text.trim() ? text : undefined,
@@ -107,6 +107,7 @@ export function AddScript({
         sets: "none",
         flags: {},
       });
+      sayQueued([job.title]);
       onDone();
     } catch (e) {
       if (e instanceof ApiError && e.status === 409 && (e.body as { exists?: unknown } | null)?.exists) setExists(true);

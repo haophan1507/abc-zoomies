@@ -21,6 +21,7 @@ import {
 import { asProblem } from "./api";
 import { askAboutHash, useClaude } from "./data";
 import type { ChatAbout, ClaudeState } from "./data";
+import { say } from "./notify";
 
 export { Details, Problem } from "@/ui";
 
@@ -149,6 +150,7 @@ function TitleEdit({ title, rename }: { title: string; rename: Rename }) {
     setBusy(true);
     try {
       await rename.save(name);
+      say(`Đã đổi tên thành “${name}”`);
       close();
     } catch (e) {
       const p = asProblem(e);

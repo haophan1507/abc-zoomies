@@ -8,9 +8,9 @@ import { api, ApiError, asProblem } from "../api";
 import { useLeaveGuard } from "../App";
 import { Assists, MARK } from "../Assist";
 import { capital, pendingText, renameOf, useFormats, useVideos, videoHash, videoPath, wordsOf } from "../data";
-import type { Assist, FormatWords, VideoView } from "../data";
+import type { Assist, FormatWords, Job, VideoView } from "../data";
 import { useTopic } from "../live";
-import { askToNotify } from "../notify";
+import { askToNotify, say, sayProblem, sayQueued } from "../notify";
 import { Preview } from "../Preview";
 import type { PreviewHandle } from "../Preview";
 import { AskClaude, Button, Confirm, Page, PageLoading, Problem } from "../ui";
@@ -128,7 +128,10 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
       await call();
     } catch (e) {
       if (e instanceof ApiError && (e.body as { changed?: unknown } | null)?.changed) setAsking("changed");
-      else setProblem(asProblem(e));
+      else {
+        setProblem(asProblem(e));
+        sayProblem(asProblem(e));
+      }
     } finally {
       setBusy(null);
     }
@@ -139,6 +142,7 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
     void act("save", async () => {
       take(await api.put<Saved>(path, { script, version: saved.version, ...(force ? { force: true } : {}) }));
       setNote("Đã lưu.");
+      say("Đã lưu", { body: video.local.draft ? `Bản nháp chưa đổi theo: bấm “Làm lại bản nháp” để có.` : undefined });
     });
   };
   const revert = () => {
@@ -146,12 +150,14 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
     void act("revert", async () => {
       take(await api.post<Saved>(`${path}/revert`));
       setNote(`Đã trả về bản ${machine}.`);
+      say(`Đã trả về bản ${machine}`);
     });
   };
   const discard = () => {
     if (!saved) return;
     take(saved);
     setProblem(null);
+    say("Đã bỏ thay đổi chưa lưu");
   };
   const reload = () => {
     setAsking(null);
@@ -161,7 +167,7 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
   const redraft = () => {
     askToNotify();
     void act("draft", async () => {
-      await api.post(`${videoPath(video.id)}/render`, { quality: "draft" });
+      sayQueued([(await api.post<Job>(`${videoPath(video.id)}/render`, { quality: "draft" })).title], Boolean(video.local.draft));
       location.hash = videoHash(video.id);
     });
   };

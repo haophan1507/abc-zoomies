@@ -6,8 +6,8 @@ import { Download, FolderOpen } from "lucide-react";
 import { Button, cn, Section, Segment, Segmented, Separator, Stand, TextLink } from "@/ui";
 import { api, asProblem } from "../api";
 import { capital, clock, isActive, loadSets, mediaUrl, pendingText, renameOf, reviewHash, reviewText, timeText, useFormats, useQueue, useSetTitles, useVideos, videoPath, wordsOf } from "../data";
-import type { FlagDef, FormatWords, SetChoice, VideoView } from "../data";
-import { askToNotify } from "../notify";
+import type { FlagDef, FormatWords, Job, SetChoice, VideoView } from "../data";
+import { askToNotify, say, sayProblem, sayQueued } from "../notify";
 import { FormatOptions, shownFlags } from "../FormatOptions";
 import { MIX, MixPicker } from "../MixPicker";
 import { Preview } from "../Preview";
@@ -146,6 +146,8 @@ function Options({ video, defs, working }: { video: VideoView; defs: FlagDef[]; 
     try {
       // the server keeps exactly the options sent
       await api.put(`${videoPath(video.id)}/flags`, { flags });
+      // one notice for a run of changes, not a pile
+      say("Đã lưu tuỳ chọn", { id: "flags", body: video.local.draft || video.local.final ? "Video đã làm chưa đổi theo: làm lại thì mới có." : undefined });
     } catch (e) {
       setProblem(asProblem(e));
     } finally {
@@ -185,6 +187,7 @@ function Files({ video, setTitle }: { video: VideoView; setTitle: string }) {
     setProblem(null);
     try {
       await api.post(`${videoPath(video.id)}/reveal`, { quality: q });
+      say("Đã mở thư mục chứa file", { id: "reveal" });
     } catch (e) {
       setProblem(asProblem(e));
     } finally {
@@ -234,7 +237,9 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
       await call();
       return true;
     } catch (e) {
+      // the page shows it at its top, which the button pressed may be far from
       setProblem(asProblem(e));
+      sayProblem(asProblem(e));
       return false;
     } finally {
       setBusy(null);
@@ -242,11 +247,17 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
   };
   const render = (quality: "draft" | "final") => {
     askToNotify();
-    void act(quality, () => api.post(`${videoPath(video.id)}/render`, { quality }));
+    void act(quality, async () => {
+      const made = await api.post<Job>(`${videoPath(video.id)}/render`, { quality });
+      sayQueued([made.title], Boolean(video.local[quality]));
+    });
   };
   const remove = async () => {
     setAsking(false);
-    if (await act("delete", () => api.del(`${videoPath(video.id)}?files=1`))) location.hash = "#/";
+    if (await act("delete", () => api.del(`${videoPath(video.id)}?files=1`))) {
+      say(`Đã xoá video: ${video.title}, bộ ${setTitle}`);
+      location.hash = "#/";
+    }
   };
   // the review step leads while places are left to check and there is no 1080p version yet
   const reviewFirst = Boolean(video.review?.pending) && !video.local.final;

@@ -154,7 +154,7 @@ Chọn bài xong, dưới danh sách có các lựa chọn (không bắt buộc)
    - Mỗi lần bấm máy xáo lại từ đầu. Nhiều video hơn số kiểu của một phần thì phần đó dùng lại từ đầu.
    - Muốn tự chọn thì sửa ở trang từng video sau khi làm, hoặc chỉ chọn một bộ chữ: khi đó ô Kiểu dàn cảnh và nút Tuỳ chỉnh hiện lại.
 4. Bấm **Làm bản nháp** ở thanh cuối màn hình (chọn nhiều bộ thì nút ghi "Làm 3 bản nháp"). Thanh này luôn hiện, ghi bài và bộ chữ đang chọn; nút **Chỉnh kiểu video** trên đó đưa bạn xuống bước Bản nháp.
-5. Trình duyệt có thể hỏi có cho trang gửi thông báo không. Bấm Cho phép: khi việc xong, máy báo "Xong: …" dù bạn đang làm việc khác.
+5. Bấm xong, phía trên trang hiện khung "Đã đưa vào hàng đợi" (nhiều video thì ghi số việc), có nút **Xem hàng đợi**. Khi việc xong hay bị lỗi, chỗ đó báo "Xong: …" hoặc "Lỗi: …" dù bạn đang ở trang nào; bấm **Xem** để mở. Các nút khác (lưu, đổi tên, xoá, huỷ, chạy lại…) cũng báo ở đó. Trình duyệt có thể hỏi có cho trang gửi thông báo không: bấm Cho phép thì cả khi bạn đang làm việc khác ngoài trang, máy cũng báo.
 6. Trang quay về bảng Video, nơi mỗi bản nháp hiện thành một video đang chạy.
 
 Bản nháp là để xem thử cho nhanh: hình nhỏ hơn và chuyển động hơi giật hơn bản đẹp (15 hình mỗi giây thay vì 30). Bản đẹp vẫn mượt như cũ.
@@ -188,7 +188,7 @@ Lỡ tay thì bấm **Bỏ thay đổi** (bỏ những gì chưa lưu), hoặc *
 
 1. Trên bảng Video, mỗi thẻ có hình của bộ chữ, giai đoạn, và dòng chữ xám ghi những lựa chọn riêng của video (nơi chốn, các kiểu cảnh…; để mặc định hết thì không có dòng này). Bấm **Xem bản nháp** trên thẻ. Trang video mở ra, video phát ngay trong trang.
 2. Khối **Làm tiếp** bên phải có các nút: **Xem thử** (chạy thử ngay trên trang theo lời hiện tại, không cần đợi), **Soát lời**, **Làm lại bản nháp**, **Làm bản đẹp (1080p)**, **Thêm bộ chữ khác cho bài này**.
-3. Khối **Tuỳ chọn** ở phía dưới, có khung xem thử bên cạnh: đổi gì thì khung đó hiện ngay. Khối này có ô **Kiểu dàn cảnh** để đổi kiểu, ô đánh dấu "Cho làm bản đẹp dù bài không hát đủ 26 chữ", và **Tuỳ chỉnh** như ở bước Bản nháp. Đổi tuỳ chọn sau khi đã có bản nháp thì trang ghi "Bản nháp này làm trước khi đổi tuỳ chọn (…)" kèm tên tuỳ chọn đã đổi, và nút **Làm lại bản nháp**.
+3. Khối **Tuỳ chọn** ở phía dưới, có khung xem thử bên cạnh: đổi gì thì khung đó hiện ngay. Khối này có ô **Kiểu dàn cảnh** để đổi kiểu, ô đánh dấu "Cho làm bản đẹp dù bài không hát đủ 26 chữ", và **Tuỳ chỉnh** như ở bước Bản nháp. Đổi tuỳ chọn sau khi đã có bản nháp thì trang ghi "Bản nháp này làm trước khi đổi tuỳ chọn (…)" kèm tên tuỳ chọn đã đổi, và nút **Làm lại bản nháp**. Bản nháp mới thay bản nháp cũ khi làm xong (trong lúc làm vẫn xem được bản cũ); bản đẹp không bị đụng tới. Muốn giữ bản nháp cũ thì bấm **Tải về** trước.
 4. Nếu bản nháp ghi "Bản nháp này làm trước khi lời được sửa." thì bấm **Làm lại bản nháp** bên cạnh.
 
 ### Bước 6: Làm bản đẹp và lấy file

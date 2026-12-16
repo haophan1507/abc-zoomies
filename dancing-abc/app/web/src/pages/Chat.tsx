@@ -10,6 +10,7 @@ import { Conversation } from "../Conversation";
 import type { ChatNav, Shown } from "../Conversation";
 import { chatHash, chatPath, useChats } from "../data";
 import type { ChatAbout, ChatInfo } from "../data";
+import { say } from "../notify";
 import { Confirm, Problem } from "../ui";
 
 const pageNav: ChatNav = {
@@ -134,6 +135,7 @@ function ChatItem({ chat, current, now }: { chat: ChatInfo; current: boolean; no
     setBusy(true);
     try {
       await api.put(path, { title });
+      say(`Đã đổi tên thành “${title}”`);
       setName(null);
       setProblem(null);
     } catch (e) {
@@ -146,6 +148,7 @@ function ChatItem({ chat, current, now }: { chat: ChatInfo; current: boolean; no
     setAsking(false);
     try {
       await api.del(path);
+      say(`Đã xoá cuộc trò chuyện: ${chat.title}`);
       if (current) location.hash = "#/claude";
     } catch (e) {
       setProblem(asProblem(e));

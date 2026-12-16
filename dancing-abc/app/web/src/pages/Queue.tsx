@@ -6,6 +6,7 @@ import { compilationHash } from "./Compilations";
 import { api, asProblem } from "../api";
 import { askAboutHash, etaText, hasEnded, isActive, lengthText, STATE, timeText, useClaude, useFormats, useQueue, useStepFigure, videoHash } from "../data";
 import type { Job, JobState, Lane } from "../data";
+import { askToNotify, say, sayQueued } from "../notify";
 import { Button, Confirm, Details, Page, Problem, Progress } from "../ui";
 
 type Shown = { what: string; next: string; detail?: string };
@@ -143,6 +144,7 @@ function Explain({ job, asking }: { job: Job; asking?: Job }) {
     setProblem(null);
     try {
       await api.post(`/api/jobs/${encodeURIComponent(job.id)}/explain`);
+      say("Đã nhờ Claude xem lỗi này", { body: "Lời giải thích sẽ hiện ngay dưới việc bị lỗi." });
     } catch (e) {
       setProblem(asProblem(e));
     } finally {
@@ -209,6 +211,18 @@ export function JobCard({ job, explaining }: { job: Job; explaining?: Job }) {
     }
   };
   const path = `/api/jobs/${encodeURIComponent(job.id)}`;
+  const cancel = () =>
+    act("cancel", async () => {
+      await api.post(`${path}/cancel`);
+      say(`Đã huỷ: ${job.title}`);
+    });
+  const retry = () => {
+    askToNotify();
+    void act("retry", async () => {
+      await api.post(`${path}/retry`);
+      sayQueued([job.title]);
+    });
+  };
   const done = hasEnded(job.state);
   const video = job.state === "done" && job.videoIds.length === 1 ? job.videoIds[0] : null;
   // a join ("Ghép video dài") made a video of its own
@@ -268,13 +282,13 @@ export function JobCard({ job, explaining }: { job: Job; explaining?: Job }) {
             <Button
               kind="danger"
               busy={busy === "cancel"}
-              onClick={() => (job.state === "running" ? setAsking(true) : act("cancel", () => api.post(`${path}/cancel`)))}
+              onClick={() => (job.state === "running" ? setAsking(true) : void cancel())}
             >
               Huỷ
             </Button>
           )}
           {job.state === "failed" || job.state === "cancelled" || job.state === "interrupted" ? (
-            <Button kind={job.state === "failed" ? "primary" : "plain"} busy={busy === "retry"} onClick={() => act("retry", () => api.post(`${path}/retry`))}>
+            <Button kind={job.state === "failed" ? "primary" : "plain"} busy={busy === "retry"} onClick={retry}>
               Chạy lại
             </Button>
           ) : null}
@@ -297,7 +311,7 @@ export function JobCard({ job, explaining }: { job: Job; explaining?: Job }) {
         no="Để chạy tiếp"
         onYes={() => {
           setAsking(false);
-          void act("cancel", () => api.post(`${path}/cancel`));
+          void cancel();
         }}
         onNo={() => setAsking(false)}
       >
@@ -315,6 +329,7 @@ function Paused({ count }: { count: number }) {
     setProblem(null);
     try {
       await api.post("/api/jobs/resume");
+      say("Hàng đợi đã chạy tiếp");
     } catch (e) {
       setProblem(asProblem(e));
     } finally {

@@ -9,7 +9,7 @@ import { api, asProblem } from "../api";
 import { isActive, mediaUrl, timeText, useQueue, useSetTitles, useVideos, videoHash } from "../data";
 import type { Job, Queue, VideoFile, VideoView } from "../data";
 import { useLiveState } from "../live";
-import { askToNotify } from "../notify";
+import { askToNotify, say, sayProblem, sayQueued } from "../notify";
 import { Confirm, Page, PageLoading, Problem } from "../ui";
 import { JobProgress } from "./Queue";
 
@@ -271,6 +271,7 @@ function Joiner({ sources, editing }: { sources: Source[]; editing?: Compilation
     try {
       const body = { name, cards, videoIds: picked };
       const c = editing ? await api.post<CompilationView>(`${pathOf(editing.id)}/join`, body) : await api.post<CompilationView>("/api/compilations", body);
+      sayQueued([`Ghép video dài: ${c.name}`], Boolean(editing?.made));
       location.hash = compilationHash(c.id);
     } catch (e) {
       setProblem(asProblem(e));
@@ -459,6 +460,7 @@ function Compilation({ c, queue }: { c: CompilationView; queue?: Queue }) {
       return true;
     } catch (e) {
       setProblem(asProblem(e));
+      sayProblem(asProblem(e));
       return false;
     } finally {
       setBusy(null);
@@ -466,11 +468,17 @@ function Compilation({ c, queue }: { c: CompilationView; queue?: Queue }) {
   };
   const rejoin = () => {
     askToNotify();
-    void act("join", () => api.post(`${pathOf(c.id)}/join`, {}));
+    void act("join", async () => {
+      await api.post(`${pathOf(c.id)}/join`, {});
+      sayQueued([`Ghép video dài: ${c.name}`], Boolean(c.made));
+    });
   };
   const remove = async () => {
     setAsking(false);
-    if (await act("delete", () => api.del(pathOf(c.id)))) location.hash = "#/";
+    if (await act("delete", () => api.del(pathOf(c.id)))) {
+      say(`Đã xoá video ghép: ${c.name}`);
+      location.hash = "#/";
+    }
   };
   const download = `${c.name}.mp4`;
   const rejoinButton = gone ? (
