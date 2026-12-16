@@ -40,6 +40,7 @@ export type FlagPart = { key: string; label: string; hint?: string; choices: Fla
  * none = the name of the list's first entry, no value, when it is a choice of its own ("Thường"; default: the format's own).
  * at = the step of the new-video page that offers it: "script" = with the script chosen (how it is sung), "set" = with the
  * mixed set (src/sets/mix.ts: its page picks it itself); absent = the drafts' step. A video's page offers every option.
+ * needs = the switch without which this option does nothing: the page shows it only while that switch is on.
  * spread = the values the new-video page may share out, one each, among several videos made together ("Mỗi video một
  * kiểu khác nhau"), for an option left at its default: values that every set can take.
  */
@@ -58,6 +59,7 @@ export type FlagDef = {
   option?: string;
   none?: string;
   at?: "script" | "set";
+  needs?: string;
   spread?: string[];
 };
 /**
@@ -182,6 +184,8 @@ export type FormatCli<Script = unknown> = {
    * seconds = how long it lasts, if known. Absent or null = nothing to hear (no play button).
    */
   listen?: (script: Script) => { file: string; seconds?: number } | null;
+  /** how long a video of the script lasts, when that is not the length of its sound (a song has picture after its end) */
+  seconds?: (script: Script) => number;
   /**
    * For the app's Claude chat. hints = what the empty chat offers to ask on the new-video page, at the step of choosing
    * the script (script) and at the step of the drafts' options (draft), in Vietnamese. map = lines Claude is given on

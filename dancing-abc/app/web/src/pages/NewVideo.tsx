@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { api, asProblem } from "../api";
-import { capital, clock, KIND, loadFormats, loadSets, useVideos, videoPath } from "../data";
+import { capital, clock, KIND, loadFormats, loadSets, useVideos, videoHash, videoPath } from "../data";
 import type { FlagDef, Format, FormatWords, ScriptChoice, SetChoice, VideoView } from "../data";
 import { ListenButton, useListen } from "../Listen";
 import { useTopic } from "../live";
@@ -34,9 +34,9 @@ function mismatchText(messages: string[]): string {
 }
 
 // badges = small counts beside the title (how many there are to choose from, how many are chosen)
-function Step({ n, title, badges, open, done, children }: { n: number; title: string; badges?: { text: string; strong?: boolean }[]; open: boolean; done: boolean; children: ReactNode }) {
+function Step({ id, n, title, badges, open, done, children }: { id?: string; n: number; title: string; badges?: { text: string; strong?: boolean }[]; open: boolean; done: boolean; children: ReactNode }) {
   return (
-    <section aria-disabled={!open} className={cn("rounded-lg border border-border px-6 py-5", open ? "bg-card" : "bg-transparent")}>
+    <section id={id} aria-disabled={!open} className={cn("scroll-mt-20 rounded-lg border border-border px-6 py-5", open ? "bg-card" : "bg-transparent")}>
       <div className="flex items-center gap-3">
         <span
           className={cn(
@@ -214,8 +214,8 @@ function SetGrid({
   words: FormatWords;
   sets?: SetChoice[];
   chosen: Set<string>;
-  // the sets that have a video of the script already: marked, and not to be chosen again
-  made: Set<string>;
+  // the sets that have a video of the script already, and the page of each: a link there, not to be chosen again
+  made: Map<string, string>;
   onToggle: (id: string) => void;
   children?: ReactNode;
 }) {
@@ -228,7 +228,7 @@ function SetGrid({
     <>
       <p className={hintClass}>
         Chọn một hay nhiều bộ: mỗi bộ thành một video.
-        {made.size ? ` Bộ ghi "Đã có video" đã có video của ${words.short} này nên không chọn lại được; muốn làm lại thì mở video đó ở trang Video.` : ""}
+        {made.size ? ` Bộ ghi "Đã có video" đã có video của ${words.short} này: bấm vào để mở video đó.` : ""}
       </p>
       <div className={setTilesClass}>
         <ChoiceTile className={cn("border-dashed", pictures && "gap-1.5 p-2")} pressed={chosen.has(AUTO)} disabled={suggestedMade} onClick={() => onToggle(AUTO)}>
@@ -236,22 +236,39 @@ function SetGrid({
           <ChoiceTileTitle>Để ứng dụng chọn</ChoiceTileTitle>
           <ChoiceTileHint>{suggestedMade ? `bộ hợp với ${words.short} nhất đã có video` : `một bộ hợp với ${words.short} nhất`}</ChoiceTileHint>
         </ChoiceTile>
-        {ordered.map((s) => (
-          <ChoiceTile key={s.id} className={cn(pictures && "gap-1.5 p-2")} pressed={chosen.has(s.id)} disabled={made.has(s.id)} onClick={() => onToggle(s.id)}>
-            {pictures ? <SetPicture image={s.image} /> : null}
-            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <ChoiceTileTitle>{s.title}</ChoiceTileTitle>
-              {made.has(s.id) ? <Badge variant="muted">Đã có video</Badge> : null}
-              {s.suggested ? <Badge variant="success">hợp với {words.short}</Badge> : null}
-            </span>
-            <ChoiceTileHint>{KIND[s.kind] ?? ""}</ChoiceTileHint>
-            {s.mismatches.length ? (
-              <span className="mt-1 line-clamp-3 text-xs leading-[1.35] text-destructive" title={s.mismatches.join("\n")}>
-                hình khác {words.content} ở: {mismatchText(s.mismatches)}
+        {ordered.map((s) =>
+          made.has(s.id) ? (
+            <a
+              key={s.id}
+              href={made.get(s.id)}
+              className={cn(
+                "flex min-w-0 flex-col items-start gap-0.5 rounded-md border border-border bg-muted px-4 py-3 text-foreground no-underline outline-none hover:border-border-strong focus-visible:ring-3 focus-visible:ring-ring/35",
+                pictures && "gap-1.5 p-2",
+              )}
+            >
+              {pictures ? <SetPicture image={s.image} /> : null}
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <ChoiceTileTitle>{s.title}</ChoiceTileTitle>
+                <Badge variant="muted">Đã có video</Badge>
               </span>
-            ) : null}
-          </ChoiceTile>
-        ))}
+              <ChoiceTileHint>Mở video này →</ChoiceTileHint>
+            </a>
+          ) : (
+            <ChoiceTile key={s.id} className={cn(pictures && "gap-1.5 p-2")} pressed={chosen.has(s.id)} onClick={() => onToggle(s.id)}>
+              {pictures ? <SetPicture image={s.image} /> : null}
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <ChoiceTileTitle>{s.title}</ChoiceTileTitle>
+                {s.suggested ? <Badge variant="success">hợp với {words.short}</Badge> : null}
+              </span>
+              <ChoiceTileHint>{KIND[s.kind] ?? ""}</ChoiceTileHint>
+              {s.mismatches.length ? (
+                <span className="mt-1 line-clamp-3 text-xs leading-[1.35] text-destructive" title={s.mismatches.join("\n")}>
+                  hình khác {words.content} ở: {mismatchText(s.mismatches)}
+                </span>
+              ) : null}
+            </ChoiceTile>
+          ),
+        )}
       </div>
       {children}
     </>
@@ -330,7 +347,7 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
     .map((v) => v.set)
     .sort()
     .join(",");
-  const made = useMemo(() => new Set(madeKey ? madeKey.split(",") : []), [madeKey]);
+  const made = useMemo(() => new Map(madeKey ? madeKey.split(",").map((set) => [set, videoHash(`${formatId}/${script}/${set}`)] as const) : []), [madeKey, formatId, script]);
   // a set chosen before its video was known (or made meanwhile) is let go
   useEffect(() => {
     const suggestedMade = (sets ?? []).some((s) => s.suggested && made.has(s.id));
@@ -507,7 +524,7 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
           ) : null}
         </Step>
 
-        <Step n={3} title="Bản nháp" open={pickedDone && count > 0} done={false}>
+        <Step id="new-video-draft" n={3} title="Bản nháp" open={pickedDone && count > 0} done={false}>
           {many ? (
             <p className="m-0">
               Máy tự chia cho mỗi video một kiểu riêng ở từng phần, để các video không giống nhau:{" "}
@@ -531,12 +548,34 @@ export function NewVideo({ format: askedFormat, script: askedScript }: { format?
             Máy sẽ làm{" "}
             {auto ? "bản nháp với bộ chữ hợp nhất" : `${count} bản nháp`}. Mỗi bản nháp mất vài phút; bạn có thể đóng trang này, việc vẫn chạy.
           </p>
-          <Button className="self-start" busy={busy} onClick={() => void make()}>
-            Làm bản nháp
-          </Button>
         </Step>
 
-        {problem ? <Problem {...problem} /> : null}
+        {/* always in view: what is chosen so far, and the button that makes it (clear of the Claude bubble) */}
+        <div className="sticky bottom-4 z-5 flex flex-col gap-3">
+          {problem ? <Problem {...problem} /> : null}
+          {words ? (
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card px-5 py-3 shadow-dialog max-[1280px]:mr-14">
+              <span className="min-w-0 flex-1" aria-live="polite">
+                {!script ? (
+                  <span className="text-muted-foreground">Chọn một {words.short} để bắt đầu.</span>
+                ) : (
+                  <>
+                    <strong>{scripts?.find((s) => s.id === script)?.title ?? script}</strong>
+                    <span className="text-muted-foreground"> · {count === 0 ? "chọn ít nhất một bộ chữ" : auto ? "bộ chữ hợp nhất" : many ? `${count} bộ chữ` : `bộ ${appliedSets[0]?.title ?? ""}`}</span>
+                  </>
+                )}
+              </span>
+              {step === "draft" && !many && offered.length ? (
+                <Button variant="outline" onClick={() => document.getElementById("new-video-draft")?.scrollIntoView({ behavior: "smooth" })}>
+                  Chỉnh kiểu video
+                </Button>
+              ) : null}
+              <Button busy={busy} disabled={step !== "draft"} onClick={() => void make()}>
+                {many ? `Làm ${count} bản nháp` : "Làm bản nháp"}
+              </Button>
+            </div>
+          ) : null}
+        </div>
       </div>
 
     </Page>

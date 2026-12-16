@@ -2,6 +2,7 @@
 // that keep them current, and the few ways of saying them in words.
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FlagChoice, FlagDef, FlagPart, FormatWords } from "../../../src/formats/cliTypes";
+import { capital, orList } from "../../../src/formats/cliTypes";
 import { api } from "./api";
 import { useLiveState, useReconnect, useTopic } from "./live";
 import type { Rename } from "./ui";
@@ -53,7 +54,7 @@ export type Job = {
   problems: string[];
   files: string[];
   log: string[];
-  // what a Claude job is for ("explain": why job `about` failed)
+  // what a Claude job is for ("explain": why job `about` failed); "prepare" = it makes the script `about` (format/id)
   kind?: string;
   about?: string;
   // a Claude job: Claude's answer as it is written
@@ -114,7 +115,7 @@ export const renameOf = (video: VideoView, words: FormatWords): Rename => ({
 export const reviewHash = (id: string) => `#/review/${encodeURIComponent(id)}`;
 export const mediaUrl = (f: VideoFile) => `/media/${encodeURIComponent(f.file)}?v=${Math.round(f.at)}`;
 
-export { capital, orList } from "../../../src/formats/cliTypes";
+export { capital, orList };
 
 // "còn 3 câu cần xem": places of a script the machine still guessed, in its format's words
 export const pendingText = (w: FormatWords, n: number) => `còn ${n} ${w.line ?? "chỗ"} cần xem`;
@@ -225,6 +226,25 @@ export function useSetTitles(formatIds: string[]): (format: string, set: string)
   }, [key]);
   return (format, set) => titles[format]?.[set] ?? set;
 }
+
+// The small pictures of the sets of the formats in `formatIds` (none for a set without one).
+export function useSetImages(formatIds: string[]): (format: string, set: string) => string | undefined {
+  const [images, setImages] = useState<Record<string, Record<string, string | undefined>>>({});
+  const key = [...new Set(formatIds)].sort().join(",");
+  useEffect(() => {
+    for (const f of key.split(",").filter(Boolean)) {
+      loadSets(f).then(
+        (list) => setImages((t) => ({ ...t, [f]: Object.fromEntries(list.map((s) => [s.id, s.image])) })),
+        () => {},
+      );
+    }
+  }, [key]);
+  return (format, set) => images[format]?.[set];
+}
+
+// The page of scripts, in its title and in the bar on top: "Bài hát & bộ đố" (the first format's script in full, the
+// others short).
+export const scriptsTitle = (formats: Format[]) => capital(formats.map((f, i) => (i ? f.words.short : f.words.script)).join(" & "));
 
 export const KIND: Record<SetKind, string> = {
   sprite: "nhân vật vẽ tay",

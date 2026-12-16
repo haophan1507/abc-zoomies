@@ -36,7 +36,7 @@ npm run quiz:check                      # quiz import
 npm run rich-text:check                 # src/ui/rich-text-parse.ts
 ```
 
-**A successful render on `main` commits `da-render.jsonl` and pushes `HEAD` to `origin/main`**, so any unpushed commits go up with it (`scripts/lib/renderlog.mjs`). For a trial render, set `ABC_LOG_SHARE=0`: the entry is still written, but not committed or pushed. The repository is public.
+**A successful render on `main` commits `da-render.jsonl` and pushes `HEAD` to `origin/main`**, so any unpushed commits go up with it (`scripts/lib/renderlog.mjs`). For a trial render, set `ABC_LOG_SHARE=0`: the entry is still written, but not committed or pushed. The repository is public. Deleting a video, a script or a compilation in the app takes its entries out of the log and pushes it the same way (`app/server/renderlogWrite.ts`); a trial instance (`ABC_DATA`) changes the file but does not push.
 
 To run a second app instance beside the user's own (the lock allows one per data folder): `ABC_PORT=4181 ABC_DATA=/tmp/trial/data ABC_DIST=/tmp/trial/dist npm run app`. `out/` is still shared.
 

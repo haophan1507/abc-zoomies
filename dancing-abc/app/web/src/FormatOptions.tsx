@@ -3,13 +3,34 @@
 // shown about an option comes from the format; this file only lays them out.
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { Button, Checkbox, ChoiceTile, ChoiceTileTitle, cn, Field, NativeSelect } from "@/ui";
+import { Button, Checkbox, ChoiceTile, ChoiceTileTitle, cn, Field, NativeSelect, Segment, Segmented } from "@/ui";
 import type { FlagDef, FlagPart } from "./data";
 
 export type FlagValues = Record<string, string | boolean>;
 
 // The options a page offers: every switch, and every valued option that lists its choices or parts.
 export const shownFlags = (defs: FlagDef[]) => defs.filter((d) => !d.valued || d.choices?.length || d.parts?.length);
+
+// What was chosen for a video, in a few words for its card ("Phòng ngủ · Rơi xuống, Đu dây"): the labels of the values it
+// has, a whole choice before those of parts. Nothing for what it leaves at its default.
+export function lookText(defs: FlagDef[], values: FlagValues): string {
+  const whole: string[] = [];
+  const parts: string[] = [];
+  for (const d of defs) {
+    const v = values[d.name];
+    if (v === true && d.at === "script" && d.label) whole.push(d.label);
+    if (typeof v !== "string" || (d.needs && !values[d.needs])) continue;
+    const choice = d.choices?.find((c) => c.value === v);
+    if (choice) whole.push(choice.label);
+    if (!d.parts) continue;
+    const own = readParts(v);
+    for (const p of d.parts) {
+      const labels = p.choices.filter((c) => own[p.key]?.includes(c.value)).map((c) => c.label);
+      if (labels.length) parts.push(labels.join(", "));
+    }
+  }
+  return [...whole, ...parts].join(" · ");
+}
 
 // "intro:title+countdown,letter:drop" <-> { intro: ["title", "countdown"], letter: ["drop"] }
 const readParts = (value: string): Record<string, string[]> =>
@@ -162,6 +183,42 @@ function PartTiles({ part, chosen, disabled, busy, onChange }: { part: FlagPart;
   );
 }
 
+// The parts of a parts option one at a time (all of them at once is a hundred pictures): a row of their names, a dot on
+// those that differ from the preset, and the tiles of the one picked.
+function Parts({
+  parts,
+  now,
+  changed,
+  disabled,
+  busy,
+  onChange,
+}: {
+  parts: FlagPart[];
+  now: (key: string) => string[];
+  changed: (key: string) => boolean;
+  disabled?: boolean;
+  busy?: boolean;
+  onChange: (key: string, next: string[]) => void;
+}) {
+  const [key, setKey] = useState(parts[0].key);
+  const part = parts.find((p) => p.key === key) ?? parts[0];
+  return (
+    <>
+      {parts.length > 1 ? (
+        <Segmented label="Chọn phần để chỉnh" className="flex-wrap">
+          {parts.map((p) => (
+            <Segment key={p.key} className="px-3 text-sm" pressed={p === part} onClick={() => setKey(p.key)}>
+              {p.label}
+              {changed(p.key) ? <span className="ml-1.5 inline-block size-2 rounded-full bg-primary" role="img" aria-label="đã đổi" title="Đã đổi" /> : null}
+            </Segment>
+          ))}
+        </Segmented>
+      ) : null}
+      <PartTiles key={part.key} part={part} chosen={now(part.key)} disabled={disabled} busy={busy} onChange={(list) => onChange(part.key, list)} />
+    </>
+  );
+}
+
 /**
  * The options of `defs` with their `values`; onChange gets all the values after a change (an option set back to its
  * default is left out). applied = what applies for an option left at its default, by option name (a video's page
@@ -189,7 +246,7 @@ export function FormatOptions({
 }) {
   const [open, setOpen] = useState(false);
   const panel = useId();
-  const shown = shownFlags(defs);
+  const shown = shownFlags(defs).filter((d) => !d.needs || values[d.needs] === true);
   const main = shown.filter((d) => !d.more && (d.valued || switches));
   const more = shown.filter((d) => d.more);
   const str = (name: string) => (typeof values[name] === "string" ? (values[name] as string) : "");
@@ -197,6 +254,8 @@ export function FormatOptions({
     const next = { ...values };
     if (v === "" || v === false) delete next[name];
     else next[name] = v;
+    // an option of a switch goes with it
+    if (v === false) for (const d of defs) if (d.needs === name) delete next[d.name];
     // a preset chosen anew drops what refined the one before
     for (const d of defs) if (d.presetOf === name) delete next[d.name];
     onChange(next);
@@ -221,7 +280,7 @@ export function FormatOptions({
       else delete next[d.name];
       onChange(next);
     };
-    return { now, change };
+    return { now, change, changed: (key: string) => own[key] !== undefined };
   };
   // the label of a preset whose parts were changed
   const customOf = (d: FlagDef) => {
@@ -274,13 +333,11 @@ export function FormatOptions({
             <div id={panel} className="flex flex-col gap-4 border-t border-border pt-4">
               {more.map((d) => {
                 if (d.parts?.length) {
-                  const { now, change } = partsOf(d);
+                  const { now, change, changed: differs } = partsOf(d);
                   return (
                     <div key={d.name} className="flex flex-col gap-3">
                       {d.hint ? <p className="m-0 text-sm text-muted-foreground">{d.hint}</p> : null}
-                      {d.parts.map((p) => (
-                        <PartTiles key={p.key} part={p} chosen={now(p.key)} disabled={disabled} busy={busy} onChange={(list) => change(p.key, list)} />
-                      ))}
+                      <Parts parts={d.parts} now={now} changed={differs} disabled={disabled} busy={busy} onChange={change} />
                     </div>
                   );
                 }

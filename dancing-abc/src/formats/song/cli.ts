@@ -104,8 +104,9 @@ const SONG_FLAGS: FlagDef[] = [
     name: "--twice-text",
     valued: true,
     at: "script",
+    needs: "--twice",
     label: "Chữ giữa hai lượt",
-    hint: "Dòng chữ hiện lên khi lượt hai bắt đầu. Chỉ có tác dụng khi bật \"Hát hai lượt\". Chỉ là chữ trên màn hình, không có giọng đọc.",
+    hint: "Dòng chữ hiện lên khi lượt hai bắt đầu. Chỉ là chữ trên màn hình, không có giọng đọc.",
     help: `hát hai lượt: dòng chữ hiện khi lượt hai bắt đầu: ${AGAIN_TEXTS.map((a) => a.value).join(", ")} (mặc định: "One more time!")`,
     none: "One more time!",
     choices: AGAIN_TEXTS,
@@ -280,6 +281,7 @@ export const songCli: FormatCli<SongMap> = {
   assets: wordAssets,
   stringify: stringifySong,
   listen: (map) => (map.audio ? { file: map.audio, seconds: map.endSec } : null),
+  seconds: (map) => map.endSec + (map.tailSec ?? 0.5),
   claude: {
     hints: {
       // what the song's step cannot do with its buttons (speed and singing twice are options there)

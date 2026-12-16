@@ -39,6 +39,7 @@ export declare const readLog: () => {
   entries: RenderEntry[];
 };
 export declare const shareLog: (what?: string) => string | null;
+export declare const removeRenders: (gone: (e: RenderEntry, line: string) => boolean) => string[];
 export declare const codeCommit: () => string | null;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- any format's contract
 export declare const readableOptions: (

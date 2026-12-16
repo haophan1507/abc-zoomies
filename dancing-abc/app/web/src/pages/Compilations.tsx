@@ -599,7 +599,7 @@ function Compilation({ c, queue }: { c: CompilationView; queue?: Queue }) {
         </div>
       </div>
       <Confirm open={asking} title="Xoá video ghép này?" yes="Xoá video ghép" onYes={() => void remove()} onNo={() => setAsking(false)}>
-        <p>File video ghép sẽ bị xoá khỏi máy, không lấy lại được. Các video thành phần vẫn còn nguyên.</p>
+        <p>File video ghép sẽ bị xoá khỏi máy, không lấy lại được; dòng của nó trong Sổ các lần render cũng mất, trên mọi máy. Các video thành phần vẫn còn nguyên.</p>
       </Confirm>
     </Page>
   );

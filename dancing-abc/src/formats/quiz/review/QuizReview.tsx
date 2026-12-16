@@ -29,21 +29,19 @@ const readClock = (text: string): number | null => {
 };
 
 /**
- * Brings a row into view by scrolling only the list's own scroll box, never the window (scrollIntoView would move
- * the page too, and its header with the save button with it).
+ * Brings a row into view by scrolling the window, clear of the page's head that stays in view (--page-top, where it
+ * ends: the app's Page).
  */
 const reveal = (row: HTMLElement | null | undefined, how: "center" | "nearest") => {
   if (!row) return;
-  let box = row.parentElement;
-  while (box && !(/(auto|scroll)/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight)) box = box.parentElement;
-  if (!box) return;
-  const b = box.getBoundingClientRect();
+  const from = (parseFloat(getComputedStyle(row).getPropertyValue("--page-top")) || 0) + 8;
+  const to = window.innerHeight - 8;
   const r = row.getBoundingClientRect();
   let by = 0;
-  if (how === "center") by = r.top - b.top - (b.height - Math.min(r.height, b.height)) / 2;
-  else if (r.top < b.top) by = r.top - b.top;
-  else if (r.bottom > b.bottom) by = Math.min(r.bottom - b.bottom + 8, r.top - b.top);
-  if (by) box.scrollBy({ top: by, behavior: "smooth" });
+  if (how === "center") by = r.top - from - (to - from - Math.min(r.height, to - from)) / 2;
+  else if (r.top < from) by = r.top - from;
+  else if (r.bottom > to) by = Math.min(r.bottom - to, r.top - from);
+  if (by) window.scrollBy({ top: by, behavior: "smooth" });
 };
 
 /** a time box: typing is kept until Enter or leaving the box, so a half-typed time is never applied */

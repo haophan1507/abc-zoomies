@@ -6,11 +6,13 @@
 // a push that does not go through is left for the next render or the next update of the app.
 // Writing never makes a render fail: appendRender returns a note to show instead of throwing.
 // The repository is public: an entry holds nothing private (no machine name, no absolute path).
-// Entries are never removed (a video that is not on this machine keeps its entry; the page says "file không còn").
+// Entries go only when the user deletes their video in the app (removeRenders, from app/server/renderlogWrite.ts), and
+// that is shared too: they go on every machine. A file merely missing on a machine keeps its entry ("file không còn").
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { root } from "./args.mjs";
+import { writeAtomic } from "./files.mjs";
 
 export const LOG_VERSION = 2;
 export const LOG_NAME = "da-render.jsonl";
@@ -61,6 +63,33 @@ export const shareLog = (what = "") => {
   } catch {
     return null;
   }
+};
+
+/**
+ * The entries `gone` says yes to, taken out of the log; every other line stays as it is, an unreadable one included.
+ * `gone` gets the entry and its line. Returns the lines that went. Not shared here: the caller runs scripts/share-log.mjs.
+ */
+export const removeRenders = (gone) => {
+  let text;
+  try {
+    text = fs.readFileSync(logFile(), "utf8");
+  } catch (err) {
+    if (err?.code === "ENOENT") return [];
+    throw err;
+  }
+  const out = [];
+  const kept = text.split("\n").filter((line) => {
+    try {
+      const e = JSON.parse(line);
+      if (!e || typeof e !== "object" || Array.isArray(e) || !gone(e, line.trim())) return true;
+      out.push(line.trim());
+      return false;
+    } catch {
+      return true;
+    }
+  });
+  if (out.length) writeAtomic(logFile(), kept.join("\n"));
+  return out;
 };
 
 /** the commit the code was at (short hash, "+" when files were changed since); null without git */

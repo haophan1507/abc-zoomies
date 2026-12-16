@@ -34,8 +34,9 @@ function loadReviews(): Promise<Record<string, Screen>> {
 // the preview draws the video again only when what it plays changes, not with each key typed in the list
 const LivePreview = memo(Preview);
 
-// the two columns: the format's screen, and the preview with what helps it; one column under 1100px, the preview on top
-const LAYOUT = "grid grid-cols-[minmax(0,1fr)_minmax(0,480px)] items-start gap-6 max-[1100px]:grid-cols-1";
+// the two columns: the format's screen, and the preview with what helps it; a narrower preview under 1100px. The
+// window scrolls the list; the preview stays in view beside it (under the page's head: --page-top, ui.tsx)
+const LAYOUT = "grid grid-cols-[minmax(0,1fr)_480px] items-start gap-6 max-[1100px]:grid-cols-[minmax(0,1fr)_380px]";
 
 function Review({ video, words, assists }: { video: VideoView; words: FormatWords; assists: Assist[] }) {
   const { short, machine } = words;
@@ -295,40 +296,24 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
         {saved.busy ? <div className="rounded-md bg-muted px-4 py-3">{capital(short)} này đang được nhập lại, đợi xong rồi soát.</div> : null}
         {problem ? <Problem {...problem} /> : null}
         <div className={LAYOUT}>
-          {/* the format's screen scrolls in its own box: following the preview never moves the page */}
-          <div className="max-h-[calc(100vh-210px)] min-w-0 overflow-auto overscroll-contain pr-1">
-            <fieldset className="m-0 min-w-0 border-0 p-0" disabled={readOnly}>
-              <Screen
-                script={script}
-                onChange={change}
-                marked={marked}
-                pictures={art.pictures}
-                problems={current.problems}
-                sec={sec}
-                seek={seek}
-                play={play}
-                focus={focus}
-              />
-            </fieldset>
-          </div>
-          <aside className="sticky top-[150px] flex min-w-0 flex-col gap-4 max-[1100px]:static max-[1100px]:order-first">
+          <fieldset className="m-0 min-w-0 border-0 p-0" disabled={readOnly}>
+            <Screen
+              script={script}
+              onChange={change}
+              marked={marked}
+              pictures={art.pictures}
+              problems={current.problems}
+              sec={sec}
+              seek={seek}
+              play={play}
+              focus={focus}
+            />
+          </fieldset>
+          {/* taller than a small window: it scrolls under the mouse, with no second bar beside the window's; what is
+              wrong comes right under the preview, so only the helpers may be cut */}
+          <aside className="sticky top-(--page-top) flex max-h-[calc(100dvh-var(--page-top)-12px)] min-w-0 flex-col gap-4 overflow-y-auto [scrollbar-width:none] *:shrink-0">
             <LivePreview ref={preview} format={video.format} script={lastValid} set={video.set} options={video.options} stamp={art.stamp} onTime={onTime} />
             {behind ? <p className="m-0 text-sm text-muted-foreground">Khung xem thử đang hiện bản trước khi có chỗ sai.</p> : null}
-            <Assists
-              assists={assists}
-              path={path}
-              about={`${video.format}/${video.script}`}
-              script={script}
-              words={words}
-              dirty={dirty}
-              disabled={readOnly}
-              onResult={(next, lines) => {
-                if (readOnly) return;
-                change(next);
-                setMarked({ lines, tag: MARK });
-              }}
-            />
-            <AskClaude about={{ kind: "script", id: `${video.format}/${video.script}` }} label={`Hỏi Claude về ${words.short} này`} />
             <Section size="sm" title={current.problems.length ? `Chỗ cần sửa (${current.problems.length})` : "Không có chỗ nào cần sửa"}>
               {current.problems.length ? (
                 <ul className="m-0 list-disc space-y-1.5 pl-5 text-destructive">
@@ -350,6 +335,21 @@ function Review({ video, words, assists }: { video: VideoView; words: FormatWord
                 </ul>
               ) : null}
             </Section>
+            <Assists
+              assists={assists}
+              path={path}
+              about={`${video.format}/${video.script}`}
+              script={script}
+              words={words}
+              dirty={dirty}
+              disabled={readOnly}
+              onResult={(next, lines) => {
+                if (readOnly) return;
+                change(next);
+                setMarked({ lines, tag: MARK });
+              }}
+            />
+            <AskClaude about={{ kind: "script", id: `${video.format}/${video.script}` }} label={`Hỏi Claude về ${words.short} này`} />
           </aside>
         </div>
       </div>

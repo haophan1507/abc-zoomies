@@ -62,7 +62,7 @@ Cài xong mà trang Cài đặt vẫn báo đỏ ở ffmpeg hay git dù đã m�
 1. Mở ứng dụng như ở mục 2 dưới đây.
 2. Bấm **Cài đặt** ở thanh trên cùng. Mục "Máy này đã có đủ chưa" liệt kê từng thứ.
 3. Dòng **Node.js**, **ffmpeg** và **git** có dấu ✓ xanh là đã có. Dòng có dấu ✕ đỏ ghi ngay bên dưới cách sửa.
-4. Dòng **YouTube** là phần sẽ có sau, đỏ cũng không sao. Dòng **Claude Code** chỉ cần cho việc hỏi Claude (mục 5); chưa dùng thì đỏ cũng không sao.
+4. Dòng **Claude Code** chỉ cần cho việc hỏi Claude (mục 5); chưa dùng thì đỏ cũng không sao.
 5. Dòng git xanh mà khối **Phiên bản** ghi `Bản ?` thì thư mục là bản tải dạng .zip: làm video bình thường, chỉ không tự cập nhật được.
 6. Cài thêm gì xong thì tắt ứng dụng, mở lại, rồi bấm **Kiểm tra lại**.
 
@@ -106,13 +106,13 @@ Thêm bài hát ở trang **Bài hát & bộ đố**. Làm xong một lần thì
 2. Kéo file nhạc thả vào khung "Kéo file nhạc thả vào đây", hoặc bấm **Chọn file nhạc**. Máy nhận file .mp3, .wav hoặc .m4a. Khi xong, khung ghi cỡ file và chữ "đã nhận".
 3. Ô **Tên bài** đã điền sẵn theo tên file. Sửa lại nếu muốn: tên này hiện trên bảng video, dấu tiếng Việt sẽ được bỏ đi.
 4. Nếu có lời bài hát, dán vào ô **Lời bài hát**, mỗi câu một dòng. Có lời thì máy làm đúng hơn nhiều: lời cho biết hát những gì (chữ nào, từ nào), máy chỉ nghe xem hát lúc nào. Không có lời cũng được, nhưng bạn sẽ phải soát lại nhiều câu hơn.
-5. Bấm **Thêm bài**. Trang vẫn ở đó: bài mới hiện trong danh sách với dòng "Máy đang nghe…". Máy làm lần lượt: chỉnh âm lượng, tìm nhịp, nghe lời, lập bản đồ. **Lần đầu thêm bài, máy phải tải bộ nghe khoảng 590 MB**, nên lâu hơn hẳn; những lần sau không phải tải nữa. Bạn có thể đóng trang, việc vẫn chạy (miễn cửa sổ đen còn mở). Lúc này máy chưa làm video nào.
+5. Bấm **Thêm bài**. Trang vẫn ở đó: một thẻ "Thêm bài: …" hiện ngay trên danh sách, ghi "Máy đang nghe…" kèm tiến độ. Máy làm lần lượt: chỉnh âm lượng, tìm nhịp, nghe lời, lập bản đồ. **Lần đầu thêm bài, máy phải tải bộ nghe khoảng 590 MB**, nên lâu hơn hẳn; những lần sau không phải tải nữa. Bạn có thể đóng trang, việc vẫn chạy (miễn cửa sổ đen còn mở). Lúc này máy chưa làm video nào.
 
-Khi dòng "Máy đang nghe…" mất đi, bài đã sẵn sàng. Mỗi bài trong danh sách có một thẻ ghi tên, độ dài, số video đang dùng bài và, nếu máy còn đoán chỗ nào, dòng đỏ "Còn N câu cần soát". Trên thẻ có các nút:
+Khi máy làm xong, thẻ đó đổi thành khung xanh "Bài … đã sẵn sàng." với hai nút **Soát lời** và **Làm video**, và bài nằm trong danh sách. Bị lỗi thì thẻ ghi lỗi và có nút **Chạy lại**. Mỗi bài trong danh sách có một thẻ ghi tên, độ dài, số video đang dùng bài và, nếu máy còn đoán chỗ nào, dòng đỏ "Còn N câu cần soát". Trên thẻ có các nút (ba việc cuối nằm trong nút **…** ở góc phải thẻ):
 - **Nghe thử**: nghe bài ngay trong trang.
 - **Làm video với bài này**: mở trang "Làm video mới" với bài đã chọn sẵn.
-- **Đổi tên**: chỉ đổi tên hiện trên các trang. Video đã làm không đổi.
 - **Soát lời**: mở trang soát (xem Bước 4). Dùng được cả khi bài chưa có video nào.
+- **Đổi tên**: chỉ đổi tên hiện trên các trang. Video đã làm không đổi.
 - **Nhập lại từ đầu**: thêm lại bài từ một file nhạc, giữ tên cũ. Trang hỏi lại, vì nhập lại từ đầu sẽ mất những gì bạn đã sửa tay trong bài này. Sau đó làm như khi thêm bài mới (file nhạc, lời), rồi bấm **Nhập lại bài**.
 - **Xoá bài**: trang hỏi lại. File của bài bị xoá khỏi máy, không lấy lại được. Nếu có video dùng bài này, các video đó cũng bị xoá, cùng bản nháp và bản đẹp của chúng. Bài đang được nhập, hoặc có video đang có việc chờ hay đang chạy, thì chưa xoá được: đợi hoặc huỷ việc đó trong hàng đợi rồi xoá lại.
 
@@ -123,7 +123,7 @@ Bài có sẵn trong dự án (không phải bài bạn tự thêm) mà bạn xo
 Chọn bài xong, dưới danh sách có các lựa chọn (không bắt buộc):
 - **Tốc độ**: Chậm (0,85), Nhanh (1,15), Nhanh hơn (1,25). Giọng hát vẫn như cũ, chỉ nhanh hay chậm hơn.
 - **Hát hai lượt**: bài được hát hai lần liền nhau. Lượt hai vào buổi tối. Giữa hai lượt có một dòng chữ hiện trên màn hình. Video dài gấp đôi. Câu chào cuối bài chỉ hát một lần, ở cuối.
-- **Chữ giữa hai lượt**: chọn dòng chữ hiện khi lượt hai bắt đầu. Có "One more time!" (máy chọn sẵn), "Again!", "Let's sing again!", "Sing with me!", "One, two, three!", hoặc **Không hiện chữ**. Đây chỉ là chữ trên màn hình, không có giọng đọc. Chỉ có tác dụng khi bật **Hát hai lượt**.
+- **Chữ giữa hai lượt**: chọn dòng chữ hiện khi lượt hai bắt đầu. Có "One more time!" (máy chọn sẵn), "Again!", "Let's sing again!", "Sing with me!", "One, two, three!", hoặc **Không hiện chữ**. Đây chỉ là chữ trên màn hình, không có giọng đọc. Ô này chỉ hiện khi bật **Hát hai lượt**.
 
 Đã chọn bài có sẵn thì bấm **Nghe thử** cạnh các lựa chọn này để nghe đúng bản sẽ dùng (lần đầu máy mất vài giây để làm). Dòng bên cạnh ghi video dài khoảng bao lâu. Bài gốc không đổi: danh sách bài và trang Soát lời vẫn là bài gốc. Đổi các lựa chọn này sau khi có bản nháp (ở trang video, khối **Tuỳ chọn**) thì phải làm lại bản nháp.
 
@@ -133,14 +133,14 @@ Chọn bài xong, dưới danh sách có các lựa chọn (không bắt buộc)
 2. Không biết chọn bộ nào thì bấm **Để ứng dụng chọn**: máy chọn một bộ hợp với bài nhất.
 3. Bộ có nhãn "hợp với bài" là bộ máy gợi ý. Bộ có dòng "hình khác lời ở: …" là bộ có hình vẽ không khớp từ trong bài ở những chữ đó. Dòng này chỉ là lời báo: video vẫn làm được.
 4. Ô **Trộn bộ** (cuối danh sách): mỗi chữ lấy nhân vật từ một bộ khác nhau. Bấm vào ô này thì bên dưới có ô đánh dấu các bộ được trộn (bộ thiếu chữ thì không trộn được, trang ghi rõ), nút **Trộn kiểu khác** để chia lại chữ cho các bộ, và hình 26 chữ sẽ ra sao. Ở trang video, khối **Tuỳ chọn** cũng có các ô này; đổi ở đó thì phải làm lại bản nháp.
-5. Bộ có nhãn **Đã có video** (mờ, nằm cuối danh sách) là bộ đã có video của bài này trên trang Video. Bộ đó không chọn lại được, để một bài với một bộ chữ chỉ có một video. Muốn làm lại thì mở video đó ở trang Video. Nếu bộ hợp với bài nhất đã có video thì ô **Để ứng dụng chọn** cũng không bấm được.
+5. Bộ có nhãn **Đã có video** (nền xám, nằm cuối danh sách) là bộ đã có video của bài này. Một bài với một bộ chữ chỉ có một video, nên bấm vào bộ đó là mở trang của video đã có; muốn làm lại thì làm ở đó. Nếu bộ hợp với bài nhất đã có video thì ô **Để ứng dụng chọn** cũng không bấm được.
 
 ### Bước 3: Kiểu dàn cảnh và bản nháp
 
 1. Ở bước **Bản nháp**, ô **Kiểu dàn cảnh** để mặc định là "Mặc định: …" (kèm tên kiểu bài đó dùng, ví dụ "Mặc định: Pha trộn"). Có 20 kiểu làm sẵn để đổi: **Cổ điển**, **Nhân vật diễn theo lời**, **Pha trộn**, **Lễ hội**, **Sân chơi**, **Hội chợ**, **Bầu trời**, **Bất ngờ**, **Sân khấu**, **Chuyến đi**, **Nắng mưa**, **Vườn chơi**, **Biển cả**, **Rạp xiếc**, **Sinh nhật**, **Du hành**, **Chúc ngủ ngon**, **Truyện tranh**, **Mùa xuân**, **Bánh xe**. Chọn xong, dưới ô có một dòng giải thích kiểu đó.
    - Nếu bộ chữ đã chọn đã có video trên máy này, ô Kiểu dàn cảnh tự chọn sẵn một kiểu bộ đó chưa có (bộ Zoomies đã có đủ các kiểu thì chọn sẵn buổi chưa có), và một dòng dưới ô nói vì sao. Đó chỉ là gợi ý: bạn đổi lại được, và đã tự chọn thì ứng dụng không đổi theo nữa.
 2. Không bắt buộc: bấm **Tuỳ chỉnh** để mở thêm lựa chọn.
-   - Với mỗi lúc trong bài (Mở đầu video, Lúc đọc liền tên các chữ, Lúc hát về một chữ, Lúc hát chung, Kết video): bấm vào ảnh nhỏ để chọn một hay nhiều kiểu cảnh. Mỗi lúc có 20 kiểu để chọn. Chọn nhiều thì các kiểu thay phiên nhau. Sửa ở đây thì ô Kiểu dàn cảnh ghi "Tuỳ chỉnh"; chọn lại một kiểu trong ô đó thì bỏ phần đã sửa.
+   - Với mỗi lúc trong bài (Mở đầu video, Lúc đọc liền tên các chữ, Lúc hát về một chữ, Lúc hát chung, Kết video): bấm tên lúc đó ở hàng nút phía trên, rồi bấm vào ảnh nhỏ để chọn một hay nhiều kiểu cảnh. Lúc nào đã đổi thì có chấm cam cạnh tên. Mỗi lúc có 20 kiểu để chọn. Chọn nhiều thì các kiểu thay phiên nhau. Sửa ở đây thì ô Kiểu dàn cảnh ghi "Tuỳ chỉnh"; chọn lại một kiểu trong ô đó thì bỏ phần đã sửa.
    - **Nơi chốn**: nền của video. Có 50 nơi dùng được với mọi bộ chữ, ví dụ Công viên, Bãi biển, Rừng cây, Tuyết, Vũ trụ, Lâu đài, Sở thú, Ga tàu, Lớp học, Hội đèn lồng. Có thêm vài nơi ghi "Zoomies" (như "Zoomies: Phố"): chỉ bộ Zoomies vẽ được. Chọn **Nền riêng của bộ chữ** để giữ nền của bộ.
    - **Buổi**: Ban ngày, Hoàng hôn, Ban đêm. Chọn một nơi chốn trước thì mới đổi được buổi (bộ Zoomies thì không cần).
    - **Đổi nơi theo đoạn**: mỗi lần tới điệp khúc, nền đổi sang nơi khác.
@@ -154,7 +154,7 @@ Chọn bài xong, dưới danh sách có các lựa chọn (không bắt buộc)
    - **Bộ hình minh hoạ**: mỗi video một bộ (có ba bộ, nên từ video thứ tư bộ hình quay lại từ đầu).
    - Mỗi lần bấm máy xáo lại từ đầu. Nhiều video hơn số kiểu của một phần thì phần đó dùng lại từ đầu.
    - Muốn tự chọn thì sửa ở trang từng video sau khi làm, hoặc chỉ chọn một bộ chữ: khi đó ô Kiểu dàn cảnh và nút Tuỳ chỉnh hiện lại.
-4. Bấm **Làm bản nháp**.
+4. Bấm **Làm bản nháp** ở thanh cuối màn hình (chọn nhiều bộ thì nút ghi "Làm 3 bản nháp"). Thanh này luôn hiện, ghi bài và bộ chữ đang chọn; nút **Chỉnh kiểu video** trên đó đưa bạn xuống bước Bản nháp.
 5. Trình duyệt có thể hỏi có cho trang gửi thông báo không. Bấm Cho phép: khi việc xong, máy báo "Xong: …" dù bạn đang làm việc khác.
 6. Trang quay về bảng Video, nơi mỗi bản nháp hiện thành một video đang chạy.
 
@@ -187,9 +187,9 @@ Lỡ tay thì bấm **Bỏ thay đổi** (bỏ những gì chưa lưu), hoặc *
 
 ### Bước 5: Xem bản nháp
 
-1. Trên bảng Video, bấm **Xem bản nháp** trên thẻ. Trang video mở ra, video phát ngay trong trang.
+1. Trên bảng Video, mỗi thẻ có hình của bộ chữ, giai đoạn, và dòng chữ xám ghi những lựa chọn riêng của video (nơi chốn, các kiểu cảnh…; để mặc định hết thì không có dòng này). Bấm **Xem bản nháp** trên thẻ. Trang video mở ra, video phát ngay trong trang.
 2. Khối **Làm tiếp** bên phải có các nút: **Xem thử** (chạy thử ngay trên trang theo lời hiện tại, không cần đợi), **Soát lời**, **Làm lại bản nháp**, **Làm bản đẹp (1080p)**, **Thêm bộ chữ khác cho bài này**.
-3. Khối **Tuỳ chọn** có ô **Kiểu dàn cảnh** để đổi kiểu, ô đánh dấu "Cho làm bản đẹp dù bài không hát đủ 26 chữ", và **Tuỳ chỉnh** như ở bước Bản nháp. Đổi tuỳ chọn sau khi đã có bản nháp thì trang ghi "Bản nháp này làm trước khi đổi tuỳ chọn (…)" kèm tên tuỳ chọn đã đổi, và nút **Làm lại bản nháp**.
+3. Khối **Tuỳ chọn** ở phía dưới, có khung xem thử bên cạnh: đổi gì thì khung đó hiện ngay. Khối này có ô **Kiểu dàn cảnh** để đổi kiểu, ô đánh dấu "Cho làm bản đẹp dù bài không hát đủ 26 chữ", và **Tuỳ chỉnh** như ở bước Bản nháp. Đổi tuỳ chọn sau khi đã có bản nháp thì trang ghi "Bản nháp này làm trước khi đổi tuỳ chọn (…)" kèm tên tuỳ chọn đã đổi, và nút **Làm lại bản nháp**.
 4. Nếu bản nháp ghi "Bản nháp này làm trước khi lời được sửa." thì bấm **Làm lại bản nháp** bên cạnh.
 
 ### Bước 6: Làm bản đẹp và lấy file
@@ -229,7 +229,7 @@ Ngoài bài hát, ứng dụng làm được video đố: hỏi "Where is the le
    - Đưa vào **một file tiếng** cho cả video (giọng hỏi và nhạc nền đã trộn sẵn).
    - Dán **Các câu hỏi**, mỗi dòng một câu, đúng như trong file tiếng. Ví dụ: `Where is the letter B?`
    - Máy nghe file và tìm xem mỗi câu được hỏi lúc nào, lúc nào thì đáp.
-   Bấm **Thêm bộ đố**. Máy nghe file, chưa làm video nào. Mỗi bộ đố trên trang có các nút như bài hát: **Nghe thử**, **Đổi tên**, **Soát câu đố**, **Nhập lại từ đầu**, **Xoá bộ đố**.
+   Bấm **Thêm bộ đố**. Máy nghe file, chưa làm video nào. Mỗi bộ đố trên trang có các nút như bài hát: **Nghe thử**, **Đổi tên**, **Soát câu đố**, **Nhập lại từ đầu**, **Xoá bộ đố** (ba nút **Đổi tên**, **Nhập lại từ đầu**, **Xoá bộ đố** nằm trong nút **…**).
 2. Làm video: bấm **Làm video mới**, chọn **Đố tìm chữ** ở hàng nút trên cùng, rồi chọn một bộ đố (hoặc bấm **Làm video với bộ đố này** trên thẻ của bộ).
 3. Chọn **Bộ chữ** như với bài hát.
 4. Ở bước **Bản nháp** có các lựa chọn: **Số chữ mỗi câu** (3, 4 hoặc 6), **Các chữ sai** (chữ bất kỳ hoặc chữ dễ nhầm), **Cách hiện đáp án** (Nhảy lên, Đèn chiếu, Bóng bay). Bấm **Tuỳ chỉnh** để chọn thêm nơi chốn và buổi.
@@ -357,7 +357,8 @@ Mỗi lần một video render xong (bản nháp hay bản hoàn chỉnh, làm t
 - Khối **Sổ các lần render** cho xem sổ thành bảng, mới nhất ở trên. Chọn một bài hay một bộ chữ ở hai ô phía trên bảng để chỉ xem những lần đó.
 - Sổ là file `da-render.jsonl` trong thư mục `dancing-abc` (đường dẫn đầy đủ ghi ngay trong khối), mỗi dòng là một lần render. Sổ **dùng chung cho mọi máy**: render xong, máy tự gửi sổ lên GitHub; máy khác bấm **Cập nhật ứng dụng** là thấy các lần render của nhau. Chưa gửi được (mất mạng, máy khác vừa gửi trước) thì lần sau tự gửi lại. Bấm **Tải file sổ** để lưu một bản, hoặc **Mở thư mục chứa file**.
 - Video ghép cũng được ghi vào sổ, ở dòng loại **Ghép**.
-- Video không có trên máy này (đã xoá, hoặc render ở máy khác) vẫn giữ dòng trong sổ: dòng đó ghi "file không còn".
+- Xoá video trên trang (một video, cả nhóm, cả bài, hay một video ghép) thì các dòng của nó trong sổ cũng mất, và sổ được gửi lên ngay: máy khác cập nhật xong cũng không còn các dòng đó, kể cả lần render làm ở máy khác.
+- Video không có file trên máy này (render ở máy khác, hoặc đã dọn bằng **Xoá bản nháp**) vẫn giữ dòng trong sổ: dòng đó ghi "file không còn".
 - Nếu không ghi hoặc không gửi được sổ, video vẫn render xong bình thường; trong Hàng đợi, việc đó có một dòng nói rõ.
 
 ### Cập nhật ứng dụng

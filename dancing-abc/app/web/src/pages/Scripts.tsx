@@ -1,15 +1,17 @@
 // Bài hát & bộ đố: the scripts the project has, one card each (a script is a song for the song format, a set of
 // questions for the quiz format). From here a script is added, renamed, reviewed, made again from its file, or
 // deleted with its videos, and a new video starts from it. Every word about a format comes from the format (data.ts Format).
-import { useCallback, useEffect, useState } from "react";
-import { Badge, Button, Card, EmptyState, Input, Segment, Segmented, Skeleton } from "@/ui";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { MoreHorizontalIcon } from "lucide-react";
+import { Badge, Button, Card, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, EmptyState, Input, Segment, Segmented, Skeleton, TextLink } from "@/ui";
 import { AddScript } from "../AddScript";
 import { api, asProblem } from "../api";
-import { capital, clock, reviewScriptHash, useFormats } from "../data";
-import type { Format, FormatWords, ScriptInfo } from "../data";
+import { capital, clock, isActive, reviewScriptHash, scriptsTitle, useFormats, useQueue } from "../data";
+import type { Format, FormatWords, Job, ScriptInfo } from "../data";
 import { ListenButton, useListen } from "../Listen";
 import { useTopic } from "../live";
 import { Confirm, Page, Problem } from "../ui";
+import { JobCard, JobProgress } from "./Queue";
 
 type Shown = { what: string; next: string; detail?: string };
 
@@ -19,6 +21,79 @@ const scriptPath = (format: string, id: string) => `/api/scripts/${encodeURIComp
 function busyText(w: FormatWords): string {
   const [who, ...doing] = w.machine.split(" ");
   return doing.length ? `${capital(who)} đang ${doing.join(" ")}…` : "Đang nhập…";
+}
+
+const newVideoHash = (format: string, id: string) => `#/new/${encodeURIComponent(format)}/${encodeURIComponent(id)}`;
+
+// How long a script that could not be made stays on this page (it stays in the queue).
+const ENDED_MS = 24 * 60 * 60 * 1000;
+
+// The newest job that makes each script (a later one takes the place of those before), by "format/id".
+function makingJobs(jobs: Job[]): Map<string, Job> {
+  const by = new Map<string, Job>();
+  for (const j of jobs) {
+    if (j.kind !== "prepare" || !j.about) continue;
+    const had = by.get(j.about);
+    if (!had || j.createdAt > had.createdAt) by.set(j.about, j);
+  }
+  return by;
+}
+
+// Above the lists: the new scripts being made (they have no card of their own yet), those that could not be made, and
+// those that got ready while this page was open, with what to do next.
+function Making({ making, all, formats, rows }: { making: Job[]; all: Job[]; formats: Format[]; rows: Record<string, ScriptInfo[]> }) {
+  const [opened] = useState(() => Date.now());
+  const items = making.flatMap((job) => {
+    const format = formats.find((f) => job.about?.startsWith(`${f.id}/`));
+    return format ? [{ job, format, row: rows[format.id]?.find((r) => `${format.id}/${r.id}` === job.about) }] : [];
+  });
+  const active = items.filter((x) => isActive(x.job) && !x.row);
+  const bad = items.filter((x) => (x.job.state === "failed" || x.job.state === "interrupted") && opened - (x.job.endedAt ?? 0) < ENDED_MS);
+  const ready = items.filter((x) => x.job.state === "done" && (x.job.endedAt ?? 0) > opened);
+  if (!active.length && !bad.length && !ready.length) return null;
+  return (
+    <div className="flex flex-col gap-3">
+      {ready.map(({ job, format, row }) =>
+        row ? (
+          <div key={job.id} role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-success/30 bg-success-soft px-5 py-4">
+            <div className="min-w-60 flex-1">
+              <strong>
+                {capital(format.words.short)} "{row.title}" đã sẵn sàng.
+              </strong>{" "}
+              {row.pending > 0 ? `Còn ${row.pending} ${format.words.line ?? "chỗ"} máy đoán, nên soát trước khi làm video.` : "Giờ bạn làm video được rồi."}
+            </div>
+            {format.hasReview ? (
+              <Button asChild variant={row.pending > 0 ? "default" : "outline"}>
+                <a href={reviewScriptHash(format.id, row.id)}>{capital(format.words.review ?? "soát")}</a>
+              </Button>
+            ) : null}
+            <Button asChild variant={row.pending > 0 && format.hasReview ? "outline" : "default"}>
+              <a href={newVideoHash(format.id, row.id)}>Làm video</a>
+            </Button>
+          </div>
+        ) : null,
+      )}
+      {active.map(({ job, format }) => (
+        <Card key={job.id} className="gap-3 px-5 py-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <h3 className="m-0 min-w-0 flex-1 text-lg leading-tight font-semibold [overflow-wrap:anywhere]">{job.title}</h3>
+            {job.state === "running" ? <Badge variant="accent">{busyText(format.words)}</Badge> : null}
+          </div>
+          <JobProgress job={job} />
+          <TextLink className="self-start text-sm" href="#/queue">
+            Xem hoặc huỷ trong hàng đợi
+          </TextLink>
+        </Card>
+      ))}
+      {bad.length ? (
+        <ul className="m-0 flex list-none flex-col gap-3 p-0">
+          {bad.map(({ job }) => (
+            <JobCard key={job.id} job={job} explaining={all.find((a) => a.kind === "explain" && a.about === job.id && isActive(a))} />
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
 }
 
 // The name box that replaces the name while it is changed: Enter or Lưu sends it, Esc or Huỷ leaves it.
@@ -68,6 +143,7 @@ function RenameBox({ format, row, onClose }: { format: Format; row: ScriptInfo; 
 function ScriptCard({
   format,
   row,
+  job,
   onRename,
   onRemake,
   onDelete,
@@ -76,6 +152,8 @@ function ScriptCard({
 }: {
   format: Format;
   row: ScriptInfo;
+  // the newest job that made it or is making it again
+  job?: Job;
   onRename: () => void;
   onRemake: () => void;
   onDelete: () => void;
@@ -84,6 +162,8 @@ function ScriptCard({
 }) {
   const { words } = format;
   const listen = useListen();
+  // what was picked in the "…" menu: done once the menu has closed, as it holds the focus until then
+  const picked = useRef<(() => void) | null>(null);
   const todo = row.pending > 0 ? `Còn ${row.pending} ${words.line ?? "chỗ"} cần soát` : null;
   return (
     <Card className="gap-3 px-5 py-4">
@@ -100,31 +180,50 @@ function ScriptCard({
         </div>
         {row.listen ? <ListenButton on={listen.playing === row.id} name={row.title} onClick={() => row.listen && listen.toggle(row.id, row.listen)} /> : null}
       </div>
+      {row.busy && job ? <JobProgress job={job} /> : null}
       {row.unreadable ? <p className="m-0 text-destructive">File của {words.short} này bị sửa hỏng. Mở {words.review ?? "trang soát"} để xem cách sửa.</p> : null}
       <div className="flex flex-wrap items-center gap-2">
         {row.busy || row.unreadable ? (
-          <Button disabled>Làm video với {words.short} này</Button>
+          <Button variant="outline" disabled>
+            Làm video với {words.short} này
+          </Button>
         ) : (
-          <Button asChild>
-            <a href={`#/new/${encodeURIComponent(format.id)}/${encodeURIComponent(row.id)}`}>Làm video với {words.short} này</a>
+          <Button asChild variant="outline">
+            <a href={newVideoHash(format.id, row.id)}>Làm video với {words.short} này</a>
           </Button>
         )}
-        <Button variant="outline" disabled={row.busy || renaming} onClick={onRename}>
-          Đổi tên
-        </Button>
         {format.hasReview ? (
           <Button asChild variant="outline">
             <a href={reviewScriptHash(format.id, row.id)}>{capital(words.review ?? "soát")}</a>
           </Button>
         ) : null}
-        {format.prepare ? (
-          <Button variant="outline" disabled={row.busy} onClick={onRemake}>
-            Nhập lại từ đầu
-          </Button>
-        ) : null}
-        <Button variant="destructive-outline" className="ml-auto" disabled={row.busy} onClick={onDelete}>
-          Xoá {words.short}
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button size="icon" variant="ghost" className="ml-auto" disabled={row.busy} aria-label={`Việc khác với ${words.short} ${row.title}`} title="Đổi tên, nhập lại, xoá">
+              <MoreHorizontalIcon />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            className="w-52"
+            onCloseAutoFocus={(e) => {
+              const run = picked.current;
+              picked.current = null;
+              // the name box takes the focus, not the menu's button again
+              if (run === onRename) e.preventDefault();
+              run?.();
+            }}
+          >
+            <DropdownMenuItem disabled={renaming} onSelect={() => (picked.current = onRename)}>
+              Đổi tên
+            </DropdownMenuItem>
+            {format.prepare ? <DropdownMenuItem onSelect={() => (picked.current = onRemake)}>Nhập lại từ đầu</DropdownMenuItem> : null}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onSelect={() => (picked.current = onDelete)}>
+              Xoá {words.short}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
       {listen.player}
     </Card>
@@ -133,6 +232,7 @@ function ScriptCard({
 
 export function Scripts() {
   const formats = useFormats();
+  const { data: queue } = useQueue();
   const [only, setOnly] = useState("");
   const [rows, setRows] = useState<Record<string, ScriptInfo[]>>({});
   const [problem, setProblem] = useState<Shown | null>(null);
@@ -176,17 +276,19 @@ export function Scripts() {
     }
   };
 
+  const making = makingJobs(queue?.jobs ?? []);
+  const coming = [...making.values()].some(isActive);
   const loading = !formats.data && !formats.error;
   const withRows = shown.map((f) => ({ format: f, rows: rows[f.id] }));
-  const none = withRows.length > 0 && withRows.every((x) => x.rows?.length === 0);
+  const none = withRows.length > 0 && !coming && withRows.every((x) => x.rows?.length === 0);
   return (
     <Page
-      title="Bài hát & bộ đố"
+      title={list ? scriptsTitle(list) : "…"}
       actions={
         canAdd.length ? (
           <>
-            {canAdd.map((f) => (
-              <Button key={f.id} disabled={removing} onClick={() => setAdding({ format: f })}>
+            {canAdd.map((f, i) => (
+              <Button key={f.id} variant={i ? "outline" : "default"} disabled={removing} onClick={() => setAdding({ format: f })}>
                 Thêm {f.words.script} mới
               </Button>
             ))}
@@ -214,12 +316,13 @@ export function Scripts() {
             <AddScript format={adding.format} fixed={adding.fixed} onDone={() => setAdding(null)} onCancel={() => setAdding(null)} />
           </Card>
         ) : null}
+        {list ? <Making making={[...making.values()]} all={queue?.jobs ?? []} formats={list} rows={rows} /> : null}
         {loading ? <Skeleton className="h-40 w-full" aria-hidden /> : null}
         {withRows.map(({ format, rows: its }) => (
           <section key={format.id} className="flex flex-col gap-3">
             {several ? <h2 className="m-0 text-lg font-semibold">{capital(format.words.script)}</h2> : null}
             {!its ? <Skeleton className="h-28 w-full" aria-hidden /> : null}
-            {its?.length === 0 && !none ? (
+            {its?.length === 0 && !none && !coming ? (
               <Card className="py-0">
                 <EmptyState
                   mark="♪"
@@ -233,6 +336,7 @@ export function Scripts() {
                 key={row.id}
                 format={format}
                 row={row}
+                job={making.get(`${format.id}/${row.id}`)}
                 renaming={renaming === `${format.id}/${row.id}`}
                 closeRename={() => setRenaming(null)}
                 onRename={() => setRenaming(`${format.id}/${row.id}`)}
@@ -279,7 +383,8 @@ export function Scripts() {
           File của {deleting?.format.words.short} này sẽ bị xoá khỏi máy, không lấy lại được.
           {deleting && deleting.row.videos > 0
             ? ` ${deleting.row.videos} video của ${deleting.format.words.short} này cũng bị xoá, cùng bản nháp và bản đẹp của chúng.`
-            : ""}
+            : ""}{" "}
+          Các lần render của {deleting?.format.words.short} này cũng mất khỏi sổ, trên mọi máy.
         </p>
       </Confirm>
     </Page>

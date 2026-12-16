@@ -47,8 +47,8 @@ export function Progress({ pct, label }: { pct?: number; label?: string }) {
 export type Rename = { label: string; save: (name: string) => Promise<unknown> };
 
 // Every page's frame: the title (actions on the right), sub = a line under it (whose video, how much is left), then
-// the content. stickyHead = the head (title and actions, Lưu) stays in view under the top bar (61px) while the
-// window scrolls. The room under the content keeps the Claude bubble (bottom right, 80px high) off its last buttons.
+// the content. stickyHead = the head (title, actions, Lưu, and the line under them) stays in view under the top bar
+// (61px) while the window scrolls; --page-top is then where it ends, for what sticks or scrolls under it. The room under the content keeps the Claude bubble (bottom right, 80px high) off its last buttons.
 export function Page({
   title,
   actions,
@@ -67,13 +67,37 @@ export function Page({
   useEffect(() => {
     document.title = `${title} · Xưởng video ABC`;
   }, [title]);
+  const main = useRef<HTMLElement>(null);
+  const head = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = head.current;
+    if (!stickyHead || !el) return;
+    const measure = () => main.current?.style.setProperty("--page-top", `${61 + el.offsetHeight}px`);
+    measure();
+    const seen = new ResizeObserver(measure);
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [stickyHead]);
+  const titleRow = (
+    <div className={cn("flex items-center gap-4", !stickyHead && "mb-6")}>
+      {rename ? <TitleEdit title={title} rename={rename} /> : <PageTitle>{title}</PageTitle>}
+      {actions ? <div className="ml-auto flex gap-2.5">{actions}</div> : null}
+    </div>
+  );
+  const subClass = "flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 text-muted-foreground";
   return (
-    <main className="mx-auto max-w-[1160px] px-8 pt-8 pb-28">
-      <div className={cn("mb-6 flex items-center gap-4", stickyHead && "sticky top-[61px] z-5 -mx-8 bg-background px-8 py-2")}>
-        {rename ? <TitleEdit title={title} rename={rename} /> : <PageTitle>{title}</PageTitle>}
-        {actions ? <div className="ml-auto flex gap-2.5">{actions}</div> : null}
-      </div>
-      {sub ? <div className="-mt-4 mb-5 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 text-muted-foreground">{sub}</div> : null}
+    <main ref={main} className={cn("mx-auto max-w-[1160px] px-8 pb-28", stickyHead ? "pt-4" : "pt-8")}>
+      {stickyHead ? (
+        <div ref={head} className="sticky top-[61px] z-5 -mx-8 mb-2 bg-background px-8 py-2">
+          {titleRow}
+          {sub ? <div className={subClass}>{sub}</div> : null}
+        </div>
+      ) : (
+        <>
+          {titleRow}
+          {sub ? <div className={cn("-mt-4 mb-5", subClass)}>{sub}</div> : null}
+        </>
+      )}
       {children}
     </main>
   );

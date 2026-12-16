@@ -6,12 +6,13 @@ import type { ReactNode } from "react";
 import { ChevronRightIcon } from "lucide-react";
 import { Badge, Button, Card, Checkbox, cn, EmptyState, Segment, Segmented, Skeleton, TextLink } from "@/ui";
 import { api, asProblem } from "../api";
-import { capital, isActive, orList, reviewHash, reviewText, useFormats, useQueue, useSetTitles, useVideos, videoHash, videoPath, wordsOf } from "../data";
-import type { Format, FormatWords, Job, Queue, Stage, VideoView } from "../data";
+import { capital, isActive, orList, reviewHash, reviewText, useFormats, useQueue, useSetImages, useSetTitles, useVideos, videoHash, videoPath, wordsOf } from "../data";
+import type { FlagDef, FormatWords, Job, Queue, Stage, VideoView } from "../data";
+import { lookText } from "../FormatOptions";
 import { askToNotify } from "../notify";
 import { Confirm, Page, Problem } from "../ui";
 import { BoardCompilations } from "./Compilations";
-import { JobCard, JobProgress } from "./Queue";
+import { JobProgress } from "./Queue";
 
 type Shown = { what: string; next: string; detail?: string };
 
@@ -74,23 +75,6 @@ function doneWithReview(v: VideoView, jobs: Job[]): Job | undefined {
   return j?.state === "done" && j.files.some((p) => p.split(/[\\/]/).pop() === draft) ? j : undefined;
 }
 
-// How long a prepare job that ended badly with no video stays on the board (it stays in the queue).
-const ENDED_COMING_MS = 24 * 60 * 60 * 1000;
-
-// A prepare job for no video yet that failed, was cancelled or interrupted: shown until it is run
-// again (a newer job of the same title) or removed.
-function endedComing(jobs: Job[]): Job[] {
-  const now = Date.now();
-  return jobs.filter(
-    (j) =>
-      !j.videoIds.length &&
-      j.kind !== "join" &&
-      (j.state === "failed" || j.state === "cancelled" || j.state === "interrupted") &&
-      now - (j.endedAt ?? 0) < ENDED_COMING_MS &&
-      !jobs.some((k) => k !== j && k.title === j.title && k.createdAt > j.createdAt),
-  );
-}
-
 // The stage's colour: the dot before its name (the filter, a track's line, a card).
 const DOT: Record<Stage, string> = {
   review: "bg-stage-review",
@@ -99,7 +83,7 @@ const DOT: Record<Stage, string> = {
   final: "bg-stage-final",
 };
 
-// A card on the board (a video, or a job standing in for one): the kit's card look, smaller.
+// A video's card on the board: the kit's card look, smaller.
 function BoardCard({ children }: { children: ReactNode }) {
   return <article className="flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-card p-4">{children}</article>;
 }
@@ -107,8 +91,9 @@ function BoardCard({ children }: { children: ReactNode }) {
 function VideoCard({
   video,
   setTitle,
+  image,
+  flags,
   words,
-  showFormat,
   queue,
   onProblem,
   pick,
@@ -117,9 +102,11 @@ function VideoCard({
   pick?: { checked: boolean; onChange: (checked: boolean) => void };
   video: VideoView;
   setTitle: string;
+  // the set's small picture, when it has one
+  image?: string;
+  // the format's options: the card says which ones the video was given
+  flags: FlagDef[];
   words: FormatWords;
-  // the project has several formats: the card names its own
-  showFormat: boolean;
   queue?: Queue;
   onProblem: (p: Shown | null) => void;
 }) {
@@ -129,6 +116,7 @@ function VideoCard({
   const toReview = reviewText(words, video.review);
   const done = !video.job && queue ? doneWithReview(video, queue.jobs) : undefined;
   const step = capital(words.review ?? "");
+  const look = lookText(flags, video.flags);
   const reviewButton = (
     <Button asChild variant="outline" className="flex-auto">
       <a href={reviewHash(video.id)}>{step}</a>
@@ -188,6 +176,9 @@ function VideoCard({
   return (
     <BoardCard>
       <a className="group/title -m-1 flex flex-col gap-0.5 rounded-sm p-1 text-foreground no-underline outline-none focus-visible:ring-3 focus-visible:ring-ring/35" href={videoHash(video.id)}>
+        {/* a page, not a video: the browser's own image */}
+        {/* eslint-disable-next-line @remotion/warn-native-media-tag */}
+        {image ? <img src={`/${image}`} alt="" width={320} height={180} loading="lazy" className="mb-2 aspect-video w-full rounded-md bg-muted object-cover" /> : <span aria-hidden className="mb-2 aspect-video w-full rounded-md bg-muted" />}
         <span className="font-semibold [overflow-wrap:anywhere] group-hover/title:text-accent-foreground group-hover/title:underline group-hover/title:underline-offset-3">
           {setTitle}
         </span>
@@ -195,10 +186,10 @@ function VideoCard({
           <span className={cn("size-2 flex-none rounded-full", DOT[video.stage])} aria-hidden />
           {COLUMNS.find((c) => c.stage === video.stage)?.title}
         </span>
-        {showFormat ? (
-          <Badge variant="secondary" className="mt-1 text-muted-foreground">
-            {video.formatTitle}
-          </Badge>
+        {look ? (
+          <span className="mt-1 line-clamp-2 text-sm text-muted-foreground" title={look}>
+            {look}
+          </span>
         ) : null}
       </a>
       {video.stage === "review" && !video.job ? (
@@ -295,45 +286,12 @@ function QueueLine({ queue }: { queue?: Queue }) {
   );
 }
 
-// A new track being made with "let the app choose" has no video yet: its job stands in for it,
-// and one that ended badly stays with its problem, "Chạy lại" and "Xoá khỏi danh sách".
-function Coming({ jobs, ended, all, formats }: { jobs: Job[]; ended: Job[]; all: Job[]; formats: Format[] }) {
-  if (!jobs.length && !ended.length) return null;
-  // a job does not say its format: the words of the one format that makes scripts, if there is just one
-  const makers = formats.filter((f) => f.prepare);
-  const w = makers.length === 1 ? makers[0].words : null;
-  const when = w ? `khi ${w.machine} xong ${w.short}` : "khi việc này xong";
-  return (
-    <>
-      {jobs.length ? (
-        <div className="grid grid-cols-2 gap-3">
-          {jobs.map((j) => (
-            <BoardCard key={j.id}>
-              <span className="font-semibold [overflow-wrap:anywhere]">{j.title}</span>
-              <span className="text-sm text-muted-foreground">Video sẽ hiện trên bảng {when} và chọn được bộ chữ.</span>
-              <div className="mt-auto">
-                <JobProgress job={j} />
-              </div>
-            </BoardCard>
-          ))}
-        </div>
-      ) : null}
-      {ended.length ? (
-        <ul className="flex flex-col gap-3">
-          {ended.map((j) => (
-            <JobCard key={j.id} job={j} explaining={all.find((a) => a.kind === "explain" && a.about === j.id && isActive(a))} />
-          ))}
-        </ul>
-      ) : null}
-    </>
-  );
-}
-
 export function Board() {
   const videos = useVideos();
   const formats = useFormats();
   const { data: queue } = useQueue();
   const title = useSetTitles((videos.data ?? []).map((v) => v.format));
+  const image = useSetImages((videos.data ?? []).map((v) => v.format));
   const [problem, setProblem] = useState<Shown | null>(null);
   // "" = every format; the choice is offered only when the project has several
   const [only, setOnly] = useState("");
@@ -418,9 +376,6 @@ export function Board() {
   // the cards wait for the formats: their words come from them
   const all = formats.data ? videos.data : undefined;
   const list = all?.filter((v) => !several || !only || v.format === only);
-  // a join ("Ghép video dài") is for no video either: its card is with the joined videos
-  const coming = queue?.jobs.filter((j) => isActive(j) && !j.videoIds.length && j.kind !== "join") ?? [];
-  const endedHere = queue ? endedComing(queue.jobs) : [];
   return (
     <Page
       title="Video"
@@ -438,7 +393,6 @@ export function Board() {
         {formats.error ? <Problem {...asProblem(formats.error)} /> : null}
         {problem ? <Problem {...problem} /> : null}
         <QueueLine queue={queue} />
-        {formats.data ? <Coming jobs={coming} ended={endedHere} all={queue?.jobs ?? []} formats={formats.data} /> : null}
         {several && all?.length ? (
           <Segmented label="Dạng video">
             {[{ id: "", title: "Tất cả" }, ...(formats.data ?? [])].map((f) => (
@@ -450,7 +404,7 @@ export function Board() {
         ) : null}
         {/* while the videos and their formats load: where the board will be */}
         {!all && !videos.error && !formats.error ? <Skeleton className="h-60 w-full" aria-hidden /> : null}
-        {all && !all.length && !coming.length && !endedHere.length ? (
+        {all && !all.length ? (
           <Card className="py-0">
             <EmptyState big mark="♪" title="Chưa có video nào trên máy này." action={add}>
               <p>Chọn một {orList((formats.data ?? []).map((f) => f.words.script))} và một vài bộ chữ, ứng dụng sẽ làm bản nháp để bạn xem trước.</p>
@@ -501,6 +455,11 @@ export function Board() {
                     >
                       <ChevronRightIcon className={cn("size-5 flex-none text-muted-foreground transition-transform", open && "rotate-90")} aria-hidden />
                       <span className="text-lg leading-tight font-semibold">{r.title}</span>
+                      {several ? (
+                        <Badge variant="secondary" className="text-muted-foreground">
+                          {r.videos[0].formatTitle}
+                        </Badge>
+                      ) : null}
                       <span className="text-sm font-medium text-muted-foreground">{r.videos.length} video</span>
                       <span className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-normal text-muted-foreground">
                         {COLUMNS.map((c) => {
@@ -523,8 +482,9 @@ export function Board() {
                             key={v.id}
                             video={v}
                             setTitle={title(v.format, v.set)}
+                            image={image(v.format, v.set)}
+                            flags={formats.data?.find((f) => f.id === v.format)?.flags ?? []}
                             words={wordsOf(formats.data, v.format)}
-                            showFormat={several}
                             queue={queue}
                             onProblem={setProblem}
                             pick={can.includes(v) ? { checked: picked.has(v.id), onChange: (on) => tick([v.id], on) } : undefined}
@@ -561,7 +521,7 @@ export function Board() {
           {asking?.videos.some((v) => v.local.draft || v.local.final)
             ? "Bản nháp và bản đẹp của các video này sẽ bị xoá khỏi máy, không lấy lại được. Muốn xem lại thì phải làm lại. "
             : "Các video này sẽ bị bỏ khỏi bảng. "}
-          {capital(wordsOf(formats.data, asking?.videos[0]?.format ?? "").script)} vẫn còn.
+          Các lần render của chúng cũng mất khỏi sổ, trên mọi máy. {capital(wordsOf(formats.data, asking?.videos[0]?.format ?? "").script)} vẫn còn.
         </p>
       </Confirm>
     </Page>

@@ -85,7 +85,7 @@ export function RenderLog() {
   return (
     <Section title="Sổ các lần render">
       <p className="m-0 text-muted-foreground">
-        Mỗi lần render xong (bản nháp, bản hoàn chỉnh) máy ghi lại ở đây: bài, bộ chữ và mọi lựa chọn đã dùng, để xem lại mà không phải mở từng video. Sổ dùng chung cho mọi máy: render xong là tự gửi lên, máy khác bấm "Cập nhật ứng dụng" là thấy.
+        Mỗi lần render xong (bản nháp, bản hoàn chỉnh) máy ghi lại ở đây: bài, bộ chữ và mọi lựa chọn đã dùng, để xem lại mà không phải mở từng video. Sổ dùng chung cho mọi máy: render xong là tự gửi lên, máy khác bấm "Cập nhật ứng dụng" là thấy. Xoá một video thì các dòng của nó trong sổ cũng mất.
       </p>
       {error && !data ? <Problem {...asProblem(error)} /> : null}
       {data ? (

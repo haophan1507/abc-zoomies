@@ -33,23 +33,19 @@ const readClock = (text: string): number | null => {
 const isGuess = (l: SongLine) => l.status === "guess";
 
 /**
- * Brings a row into view by scrolling only the list's own scroll box, never the window (scrollIntoView would move
- * the page too, and its header with the save button with it). top = what covers the box's top (the sticky filter).
+ * Brings a row into view by scrolling the window, clear of the page's head that stays in view (--page-top, where it
+ * ends: the app's Page). top = what else covers the rows (the sticky filter).
  */
 const reveal = (row: HTMLElement | null | undefined, top: HTMLElement | null, how: "center" | "nearest") => {
   if (!row) return;
-  let box = row.parentElement;
-  while (box && !(/(auto|scroll)/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight)) box = box.parentElement;
-  if (!box) return;
-  const b = box.getBoundingClientRect();
+  const from = (parseFloat(getComputedStyle(row).getPropertyValue("--page-top")) || 0) + (top?.offsetHeight ?? 0) + 8;
+  const to = window.innerHeight - 8;
   const r = row.getBoundingClientRect();
-  const inset = top ? top.offsetHeight + 8 : 0;
-  const view = b.height - inset;
   let by = 0;
-  if (how === "center") by = r.top - b.top - inset - (view - Math.min(r.height, view)) / 2;
-  else if (r.top < b.top + inset) by = r.top - b.top - inset;
-  else if (r.bottom > b.bottom) by = Math.min(r.bottom - b.bottom + 8, r.top - b.top - inset);
-  if (by) box.scrollBy({ top: by, behavior: "smooth" });
+  if (how === "center") by = r.top - from - (to - from - Math.min(r.height, to - from)) / 2;
+  else if (r.top < from) by = r.top - from;
+  else if (r.bottom > to) by = Math.min(r.bottom - to, r.top - from);
+  if (by) window.scrollBy({ top: by, behavior: "smooth" });
 };
 
 /** the recited alphabet in full and in order */
@@ -386,7 +382,7 @@ export const SongReview: React.FC<ReviewProps<SongMap>> = ({ script, onChange, p
   return (
     <div className="flex flex-col gap-3.5">
       {pictures ? <MissingPictures lines={lines} pictures={pictures} /> : null}
-      <div className="sticky top-0 z-[1] flex flex-col gap-3 bg-background pb-2.5" ref={top}>
+      <div className="sticky top-(--page-top) z-[1] flex flex-col gap-3 bg-background pb-2.5" ref={top}>
         <div className="flex gap-2" role="group" aria-label="Lọc câu">
           <Button variant="outline" size="sm" aria-pressed={!only} className={FILTER} onClick={() => setOnly(false)}>
             Tất cả

@@ -73,7 +73,6 @@ function Stages({ video, words }: { video: VideoView; words: FormatWords }) {
     ...(video.review ? [{ name: capital(words.review ?? ""), done: !toReview, note: toReview ?? undefined, href: reviewHash(video.id) }] : []),
     { name: "Bản nháp", done: Boolean(video.local.draft), note: video.local.draft ? timeText(video.local.draft.at) : undefined },
     { name: "Bản đẹp (1080p)", done: Boolean(video.local.final), note: video.local.final ? timeText(video.local.final.at) : undefined },
-    { name: "Đăng lên YouTube", done: false, note: "sẽ có ở bản sau" },
   ];
   return (
     <ol className="flex flex-col">
@@ -109,7 +108,7 @@ function LivePreview({ video }: { video: VideoView }) {
   // the options that make the script (a song sung faster, or twice): a change asks for it again
   const flagsKey = JSON.stringify(video.flags);
   useEffect(() => {
-    setScript(undefined);
+    // the one playing stays until the new one comes: the preview keeps its place
     setProblem(null);
     api.get<{ script: unknown }>(`${videoPath(video.id)}/script`).then(
       (r) => setScript(r.script),
@@ -127,8 +126,8 @@ function LivePreview({ video }: { video: VideoView }) {
   return <Preview format={video.format} script={script} set={video.set} options={video.options} />;
 }
 
-// The format's options (FormatOptions): each change is saved at once and marks the files made before as made with
-// other options.
+// The format's options (FormatOptions) beside a live preview that shows each change at once and stays in view while the
+// options scroll. Each change is saved at once and marks the files made before as made with other options.
 function Options({ video, defs, working }: { video: VideoView; defs: FlagDef[]; working: boolean }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Shown | null>(null);
@@ -154,11 +153,20 @@ function Options({ video, defs, working }: { video: VideoView; defs: FlagDef[]; 
     }
   };
   return (
-    <Section size="sm" title="Tuỳ chọn">
-      <FormatOptions defs={defs} values={video.flags} applied={applied} disabled={working} busy={busy} onChange={(f) => void change(f)} />
-      {mixed && sets ? <MixPicker sets={sets} values={video.flags} disabled={working} busy={busy} onChange={(f) => void change(f)} /> : null}
-      {working ? <p className={WHY}>Đợi việc đang làm xong rồi đổi tuỳ chọn.</p> : null}
-      {problem ? <Problem {...problem} /> : null}
+    // overflow-visible: the preview sticks to the window, not to the box
+    <Section title="Tuỳ chọn" className="overflow-visible">
+      <div className="grid grid-cols-[minmax(0,1fr)_400px] items-start gap-6">
+        <div className="flex min-w-0 flex-col gap-4">
+          <FormatOptions defs={defs} values={video.flags} applied={applied} disabled={working} busy={busy} onChange={(f) => void change(f)} />
+          {mixed && sets ? <MixPicker sets={sets} values={video.flags} disabled={working} busy={busy} onChange={(f) => void change(f)} /> : null}
+          {working ? <p className={WHY}>Đợi việc đang làm xong rồi đổi tuỳ chọn.</p> : null}
+          {problem ? <Problem {...problem} /> : null}
+        </div>
+        <div className="sticky top-[77px] flex flex-col gap-2">
+          <LivePreview video={video} />
+          <p className="m-0 text-sm text-muted-foreground">Xem thử với các tuỳ chọn đang chọn. Kéo tới đoạn bạn muốn xem; muốn có video thật thì làm lại bản nháp.</p>
+        </div>
+      </div>
     </Section>
   );
 }
@@ -185,19 +193,19 @@ function Files({ video, setTitle }: { video: VideoView; setTitle: string }) {
   };
   return (
     <Section size="sm" title="File trên máy">
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         {files.map(({ q, f, label }) => {
           const name = `${video.title} - bộ ${setTitle} - ${q === "draft" ? "bản nháp" : "1080p"}.mp4`;
           return (
-            <div key={q} className="flex flex-col gap-2">
-              <div className="font-semibold">{label}</div>
-              <Button asChild variant="outline" className="w-full">
+            <div key={q} className="flex flex-wrap items-center gap-2">
+              <div className="mr-auto font-semibold">{label}</div>
+              <Button asChild variant="outline">
                 <a href={`${mediaUrl(f)}&download=${encodeURIComponent(name)}`} download={name}>
                   <Download aria-hidden />
                   Tải về
                 </a>
               </Button>
-              <Button variant="outline" className="w-full" busy={busy === q} onClick={() => void reveal(q)}>
+              <Button variant="outline" busy={busy === q} onClick={() => void reveal(q)}>
                 {busy === q ? null : <FolderOpen aria-hidden />}
                 Mở thư mục chứa file
               </Button>
@@ -300,6 +308,7 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
                 </ul>
               </div>
             ) : null}
+            <Files video={video} setTitle={setTitle} />
           </div>
 
           <aside className="flex flex-col gap-4">
@@ -380,35 +389,26 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
                 <Button asChild variant="outline" className={WIDE}>
                   <a href={more}>Thêm bộ chữ khác cho {words.short} này</a>
                 </Button>
-                <span className="flex flex-col gap-1">
-                  <Button variant="outline" className="w-full" disabled>
-                    Đăng lên YouTube
-                  </Button>
-                  <span className="text-sm text-muted-foreground italic">sẽ có ở bản sau</span>
-                </span>
                 <AskClaude about={{ kind: "video", id: video.id }} label="Hỏi Claude về video này" />
               </div>
             </Section>
 
-            <Files video={video} setTitle={setTitle} />
-
-            <Options video={video} defs={flags} working={working} />
-
             <Section size="sm" title="Các chặng">
               <Stages video={video} words={words} />
             </Section>
-
-            <Button variant="destructive-outline" className="w-full" busy={busy === "delete"} disabled={working} onClick={() => setAsking(true)}>
-              Xoá video trên máy
-            </Button>
           </aside>
         </div>
+        <Options video={video} defs={flags} working={working} />
+        <Button variant="destructive-outline" className="self-end" busy={busy === "delete"} disabled={working} onClick={() => setAsking(true)}>
+          Xoá video trên máy
+        </Button>
       </div>
       <Confirm open={asking} title="Xoá video này trên máy?" yes="Xoá video" onYes={remove} onNo={() => setAsking(false)}>
         <p>
           {hasFiles
             ? `Bản nháp và bản đẹp của video này sẽ bị xoá khỏi máy, không lấy lại được. Muốn xem lại thì phải làm lại. ${capital(words.script)} vẫn còn.`
-            : `Video này sẽ bị bỏ khỏi bảng. ${capital(words.script)} vẫn còn.`}
+            : `Video này sẽ bị bỏ khỏi bảng. ${capital(words.script)} vẫn còn.`}{" "}
+          Các lần render của video này cũng mất khỏi sổ, trên mọi máy.
         </p>
       </Confirm>
     </Page>

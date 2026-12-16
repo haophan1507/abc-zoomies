@@ -15,6 +15,7 @@ import { dropScriptName, formatOf, listenOf, optionsOf, originalFile, readScript
 import { route, UserError, type Res } from "./http.ts";
 import { listJobs, setResult, type Job } from "./jobs.ts";
 import { writing } from "./updating.ts";
+import { forgetRenders } from "./renderlogWrite.ts";
 import { guardVideo, preparingScript, removeVideos, videosOfScript } from "./videos.ts";
 
 const reload = "Tải lại trang rồi thử lại.";
@@ -366,6 +367,8 @@ route("DELETE", "/api/scripts/:format/:id", (req) => writing(async () => {
   }
   // the project's own lists first: a script file gone while they still name it would break them
   await forget(cli, id);
+  // also the renders made on another machine, which have no video here
+  forgetRenders((e) => e.kind !== "compilation" && e.format === cli.id && e.script === id, `${cli.id}/${id}`);
   removeVideos(mine, true);
   for (const p of [path.relative(root, file), path.relative(root, file).replace(/\.json$/, ".new.json"), ...(cli.scriptFiles?.(id) ?? [])]) removePath(cli, p);
   // the machine's version is under the app's data folder, which may lie anywhere

@@ -29,6 +29,7 @@ import {
 } from "./catalog.ts";
 import { route, UserError } from "./http.ts";
 import { addJob, linkVideos, listJobs, onJobEnd, type Job } from "./jobs.ts";
+import { forgetRenders } from "./renderlogWrite.ts";
 import { readJson, writeJson } from "./store.ts";
 import { writing } from "./updating.ts";
 import { wordPictures } from "./words.ts";
@@ -172,12 +173,12 @@ const differing = (cli: Cli, a: FlagValues, b: FlagValues): string[] => {
   return [...new Set(keys.map((k) => cli.flags.find((f) => f.name === k)?.label ?? k))];
 };
 
-// how long a video of the script lasts with these options: the derived script's length, else the script's own sound's
+// how long a video of the script lasts with these options: the derived script's length, else the script's own
 function secondsOf(cli: Cli, scriptId: string, script: unknown, values: FlagValues): number | undefined {
   const flags = optionsOf(values, cli.flags).flags;
   const plan = cli.derive?.({ script, scriptId, flags }) ?? null;
   if (plan && !("problem" in plan)) return plan.seconds;
-  return plan ? undefined : (cli.listen?.(script)?.seconds ?? undefined);
+  return plan ? undefined : (cli.seconds?.(script) ?? cli.listen?.(script)?.seconds);
 }
 
 function view(v: Video, infos: SetInfo[], pictures: ReturnType<typeof wordPictures>): VideoView {
@@ -368,7 +369,8 @@ export function guardVideo(v: Video): void {
 }
 
 // The videos taken off the list (guardVideo first); with files, their draft and final files in out/ go too
-// (otherwise the files would bring a video back at the next look at out/). Saves and publishes.
+// (otherwise the files would bring a video back at the next look at out/). Their entries in the log of renders go
+// with them. Saves and publishes.
 export function removeVideos(list: Video[], withFiles: boolean): void {
   if (withFiles) {
     for (const v of list) {
@@ -386,10 +388,12 @@ export function removeVideos(list: Video[], withFiles: boolean): void {
   }
   videos = videos.filter((x) => !list.includes(x));
   save();
+  const ids = new Set(list.map((v) => v.id));
+  if (ids.size) forgetRenders((e) => e.kind !== "compilation" && ids.has(idOf(e.format ?? "", e.script ?? "", e.set ?? "")), [...ids].join(" "));
   publish("videos", null);
 }
 
-route("DELETE", "/api/videos/:id", (req) => {
+route("DELETE", "/api/videos/:id", (req) => writing(() => {
   const v = get(req.params.id);
   guardVideo(v);
   const withFiles = req.query.get("files") === "1";
@@ -400,7 +404,7 @@ route("DELETE", "/api/videos/:id", (req) => {
   }
   removeVideos([v], withFiles);
   return { json: { ok: true } };
-});
+}));
 
 route("POST", "/api/videos/:id/render", async (req) => {
   const v = get(req.params.id);
@@ -553,6 +557,9 @@ route("POST", "/api/prepare", (req) => writing(async () => {
     lane: "machine",
     title: `Thêm ${short}: ${scriptName(cli, scriptId)}`,
     videoIds: made.map((v) => v.id),
+    // the page of scripts shows the job where the script will be
+    kind: "prepare",
+    about: `${cli.id}/${scriptId}`,
     run: { script: "scripts/make.mjs", args: [cli.id, source, ...prepOpts.argv, ...render.argv, "--set", typeof sets === "string" ? sets : sets.join(",")] },
   });
   publish("videos", null);

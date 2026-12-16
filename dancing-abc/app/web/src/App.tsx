@@ -3,7 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } fro
 import { Loader2Icon } from "lucide-react";
 import { Toaster, TooltipProvider } from "@/ui";
 import { ClaudeBubble } from "./ClaudeBubble";
-import { capital, chatHash, isActive, useFormats, useQueue, videoHash } from "./data";
+import { capital, chatHash, isActive, scriptsTitle, useFormats, useQueue, videoHash, wordsOf } from "./data";
 import type { ChatAbout, Job } from "./data";
 import { useConnected, useRestarting, useTopic } from "./live";
 import { notify } from "./notify";
@@ -131,8 +131,7 @@ function TopBar({ route }: { route: Route }) {
   const restarting = useRestarting();
   const { data: queue } = useQueue();
   const { data: formats } = useFormats();
-  // "Bài hát & bộ đố": the formats' own names for their scripts
-  const scriptsLabel = formats ? capital([...new Set(formats.map((f) => f.words.script))].join(" & ")) : null;
+  const scriptsLabel = formats ? scriptsTitle(formats) : null;
   const active = queue?.jobs.filter(isActive).length ?? 0;
   const videos = ["home", "video", "review", "new", "join", "compilation"].includes(route.name);
   const current = (on: boolean) => (on ? ("page" as const) : undefined);
@@ -198,6 +197,7 @@ function claudeNotice(j: Job): { title: string; body: string; hash?: string; qui
 
 // A job that ends tells the person, whichever page is open. Each job once.
 function useJobNotices() {
+  const formats = useFormats().data;
   const told = useRef(new Set<string>());
   useTopic("job", (data) => {
     const j = data as Job | null;
@@ -210,6 +210,11 @@ function useJobNotices() {
       // "Ghép video dài": its own page, not a video's
       if (j.state === "done") notify(`Xong: ${j.title}`, "Video ghép đã sẵn sàng để xem.", compilationHash(j.about));
       else notify(`Lỗi: ${j.title}`, j.problems[0] ?? "Mở hàng đợi để xem chuyện gì xảy ra.", "#/queue");
+    } else if (j.kind === "prepare") {
+      // a script was made, no video: the page of scripts says what to do with it
+      const w = wordsOf(formats, (j.about ?? "").split("/")[0]);
+      if (j.state === "done") notify(`Xong: ${j.title}`, `${capital(w.short)} đã sẵn sàng để làm video.`, "#/scripts");
+      else notify(`Lỗi: ${j.title}`, j.problems[0] ?? "Mở để xem chuyện gì xảy ra.", "#/scripts");
     } else if (j.state === "done") {
       const one = j.videoIds.length === 1 ? videoHash(j.videoIds[0]) : "#/";
       notify(`Xong: ${j.title}`, "Video đã sẵn sàng để xem.", one);

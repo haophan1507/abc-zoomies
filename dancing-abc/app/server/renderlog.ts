@@ -1,6 +1,6 @@
 // The log of successful renders (da-render.jsonl in the project folder, in git and shared by every machine; written by scripts/render.mjs through scripts/lib/renderlog.mjs)
 // for the Settings page's "Sổ các lần render": its entries with whether each file is still on the machine and the
-// script's name, the file itself to download, and the folder that holds it. The server only reads the log.
+// script's name, the file itself to download, and the folder that holds it. Only read here: renderlogWrite.ts takes entries out when their video is deleted.
 import fs from "node:fs";
 import path from "node:path";
 import { root } from "../../scripts/lib/args.mjs";

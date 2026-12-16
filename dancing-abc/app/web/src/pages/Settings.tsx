@@ -11,7 +11,7 @@ import type { Change } from "../data";
 import { Button, Confirm, Page, Problem } from "../ui";
 import { RenderLog } from "./RenderLog";
 
-type CheckId = "node" | "ffmpeg" | "git" | "claude" | "youtube";
+type CheckId = "node" | "ffmpeg" | "git" | "claude";
 type Check = { id: CheckId; ok: boolean; found?: string; fix: { mac: string; windows: string } };
 type Machine = { concurrency: number; default: number; cores: number };
 type Size = { count: number; bytes: number };
@@ -44,7 +44,6 @@ const CHECKS: Record<CheckId, { name: string; role: string }> = {
   ffmpeg: { name: "ffmpeg", role: "ghép hình và tiếng thành video" },
   git: { name: "git", role: "cập nhật ứng dụng" },
   claude: { name: "Claude Code", role: "đã cài và đã đăng nhập, để nhờ Claude trong trang" },
-  youtube: { name: "YouTube", role: "đăng video lên kênh (bước sau)" },
 };
 
 const windows = navigator.userAgent.includes("Windows");
@@ -78,7 +77,7 @@ const MARK = {
 };
 
 function Checks({ sys, checking, onRecheck }: { sys?: System; checking: boolean; onRecheck: () => void }) {
-  const ids: CheckId[] = ["node", "ffmpeg", "git", "claude", "youtube"];
+  const ids: CheckId[] = ["node", "ffmpeg", "git", "claude"];
   return (
     <Section
       title="Máy này đã có đủ chưa"

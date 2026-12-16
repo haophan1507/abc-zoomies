@@ -40,7 +40,7 @@ function run(cmd: string, args: string[], opts: { timeout?: number; shell?: bool
 
 const firstLine = (s: string) => s.trim().split(/\r?\n/)[0] ?? "";
 
-type Check = { id: "node" | "ffmpeg" | "git" | "claude" | "youtube"; ok: boolean; found?: string; fix: { mac: string; windows: string } };
+type Check = { id: "node" | "ffmpeg" | "git" | "claude"; ok: boolean; found?: string; fix: { mac: string; windows: string } };
 
 // How to fix a missing program, for a person who has never opened a command window: how to open one,
 // the one line to type, and that the app's own window must be opened again to see the new program.
@@ -103,10 +103,6 @@ async function checkClaude(): Promise<Check> {
   };
 }
 
-function checkYoutube(): Check {
-  return { id: "youtube", ok: false, fix: { mac: "Sẽ có ở bản sau.", windows: "Sẽ có ở bản sau." } };
-}
-
 // Videos in out/: drafts end in -draft.mp4, everything else is a full-size one. A .part.mp4 is
 // still being rendered: it is neither, and never deleted here.
 function videos(): { drafts: string[]; finals: string[] } {
@@ -152,7 +148,7 @@ function machine() {
 }
 
 route("GET", "/api/system", async () => {
-  const [checks, ver] = await Promise.all([Promise.all([checkNode(), checkFfmpeg(), checkGit(), checkClaude(), checkYoutube()]), version()]);
+  const [checks, ver] = await Promise.all([Promise.all([checkNode(), checkFfmpeg(), checkGit(), checkClaude()]), version()]);
   const v = videos();
   return { json: { checks, machine: machine(), disk: { drafts: sizeOf(v.drafts), finals: sizeOf(v.finals) }, version: ver } };
 });
