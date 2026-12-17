@@ -14,7 +14,7 @@ Cho người sửa code:
 - Bấm đúp lần nữa khi ứng dụng đang chạy thì chỉ mở lại trang, không chạy thêm máy chủ thứ hai.
 - Cập nhật trong trang Cài đặt (`app/server/update.ts`, `changes.ts`): `git fetch`, rồi khi không có việc đang chạy hoặc chờ và mọi việc ghi của ứng dụng đã dừng: cất vào `app/data/kept/<giờ>/` những gì của máy mà bản mới đụng tới (bài đã sửa hay nhập lại mà bản mới cũng đổi; file riêng của máy nằm đúng chỗ bản mới thêm file, như một bài cùng tên), ghi danh sách đó (`pending.json`) trước khi đụng tới file nào, `git merge --ff-only`, trả lại từng bài, rồi `npm install`. Các file của một bài (bản đồ và `FormatCli.scriptFiles`: tiếng, lời, bản nghe) đi cùng nhau và không bao giờ bị hỏi như "file mã". Máy chủ bị tắt giữa chừng thì lần mở sau làm nốt; việc trả lại chỉ ghi đè lên thứ mà chính lần cập nhật có thể để lại (không có gì, bản đã cất, bản cũ hay bản mới của git), không bao giờ lên một file lưu sau đó. Sửa đổi mã khác thì hỏi trước khi bỏ (giữ một bản vá `changes.patch`). Các dòng báo cho người dùng nằm ở `app/data/update-notes.json` tới khi họ bấm "Đã đọc" (lần cập nhật sau chỉ thêm vào).
 
-Dữ liệu riêng của máy nằm ở `dancing-abc/app/data/` (không vào git): cài đặt (số luồng, cổng), hàng đợi và lịch sử việc, file nhạc vừa kéo thả (`inbox/`), video ghép (`compilations.json`; file của chúng là `out/ghep-…mp4`), `server.lock` (máy chủ đang chạy). Xoá thư mục này thì mất hàng đợi và cài đặt, không mất video hay bài đã nhập.
+Dữ liệu riêng của máy nằm ở `dancing-abc/app/data/` (không vào git): cài đặt (số luồng, cổng), khoá và phiếu đăng nhập YouTube, hàng đợi và lịch sử việc, file nhạc vừa kéo thả (`inbox/`), video ghép (`compilations.json`; file của chúng là `out/ghep-…mp4`), `server.lock` (máy chủ đang chạy). Xoá thư mục này thì mất hàng đợi và cài đặt, không mất video hay bài đã nhập.
 
 Ứng dụng chạy các lệnh `render` và `make` bên dưới với `--json`: mỗi dòng in ra là một JSON (bước, phần trăm, lời báo, file đã xong, dòng `done` cuối cùng; xem `scripts/lib/events.mjs`) thay cho chữ cho người đọc. Không có `--json` thì lệnh in như cũ.
 
@@ -52,6 +52,27 @@ render.settings.mjs    thông số render dùng chung cho Studio và lệnh rend
 ```
 
 Hai luật cần giữ: `kit/` và `sets/` không dùng gì của `formats/`; dạng này không dùng code của dạng kia.
+
+### Nối YouTube (làm một lần)
+
+Ứng dụng gọi thẳng API của YouTube từ máy đang chạy, không có máy chủ nào khác. Cần hai thứ: một file khoá Google (người phụ trách dự án tạo một lần, dùng cho mọi máy) và **chủ kênh** đăng nhập một lần trên mỗi máy. Người được mời quản lý kênh trong YouTube Studio không đăng nhập thay được: YouTube không cho họ dùng API.
+
+Tạo file khoá, ở [Google Cloud Console](https://console.cloud.google.com/) (tên mục trên trang có thể khác đôi chút):
+1. Tạo một dự án mới.
+2. **APIs & Services** → **Library**: tìm **YouTube Data API v3**, bấm **Enable**.
+3. Mục **Google Auth Platform** (màn hình xin quyền): điền tên ứng dụng và email, kiểu người dùng chọn **External**. Không chọn Personal: kiểu đó chỉ cho chính tài khoản tạo dự án đăng nhập, và chọn rồi không đổi lại được.
+4. Ở phần **Audience**, bấm **Publish app** để trạng thái thành **In production**. Để ở Testing thì cứ 7 ngày chủ kênh phải đăng nhập lại. Không cần gửi xác minh.
+5. Phần **Clients** → **Create client**, loại **Desktop app**, rồi tải file JSON về.
+
+Chủ kênh đăng nhập, trên từng máy:
+1. Vào **Cài đặt** → khối **YouTube** → **Chọn file khoá Google**, chọn file vừa tải.
+2. Bấm **Đăng nhập Google**, rồi **Chép đường dẫn** và dán vào một cửa sổ ẩn danh, để tài khoản của chủ kênh không ở lại trong trình duyệt.
+3. Chủ kênh tự gõ mật khẩu và xác minh hai bước (nhớ mang điện thoại), chọn đúng kênh. Nếu Google báo ứng dụng chưa được xác minh thì mở phần nâng cao để đi tiếp. Giữ nguyên dấu tích ở quyền YouTube và bấm đồng ý. Có 10 phút cho bước này.
+4. Đóng cửa sổ ẩn danh, quay lại Cài đặt, xem đúng tên kênh rồi bấm **Đúng kênh này**.
+
+Chủ kênh đang cho phép ứng dụng xem, tải lên và sửa video của kênh. Muốn thu lại thì bấm **Ngắt kết nối** trong Cài đặt, hoặc chủ kênh gỡ ứng dụng ở [trang kết nối của Tài khoản Google](https://myaccount.google.com/connections).
+
+File khoá và phiếu đăng nhập nằm ở `app/data/google-client.json` và `app/data/youtube-token.json`, không vào git. Đừng gửi hai file đó vào kho mã hay khung chat. Code: `scripts/lib/youtube.mjs` (gọi API), `app/server/youtube.ts` (nối kênh); `npm run youtube:check` kiểm phần gọi API với một máy chủ Google giả, không cần mạng.
 
 ### Giao diện của trang (cho người viết code)
 

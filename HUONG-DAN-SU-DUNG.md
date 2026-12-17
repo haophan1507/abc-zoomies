@@ -333,6 +333,17 @@ Nếu trang ghi "Máy này chưa có Claude Code" hoặc "Claude Code trên máy
 
 ## 6. Cài đặt
 
+### YouTube
+
+Khối **YouTube** nối ứng dụng với kênh. Phần đăng video sẽ có ở bản sau; nối trước cũng được. Việc này do người phụ trách dự án và **chủ kênh** làm, một lần trên mỗi máy:
+
+1. Bấm **Chọn file khoá Google** rồi chọn file mà người phụ trách dự án đưa.
+2. Bấm **Đăng nhập Google**. Mở một cửa sổ ẩn danh, bấm **Chép đường dẫn** rồi dán vào cửa sổ đó.
+3. Chủ kênh tự đăng nhập, chọn đúng kênh và bấm đồng ý, rồi đóng cửa sổ ẩn danh.
+4. Quay lại Cài đặt, xem đúng tên kênh thì bấm **Đúng kênh này**. Không đúng thì bấm **Không phải** rồi đăng nhập lại.
+
+Khi trang báo "Cần chủ kênh đăng nhập lại YouTube trên máy này", nhờ chủ kênh làm lại từ bước 2, bắt đầu bằng nút **Đăng nhập lại**. Những việc khác trong ứng dụng vẫn làm được bình thường.
+
 ### Số luồng render
 
 Nhiều luồng thì nhanh hơn, nhưng máy nóng và chậm trong lúc chờ. Trang ghi máy bạn có mấy nhân và nên dùng bao nhiêu.

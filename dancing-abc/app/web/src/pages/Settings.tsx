@@ -1,4 +1,4 @@
-// Cài đặt: what this machine has installed, the render thread count, disk used by videos, the
+// Cài đặt: what this machine has installed, the YouTube channel (YoutubeSettings.tsx), the render thread count, disk used by videos, the
 // app's version and update, the changes Claude made to the app (each can be undone), and Remotion Studio.
 // Written for the project owner.
 import { useEffect, useState } from "react";
@@ -10,6 +10,7 @@ import { changePath, chatHash, timeText, useChanges } from "../data";
 import type { Change } from "../data";
 import { say } from "../notify";
 import { Button, Confirm, Page, Problem } from "../ui";
+import { YoutubeSettings } from "../YoutubeSettings";
 import { RenderLog } from "./RenderLog";
 
 type CheckId = "node" | "ffmpeg" | "git" | "claude";
@@ -485,6 +486,7 @@ export function Settings() {
       <div className="flex flex-col gap-5">
         {problem ? <Problem {...problem} action={<Button onClick={() => load(true)}>Thử lại</Button>} /> : null}
         <Checks sys={sys} checking={checking} onRecheck={() => load(true)} />
+        <YoutubeSettings />
         {sys ? (
           <>
             <Threads key={sys.machine.concurrency} machine={sys.machine} />
