@@ -21,11 +21,11 @@ export const retryHeld = (fn) => {
   }
 };
 
-/** written to a temporary file of its own first, then renamed over, so a crash never leaves half a file */
-export const writeAtomic = (file, data) => {
+/** written to a temporary file of its own first, then renamed over, so a crash never leaves half a file; mode = who may read it (0o600: this user only) */
+export const writeAtomic = (file, data, mode) => {
   const tmp = `${file}.${process.pid}.${crypto.randomUUID()}.tmp`;
   try {
-    fs.writeFileSync(tmp, data);
+    fs.writeFileSync(tmp, data, { mode });
     retryHeld(() => fs.renameSync(tmp, file));
   } finally {
     fs.rmSync(tmp, { force: true });

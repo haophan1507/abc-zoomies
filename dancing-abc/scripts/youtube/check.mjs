@@ -1,0 +1,236 @@
+// Checks of scripts/lib/youtube.mjs against a stand-in for Google on 127.0.0.1: nothing goes on the network and no
+// account is needed. Run: npm run youtube:check
+import fs from "node:fs";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import crypto from "node:crypto";
+import { authUrl, connect, myChannel, readClient, setCover, setPublishAt, startLogin, tagOf, tagsLength, textProblems, uploadVideo } from "../lib/youtube.mjs";
+
+let failed = 0;
+const check = (name, ok, detail = "") => {
+  if (!ok) failed++;
+  console.log(`${ok ? "ok  " : "FAIL"} ${name}${detail ? ` — ${detail}` : ""}`);
+};
+// the error a call throws, or null
+const thrown = async (fn) => {
+  try {
+    await fn();
+    return null;
+  } catch (err) {
+    return err;
+  }
+};
+
+// --- the stand-in ---
+
+const google = {};
+const reset = () =>
+  Object.assign(google, {
+    access: "access-1", renewals: 0, refuse: null, scope: "https://www.googleapis.com/auth/youtube", channels: [{ id: "UC1", title: "Kênh thử" }],
+    // method + path of each request, in order; the bodies of those that carry JSON
+    calls: [], bodies: [], revoked: [],
+    sessions: 0, meta: null, got: Buffer.alloc(0), total: 0, videos: [],
+    // what goes wrong in the upload: fail503 = answers 503 once after half a chunk was taken; cutLast = the line is cut
+    // after the last byte was taken; noSession = the session is not known; stuck = takes nothing, ever
+    fail503: false, cutLast: false, noSession: false, stuck: false,
+    status: { privacyStatus: "private", selfDeclaredMadeForKids: true, embeddable: true, license: "youtube", publicStatsViewable: true, uploadStatus: "processed", madeForKids: true },
+    cover: null,
+  });
+reset();
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, "http://x");
+  const chunks = [];
+  for await (const c of req) chunks.push(c);
+  const body = Buffer.concat(chunks);
+  const json = (status, v, headers = {}) => res.writeHead(status, { "content-type": "application/json", ...headers }).end(JSON.stringify(v));
+  google.calls.push(`${req.method} ${url.pathname}`);
+  if (url.pathname === "/token") {
+    const p = new URLSearchParams(body.toString());
+    google.bodies.push(Object.fromEntries(p));
+    if (google.refuse) return json(400, { error: google.refuse });
+    if (p.get("grant_type") === "refresh_token") google.access = `access-${++google.renewals + 1}`;
+    return json(200, { access_token: google.access, expires_in: 3600, scope: google.scope, ...(p.get("code") ? { refresh_token: "refresh-1" } : {}) });
+  }
+  if (url.pathname === "/revoke") return json(200, {});
+  if (req.headers.authorization !== `Bearer ${google.access}`) return json(401, { error: { code: 401, message: "Invalid Credentials", errors: [{ reason: "authError" }] } });
+  if (url.pathname === "/api/channels") return json(200, { items: google.channels.map((c) => ({ id: c.id, snippet: { title: c.title, thumbnails: { default: { url: "https://yt/x.jpg" } } }, contentDetails: { relatedPlaylists: { uploads: "UU1" } } })) });
+  if (url.pathname === "/api/videos" && req.method === "GET") return json(200, { items: google.status ? [{ id: url.searchParams.get("id"), status: google.status }] : [] });
+  if (url.pathname === "/api/videos" && req.method === "PUT") {
+    google.bodies.push(JSON.parse(body.toString()));
+    return json(200, {});
+  }
+  if (url.pathname === "/upload/thumbnails/set") {
+    google.cover = body;
+    return json(200, {});
+  }
+  if (url.pathname === "/upload/videos" && req.method === "POST") {
+    google.sessions++;
+    google.meta = JSON.parse(body.toString());
+    google.total = Number(req.headers["x-upload-content-length"]);
+    return json(200, {}, { location: `http://127.0.0.1:${server.address().port}/session?upload_id=secret-session` });
+  }
+  if (url.pathname === "/session") {
+    if (google.noSession) return json(404, {});
+    const range = req.headers["content-range"];
+    const where = () => (google.got.length === google.total ? json(201, { id: "vid1" }) : res.writeHead(308, google.got.length ? { range: `bytes=0-${google.got.length - 1}` } : {}).end());
+    if (range.startsWith("bytes */")) return where();
+    if (google.stuck) return json(503, {});
+    const from = Number(/^bytes (\d+)-/.exec(range)[1]);
+    if (from !== google.got.length) return json(400, { error: { message: `expected ${google.got.length}, got ${from}` } });
+    if (google.fail503 && from > 0) {
+      google.fail503 = false;
+      google.got = Buffer.concat([google.got, body.subarray(0, 4 * 1024 * 1024)]);
+      return json(503, {});
+    }
+    google.got = Buffer.concat([google.got, body]);
+    if (google.got.length === google.total && !google.videos.length) google.videos.push("vid1");
+    if (google.cutLast && google.got.length === google.total) {
+      google.cutLast = false;
+      return req.socket.destroy();
+    }
+    return where();
+  }
+  json(404, {});
+});
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const base = `http://127.0.0.1:${server.address().port}`;
+const hosts = { auth: `${base}/auth`, token: `${base}/token`, revoke: `${base}/revoke`, api: `${base}/api`, upload: `${base}/upload` };
+const client = { clientId: "id-1", clientSecret: "shh" };
+
+// --- texts and tags ---
+
+check("a tag names the video", tagOf("song/zoomies/neon") === "abcz:song/zoomies/neon");
+const long = tagOf(`song/${"x".repeat(120)}/neon`);
+check("a tag that would be too long is a short hash", /^abcz:#[0-9a-f]{16}$/.test(long) && long === tagOf(`song/${"x".repeat(120)}/neon`), long);
+check("tags counted as YouTube counts them", tagsLength(["abc", "kids song"]) === 3 + 1 + 9 + 2 && tagsLength([]) === 0);
+const texts = (t) => textProblems({ title: "ABC", description: "", tags: [], ...t }).length;
+check("good texts pass", texts({}) === 0 && texts({ title: "a".repeat(100) }) === 0 && texts({ title: "Bài hát ABC 🎵" }) === 0);
+check("title: empty, too long, < or >", texts({ title: " " }) === 1 && texts({ title: "a".repeat(101) }) === 1 && texts({ title: "A <3" }) === 1);
+check("description: counted in bytes, < or >", texts({ description: "ă".repeat(2500) }) === 0 && texts({ description: "ă".repeat(2501) }) === 1 && texts({ description: "a > b" }) === 1);
+check("tags: too many, one too long", texts({ tags: Array(60).fill("alphabet x") }) === 1 && texts({ tags: ["a".repeat(101)] }) === 1);
+
+// --- the key file ---
+
+const file = (v) => thrown(() => readClient(typeof v === "string" ? v : JSON.stringify(v)));
+check("a Desktop app key is read", readClient(JSON.stringify({ installed: { client_id: "a", client_secret: "b" } })).clientId === "a");
+check("other files are refused", (await file("not json"))?.reason === "client" && (await file({ web: { client_id: "a" } }))?.reason === "client" && (await file("null"))?.reason === "client");
+
+// --- signing in ---
+
+const link = new URL(authUrl({ client, redirect: "http://127.0.0.1:5/", state: "s", challenge: "c" }, hosts));
+check("the sign-in link asks for what is needed", link.searchParams.get("access_type") === "offline" && link.searchParams.get("code_challenge_method") === "S256" && link.searchParams.get("scope") === "https://www.googleapis.com/auth/youtube" && /consent/.test(link.searchParams.get("prompt")));
+// opens the link as a browser would come back from Google
+const back = (url, more) => {
+  const u = new URL(url);
+  return fetch(`${u.searchParams.get("redirect_uri")}?${new URLSearchParams({ state: u.searchParams.get("state"), ...more })}`);
+};
+{
+  reset();
+  const l = await startLogin(client, { hosts });
+  const wrong = await back(l.url, { state: "other", code: "x" });
+  const page = await back(l.url, { code: "good" });
+  const got = await l.done;
+  const sent = google.bodies[0];
+  const challenge = new URL(l.url).searchParams.get("code_challenge");
+  check("sign-in: a wrong state is refused, the right one gives the channel", wrong.status === 400 && page.status === 200 && got.refreshToken === "refresh-1" && got.channel.title === "Kênh thử" && got.channel.uploads === "UU1");
+  check("sign-in: the verifier sent matches the challenge", crypto.createHash("sha256").update(sent.code_verifier).digest("base64url") === challenge && sent.redirect_uri === new URL(l.url).searchParams.get("redirect_uri"));
+  check("sign-in: its server is closed after", (await thrown(() => back(l.url, { code: "again" }))) !== null);
+}
+for (const [name, set, query, reason] of [
+  ["the person said no", {}, { error: "access_denied" }, "denied"],
+  ["the YouTube tick was taken off", { scope: "openid" }, { code: "x" }, "scope"],
+  ["an account with no channel", { channels: [] }, { code: "x" }, "nochannel"],
+]) {
+  reset();
+  Object.assign(google, set);
+  const l = await startLogin(client, { hosts });
+  const done = thrown(() => l.done);
+  await back(l.url, query);
+  check(`sign-in: ${name}`, (await done)?.reason === reason);
+}
+{
+  const l = await startLogin(client, { hosts, timeoutMs: 50 });
+  check("sign-in: nobody came", (await thrown(() => l.done))?.reason === "timeout");
+}
+
+// --- tokens ---
+
+{
+  reset();
+  const api = connect(client, "refresh-1", hosts);
+  await myChannel(api);
+  google.access = "another";
+  const c = await myChannel(api);
+  check("a token refused is renewed and the call made again", c?.id === "UC1" && google.renewals === 2);
+  reset();
+  google.refuse = "invalid_grant";
+  const err = await thrown(() => myChannel(connect(client, "refresh-1", hosts)));
+  check("a sign-in no longer good is told as such", err?.reason === "expired" && Boolean(err.what && err.next));
+  const off = { ...hosts, token: "http://127.0.0.1:1/token" };
+  check("no network is told as such", (await thrown(() => myChannel(connect(client, "refresh-1", off))))?.reason === "network");
+}
+
+// --- upload ---
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "abc-youtube-"));
+const video = path.join(dir, "v.mp4");
+const bytes = crypto.randomBytes(20 * 1024 * 1024 + 123);
+fs.writeFileSync(video, bytes);
+const waitMs = [1, 1, 1];
+const upload = async (set) => {
+  reset();
+  Object.assign(google, set);
+  const seen = [];
+  const a = { file: video, snippet: { title: "ABC" }, status: { privacyStatus: "public", publishAt: "2020-01-01T00:00:00Z", selfDeclaredMadeForKids: true }, onProgress: (p) => seen.push(p), waitMs };
+  let id = null;
+  const err = await thrown(async () => (id = await uploadVideo(connect(client, "refresh-1", hosts), a)));
+  return { id, err, seen };
+};
+const same = () => google.got.equals(bytes) && google.sessions === 1 && google.videos.length === 1;
+{
+  const r = await upload({});
+  check("the whole file arrives", r.id === "vid1" && same(), r.err?.message);
+  check("always private, whatever is asked, with no time", google.meta.status.privacyStatus === "private" && !("publishAt" in google.meta.status) && google.meta.status.selfDeclaredMadeForKids === true);
+  check("progress goes up to 1", r.seen.at(-1) === 1 && r.seen.every((p, i) => !i || p >= r.seen[i - 1]));
+}
+check("503 in the middle: goes on from where it stopped", (await upload({ fail503: true })).id === "vid1" && same());
+check("the line cut after the last byte: one video, its id found", (await upload({ cutLast: true })).id === "vid1" && same());
+{
+  const r = await upload({ noSession: true });
+  check("a session gone: told, no second one started", r.err?.reason === "session" && google.sessions === 1);
+  const s = await upload({ stuck: true });
+  check("a server that never takes it: gives up", s.err?.reason === "server" && !/secret-session|access-|refresh-/.test(`${s.err.message}${s.err.what}${s.err.stack}`));
+}
+{
+  reset();
+  await setCover(connect(client, "refresh-1", hosts), "vid1", Buffer.from("jpeg"));
+  check("the cover is sent", google.cover?.toString() === "jpeg");
+}
+
+// --- the time it goes public ---
+
+const now = Date.now();
+const at = async (time, status) => {
+  reset();
+  google.status = status === undefined ? google.status : status;
+  const err = await thrown(() => setPublishAt(connect(client, "refresh-1", hosts), "vid1", time, now));
+  return { err, sent: google.bodies.find((b) => b.status)?.status, calls: google.calls.length };
+};
+{
+  const soon = await at(now + 4 * 60_000);
+  check("a time too near or past: nothing sent", soon.err?.reason === "past" && soon.calls === 0 && (await at(now - 1)).err?.reason === "past" && (await at(NaN)).err?.reason === "past");
+  const open = await at(now + 3_600_000, { privacyStatus: "public" });
+  check("a video already public is left alone", open.err?.reason === "published" && !open.sent);
+  check("a video no longer there", (await at(now + 3_600_000, null)).err?.reason === "gone");
+  const ok = await at(now + 3_600_000);
+  check("set: private, the time in UTC, the rest as it was", !ok.err && JSON.stringify(ok.sent) === JSON.stringify({ privacyStatus: "private", publishAt: new Date(now + 3_600_000).toISOString(), selfDeclaredMadeForKids: true, embeddable: true, license: "youtube", publicStatsViewable: true }), JSON.stringify(ok.sent));
+  const none = await at(null);
+  check("taken off: private, no time", !none.err && none.sent.privacyStatus === "private" && !("publishAt" in none.sent));
+}
+
+fs.rmSync(dir, { recursive: true, force: true });
+server.closeAllConnections();
+server.close();
+console.log(failed ? `\n${failed} mục hỏng` : "\nMọi mục đều đạt");
+process.exit(failed ? 1 : 0);
