@@ -30,3 +30,16 @@ export declare function setPublishAt(api: Api, id: string, at: number | null, no
 export declare function tagOf(key: string): string;
 export declare function tagsLength(tags: string[]): number;
 export declare function textProblems(t: { title: string; description: string; tags: string[] }): string[];
+export type ChannelVideo = {
+  id: string;
+  title: string;
+  tags: string[];
+  uploadedAt: number;
+  thumb?: string;
+  views: number;
+  state: "processing" | "failed" | "private" | "scheduled" | "unlisted" | "public" | "gone";
+  publishAt?: number;
+  failure?: string;
+};
+export declare function listChannel(api: Api, uploads: string, known?: string[], o?: { pages?: number; now?: number }): Promise<ChannelVideo[]>;
+export declare function addTag(api: Api, id: string, tag: string): Promise<void>;

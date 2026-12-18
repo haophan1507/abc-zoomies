@@ -15,8 +15,8 @@ const outDir = path.join(root, "out");
 const inbox = path.join(dataDir, "inbox");
 const MAX_SOURCE = 200 * 1024 * 1024;
 
-// The request body straight to `file`; past MAX_SOURCE bytes the upload is cut off and the file removed.
-function receive(raw: IncomingMessage, file: string, tooBig: () => UserError): Promise<number> {
+// The request body straight to `file`; past `max` bytes the upload is cut off and the file removed.
+export function receive(raw: IncomingMessage, file: string, tooBig: () => UserError, max = MAX_SOURCE): Promise<number> {
   return new Promise((resolve, reject) => {
     const out = fs.createWriteStream(file);
     let size = 0;
@@ -35,7 +35,7 @@ function receive(raw: IncomingMessage, file: string, tooBig: () => UserError): P
     raw.on("data", (chunk: Buffer) => {
       if (failed) return;
       size += chunk.length;
-      if (size > MAX_SOURCE) return fail(tooBig());
+      if (size > max) return fail(tooBig());
       if (!out.write(chunk)) {
         raw.pause();
         out.once("drain", () => raw.resume());

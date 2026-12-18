@@ -343,6 +343,86 @@ export async function setCover(api, id, jpeg) {
   if (!res.ok) throw await refusal(res);
 }
 
+// --- reading the channel ---
+
+const PAGE = 50;
+// a video id as YouTube makes them; anything else is never sent in a query
+const isId = (id) => typeof id === "string" && /^[\w-]{1,64}$/.test(id);
+
+/** the videos of the uploads playlist, newest first, up to `pages` pages of 50 */
+async function uploadIds(api, uploads, pages) {
+  const ids = [];
+  let pageToken = "";
+  for (let n = 0; n < pages; n++) {
+    const r = await api.call("GET", "/playlistItems", { part: "contentDetails", playlistId: uploads, maxResults: String(PAGE), ...(pageToken ? { pageToken } : {}) });
+    for (const it of r?.items ?? []) if (isId(it.contentDetails?.videoId)) ids.push(it.contentDetails.videoId);
+    pageToken = r?.nextPageToken ?? "";
+    if (!pageToken) break;
+  }
+  return ids;
+}
+
+function videoOf(v, now) {
+  const st = v.status ?? {};
+  const sn = v.snippet ?? {};
+  const publishAt = st.publishAt ? Date.parse(st.publishAt) : NaN;
+  const up = st.uploadStatus;
+  const state =
+    up === "failed" || up === "rejected" || up === "deleted" ? "failed"
+    : up === "uploaded" ? "processing"
+    : st.privacyStatus === "private" ? (publishAt > now ? "scheduled" : "private")
+    : st.privacyStatus === "unlisted" ? "unlisted" : "public";
+  const thumb = sn.thumbnails?.medium?.url ?? sn.thumbnails?.default?.url;
+  const failure = st.failureReason ?? st.rejectionReason;
+  return {
+    id: v.id,
+    title: sn.title ?? "",
+    tags: Array.isArray(sn.tags) ? sn.tags : [],
+    uploadedAt: Date.parse(sn.publishedAt ?? "") || 0,
+    ...(thumb ? { thumb } : {}),
+    views: Number(v.statistics?.viewCount ?? 0) || 0,
+    state,
+    ...(state === "scheduled" ? { publishAt } : {}),
+    ...(state === "failed" && failure ? { failure } : {}),
+  };
+}
+
+/** the videos with these ids; one missing is not in the answer */
+async function videosById(api, ids, part, now) {
+  const out = [];
+  for (let i = 0; i < ids.length; i += PAGE) {
+    const r = await api.call("GET", "/videos", { part, id: ids.slice(i, i + PAGE).join(","), maxResults: String(PAGE) });
+    for (const v of r?.items ?? []) out.push(videoOf(v, now));
+  }
+  return out;
+}
+
+/**
+ * The channel's videos, newest first: those of its uploads playlist, and the `known` ones (uploaded from this app, or
+ * seen before) even when the playlist leaves them out. A known one YouTube no longer has is "gone". A page that fails
+ * fails the whole read: no half list. pages = how many pages of the playlist (50 each) are read.
+ */
+export async function listChannel(api, uploads, known = [], { pages = Infinity, now = Date.now() } = {}) {
+  const listed = await uploadIds(api, uploads, pages);
+  const ids = [...new Set([...listed, ...known.filter(isId)])];
+  const found = await videosById(api, ids, "snippet,status,statistics,processingDetails", now);
+  const byId = new Map(found.map((v) => [v.id, v]));
+  const gone = ids.filter((id) => !byId.has(id)).map((id) => ({ id, title: "", tags: [], uploadedAt: 0, views: 0, state: "gone" }));
+  return [...found.sort((a, b) => b.uploadedAt - a.uploadedAt), ...gone];
+}
+
+/** a tag added to a video uploaded by hand, its snippet sent back whole (an update replaces all of it) */
+export async function addTag(api, id, tag) {
+  const v = (await api.call("GET", "/videos", { part: "snippet", id })).items?.[0];
+  if (!v) throw new YoutubeError("gone");
+  const sn = v.snippet ?? {};
+  const tags = Array.isArray(sn.tags) ? sn.tags : [];
+  if (tags.includes(tag)) return;
+  if (tagsLength([...tags, tag]) > 500) throw new YoutubeError("invalidTags", "no room for one more tag");
+  const kept = Object.fromEntries(["title", "description", "categoryId", "defaultLanguage", "defaultAudioLanguage"].filter((k) => sn[k] !== undefined).map((k) => [k, sn[k]]));
+  await api.call("PUT", "/videos", { part: "snippet" }, { id, snippet: { ...kept, tags: [...tags, tag] } });
+}
+
 // --- going public ---
 
 /** a time nearer than this is refused: YouTube makes a video public at once when the time it gets has passed */

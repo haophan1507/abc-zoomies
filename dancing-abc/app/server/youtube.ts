@@ -79,6 +79,11 @@ export function youtubeApi(): Api {
   return (api ??= connect(client, token.refreshToken));
 }
 
+// The playlist of the connected channel's uploads (youtubeChannel.ts reads it); null = not connected.
+export function uploadsPlaylist(): { channelId: string; uploads: string } | null {
+  return token && !token.expired ? { channelId: token.channel.id, uploads: token.channel.uploads } : null;
+}
+
 // Whoever calls the API says so when it answers "expired": the pages then ask for a new sign-in.
 export function markExpired(): void {
   if (!token || token.expired) return;

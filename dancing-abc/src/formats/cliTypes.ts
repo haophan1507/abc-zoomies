@@ -189,6 +189,13 @@ export type FormatCli<Script = unknown> = {
   /** how long a video of the script lasts, when that is not the length of its sound (a song has picture after its end) */
   seconds?: (script: Script) => number;
   /**
+   * What the app's YouTube page offers first for a video of the script, in English for the parents who search:
+   * a title (100 characters at most, no < or >), a description and tags. content = the words of the video as plain
+   * text (a song's lyrics, a quiz's questions), sent to Claude when the user asks it to write these. name = the
+   * script's name as the app shows it; set = the letter set's name.
+   */
+  publish?: (script: Script, a: { name: string; set: string }) => { title: string; description: string; tags: string[]; content: string };
+  /**
    * For the app's Claude chat. hints = what the empty chat offers to ask on the new-video page, at the step of choosing
    * the script (script) and at the step of the drafts' options (draft), in Vietnamese. map = lines Claude is given on
    * where this format's things live and how the changes people ask for most are made (a variant of a script, a new

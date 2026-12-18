@@ -71,7 +71,10 @@ const changed = () => {
 };
 
 const active = (j: Job) => j.state === "waiting" || j.state === "running";
-const jobOf = (c: Compilation) => listJobs().find((j) => j.kind === "join" && j.about === c.id && active(j));
+// its join, or its upload to YouTube (youtubePublish.ts: about = its key)
+const jobOf = (c: Compilation) => listJobs().find((j) => active(j) && ((j.kind === "join" && j.about === c.id) || (j.kind === "upload" && j.about === keyOf(c))));
+// what YouTube knows it as: the beginning of its id, as the tag on the channel says it (youtubePublish.ts)
+export const keyOf = (c: { id: string }) => `ghep/${c.id.slice(0, 8)}`;
 
 function get(id: string): Compilation {
   const c = list.find((x) => x.id === id);
@@ -80,7 +83,9 @@ function get(id: string): Compilation {
 }
 
 function notBusy(c: Compilation): void {
-  if (jobOf(c)) throw new UserError("Video ghép này đang được ghép.", "Đợi việc đó xong, hoặc huỷ nó trong hàng đợi.");
+  const job = jobOf(c);
+  if (job?.kind === "upload") throw new UserError("Video ghép này đang được đăng lên YouTube.", "Đợi việc đó xong, hoặc huỷ nó trong hàng đợi.");
+  if (job) throw new UserError("Video ghép này đang được ghép.", "Đợi việc đó xong, hoặc huỷ nó trong hàng đợi.");
 }
 
 // A name to show: trimmed, one line, not empty, not too long.
@@ -178,6 +183,15 @@ async function view(c: Compilation, seen: Map<string, VideoView | null>): Promis
   const local = st?.isFile() ? { file: c.file, at: st.mtimeMs } : undefined;
   const listChanged = !c.made || c.made.cards !== c.cards || c.made.parts.length !== c.parts.length;
   return { ...c, parts, ...(local ? { local } : {}), rejoin: !local || listChanged || parts.some((p) => p.state !== "ok") };
+}
+
+// For YouTube (youtubePublish.ts, youtubeChannel.ts): every compilation's key and file, and one of them by its key.
+export function compilationKeys(): { key: string; file: string; name: string }[] {
+  return list.map((c) => ({ key: keyOf(c), file: c.file, name: c.name }));
+}
+export async function compilationByKey(key: string): Promise<CompilationView | null> {
+  const c = list.find((x) => keyOf(x) === key);
+  return c ? view(c, new Map()) : null;
 }
 
 // --- joining ---

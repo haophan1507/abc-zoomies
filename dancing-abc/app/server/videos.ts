@@ -257,6 +257,12 @@ export async function videoView(id: string): Promise<VideoView | null> {
   return v ? (await views([v]))[0] : null;
 }
 
+// Every video's id and its 1080p file in out/ (whether there or not), for YouTube (youtubeChannel.ts).
+export function videoKeys(): { key: string; file: string }[] {
+  sync();
+  return videos.map((v) => ({ key: v.id, file: fileOf(v, false) }));
+}
+
 function get(id: string): Video {
   const v = videos.find((x) => x.id === id);
   if (!v) throw new UserError("Không tìm thấy video này.", reload);

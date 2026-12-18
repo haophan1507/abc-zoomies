@@ -282,6 +282,16 @@ export const songCli: FormatCli<SongMap> = {
   stringify: stringifySong,
   listen: (map) => (map.audio ? { file: map.audio, seconds: map.endSec } : null),
   seconds: (map) => map.endSec + (map.tailSec ?? 0.5),
+  publish: (map, { name }) => ({
+    title: `${name} | ABC Song for Kids | Learn the Alphabet`.slice(0, 100),
+    description: [
+      `${name}: a fun alphabet song for toddlers and preschoolers. Sing along from A to Z, meet a word for every letter, and dance with the letters!`,
+      "",
+      "Great for learning letter names, letter sounds and first words at home or in the classroom.",
+    ].join("\n"),
+    tags: ["abc song", "alphabet song", "abc song for kids", "learn abc", "phonics song", "nursery rhymes", "toddler learning", "preschool"],
+    content: map.lines.map((l) => (l.kind === "recite" ? l.letters.map((x) => x.letter).join(" ") : l.text)).join("\n"),
+  }),
   claude: {
     hints: {
       // what the song's step cannot do with its buttons (speed and singing twice are options there)

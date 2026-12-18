@@ -161,6 +161,16 @@ export const quizCli: FormatCli<QuizScript> = {
   },
   review: { pending: (script) => script.rounds.filter((r) => r.status === "guess").length, problems: reviewProblems },
   listen: (script) => (script.audio ? { file: script.audio, seconds: script.endSec } : null),
+  publish: (script, { name }) => ({
+    title: `${name} | Find the Letter Quiz for Kids | ABC Game`.slice(0, 100),
+    description: [
+      `${name}: can you find the letter? A playful alphabet quiz for toddlers and preschoolers. Look, point and shout the answer before it shows!`,
+      "",
+      "Great for practising letter recognition at home or in the classroom.",
+    ].join("\n"),
+    tags: ["abc quiz", "find the letter", "alphabet game", "learn abc", "letter recognition", "preschool learning", "toddler learning"],
+    content: script.rounds.map((r) => `${r.ask} (${r.letter})`).join("\n"),
+  }),
   prepare: {
     script: "scripts/quiz/import.mjs",
     usage: "<file.mp3> [--questions <questions.txt>] [--id <quizId>] [--force]",

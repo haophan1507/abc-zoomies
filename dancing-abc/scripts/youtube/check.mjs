@@ -5,7 +5,8 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
-import { authUrl, connect, myChannel, readClient, setCover, setPublishAt, startLogin, tagOf, tagsLength, textProblems, uploadVideo } from "../lib/youtube.mjs";
+import { runUpload, upTag } from "./upload.mjs";
+import { addTag, authUrl, connect, listChannel, myChannel, readClient, setCover, setPublishAt, startLogin, tagOf, tagsLength, textProblems, uploadVideo } from "../lib/youtube.mjs";
 
 let failed = 0;
 const check = (name, ok, detail = "") => {
@@ -35,7 +36,9 @@ const reset = () =>
     // after the last byte was taken; noSession = the session is not known; stuck = takes nothing, ever
     fail503: false, cutLast: false, noSession: false, stuck: false,
     status: { privacyStatus: "private", selfDeclaredMadeForKids: true, embeddable: true, license: "youtube", publicStatsViewable: true, uploadStatus: "processed", madeForKids: true },
-    cover: null,
+    cover: null, coverRefused: false,
+    // the channel's videos for the playlist and for videos.list by ids: { id, tags, status, ... }; null = the old answer
+    list: null, failPage: 0, hidden: [],
   });
 reset();
 const server = http.createServer(async (req, res) => {
@@ -55,12 +58,25 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === "/revoke") return json(200, {});
   if (req.headers.authorization !== `Bearer ${google.access}`) return json(401, { error: { code: 401, message: "Invalid Credentials", errors: [{ reason: "authError" }] } });
   if (url.pathname === "/api/channels") return json(200, { items: google.channels.map((c) => ({ id: c.id, snippet: { title: c.title, thumbnails: { default: { url: "https://yt/x.jpg" } } }, contentDetails: { relatedPlaylists: { uploads: "UU1" } } })) });
+  if (url.pathname === "/api/playlistItems") {
+    const all = google.list.filter((v) => !google.hidden.includes(v.id));
+    const from = Number(url.searchParams.get("pageToken") || 0);
+    if (google.failPage && from / 50 + 1 === google.failPage) return json(500, {});
+    const next = from + 50 < all.length ? { nextPageToken: String(from + 50) } : {};
+    return json(200, { items: all.slice(from, from + 50).map((v) => ({ contentDetails: { videoId: v.id } })), ...next });
+  }
+  if (url.pathname === "/api/videos" && req.method === "GET" && google.list) {
+    const ids = url.searchParams.get("id").split(",");
+    const items = google.list.filter((v) => ids.includes(v.id)).map((v) => ({ id: v.id, snippet: { title: v.title ?? v.id, tags: v.tags, publishedAt: v.publishedAt ?? "2026-12-01T00:00:00Z", description: "d", categoryId: "27" }, status: v.status, statistics: { viewCount: "7" } }));
+    return json(200, { items });
+  }
   if (url.pathname === "/api/videos" && req.method === "GET") return json(200, { items: google.status ? [{ id: url.searchParams.get("id"), status: google.status }] : [] });
   if (url.pathname === "/api/videos" && req.method === "PUT") {
     google.bodies.push(JSON.parse(body.toString()));
     return json(200, {});
   }
   if (url.pathname === "/upload/thumbnails/set") {
+    if (google.coverRefused) return json(403, { error: { errors: [{ reason: "forbidden" }] } });
     google.cover = body;
     return json(200, {});
   }
@@ -84,7 +100,10 @@ const server = http.createServer(async (req, res) => {
       return json(503, {});
     }
     google.got = Buffer.concat([google.got, body]);
-    if (google.got.length === google.total && !google.videos.length) google.videos.push("vid1");
+    if (google.got.length === google.total && !google.videos.length) {
+      google.videos.push("vid1");
+      google.list?.unshift({ id: "vid1", tags: google.meta.snippet.tags, status: { privacyStatus: "private", uploadStatus: "uploaded" } });
+    }
     if (google.cutLast && google.got.length === google.total) {
       google.cutLast = false;
       return req.socket.destroy();
@@ -227,6 +246,77 @@ const at = async (time, status) => {
   check("set: private, the time in UTC, the rest as it was", !ok.err && JSON.stringify(ok.sent) === JSON.stringify({ privacyStatus: "private", publishAt: new Date(now + 3_600_000).toISOString(), selfDeclaredMadeForKids: true, embeddable: true, license: "youtube", publicStatsViewable: true }), JSON.stringify(ok.sent));
   const none = await at(null);
   check("taken off: private, no time", !none.err && none.sent.privacyStatus === "private" && !("publishAt" in none.sent));
+}
+
+// --- the upload job ---
+
+{
+  const plan = (more) => ({ key: "song/abc/neon", uploadKey: "u1", channelId: "UC1", file: video, fileAt: fs.statSync(video).mtimeMs, title: "ABC", description: "", tags: ["abc"], kids: true, synthetic: false, cover: { at: 3 }, publishAt: now + 3_600_000, ...more });
+  const job = async (set, more = {}, clock = () => now) => {
+    reset();
+    Object.assign(google, { list: [] }, set);
+    const out = [];
+    const write = process.stdout.write;
+    process.stdout.write = (s) => (out.push(String(s)), true);
+    const errWrite = console.error;
+    console.error = (s) => out.push(String(s));
+    let ok;
+    try {
+      ok = await runUpload(plan(more), connect(client, "refresh-1", hosts), { makeCover: async () => Buffer.from("jpeg"), now: clock, waitMs });
+    } finally {
+      process.stdout.write = write;
+      console.error = errWrite;
+    }
+    const order = google.calls.filter((c) => /POST \/upload\/videos|thumbnails|PUT \/api\/videos/.test(c)).map((c) => c.split(" ")[1].split("/").pop() + (c.startsWith("PUT") ? ":put" : ""));
+    return { ok, out: out.join(""), order, sent: google.bodies.find((b) => b.status)?.status };
+  };
+  const r = await job({});
+  check("job: insert private, then the cover, then the time", r.ok && r.order.join(",") === "videos,set,videos:put" && google.meta.status.privacyStatus === "private" && !("publishAt" in google.meta.status) && r.sent?.publishAt === new Date(now + 3_600_000).toISOString(), r.order.join(","));
+  check("job: tags carry the key and the job", google.meta.snippet.tags.includes("abcz:song/abc/neon") && google.meta.snippet.tags.includes(upTag("u1")) && google.meta.snippet.categoryId === "27");
+  const late = await job({}, {}, (() => { let n = 0; return () => (n++ ? now + 3_600_000 : now); })());
+  check("job: the time passed while uploading: stays private, ok with a problem", late.ok && !late.order.includes("videos:put") && /Giờ hẹn đã qua/.test(late.out));
+  const refused = await job({ coverRefused: true });
+  check("job: the cover refused: ok with a problem, the time still set", refused.ok && /youtube.com\/verify/.test(refused.out) && refused.order.includes("videos:put"));
+  const again = await job({ list: [{ id: "old1", tags: [upTag("u1")], status: { privacyStatus: "private", uploadStatus: "processed" } }] });
+  check("job: run again after its video arrived: no second insert", again.ok && !again.order.includes("videos") && again.order.includes("set") && google.sessions === 0, again.order.join(","));
+  const other = await job({}, { channelId: "UC2" });
+  check("job: another channel connected: stops before uploading", other.ok === false && google.sessions === 0);
+  const changed = await job({}, { fileAt: 1 });
+  check("job: the file made again since: stops", changed.ok === false && google.sessions === 0);
+  check("job: nothing printed holds a token or the session", ![r, late, refused, again, other].some((x) => /access-|refresh-1|secret-session/.test(x.out)));
+}
+
+// --- reading the channel ---
+
+{
+  const many = Array.from({ length: 120 }, (_, i) => ({ id: `v${String(i).padStart(4, "0")}`, tags: [], status: { privacyStatus: "public", uploadStatus: "processed" }, publishedAt: new Date(Date.UTC(2026, 0, 1) + i * 60_000).toISOString() }));
+  const read = async (set, known = []) => {
+    reset();
+    Object.assign(google, { list: many.map((v) => ({ ...v })) }, set);
+    let list = null;
+    const err = await thrown(async () => (list = await listChannel(connect(client, "refresh-1", hosts), "UU1", known, { now })));
+    return { list, err };
+  };
+  const all = await read({});
+  check("channel: 120 videos over 3 pages", all.list?.length === 120 && new Set(all.list.map((v) => v.id)).size === 120 && all.list[0].id === "v0119" && all.list[0].views === 7);
+  const later = new Date(now + 3_600_000).toISOString();
+  const sched = await read({ list: [{ id: "s1", tags: ["abcz:x"], status: { privacyStatus: "private", publishAt: later, uploadStatus: "processed" } }] });
+  check("channel: private with a time ahead is scheduled", sched.list?.[0].state === "scheduled" && sched.list[0].publishAt === now + 3_600_000 && sched.list[0].tags[0] === "abcz:x");
+  const hidden = await read({ hidden: ["v0005"] }, ["v0005", "nothere1"]);
+  check("channel: a known video the playlist leaves out is there; one YouTube lost is gone", hidden.list?.some((v) => v.id === "v0005" && v.state === "public") && hidden.list.find((v) => v.id === "nothere1")?.state === "gone");
+  const broken = await read({ failPage: 2 });
+  check("channel: a page failing fails the whole read", broken.err !== null && broken.list === null);
+}
+{
+  reset();
+  google.list = [{ id: "h1", tags: ["kids"], status: {} }];
+  await addTag(connect(client, "refresh-1", hosts), "h1", "abcz:song/abc/neon");
+  const sent = google.bodies.find((b) => b.snippet)?.snippet;
+  check("adopt: the snippet sent back whole with the tag added", sent?.title === "h1" && sent.description === "d" && sent.categoryId === "27" && JSON.stringify(sent.tags) === JSON.stringify(["kids", "abcz:song/abc/neon"]));
+  reset();
+  google.list = [{ id: "h1", tags: Array(50).fill("alphabet song"), status: {} }];
+  const full = await thrown(() => addTag(connect(client, "refresh-1", hosts), "h1", "abcz:song/abc/neon"));
+  check("adopt: no room for the tag: refused, nothing sent", full?.reason === "invalidTags" && !google.bodies.some((b) => b.snippet));
 }
 
 fs.rmSync(dir, { recursive: true, force: true });
