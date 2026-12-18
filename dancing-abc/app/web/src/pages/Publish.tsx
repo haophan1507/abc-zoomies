@@ -6,13 +6,14 @@ import { Button, Checkbox, Field, Input, Label, RadioGroup, RadioGroupItem, Sect
 import { api, asProblem } from "../api";
 import { clock, hasEnded, mediaUrl, useQueue, useVideos, videoHash, type Job, type VideoFile } from "../data";
 import { askToNotify, sayProblem, sayQueued } from "../notify";
+import { PlaylistPicker } from "../PlaylistPicker";
 import { ThumbnailBox } from "../ThumbnailBox";
 import { Confirm, Page, PageLoading, Problem } from "../ui";
 import { fromBoxes, toBoxes, WhenBoxes, whenProblem } from "../YoutubePanel";
 import { fullTime, stateText, useYoutube, type YoutubeChannel } from "../youtube";
 
 type Target = { key: string; title: string; file: string; fileAt: number; seconds: number; videoIds: string[]; thumbnail?: VideoFile | null; warnings: string[] };
-type Form = { target: Target; channel: YoutubeChannel | null; title: string; description: string; tags: string[]; kids: boolean; synthetic: boolean; publishAt: number };
+type Form = { target: Target; channel: YoutubeChannel | null; title: string; description: string; tags: string[]; kids: boolean; synthetic: boolean; playlists: string[]; publishAt: number };
 type Texts = { title: string; description: string; tags: string[] };
 // thumbnail = the one the app drew for the video
 type Cover = { at: number } | { file: string; url: string } | { thumbnail: true } | null;
@@ -42,6 +43,10 @@ function PublishForm({ form }: { form: Form }) {
   const [tags, setTags] = useState(form.tags.join(", "));
   const [kids, setKids] = useState(form.kids);
   const [synthetic, setSynthetic] = useState(form.synthetic);
+  // those of the last video of the same script, until changed
+  const [playlists, setPlaylists] = useState(form.playlists);
+  // until they are on the page none is sent: nobody saw what was ticked
+  const [listed, setListed] = useState(false);
   const [mode, setMode] = useState<"schedule" | "private">("schedule");
   const start = toBoxes(form.publishAt);
   const [date, setDate] = useState(start.date);
@@ -128,7 +133,7 @@ function PublishForm({ form }: { form: Form }) {
     setProblem(null);
     try {
       const sent = cover === null ? null : "at" in cover ? { at: cover.at } : "thumbnail" in cover ? { thumbnail: true } : { file: cover.file };
-      const j = await api.post<Job>("/api/youtube/publish", { key, ...texts, kids, synthetic, cover: sent, publishAt: at });
+      const j = await api.post<Job>("/api/youtube/publish", { key, ...texts, kids, synthetic, cover: sent, ...(listed ? { playlists } : {}), publishAt: at });
       sayQueued([j.title]);
       // back to the video's page; a compilation's page is the one this came from
       if (key.startsWith("ghep/")) history.back();
@@ -244,6 +249,18 @@ function PublishForm({ form }: { form: Form }) {
       </div>
 
       <aside className="flex flex-col gap-4">
+        {form.channel ? (
+          <Section size="sm" title="Danh sách phát">
+            <PlaylistPicker
+              chosen={playlists}
+              onChange={setPlaylists}
+              onRead={(have) => {
+                setListed(true);
+                setPlaylists((c) => c.filter((id) => have.includes(id)));
+              }}
+            />
+          </Section>
+        ) : null}
         <Section size="sm" title="Đăng">
           <div className="flex flex-col gap-4">
             <div className="text-sm">

@@ -43,3 +43,6 @@ export type ChannelVideo = {
 };
 export declare function listChannel(api: Api, uploads: string, known?: string[], o?: { pages?: number; now?: number }): Promise<ChannelVideo[]>;
 export declare function addTag(api: Api, id: string, tag: string): Promise<void>;
+export type Playlist = { id: string; title: string; count: number; privacy: "public" | "unlisted" | "private" };
+export declare function listPlaylists(api: Api): Promise<Playlist[]>;
+export declare function addToPlaylist(api: Api, playlistId: string, videoId: string): Promise<void>;

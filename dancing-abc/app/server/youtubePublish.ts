@@ -9,7 +9,7 @@ import path from "node:path";
 import { setInfoOf, setInfos } from "../../scripts/lib/args.mjs";
 import { retryHeld } from "../../scripts/lib/files.mjs";
 import { dataDir } from "../../scripts/lib/machine.mjs";
-import { tagOf, textProblems } from "../../scripts/lib/youtube.mjs";
+import { listPlaylists, tagOf, textProblems, YoutubeError, type Playlist } from "../../scripts/lib/youtube.mjs";
 import { formatOf, readScript, scriptName } from "./catalog.ts";
 import { addClaudeJob, contextOf, onClaudeReply } from "./claude.ts";
 import { compilationByKey } from "./compilations.ts";
@@ -18,7 +18,7 @@ import { addJob, listJobs, onJobEvent, onJobRetry, setResult, type Job } from ".
 import { receive } from "./media.ts";
 import { readJson, writeJson } from "./store.ts";
 import { videoView } from "./videos.ts";
-import { connection, markExpired, youtubeApi } from "./youtube.ts";
+import { connection, markExpired, told, youtubeApi } from "./youtube.ts";
 
 export type Upload = { videoId: string; key: string; channelId: string; uploadKey: string; fileAt: number; at: number };
 export type Target = {
@@ -47,6 +47,8 @@ type Plan = {
   kids: boolean;
   synthetic: boolean;
   cover: { at: number } | { file: string } | null;
+  // added once the video is up, before its time
+  playlists: { id: string; title: string }[];
   publishAt: number | null;
 };
 
@@ -130,7 +132,9 @@ async function suggestion(key: string): Promise<{ title: string; description: st
 }
 
 // The form's choices of the last publish: kept for the next one.
-type Form = { description?: string; kids?: boolean; synthetic?: boolean; hour?: number; minute?: number };
+// playlists = by group of videos (the same script with its other sets goes to the same ones)
+type Form = { description?: string; kids?: boolean; synthetic?: boolean; hour?: number; minute?: number; playlists?: Record<string, string[]> };
+const groupOf = (key: string) => key.slice(0, key.lastIndexOf("/"));
 
 // Tomorrow at the hour of the last publish (19:00 the first time), on this machine's clock.
 function tomorrowAt(f: Form): number {
@@ -154,10 +158,37 @@ route("GET", "/api/youtube/form/*", async (req) => {
       tags: s.tags,
       kids: f.kids ?? true,
       synthetic: f.synthetic ?? false,
+      playlists: f.playlists?.[groupOf(key)] ?? [],
       publishAt: tomorrowAt(f),
     },
   };
 });
+
+// --- playlists ---
+
+async function playlists(): Promise<Playlist[]> {
+  try {
+    return await listPlaylists(youtubeApi());
+  } catch (err) {
+    if (err instanceof YoutubeError && err.reason === "expired") markExpired();
+    throw told(err);
+  }
+}
+
+// Asked apart from the form: the form opens at once, and without the channel too.
+route("GET", "/api/youtube/playlists", async () => ({ json: await playlists() }));
+
+// The playlists asked for, as the channel has them now (nothing is asked of YouTube when none is).
+async function chosenPlaylists(v: unknown): Promise<Plan["playlists"]> {
+  const ids = Array.isArray(v) ? [...new Set(v)] : [];
+  if (!ids.length) return [];
+  const have = await playlists();
+  return ids.map((id) => {
+    const p = have.find((x) => x.id === id);
+    if (!p) throw new UserError("Một danh sách phát đã chọn không còn trên kênh.", "Tải lại trang rồi chọn lại danh sách phát.");
+    return { id: p.id, title: p.title };
+  });
+}
 
 // --- the cover ---
 
@@ -228,10 +259,20 @@ route("POST", "/api/youtube/publish", async (req) => {
     kids: b.kids !== false,
     synthetic: b.synthetic === true,
     cover: coverOf(b.cover, target),
+    playlists: await chosenPlaylists(b.playlists),
     publishAt,
   };
   const at = publishAt === null ? null : new Date(publishAt);
-  writeJson(FORM, { description: texts.description, kids: plan.kids, synthetic: plan.synthetic, ...(at ? { hour: at.getHours(), minute: at.getMinutes() } : readJson<Form>(FORM, {})) });
+  const before = readJson<Form>(FORM, {});
+  writeJson(FORM, {
+    ...before,
+    description: texts.description,
+    kids: plan.kids,
+    synthetic: plan.synthetic,
+    ...(at ? { hour: at.getHours(), minute: at.getMinutes() } : {}),
+    // absent = the page could not show them: the last choice stays for the next time
+    ...(Array.isArray(b.playlists) ? { playlists: { ...before.playlists, [groupOf(key)]: plan.playlists.map((p) => p.id) } } : {}),
+  } satisfies Form);
   const job = addJob({
     lane: "net",
     title: `Đăng lên YouTube: ${target.title}`,

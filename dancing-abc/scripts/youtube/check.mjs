@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { runUpload, upTag } from "./upload.mjs";
-import { addTag, authUrl, connect, listChannel, myChannel, readClient, setCover, setPublishAt, startLogin, tagOf, tagsLength, textProblems, uploadVideo } from "../lib/youtube.mjs";
+import { addTag, addToPlaylist, authUrl, connect, listChannel, listPlaylists, myChannel, readClient, setCover, setPublishAt, startLogin, tagOf, tagsLength, textProblems, uploadVideo } from "../lib/youtube.mjs";
 
 let failed = 0;
 const check = (name, ok, detail = "") => {
@@ -39,6 +39,8 @@ const reset = () =>
     cover: null, coverRefused: false,
     // the channel's videos for the playlist and for videos.list by ids: { id, tags, status, ... }; null = the old answer
     list: null, failPage: 0, hidden: [],
+    // its playlists, and the videos put in one: "<playlist> <video>"
+    playlists: [], inPlaylist: [],
   });
 reset();
 const server = http.createServer(async (req, res) => {
@@ -58,6 +60,20 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === "/revoke") return json(200, {});
   if (req.headers.authorization !== `Bearer ${google.access}`) return json(401, { error: { code: 401, message: "Invalid Credentials", errors: [{ reason: "authError" }] } });
   if (url.pathname === "/api/channels") return json(200, { items: google.channels.map((c) => ({ id: c.id, snippet: { title: c.title, thumbnails: { default: { url: "https://yt/x.jpg" } } }, contentDetails: { relatedPlaylists: { uploads: "UU1" } } })) });
+  if (url.pathname === "/api/playlists") {
+    const from = Number(url.searchParams.get("pageToken") || 0);
+    return json(200, { items: google.playlists.slice(from, from + 50), ...(from + 50 < google.playlists.length ? { nextPageToken: String(from + 50) } : {}) });
+  }
+  if (url.pathname === "/api/playlistItems" && req.method === "POST") {
+    const { playlistId, resourceId } = JSON.parse(body.toString()).snippet;
+    if (playlistId === "PLgone") return json(404, { error: { errors: [{ reason: "playlistNotFound" }] } });
+    google.inPlaylist.push(`${playlistId} ${resourceId.videoId}`);
+    return json(200, {});
+  }
+  if (url.pathname === "/api/playlistItems" && url.searchParams.get("videoId")) {
+    const has = google.inPlaylist.includes(`${url.searchParams.get("playlistId")} ${url.searchParams.get("videoId")}`);
+    return json(200, { items: has ? [{ id: "x" }] : [] });
+  }
   if (url.pathname === "/api/playlistItems") {
     const all = google.list.filter((v) => !google.hidden.includes(v.id));
     const from = Number(url.searchParams.get("pageToken") || 0);
@@ -279,6 +295,13 @@ const at = async (time, status) => {
   check("job: the cover refused: ok with a problem, the time still set", refused.ok && /youtube.com\/verify/.test(refused.out) && refused.order.includes("videos:put"));
   const again = await job({ list: [{ id: "old1", tags: [upTag("u1")], status: { privacyStatus: "private", uploadStatus: "processed" } }] });
   check("job: run again after its video arrived: no second insert", again.ok && !again.order.includes("videos") && again.order.includes("set") && google.sessions === 0, again.order.join(","));
+  const lists = await job({}, { playlists: [{ id: "PL1", title: "Một" }, { id: "PLgone", title: "Mất" }, { id: "PL2", title: "Hai" }] });
+  check("job: put in its playlists; one that is gone: ok with a problem, the rest and the time go on", lists.ok && google.inPlaylist.join() === "PL1 vid1,PL2 vid1" && /"Mất"/.test(lists.out) && lists.order.at(-1) === "videos:put", google.inPlaylist.join());
+  await addToPlaylist(connect(client, "refresh-1", hosts), "PL1", "vid1");
+  check("playlist: a video already in it is not added twice", google.inPlaylist.length === 2);
+  google.playlists = Array.from({ length: 60 }, (_, i) => ({ id: `PL${i}`, snippet: { title: `T${String(60 - i).padStart(2, "0")}` }, status: { privacyStatus: "private" }, contentDetails: { itemCount: i } }));
+  const read = await listPlaylists(connect(client, "refresh-1", hosts));
+  check("playlists: all pages, by name", read.length === 60 && read[0].id === "PL59" && read[0].count === 59 && read[0].privacy === "private");
   const other = await job({}, { channelId: "UC2" });
   check("job: another channel connected: stops before uploading", other.ok === false && google.sessions === 0);
   const changed = await job({}, { fileAt: 1 });

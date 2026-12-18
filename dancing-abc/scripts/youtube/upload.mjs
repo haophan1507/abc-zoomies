@@ -1,11 +1,11 @@
 // The job "Đăng lên YouTube" (app/server/youtubePublish.ts adds it to the net lane): one 1080p video uploaded to the
-// connected channel, private; then its cover; then, last, the time it goes public. Its plan comes on stdin (JSON):
+// connected channel, private; then its cover and its playlists; then, last, the time it goes public. Its plan comes on stdin (JSON):
 //   { key, uploadKey, channelId, file, fileAt, title, description, tags, kids, synthetic,
-//     cover: { at } | { file } | null, publishAt: number | null }
+//     cover: { at } | { file } | null, playlists?: { id, title }[], publishAt: number | null }
 // file and cover.file from dancing-abc/. Events (scripts/lib/events.mjs) and two of its own:
 //   { t: "uploaded", videoId }   the video is on the channel (printed at once, before the cover and the time)
 //   { t: "expired" }             the sign-in is no longer good: the app asks the channel's owner for a new one
-// Once the video has an id the job ends well: a cover or a time that failed is a problem, with what to do next. The job
+// Once the video has an id the job ends well: a cover, a playlist or a time that failed is a problem, with what to do next. The job
 // fails only when nothing reached the channel. A job run again first looks for a video tagged with its uploadKey, so
 // a lost answer never makes a second video. Nothing printed holds a token or the address of an upload session.
 import { execFile } from "node:child_process";
@@ -13,7 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { emit, jsonMode, say } from "../lib/events.mjs";
 import { dataDir } from "../lib/machine.mjs";
-import { connect, listChannel, MIN_AHEAD_MS, myChannel, readClient, setCover, setPublishAt, tagOf, uploadVideo, YoutubeError } from "../lib/youtube.mjs";
+import { addToPlaylist, connect, listChannel, MIN_AHEAD_MS, myChannel, readClient, setCover, setPublishAt, tagOf, uploadVideo, YoutubeError } from "../lib/youtube.mjs";
 
 const root = path.resolve(import.meta.dirname, "..", "..");
 const problem = (text) => (jsonMode ? emit({ t: "problem", text }) : console.error(text));
@@ -82,6 +82,17 @@ export async function runUpload(plan, api, { makeCover = coverOf, now = Date.now
     } catch (err) {
       const verify = err instanceof YoutubeError && err.status === 403;
       problem(verify ? "YouTube chưa cho đặt ảnh bìa: kênh cần được xác minh tại youtube.com/verify. Sau đó đặt ảnh bìa trong YouTube Studio." : `Chưa đặt được ảnh bìa. ${told(err)} Có thể đặt trong YouTube Studio.`);
+    }
+  }
+
+  const lists = plan.playlists ?? [];
+  if (lists.length) emit({ t: "step", id: "playlists", label: "Thêm vào danh sách phát" });
+  for (const p of lists) {
+    try {
+      await addToPlaylist(api, p.id, id);
+      say(`Đã thêm vào danh sách phát "${p.title}".`);
+    } catch (err) {
+      problem(`Chưa thêm được vào danh sách phát "${p.title}". ${told(err)} Có thể thêm trong YouTube Studio.`);
     }
   }
 

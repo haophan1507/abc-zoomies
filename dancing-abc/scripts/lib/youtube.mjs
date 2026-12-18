@@ -44,6 +44,8 @@ const TEXTS = {
   uploadLimitExceeded: ["Kênh đã tải lên hết số video cho phép trong ngày.", "Thử lại vào ngày mai."],
   youtubeSignupRequired: ["Tài khoản Google này không có kênh YouTube.", OWNER],
   accessNotConfigured: ["Dự án Google chưa bật YouTube Data API.", "Bật YouTube Data API v3 trong Google Cloud theo hướng dẫn rồi thử lại."],
+  playlistNotFound: ["Danh sách phát này không còn trên kênh.", "Chọn danh sách khác."],
+  playlistContainsMaximumNumberOfVideos: ["Danh sách phát này đã đầy.", "Chọn danh sách khác."],
   invalidTitle: ["YouTube không nhận tiêu đề này.", "Sửa tiêu đề rồi thử lại."],
   invalidDescription: ["YouTube không nhận mô tả này.", "Sửa mô tả rồi thử lại."],
   invalidTags: ["YouTube không nhận các thẻ này.", "Bớt thẻ rồi thử lại."],
@@ -421,6 +423,29 @@ export async function addTag(api, id, tag) {
   if (tagsLength([...tags, tag]) > 500) throw new YoutubeError("invalidTags", "no room for one more tag");
   const kept = Object.fromEntries(["title", "description", "categoryId", "defaultLanguage", "defaultAudioLanguage"].filter((k) => sn[k] !== undefined).map((k) => [k, sn[k]]));
   await api.call("PUT", "/videos", { part: "snippet" }, { id, snippet: { ...kept, tags: [...tags, tag] } });
+}
+
+// --- playlists ---
+
+/** the playlists the channel made itself, by name (not its uploads, which YouTube keeps) */
+export async function listPlaylists(api) {
+  const out = [];
+  let pageToken = "";
+  do {
+    const r = await api.call("GET", "/playlists", { part: "snippet,status,contentDetails", mine: "true", maxResults: String(PAGE), ...(pageToken ? { pageToken } : {}) });
+    for (const p of r?.items ?? []) {
+      if (isId(p.id)) out.push({ id: p.id, title: p.snippet?.title ?? "", count: Number(p.contentDetails?.itemCount ?? 0) || 0, privacy: p.status?.privacyStatus ?? "public" });
+    }
+    pageToken = r?.nextPageToken ?? "";
+  } while (pageToken);
+  return out.sort((a, b) => a.title.localeCompare(b.title, "vi"));
+}
+
+/** a video put at the end of a playlist; one that is in it already is left as it is */
+export async function addToPlaylist(api, playlistId, videoId) {
+  const has = await api.call("GET", "/playlistItems", { part: "id", playlistId, videoId });
+  if (has?.items?.length) return;
+  await api.call("POST", "/playlistItems", { part: "snippet" }, { snippet: { playlistId, resourceId: { kind: "youtube#video", videoId } } });
 }
 
 // --- going public ---
