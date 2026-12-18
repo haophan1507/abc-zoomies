@@ -61,8 +61,9 @@ Tạo file khoá, ở [Google Cloud Console](https://console.cloud.google.com/) 
 1. Tạo một dự án mới.
 2. **APIs & Services** → **Library**: tìm **YouTube Data API v3**, bấm **Enable**.
 3. Mục **Google Auth Platform** (màn hình xin quyền): điền tên ứng dụng và email, kiểu người dùng chọn **External**. Không chọn Personal: kiểu đó chỉ cho chính tài khoản tạo dự án đăng nhập, và chọn rồi không đổi lại được.
-4. Ở phần **Audience**, bấm **Publish app** để trạng thái thành **In production**. Để ở Testing thì cứ 7 ngày chủ kênh phải đăng nhập lại. Không cần gửi xác minh.
-5. Phần **Clients** → **Create client**, loại **Desktop app**, rồi tải file JSON về.
+4. Phần **Branding**: Google đòi trang chủ và trang chính sách bảo mật mới cho publish. Hai trang này ở nhánh `gh-pages` của kho mã (GitHub Pages): **Application home page** `https://haophan1507.github.io/abc-zoomies/`, **Application privacy policy link** `https://haophan1507.github.io/abc-zoomies/privacy.html`, **Authorized domains** `haophan1507.github.io`. Không tải logo lên (có logo thì phải chờ Google duyệt). Ô điều khoản để trống.
+5. Ở phần **Audience**, bấm **Publish app** để trạng thái thành **In production**. Để ở Testing thì cứ 7 ngày chủ kênh phải đăng nhập lại. Không cần gửi xác minh.
+6. Phần **Clients** → **Create client**, loại **Desktop app**, rồi tải file JSON về.
 
 Chủ kênh đăng nhập, trên từng máy:
 1. Vào **Cài đặt** → khối **YouTube** → **Chọn file khoá Google**, chọn file vừa tải.
