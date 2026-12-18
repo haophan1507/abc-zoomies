@@ -1,7 +1,7 @@
 // The job queue: renders, imports and questions to Claude run one at a time per lane as child
 // processes (`node <script> <args> --json`), their JSON lines (scripts/lib/events.mjs) turned into progress.
 // The queue is kept in app/data/queue.json and survives a restart: a job that was running is
-// marked interrupted, waiting jobs stay but the lanes pause until the user resumes them.
+// marked interrupted, waiting jobs stay but the lanes pause until the user resumes them (thumbnails go on by themselves).
 import { execFile, spawn, spawnSync } from "node:child_process";
 import type { ChildProcess } from "node:child_process";
 import crypto from "node:crypto";
@@ -686,7 +686,12 @@ for (const job of jobs) {
   job.etaSec = undefined;
   addLog(job, "Ứng dụng đã tắt khi việc này đang chạy.");
 }
-for (const lane of LANES) if (jobs.some((j) => j.lane === lane && j.state === "waiting")) paused.add(lane);
+// thumbnails were jobs of the machine lane once: one left waiting there would stay behind its paused renders for good
+for (const job of jobs) if (job.kind === "thumbnail") job.lane = "picture";
+// Renders wait for the user's word after a start; a thumbnail is a matter of seconds and just goes on (once every
+// module is loaded and listens to the queue).
+for (const lane of LANES) if (lane !== "picture" && jobs.some((j) => j.lane === lane && j.state === "waiting")) paused.add(lane);
+setTimeout(() => kick("picture"), 1000);
 // a wait for Claude ended with the server that held it
 for (const job of jobs) if (job.state === "waiting") delete job.step;
 removeStaleParts();
