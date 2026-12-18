@@ -15,7 +15,8 @@ import { route, UserError } from "./http.ts";
 import { readJson, writeJson } from "./store.ts";
 import { refuseWhileUpdating } from "./updating.ts";
 
-export type Lane = "machine" | "net" | "claude";
+// picture = YouTube thumbnails: a still takes seconds, so it runs beside a render instead of after it
+export type Lane = "machine" | "picture" | "net" | "claude";
 export type JobState = "waiting" | "running" | "done" | "failed" | "cancelled" | "interrupted";
 export type Job = {
   id: string;
@@ -56,7 +57,7 @@ export type Job = {
 const root = path.resolve(import.meta.dirname, "..", "..");
 const outDir = path.join(root, "out");
 const win = process.platform === "win32";
-const LANES: Lane[] = ["machine", "net", "claude"];
+const LANES: Lane[] = ["machine", "picture", "net", "claude"];
 const QUEUE = "queue.json";
 const LOG_LINES = 500;
 // the end of a job's text that is kept and shown

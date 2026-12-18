@@ -9,8 +9,8 @@ import { root } from "./args.mjs";
 import { retryHeld } from "./files.mjs";
 import { dataDir } from "./machine.mjs";
 
-/** its path from dancing-abc/; part = the name it has while it is written */
-export const thumbnailOf = (format, scriptId, set, part = false) => `out/${format}-${scriptId}-${set}${part ? ".part" : ""}.jpg`;
+/** its path from dancing-abc/; part = the name it has while this process writes it (a render and a job of its own may draw the same one at once) */
+export const thumbnailOf = (format, scriptId, set, part = false) => `out/${format}-${scriptId}-${set}${part ? `.${process.pid}.part` : ""}.jpg`;
 
 /** the script's name as the app shows it: the one the user gave it (app/data/names.json), else made from its id */
 const nameOf = (format, scriptId) => {

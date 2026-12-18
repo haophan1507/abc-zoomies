@@ -200,7 +200,7 @@ Lỡ tay thì bấm **Bỏ thay đổi** (bỏ những gì chưa lưu), hoặc *
 4. Lấy file: trên trang video, khối **File trên máy** có từng bản (Bản nháp, Bản đẹp (1080p)) với hai nút:
    - **Tải về**: trình duyệt lưu một bản sao vào thư mục Tải xuống (Downloads), tên file có tên bài và tên bộ chữ.
    - **Mở thư mục chứa file**: mở Finder (Mac) hay Explorer (Windows) ở thư mục chứa video, file đó được chọn sẵn. Kéo nó đi nơi khác để dùng.
-5. Ảnh bìa: làm bản đẹp xong thì máy tự làm luôn một ảnh bìa YouTube (3840×2160), mỗi bài một mẫu riêng, màu và nhân vật theo bộ chữ. Xem ở khối **Ảnh bìa YouTube** trên trang video, có nút **Tải về**. Video làm từ trước thì bấm **Làm ảnh bìa**; đổi tên hay sửa bài rồi thì bấm **Làm lại ảnh bìa**. Việc này vào Hàng đợi, thường chưa tới một phút khi tới lượt.
+5. Ảnh bìa: làm bản đẹp xong thì máy tự làm luôn một ảnh bìa YouTube (3840×2160), mỗi bài một mẫu riêng, màu và nhân vật theo bộ chữ. Xem ở khối **Ảnh bìa YouTube** trên trang video, có nút **Tải về**. Video làm từ trước thì bấm **Làm ảnh bìa**; đổi tên hay sửa bài rồi thì bấm **Làm lại ảnh bìa**. Việc này chạy ngay, cạnh video đang làm (không phải đợi tới lượt), thường chưa tới một phút.
 6. Video và ảnh bìa nằm trong thư mục dự án, ở `dancing-abc` → `out`, cùng tên (`.mp4` và `.jpg`).
 
 Không cần video nào nữa thì bấm **Xoá video trên máy** ở cuối trang video. Bài hát vẫn còn. Muốn bỏ cả bài hát thì xoá ở trang **Bài hát & bộ đố** (xem Bước 1).
@@ -281,7 +281,7 @@ Các bước còn lại (xem bản nháp, làm bản đẹp, ghép video dài) g
 
 ## 4. Hàng đợi: huỷ, làm lại
 
-Máy chỉ làm **một việc một lúc**. Các việc khác xếp hàng, ghi "đang chờ". Bảng Video có dòng "Đang làm: …" và đường **Mở hàng đợi →**.
+Máy chỉ làm **một video một lúc**. Các việc khác xếp hàng, ghi "đang chờ". Riêng làm ảnh bìa, đăng lên YouTube và việc của Claude có hàng riêng, chạy cạnh video đang làm. Bảng Video có dòng "Đang làm: …" và đường **Mở hàng đợi →**.
 
 Trang **Hàng đợi** liệt kê mọi việc, mỗi việc một thẻ có tiến độ và thời gian còn lại. Trạng thái: đang chờ, đang làm, xong, lỗi, đã huỷ, bị ngắt.
 

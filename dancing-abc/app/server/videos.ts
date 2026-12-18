@@ -449,7 +449,7 @@ route("POST", "/api/videos/:id/render", async (req) => {
 });
 
 // The video's YouTube thumbnail, made alone: for a video rendered before there were thumbnails, or after a change.
-// It does not keep the video busy: its other work goes on.
+// It does not keep the video busy, and has a lane of its own: it runs beside a render, this video's too.
 route("POST", "/api/videos/:id/thumbnail", async (req) => {
   const v = get(req.params.id);
   const cli = formatOf(v.format);
@@ -462,7 +462,7 @@ route("POST", "/api/videos/:id/thumbnail", async (req) => {
   const opts = optionsOf(v.flags, cli.flags);
   checkOptions(cli, opts.flags);
   const job = addJob({
-    lane: "machine",
+    lane: "picture",
     title: `Ảnh bìa: ${scriptName(cli, v.script)}, bộ ${set.title}`,
     videoIds: [],
     kind: THUMBNAIL,

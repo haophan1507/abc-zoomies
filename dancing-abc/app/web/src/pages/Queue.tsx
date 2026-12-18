@@ -53,6 +53,7 @@ const CLAUDE_TEXT = "whitespace-pre-wrap [overflow-wrap:anywhere]";
 
 const LANES: { lane: Lane; title: string; always: boolean }[] = [
   { lane: "machine", title: "Đang làm trên máy", always: true },
+  { lane: "picture", title: "Ảnh bìa", always: false },
   { lane: "net", title: "Đang tải lên", always: false },
   { lane: "claude", title: "Claude", always: false },
 ];

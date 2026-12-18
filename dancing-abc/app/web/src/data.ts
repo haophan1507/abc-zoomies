@@ -41,7 +41,7 @@ export type VideoView = {
 };
 
 export type JobState = "waiting" | "running" | "done" | "failed" | "cancelled" | "interrupted";
-export type Lane = "machine" | "net" | "claude";
+export type Lane = "machine" | "picture" | "net" | "claude";
 export type Job = {
   id: string;
   lane: Lane;

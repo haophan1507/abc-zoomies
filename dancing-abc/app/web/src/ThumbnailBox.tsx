@@ -37,7 +37,7 @@ export function ThumbnailBox({ videoId, name, thumbnail }: { videoId: string; na
       {job ? <JobProgress job={job} /> : null}
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="outline" busy={busy} disabled={Boolean(job)} onClick={() => void make()}>
-          {job ? "Đang làm ảnh bìa…" : thumbnail ? "Làm lại ảnh bìa" : "Làm ảnh bìa"}
+          {job ? (job.state === "waiting" ? "Ảnh bìa đang chờ tới lượt…" : "Đang làm ảnh bìa…") : thumbnail ? "Làm lại ảnh bìa" : "Làm ảnh bìa"}
         </Button>
         {thumbnail ? (
           <Button asChild variant="outline">
