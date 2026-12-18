@@ -112,6 +112,14 @@ Ghi chung trước khi bắt đầu:
 | 8.10 | Cần chủ dự án đẩy lên một bản mới trước. Mở bước soát lời của một bài ở một thẻ trình duyệt khác. Bấm **Cập nhật ứng dụng** ở thẻ Cài đặt, rồi trong lúc nút còn ghi "Đang cập nhật…" sửa một giờ ở thẻ kia và bấm Lưu. | Chặn lưu chỉ bắt đầu sau khi tải bản mới xong (vài giây đầu, lúc còn đang tải, Lưu vẫn được). Một trong hai: Lưu được và giờ đó vẫn còn sau khi cập nhật xong; hoặc thẻ soát lời báo "Ứng dụng đang cập nhật." kèm "Đợi xong rồi làm lại.", và cập nhật xong thì Lưu lại được. Không bao giờ: Lưu được mà giờ đó mất sau khi cập nhật. | Khung lỗi; giờ đã lưu trước và sau. |
 | 8.11 | Chỉ làm khi máy đang ở bản cũ (trước bản này) và bấm cập nhật ra "Thư mục dự án có thay đổi chưa lưu, nên chưa cập nhật được.": làm một lần các bước chủ dự án gửi (đóng ứng dụng; trong cửa sổ lệnh ở thư mục dự án gõ lần lượt `git config core.filemode false`, `git checkout -- dancing-abc/package-lock.json`, `git -c user.name=may -c user.email=may@may stash push -m truoc-cap-nhat`, `git pull --ff-only`, `git stash apply`; nếu dòng cuối báo "CONFLICT" thì gõ `git reset --merge` và báo chủ dự án). Mở lại ứng dụng, bấm **Cập nhật ứng dụng**. | Ra "Ứng dụng đang là bản mới nhất." hoặc "Đã tải bản mới. …"; bài đã sửa vẫn còn giờ đã sửa (trừ khi có "CONFLICT": khi đó bản sửa nằm trong `git stash list`, chủ dự án lấy lại). | Toàn bộ chữ trong cửa sổ lệnh; khung lỗi. |
 
+## 8b. YouTube (cần chủ kênh ngồi cạnh)
+
+| # | Làm gì | Phải thấy | Nếu khác, chép lại |
+|---|---|---|---|
+| 8b.1 | Cài đặt, khối **YouTube**: **Chọn file khoá Google**, rồi chủ kênh đăng nhập theo `HUONG-DAN.md` (đường dẫn dán vào cửa sổ InPrivate của Edge). | Khối ghi tên kênh; file `dancing-abc\app\data\youtube-token.json` có mặt. | Khung lỗi + "chi tiết". |
+| 8b.2 | Trên một video có bản đẹp, bấm **Đăng lên YouTube**, chọn ảnh bìa bằng **Hoặc chọn file ảnh** (một file trong thư mục có dấu cách và chữ có dấu), hẹn giờ 20 phút nữa, đăng. | Việc trong Hàng đợi có thanh chạy; xong thì khối **Trên YouTube** ghi "Công khai lúc …". Trong YouTube Studio: riêng tư, có giờ hẹn, có ảnh bìa đã chọn, "dành cho trẻ em". | Khung lỗi; dòng lỗi của việc trong Hàng đợi. |
+| 8b.3 | Rút mạng khi việc đăng đang chạy được nửa thanh, chờ 10 giây, cắm lại. | Việc chạy tiếp và xong; trên kênh chỉ có một video. | Dòng lỗi của việc; số video trên kênh. |
+
 ## 9. Ghi chung sau lượt chạy
 
 - Máy: x64 / ARM ……; Node ……; số luồng đã dùng ……; một bản nháp mất ………; một bản đẹp mất ………

@@ -16,6 +16,7 @@ import { ReviewPage, ScriptReviewPage } from "./pages/Review";
 import { Scripts } from "./pages/Scripts";
 import { loadSystem, Settings } from "./pages/Settings";
 import { VideoPage } from "./pages/VideoPage";
+import { PublishPage } from "./pages/Publish";
 import { shownInPanel } from "./where";
 
 // The kit's sample page (#/ui), for whoever builds a page: only under `npm run app:dev`, not in the built page.
@@ -32,6 +33,8 @@ type Route =
   // "Ghép video dài": a new one, or (id) a new list for one; a joined video's page
   | { name: "join"; id?: string }
   | { name: "compilation"; id: string }
+  // publishing a video to YouTube: its key (a video's id, or ghep/<…>)
+  | { name: "publish"; key: string }
   | { name: "queue" }
   // about: a new chat about a video, a script or a job (#/claude?about=video:<id>)
   | { name: "claude"; id?: string; about?: ChatAbout }
@@ -65,6 +68,7 @@ function parse(hash: string): Route {
   if (parts[0] === "review-script" && parts[1] && parts[2]) return { name: "review-script", format: parts[1], script: parts[2] };
   if (parts[0] === "join") return { name: "join", id: parts[1] };
   if (parts[0] === "compilation" && parts[1]) return { name: "compilation", id: parts[1] };
+  if (parts[0] === "publish" && parts[1]) return { name: "publish", key: parts.slice(1).join("/") };
   if (parts[0] === "new") return { name: "new", format: parts[1], script: parts[2] };
   if (parts[0] === "queue" || parts[0] === "settings" || parts[0] === "scripts") return { name: parts[0] };
   if (parts[0] === "claude") return { name: "claude", id: parts[1], about: parts[1] ? undefined : aboutOf(query) };
@@ -133,7 +137,7 @@ function TopBar({ route }: { route: Route }) {
   const { data: formats } = useFormats();
   const scriptsLabel = formats ? scriptsTitle(formats) : null;
   const active = queue?.jobs.filter(isActive).length ?? 0;
-  const videos = ["home", "video", "review", "new", "join", "compilation"].includes(route.name);
+  const videos = ["home", "video", "review", "new", "join", "compilation", "publish"].includes(route.name);
   const current = (on: boolean) => (on ? ("page" as const) : undefined);
   return (
     <header className="sticky top-0 z-10 border-b border-border bg-card">
@@ -210,6 +214,11 @@ function useJobNotices() {
       // "Ghép video dài": its own page, not a video's
       if (j.state === "done") notify(`Xong: ${j.title}`, "Video ghép đã sẵn sàng để xem.", compilationHash(j.about));
       else notify(`Lỗi: ${j.title}`, j.problems[0] ?? "Mở hàng đợi để xem chuyện gì xảy ra.", "#/queue", { failed: true });
+    } else if (j.kind === "upload") {
+      // published to YouTube: the video's page (a compilation's job names no video)
+      const where = j.videoIds.length === 1 ? videoHash(j.videoIds[0]) : "#/";
+      if (j.state === "done") notify(`Xong: ${j.title}`, j.problems[0] ? `Video đã lên kênh, nhưng: ${j.problems[0]}` : "Video đã lên kênh YouTube.", where, { failed: Boolean(j.problems[0]) });
+      else notify(`Lỗi: ${j.title}`, j.problems[0] ?? "Mở hàng đợi để xem chuyện gì xảy ra.", "#/queue", { failed: true });
     } else if (j.kind === "prepare") {
       // a script was made, no video: the page of scripts says what to do with it
       const w = wordsOf(formats, (j.about ?? "").split("/")[0]);
@@ -269,6 +278,8 @@ function Body({ route }: { route: Route }) {
       return <JoinPage id={route.id} />;
     case "compilation":
       return <CompilationPage id={route.id} />;
+    case "publish":
+      return <PublishPage ytKey={route.key} />;
     case "queue":
       return <Queue />;
     case "claude":

@@ -206,7 +206,29 @@ Không cần video nào nữa thì bấm **Xoá video trên máy** ở cuối tr
 
 Muốn bỏ hết video của một bài cùng lúc: ở trang **Video**, mở nhóm của bài đó rồi bấm **Xoá cả … video này** ở góc dưới bên phải nhóm, sau đó bấm **Xoá hết**. Video nào đang có việc chờ hoặc đang chạy thì chưa xoá được: huỷ việc đó trong hàng đợi rồi xoá lại.
 
-Chưa có trong trang (sẽ có ở bản sau, hoặc nhờ chủ dự án): nối bài thành bản dài (video lặp), thêm bộ chữ mới, đăng lên YouTube, nhờ Claude xem lỗi.
+Chưa có trong trang (sẽ có ở bản sau, hoặc nhờ chủ dự án): nối bài thành bản dài (video lặp), thêm bộ chữ mới, nhờ Claude xem lỗi.
+
+### Bước 7: Đăng lên YouTube
+
+Cần nối kênh một lần trước (mục 6, khối **YouTube**). Chỉ bản đẹp (1080p) mới đăng được.
+
+1. Trên trang video, khối **Trên YouTube**, bấm **Đăng lên YouTube**. Trên bảng Video, thẻ có bản đẹp mà chưa đăng cũng có nút này.
+2. Trang đăng ghi sẵn tiêu đề, mô tả và thẻ bằng tiếng Anh. Sửa tuỳ ý: thẻ cách nhau bằng dấu phẩy, ô nào sai thì có dòng đỏ ngay dưới. Muốn có chữ hay hơn thì bấm **Nhờ Claude viết**: Claude điền ba ô, đọc lại rồi sửa; không ưng thì bấm **Trả lại chữ của tôi**.
+3. Ảnh bìa (không bắt buộc): kéo video tới khung hình muốn dùng rồi bấm **Lấy hình này**, hoặc bấm **Hoặc chọn file ảnh**. Không chọn thì YouTube tự lấy một khung.
+4. Ô **Dành cho trẻ em** đánh dấu sẵn; để nguyên. Ô **Có nội dung làm bằng AI trông như thật** để trống.
+5. Chọn một trong hai:
+   - **Hẹn giờ công khai**: chọn ngày và giờ (giờ của máy này, ít nhất 15 phút nữa). Video lên kênh ở chế độ riêng tư, tới giờ YouTube tự công khai.
+   - **Chỉ riêng tư, hẹn giờ sau**: video lên kênh ở chế độ riêng tư, chưa có giờ.
+6. Bấm **Đăng lên YouTube**. Khi hẹn giờ, hộp "Đăng và hẹn giờ công khai?" ghi tên kênh, tiêu đề và giờ: xem đúng rồi bấm **Đăng lên YouTube** lần nữa.
+7. Việc đăng vào Hàng đợi, chạy cạnh việc render. Xong, khối **Trên YouTube** ghi video đang ở đâu: "Riêng tư, chưa hẹn giờ", "Công khai lúc …", "Đã công khai · … lượt xem", "YouTube đang xử lý" hoặc "Đã gỡ khỏi kênh". Thẻ trên bảng Video cũng ghi một dòng như vậy.
+
+Đổi giờ sau khi đăng: trong khối **Trên YouTube**, bấm **Hẹn giờ công khai** (video chưa có giờ), **Đổi giờ** hoặc **Bỏ hẹn giờ**. Video đã công khai thì không đổi được ở đây; muốn đổi thì bấm **Mở YouTube Studio**.
+
+Ứng dụng đọc lại kênh mỗi khi mở trang. Muốn đọc ngay thì bấm **Làm mới**. Cuối bảng Video có mục **Trên kênh YouTube** với hai danh sách:
+- **Trên kênh nhưng chưa có trên máy này**: video đăng từ máy khác.
+- **Trên kênh, chưa nhận ra**: video đăng tay trong YouTube Studio. Chọn video trên máy tương ứng ở ô **Đây là video…** rồi bấm **Nhận**, để bảng theo dõi nó.
+
+Ứng dụng không bao giờ xoá video trên kênh và không công khai video ngay.
 
 ### Ghép nhiều video thành một video dài
 
@@ -335,7 +357,7 @@ Nếu trang ghi "Máy này chưa có Claude Code" hoặc "Claude Code trên máy
 
 ### YouTube
 
-Khối **YouTube** nối ứng dụng với kênh. Phần đăng video sẽ có ở bản sau; nối trước cũng được. Việc này do người phụ trách dự án và **chủ kênh** làm, một lần trên mỗi máy:
+Khối **YouTube** nối ứng dụng với kênh, để đăng video (mục 3, Bước 7). Việc này do người phụ trách dự án và **chủ kênh** làm, một lần trên mỗi máy:
 
 1. Bấm **Chọn file khoá Google** rồi chọn file mà người phụ trách dự án đưa.
 2. Bấm **Đăng nhập Google**. Mở một cửa sổ ẩn danh, bấm **Chép đường dẫn** rồi dán vào cửa sổ đó.
@@ -429,5 +451,9 @@ Khối **Remotion Studio** dành cho người biết code, bạn không cần d�
 | Cập nhật báo "Thư mục dự án có thay đổi chưa lưu, nên chưa cập nhật được." | Máy đang chạy bản cũ của ứng dụng (trước bản tự cất các bài đã sửa); bản cũ đó không tự cập nhật được khi có bài đã sửa. Nhờ chủ dự án cập nhật giúp một lần; từ bản mới trở đi nút cập nhật tự lo. |
 | Cập nhật báo "Trang đang mở là bản cũ của ứng dụng nên chưa cập nhật được." | Tải lại trang (phím F5) rồi bấm cập nhật lại. |
 | Lưu bài, đổi tên hay đổi hình báo "Ứng dụng đang cập nhật." | Đợi nút **Cập nhật ứng dụng** xong rồi làm lại. |
+| Trang báo "Cần chủ kênh đăng nhập lại YouTube trên máy này." | Nhờ chủ kênh đăng nhập lại ở Cài đặt, khối **YouTube** (mục 6). Rồi bấm **Chạy lại** việc đăng trong Hàng đợi. |
+| Việc đăng báo "Ứng dụng đã dùng hết lượt gọi YouTube của hôm nay." hoặc "Kênh đã tải lên hết số video cho phép trong ngày." | Đợi sang hôm sau (lượt mới có vào khoảng 14 đến 15 giờ chiều) rồi bấm **Chạy lại**. |
+| Việc đăng xong nhưng báo "Giờ hẹn đã qua trong lúc chờ tải lên." hoặc "Chưa đặt được ảnh bìa" | Video đã lên kênh, vẫn riêng tư. Hẹn giờ lại ở khối **Trên YouTube**; ảnh bìa đặt trong YouTube Studio. |
+| Thẻ ghi "Lần đăng trước bị lỗi" | Bấm **Xem trong hàng đợi**, đọc dòng lỗi, sửa theo đó rồi bấm **Chạy lại**. Chạy lại không tạo video thứ hai trên kênh. |
 
 Khi nhờ chủ dự án, gửi kèm: bạn đã bấm gì, trang ghi gì, phần **chi tiết** của việc trong Hàng đợi, và ảnh chụp cửa sổ đen.

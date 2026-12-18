@@ -12,6 +12,8 @@ import { useLiveState } from "../live";
 import { askToNotify, say, sayProblem, sayQueued } from "../notify";
 import { Confirm, Page, PageLoading, Problem } from "../ui";
 import { JobProgress } from "./Queue";
+import { YoutubePanel } from "../YoutubePanel";
+import { compilationKey } from "../youtube";
 
 type Shown = { what: string; next: string; detail?: string };
 type Quality = "draft" | "final";
@@ -22,7 +24,7 @@ export type CompilationView = {
   cards: boolean;
   parts: PartView[];
   file: string;
-  made?: { at: number; seconds: number; how: string; cards: boolean };
+  made?: { at: number; seconds: number; how: string; cards: boolean; parts: { videoId: string; file: string; at: number }[] };
   createdAt: number;
   local?: VideoFile;
   rejoin: boolean;
@@ -600,6 +602,16 @@ function Compilation({ c, queue }: { c: CompilationView; queue?: Queue }) {
                 </Button>
               </Section>
             ) : null}
+            <YoutubePanel
+              ytKey={compilationKey(c.id)}
+              whyNot={
+                !c.local || !c.made
+                  ? "Ghép xong rồi mới đăng được."
+                  : c.made.parts.some((p) => p.file.endsWith("-draft.mp4"))
+                    ? "Video ghép chỉ đăng được khi mọi phần đều là bản đẹp."
+                    : undefined
+              }
+            />
             <Button variant="destructive-outline" className="w-full" busy={busy === "delete"} disabled={Boolean(job)} onClick={() => setAsking(true)}>
               Xoá video ghép
             </Button>

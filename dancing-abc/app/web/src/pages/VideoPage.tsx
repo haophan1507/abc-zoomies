@@ -13,6 +13,8 @@ import { MIX, MixPicker } from "../MixPicker";
 import { Preview } from "../Preview";
 import { AskClaude, Confirm, Page, PageLoading, Problem } from "../ui";
 import { JobProgress } from "./Queue";
+import { YoutubePanel, youtubeStages } from "../YoutubePanel";
+import { useYoutube } from "../youtube";
 
 type Shown = { what: string; next: string; detail?: string };
 
@@ -67,12 +69,14 @@ function PlayerBar({ children }: { children: ReactNode }) {
 
 function Stages({ video, words }: { video: VideoView; words: FormatWords }) {
   const toReview = reviewText(words, video.review);
+  const { data: yt } = useYoutube();
   const items: { name: string; done: boolean; note?: string; href?: string }[] = [
     { name: capital(words.newScript), done: true },
     // only a format with a review step has this stage
     ...(video.review ? [{ name: capital(words.review ?? ""), done: !toReview, note: toReview ?? undefined, href: reviewHash(video.id) }] : []),
     { name: "Bản nháp", done: Boolean(video.local.draft), note: video.local.draft ? timeText(video.local.draft.at) : undefined },
     { name: "Bản đẹp (1080p)", done: Boolean(video.local.final), note: video.local.final ? timeText(video.local.final.at) : undefined },
+    ...youtubeStages(yt, video.id),
   ];
   return (
     <ol className="flex flex-col">
@@ -403,6 +407,8 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
                 <AskClaude about={{ kind: "video", id: video.id }} label="Hỏi Claude về video này" />
               </div>
             </Section>
+
+            <YoutubePanel ytKey={video.id} whyNot={video.local.final ? undefined : "Làm bản đẹp (1080p) trước rồi mới đăng được."} />
 
             <Section size="sm" title="Các chặng">
               <Stages video={video} words={words} />

@@ -13,6 +13,8 @@ import { askToNotify, say, sayProblem, sayQueued } from "../notify";
 import { Confirm, Page, Problem } from "../ui";
 import { BoardCompilations } from "./Compilations";
 import { JobProgress } from "./Queue";
+import { ChannelRead } from "../YoutubePanel";
+import { publishHash, stateText, studioUrl, useYoutube, type ChannelVideo, type YoutubeView } from "../youtube";
 
 type Shown = { what: string; next: string; detail?: string };
 
@@ -97,7 +99,10 @@ function VideoCard({
   queue,
   onProblem,
   pick,
+  yt,
 }: {
+  // the channel, when this machine is connected to one
+  yt?: YoutubeView;
   // a video whose final can be made now: the tick that puts it among those the group's button makes
   pick?: { checked: boolean; onChange: (checked: boolean) => void };
   video: VideoView;
@@ -117,6 +122,8 @@ function VideoCard({
   const done = !video.job && queue ? doneWithReview(video, queue.jobs) : undefined;
   const step = capital(words.review ?? "");
   const look = lookText(flags, video.flags);
+  // the newest upload of this video still on the channel
+  const onChannel = yt?.byKey[video.id]?.videos.find((v) => v.state !== "gone") ?? yt?.byKey[video.id]?.videos[0];
   const reviewButton = (
     <Button asChild variant="outline" className="flex-auto">
       <a href={reviewHash(video.id)}>{step}</a>
@@ -169,6 +176,12 @@ function VideoCard({
         <a href={videoHash(video.id)}>Xem bản nháp</a>
       </Button>
     );
+  else if (video.stage === "final" && yt && !onChannel && !yt.byKey[video.id]?.job)
+    main = (
+      <Button asChild variant="outline" className="flex-auto">
+        <a href={publishHash(video.id)}>Đăng lên YouTube</a>
+      </Button>
+    );
   else if (video.stage === "final")
     main = (
       <Button asChild variant="outline" className="flex-auto">
@@ -217,9 +230,11 @@ function VideoCard({
           )}
         </p>
       ) : null}
+      {video.local.final && onChannel ? <p className="text-sm text-muted-foreground">YouTube: {stateText(onChannel)}</p> : null}
+      {video.local.final && yt?.byKey[video.id]?.job ? <p className="text-sm text-muted-foreground">Đang đăng lên YouTube…</p> : null}
       {failed ? (
         <p className="text-sm text-destructive">
-          Lần làm trước {failed.state === "failed" ? "bị lỗi" : "bị ngắt"}.{" "}
+          Lần {failed.kind === "upload" ? "đăng" : "làm"} trước {failed.state === "failed" ? "bị lỗi" : "bị ngắt"}.{" "}
           <TextLink href="#/queue">Xem trong hàng đợi</TextLink>
         </p>
       ) : null}
@@ -292,6 +307,8 @@ function QueueLine({ queue }: { queue?: Queue }) {
 
 export function Board() {
   const videos = useVideos();
+  const youtube = useYoutube();
+  const yt = youtube.data?.connection.state === "connected" ? youtube.data : undefined;
   const formats = useFormats();
   const { data: queue } = useQueue();
   const title = useSetTitles((videos.data ?? []).map((v) => v.format));
@@ -503,6 +520,7 @@ export function Board() {
                             queue={queue}
                             onProblem={setProblem}
                             pick={can.includes(v) ? { checked: picked.has(v.id), onChange: (on) => tick([v.id], on) } : undefined}
+                            yt={yt}
                           />
                         ))}
                       </div>
@@ -530,6 +548,7 @@ export function Board() {
           </div>
         ) : null}
         {all ? <BoardCompilations queue={queue} /> : null}
+        {all && yt ? <ChannelOnly yt={yt} reload={youtube.reload} videos={all} title={title} /> : null}
       </div>
       <Confirm open={Boolean(asking)} title={`Xoá cả ${asking?.videos.length ?? 0} video của "${asking?.title ?? ""}" trên máy?`} yes="Xoá hết" onYes={() => void removeAll()} onNo={() => setAsking(null)}>
         <p>
@@ -540,5 +559,76 @@ export function Board() {
         </p>
       </Confirm>
     </Page>
+  );
+}
+
+// Below the board: what the channel has that this machine does not know, from the channel itself.
+function ChannelOnly({ yt, reload, videos, title }: { yt: YoutubeView; reload: () => void; videos: VideoView[]; title: (format: string, set: string) => string }) {
+  const finals = videos.filter((v) => v.local.final);
+  return (
+    <section className="flex flex-col gap-3 rounded-lg border border-border bg-card px-4 py-3">
+      <h2 className="m-0 text-base font-semibold">Trên kênh YouTube</h2>
+      <ChannelRead data={yt} reload={reload} />
+      {yt.elsewhere.length ? (
+        <details>
+          <summary className="cursor-pointer text-sm">Trên kênh nhưng chưa có trên máy này ({yt.elsewhere.length})</summary>
+          <ul className="mt-2 flex flex-col gap-1.5 text-sm">
+            {yt.elsewhere.map((v) => (
+              <ChannelLine key={v.id} v={v} />
+            ))}
+          </ul>
+        </details>
+      ) : null}
+      {yt.untagged.length ? (
+        <details>
+          <summary className="cursor-pointer text-sm">Trên kênh, chưa nhận ra ({yt.untagged.length})</summary>
+          <p className="mt-2 text-sm text-muted-foreground">Video đăng tay trong YouTube Studio. Chọn video trên máy tương ứng để bảng theo dõi nó.</p>
+          <ul className="mt-2 flex flex-col gap-2 text-sm">
+            {yt.untagged.map((v) => (
+              <ChannelLine key={v.id} v={v} adopt={finals.map((f) => ({ key: f.id, label: `${f.title}, bộ ${title(f.format, f.set)}` }))} />
+            ))}
+          </ul>
+        </details>
+      ) : null}
+    </section>
+  );
+}
+
+function ChannelLine({ v, adopt }: { v: ChannelVideo; adopt?: { key: string; label: string }[] }) {
+  const [key, setKey] = useState("");
+  const [busy, setBusy] = useState(false);
+  const take = async () => {
+    setBusy(true);
+    try {
+      await api.post(`/api/youtube/videos/${encodeURIComponent(v.id)}/adopt`, { key });
+      say("Đã nhận ra video trên kênh.");
+    } catch (e) {
+      sayProblem(asProblem(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <TextLink href={studioUrl(v.id)} target="_blank" rel="noreferrer">
+        {v.title || v.id}
+      </TextLink>
+      <span className="text-muted-foreground">{stateText(v)}</span>
+      {adopt?.length ? (
+        <span className="flex items-center gap-2">
+          <select className="h-8 rounded-md border border-border bg-background px-2 text-sm" value={key} onChange={(e) => setKey(e.target.value)} aria-label="Video trên máy">
+            <option value="">Đây là video…</option>
+            {adopt.map((a) => (
+              <option key={a.key} value={a.key}>
+                {a.label}
+              </option>
+            ))}
+          </select>
+          <Button size="sm" variant="outline" disabled={!key} busy={busy} onClick={() => void take()}>
+            Nhận
+          </Button>
+        </span>
+      ) : null}
+    </li>
   );
 }
