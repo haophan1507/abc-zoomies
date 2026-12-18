@@ -11,3 +11,8 @@ export const wordFontSize = (word: string, maxWidth = 640): number => {
   if (len <= 8) return 126;
   return Math.floor(maxWidth / (len * 0.56));
 };
+
+const plain = (s: string) => ` ${s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
+
+/** Are these words in the sung line, in this order? Case and punctuation do not matter; empty words never are. */
+export const isSung = (words: string, text: string | undefined): boolean => plain(words).trim() !== "" && plain(text ?? "").includes(plain(words));

@@ -1,10 +1,11 @@
-// The words of an "act" letter line: an "Aa" badge top left, and below the floor the word and the action being sung.
+// The words of an "act" letter line: an "Aa" badge top left, and below the floor the word and, when the line
+// sings it, the letter's action.
 import React from "react";
 import { lighten } from "../theme";
 import { clamp01, popIn, smooth } from "../motion";
 import { useSet } from "../SetContext";
 import { ACT_FOOT, ACT_H, ACT_X, outlineText, rgba, W } from "../stage";
-import { highlightIndex, wordFontSize } from "../word";
+import { highlightIndex, isSung, wordFontSize } from "../word";
 import { wordArtFile } from "../wordArt.ts";
 import { WordBubble } from "./WordBubble";
 
@@ -17,8 +18,11 @@ const ART_Y = Math.min(176 + ART_D / 2, ACT_FOOT - 26 - ACT_H * 0.55 - 24 - ART_
 /** one quick swell, t = beats since it began */
 const pulse = (t: number) => (t < 0 || t > 0.35 ? 0 : Math.sin((Math.PI * t) / 0.35));
 
-/** i = letter, b = beats into the line, exit = beat the words fade, actAt = beat the action words are sung. */
-export const ActText: React.FC<{ i: number; b: number; exit: number; word: string; hi?: number; actAt: number }> = ({ i, b, exit, word, hi: songHi, actAt }) => {
+/**
+ * i = letter, b = beats into the line, exit = beat the words fade, text = the line as sung, actAt = beat its action words are sung.
+ * The action words belong to the letter set: they show only in a song that sings them.
+ */
+export const ActText: React.FC<{ i: number; b: number; exit: number; word: string; hi?: number; text?: string; actAt: number }> = ({ i, b, exit, word, hi: songHi, text, actAt }) => {
   const { set, letters } = useSet();
   const { ink } = set.palette;
   const font = set.font.family;
@@ -100,7 +104,9 @@ export const ActText: React.FC<{ i: number; b: number; exit: number; word: strin
             ))}
           </div>
         ) : null}
-        <div style={{ fontSize: 78, whiteSpace: "nowrap", ...outlineText(font, ink, ink, 14), scale: actPop, opacity: clamp01(actPop * 2), transformOrigin: "0% 50%" }}>{L.action}</div>
+        {isSung(L.action, text) ? (
+          <div style={{ fontSize: 78, whiteSpace: "nowrap", ...outlineText(font, ink, ink, 14), scale: actPop, opacity: clamp01(actPop * 2), transformOrigin: "0% 50%" }}>{L.action}</div>
+        ) : null}
       </div>
 
       {art ? <WordBubble word={word} color={L.color} x={ART_X} y={ART_Y} d={ART_D} pop={wordPop} out={out} float={Math.sin(b * Math.PI * 0.5) * 6} /> : null}

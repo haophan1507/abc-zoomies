@@ -38,7 +38,7 @@ const Act: React.FC<SceneProps & { entrance: Entrance }> = ({ shot, t: b, entran
 
   return (
     <>
-      <ActText i={i} b={b} exit={T.exitAt} word={shot.word ?? ""} hi={shot.hi} actAt={T.actAt} />
+      <ActText i={i} b={b} exit={T.exitAt} word={shot.word ?? ""} hi={shot.hi} text={shot.text} actAt={T.actAt} />
       <div style={{ position: "absolute", inset: 0, translate: `0 ${shakeY.toFixed(1)}px` }}>
         {(shot.round ?? 0) > 0
           ? followers(i).map((f, k) => {
