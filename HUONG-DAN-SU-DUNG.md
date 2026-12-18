@@ -328,6 +328,7 @@ Sau khi sửa, dưới câu trả lời có một khung ghi một câu tóm tắ
 
 - Hài lòng thì bấm **Giữ và gửi lên**. Ứng dụng kiểm tra mã, rồi gửi thay đổi lên GitHub của dự án cho mọi người (khung ghi "Đang kiểm tra và gửi lên…", xong thì **Đã gửi lên**).
 - Không muốn thì bấm **Bỏ hết** (trang hỏi lại): mọi file trở về như trước khi nhờ, file Claude mới thêm bị xoá. File đã có trên máy từ trước không bao giờ bị xoá.
+- Nhờ Claude xoá file cũng được. Claude chỉ xoá được file của dự án và file chính nó vừa thêm, để **Bỏ hết** lấy lại được. File riêng của máy này, dữ liệu của ứng dụng và các file giữ cho ứng dụng chạy được thì Claude không xoá được. Bài hát, bộ đố và video thì xoá bằng nút trên trang.
 - File riêng của máy này (chưa có trong dự án chung, ví dụ ghi chú bạn tự để trong thư mục) không bao giờ nằm trong thay đổi: không được gửi lên, và **Bỏ hết** không trả chúng về. Nếu Claude đụng tới một file như vậy, khung ghi rõ.
 - Nếu một file Claude sửa còn có những sửa đổi bạn làm trước đó trên máy này mà chưa gửi, khung ghi "có cả sửa đổi làm trước đó trên máy này": giữ thì chúng được gửi lên cùng. Khung cũng ghi nếu trên máy còn thay đổi khác chưa gửi, vì **Giữ và gửi lên** gửi kèm chúng.
 - Muốn Claude sửa thêm thì cứ hỏi tiếp trong cùng cuộc: các lần sửa gộp vào cùng một thay đổi.

@@ -12,7 +12,10 @@ import os from "node:os";
 import path from "node:path";
 import readline from "node:readline";
 import { root } from "./args.mjs";
+import { FORBIDDEN, forbiddenRe } from "./forbidden.mjs";
 import { dataDir } from "./machine.mjs";
+
+export { FORBIDDEN, forbiddenRe };
 
 const win = process.platform === "win32";
 // an answer that takes longer than this has gone wrong (print mode has no turn limit)
@@ -89,56 +92,12 @@ function rulePath(p) {
 
 const checkout = path.dirname(root);
 
-/**
- * Files an "edit" turn may not change, from this checkout's top ("/" between folders; "*" = any name part; two stars and a
- * slash = any folders): what holds these rules, the server's chat and its checks, the self-update, the packages, what says which
- * files git keeps (a changed one would make the app's data look like Claude's change), the checks' own settings, what
- * starts the page and saves it when a change breaks it (main.tsx, Rescue.tsx, rescue.html, app/server/starting.ts,
- * scripts/claude/rescue.mjs)
- * and the two launchers. The app's data, git's own files and .env files are refused to read too. edits.ts restores
- * any of them a turn changed.
- */
-export const FORBIDDEN = [
-  "dancing-abc/scripts/lib/claude.mjs",
-  "dancing-abc/scripts/lib/claude.d.mts",
-  "dancing-abc/scripts/claude/*",
-  "dancing-abc/app/server/claude*.ts",
-  "dancing-abc/app/server/chats.ts",
-  "dancing-abc/app/server/edits.ts",
-  "dancing-abc/app/server/update*.ts",
-  "dancing-abc/app/server/changes.ts",
-  "dancing-abc/app/server/system.ts",
-  "dancing-abc/app/server/starting.ts",
-  "dancing-abc/app/server/youtube*.ts",
-  "dancing-abc/scripts/lib/youtube.mjs",
-  "dancing-abc/scripts/lib/youtube.d.mts",
-  "dancing-abc/scripts/youtube/*",
-  "dancing-abc/package.json",
-  "dancing-abc/package-lock.json",
-  "dancing-abc/eslint.config.mjs",
-  "dancing-abc/tsconfig.json",
-  "dancing-abc/app/web/vite.config.mts",
-  "dancing-abc/app/web/index.html",
-  "dancing-abc/app/web/rescue.html",
-  "dancing-abc/app/web/src/main.tsx",
-  "dancing-abc/app/web/src/Rescue.tsx",
-  "**/.gitignore",
-  "**/.gitattributes",
-  "Mo-ung-dung.command",
-  "Mo-ung-dung.bat",
-];
-
-/** a FORBIDDEN pattern as a regular expression on a path from the checkout's top */
-export function forbiddenRe(f) {
-  const esc = f.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`^${esc.replaceAll("**/", "\0").replaceAll("*", "[^/]*").replaceAll("\0", "(?:.*/)?")}$`);
-}
-
 // The commands an "edit" turn may run without asking: the project's own npm scripts (with any arguments), and git's
 // read-only commands. ffmpeg and ffprobe only through their npm scripts (scripts/claude/ffmpeg.mjs), which refuse a
-// file outside the project, the app's data and the network. Anything else is refused (dontAsk); a compound command
+// file outside the project, the app's data and the network; deleting only through npm run remove
+// (scripts/claude/remove.mjs), which refuses what "Bỏ hết" could not bring back. Anything else is refused (dontAsk); a compound command
 // needs each part allowed.
-const NPM_SCRIPTS = ["lint", "song", "song:check", "loop", "render", "make", "words", "rich-text:check", "app:build", "ffmpeg", "ffprobe"];
+const NPM_SCRIPTS = ["lint", "song", "song:check", "loop", "render", "make", "words", "rich-text:check", "app:build", "ffmpeg", "ffprobe", "remove"];
 const COMMANDS = [...NPM_SCRIPTS.map((s) => `npm run ${s}`), "git status", "git diff", "git log"];
 // Refused even where the user's own settings would allow them: the server commits and pushes, nothing is installed
 // and nothing goes on the network; ffmpeg and ffprobe only through their npm scripts.

@@ -456,8 +456,10 @@ export async function endTurn(end: TurnEnd): Promise<{ changeId: string | null; 
     const d = await delta(turn.snapshot, after);
     // a file git did not track before the turn is the user's own: never part of a change
     const tracked = await trackedAt(turn.snapshot);
+    // (one an earlier turn of the same change made is Claude's, though git does not track it yet)
+    const made = pendingOne()?.base ?? {};
     for (const [p, s] of d) {
-      if (s === "A" || tracked.has(p)) continue;
+      if (s === "A" || tracked.has(p) || p in made) continue;
       d.delete(p);
       notes.push(`Claude đã đụng tới ${await labelOf(p)}, một file riêng của máy này (chưa có trong dự án chung), nên file đó không nằm trong thay đổi: không được gửi lên, và “Bỏ hết” không trả nó về.`);
     }

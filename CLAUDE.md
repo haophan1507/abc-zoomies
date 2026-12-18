@@ -73,7 +73,7 @@ Song videos follow a song map (`formats/song/songs/<id>.json`), in which every s
 
 The app also changes this repository itself:
 - `update.ts` and `changes.ts` pull new versions while preserving the user's edited scripts.
-- `chats.ts` and `edits.ts` let the in-app Claude edit code, which the user then keeps (commit and push) or drops. `FORBIDDEN` in `scripts/lib/claude.mjs` lists the files that Claude may not change; a new file that enforces those limits belongs on the list.
+- `chats.ts` and `edits.ts` let the in-app Claude edit code, which the user then keeps (commit and push) or drops. `FORBIDDEN` in `scripts/lib/forbidden.mjs` lists the files that Claude may not change; a new file that enforces those limits belongs on the list. It deletes files only through `npm run remove` (`scripts/claude/remove.mjs`), which refuses what "Bỏ hết" could not restore.
 - File writes that could collide with either must go through `writing()` in `updating.ts`.
 
 ### Generated files
