@@ -161,6 +161,7 @@ export const quizCli: FormatCli<QuizScript> = {
   },
   review: { pending: (script) => script.rounds.filter((r) => r.status === "guess").length, problems: reviewProblems },
   listen: (script) => (script.audio ? { file: script.audio, seconds: script.endSec } : null),
+  thumbnail: true,
   publish: (script, { name }) => ({
     title: `${name} | Find the Letter Quiz for Kids | ABC Game`.slice(0, 100),
     description: [

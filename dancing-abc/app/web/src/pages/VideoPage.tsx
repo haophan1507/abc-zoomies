@@ -10,6 +10,7 @@ import type { FlagDef, FormatWords, Job, SetChoice, VideoView } from "../data";
 import { askToNotify, say, sayProblem, sayQueued } from "../notify";
 import { FormatOptions, shownFlags } from "../FormatOptions";
 import { MIX, MixPicker } from "../MixPicker";
+import { ThumbnailBox } from "../ThumbnailBox";
 import { Preview } from "../Preview";
 import { AskClaude, Confirm, Page, PageLoading, Problem } from "../ui";
 import { JobProgress } from "./Queue";
@@ -324,6 +325,12 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
               </div>
             ) : null}
             <Files video={video} setTitle={setTitle} />
+            {video.thumbnail !== undefined ? (
+              <Section size="sm" title="Ảnh bìa YouTube">
+                <ThumbnailBox videoId={video.id} name={`${video.title} - bộ ${setTitle}`} thumbnail={video.thumbnail} />
+                {video.thumbnail ? null : <p className="text-sm text-muted-foreground">Làm bản đẹp (1080p) thì máy tự làm luôn ảnh bìa.</p>}
+              </Section>
+            ) : null}
           </div>
 
           <aside className="flex flex-col gap-4">
@@ -423,7 +430,7 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
       <Confirm open={asking} title="Xoá video này trên máy?" yes="Xoá video" onYes={remove} onNo={() => setAsking(false)}>
         <p>
           {hasFiles
-            ? `Bản nháp và bản đẹp của video này sẽ bị xoá khỏi máy, không lấy lại được. Muốn xem lại thì phải làm lại. ${capital(words.script)} vẫn còn.`
+            ? `Bản nháp, bản đẹp và ảnh bìa của video này sẽ bị xoá khỏi máy, không lấy lại được. Muốn xem lại thì phải làm lại. ${capital(words.script)} vẫn còn.`
             : `Video này sẽ bị bỏ khỏi bảng. ${capital(words.script)} vẫn còn.`}{" "}
           Dòng của video này vẫn còn trong Sổ video.
         </p>

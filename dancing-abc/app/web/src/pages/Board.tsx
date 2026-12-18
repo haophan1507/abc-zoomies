@@ -553,7 +553,7 @@ export function Board() {
       <Confirm open={Boolean(asking)} title={`Xoá cả ${asking?.videos.length ?? 0} video của "${asking?.title ?? ""}" trên máy?`} yes="Xoá hết" onYes={() => void removeAll()} onNo={() => setAsking(null)}>
         <p>
           {asking?.videos.some((v) => v.local.draft || v.local.final)
-            ? "Bản nháp và bản đẹp của các video này sẽ bị xoá khỏi máy, không lấy lại được. Muốn xem lại thì phải làm lại. "
+            ? "Bản nháp, bản đẹp và ảnh bìa của các video này sẽ bị xoá khỏi máy, không lấy lại được. Muốn xem lại thì phải làm lại. "
             : "Các video này sẽ bị bỏ khỏi bảng. "}
           Dòng của chúng vẫn còn trong Sổ video. {capital(wordsOf(formats.data, asking?.videos[0]?.format ?? "").script)} vẫn còn.
         </p>

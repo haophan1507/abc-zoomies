@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Problems } from "./kit/acts/Problems";
 import { SetThumb } from "./kit/acts/SetThumb";
 import { FormatVideo } from "./formats/FormatVideo";
+import { ThumbnailStill } from "./formats/ThumbnailStill";
 import { FORMATS, FPS, propsSchema, type AnyFormat, type AnyVideoProps } from "./formats/registry";
 import type { LibraryItem } from "./formats/types";
 import { SETS } from "./sets/registry";
@@ -92,9 +93,22 @@ const setThumb = (
   />
 );
 
+// `thumbnail`: the YouTube thumbnail of any script with any letter set (scripts/lib/thumbnail.mjs)
+const thumbnail = (
+  <Composition
+    id="thumbnail"
+    component={ThumbnailStill}
+    durationInFrames={60}
+    {...SIZE}
+    schema={z.object({ format: z.string(), scriptId: z.string(), name: z.string(), script: z.unknown(), set: z.string(), options: z.record(z.string(), z.unknown()) })}
+    defaultProps={{ format: FORMATS[0].id, scriptId: "sample", name: "Alphabet Song", script: FORMATS[0].sample, set: SETS[0].id, options: FORMATS[0].defaultOptions }}
+  />
+);
+
 export const RemotionRoot: React.FC = () => (
   <>
     {setThumb}
+    {thumbnail}
     {FORMATS.map((f) => (
       <React.Fragment key={f.id}>
         {anyVideo(f)}

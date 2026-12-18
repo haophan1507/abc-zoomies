@@ -4,6 +4,7 @@
 //   several letter sets render one after another from one bundle; --new-only skips the ones whose video already exists
 //   full:  out/<format>-<script>-<set>.mp4
 //   draft: out/<format>-<script>-<set>-draft.mp4  at RENDER.draft scale and crf (render.settings.mjs)
+//   a full render also makes the video's YouTube thumbnail, out/<format>-<script>-<set>.jpg (scripts/lib/thumbnail.mjs)
 //   --concurrency: threads for this render, instead of app/data/machine.json
 //   --json: progress as JSON lines on stdout (scripts/lib/events.mjs) instead of text for a person
 // What a format checks before a render, its own options and the set it picks for `auto` come from src/formats/<format>/cli.ts.
@@ -17,6 +18,7 @@ import { derive } from "./lib/derive.mjs";
 import { emit, jsonMode, say } from "./lib/events.mjs";
 import { isHeld, retryHeld } from "./lib/files.mjs";
 import { readMachine } from "./lib/machine.mjs";
+import { makeThumbnail, thumbnailOf } from "./lib/thumbnail.mjs";
 import { appendRender, codeCommit, readableOptions } from "./lib/renderlog.mjs";
 import { writeWordIndex } from "./lib/words.mjs";
 import { FORMAT_CLIS, cliById, parseScript } from "../src/formats/cli.ts";
@@ -318,6 +320,17 @@ if (todo.length) {
         logNote = `Video đã xong, nhưng không ghi được vào sổ các lần render: ${e instanceof Error ? e.message : String(e)}`;
       }
       if (logNote) say(logNote);
+      // the picture for YouTube, from the same bundle; a video without one is still a good video
+      if (!draft && cli.thumbnail) {
+        try {
+          step("thumbnail", "làm ảnh bìa");
+          emit({ t: "temp", path: thumbnailOf(cli.id, scriptId, set, true) });
+          const picture = await makeThumbnail({ serveUrl, cli, scriptId, script, set, options: inputProps.options, cancelSignal });
+          say(`ảnh bìa: ${picture}`);
+        } catch (e) {
+          say(`Video đã xong, nhưng chưa làm được ảnh bìa: ${e instanceof Error ? e.message : String(e)}`);
+        }
+      }
     } catch (e) {
       // one set failing does not stop the others
       removePart(part);

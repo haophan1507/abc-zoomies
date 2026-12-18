@@ -4,16 +4,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, Checkbox, Field, Input, Label, RadioGroup, RadioGroupItem, Section, Stand, Textarea, TextLink } from "@/ui";
 import { api, asProblem } from "../api";
-import { clock, hasEnded, mediaUrl, useQueue, videoHash, type Job } from "../data";
+import { clock, hasEnded, mediaUrl, useQueue, useVideos, videoHash, type Job, type VideoFile } from "../data";
 import { askToNotify, sayProblem, sayQueued } from "../notify";
+import { ThumbnailBox } from "../ThumbnailBox";
 import { Confirm, Page, PageLoading, Problem } from "../ui";
 import { fromBoxes, toBoxes, WhenBoxes, whenProblem } from "../YoutubePanel";
 import { fullTime, stateText, useYoutube, type YoutubeChannel } from "../youtube";
 
-type Target = { key: string; title: string; file: string; fileAt: number; seconds: number; videoIds: string[]; warnings: string[] };
+type Target = { key: string; title: string; file: string; fileAt: number; seconds: number; videoIds: string[]; thumbnail?: VideoFile | null; warnings: string[] };
 type Form = { target: Target; channel: YoutubeChannel | null; title: string; description: string; tags: string[]; kids: boolean; synthetic: boolean; publishAt: number };
 type Texts = { title: string; description: string; tags: string[] };
-type Cover = { at: number } | { file: string; url: string } | null;
+// thumbnail = the one the app drew for the video
+type Cover = { at: number } | { file: string; url: string } | { thumbnail: true } | null;
 
 const HINT = "text-sm text-muted-foreground";
 const tagsOf = (text: string) => [...new Set(text.split(",").map((t) => t.replace(/\s+/g, " ").trim()).filter(Boolean))];
@@ -44,7 +46,17 @@ function PublishForm({ form }: { form: Form }) {
   const start = toBoxes(form.publishAt);
   const [date, setDate] = useState(start.date);
   const [time, setTime] = useState(start.time);
-  const [cover, setCover] = useState<Cover>(null);
+  const [cover, setCover] = useState<Cover>(form.target.thumbnail ? { thumbnail: true } : null);
+  // the thumbnail as it is now: one made while this page is open becomes the cover, unless another was chosen
+  const { data: videos } = useVideos();
+  const live = videos?.find((v) => v.id === key);
+  const thumbnail = live ? live.thumbnail : form.target.thumbnail;
+  const had = useRef(Boolean(form.target.thumbnail));
+  useEffect(() => {
+    if (thumbnail && !had.current) setCover((c) => c ?? { thumbnail: true });
+    if (!thumbnail) setCover((c) => (c && "thumbnail" in c ? null : c));
+    had.current = Boolean(thumbnail);
+  }, [thumbnail]);
   const [busy, setBusy] = useState<"" | "cover" | "publish" | "claude">("");
   const [asking, setAsking] = useState(false);
   const [problem, setProblem] = useState<{ what: string; next: string; detail?: string } | null>(null);
@@ -115,7 +127,7 @@ function PublishForm({ form }: { form: Form }) {
     setBusy("publish");
     setProblem(null);
     try {
-      const sent = cover === null ? null : "at" in cover ? { at: cover.at } : { file: cover.file };
+      const sent = cover === null ? null : "at" in cover ? { at: cover.at } : "thumbnail" in cover ? { thumbnail: true } : { file: cover.file };
       const j = await api.post<Job>("/api/youtube/publish", { key, ...texts, kids, synthetic, cover: sent, publishAt: at });
       sayQueued([j.title]);
       // back to the video's page; a compilation's page is the one this came from
@@ -185,6 +197,17 @@ function PublishForm({ form }: { form: Form }) {
 
         <Section title="Ảnh bìa">
           <div className="flex flex-col gap-3">
+            {thumbnail !== undefined ? (
+              <div className="flex flex-col gap-3">
+                <ThumbnailBox videoId={key} name={form.target.title} thumbnail={thumbnail} />
+                {thumbnail && !(cover && "thumbnail" in cover) ? (
+                  <Button variant="outline" className="self-start" onClick={() => setCover({ thumbnail: true })}>
+                    Dùng ảnh bìa này
+                  </Button>
+                ) : null}
+                <p className={HINT}>Hoặc lấy một khung hình của video:</p>
+              </div>
+            ) : null}
             <Stand asChild>
               {/* a plain page, not a Remotion composition: the browser's own player */}
               {/* eslint-disable-next-line @remotion/warn-native-media-tag */}
@@ -209,7 +232,9 @@ function PublishForm({ form }: { form: Form }) {
                 ? "Chưa chọn: YouTube tự lấy một khung hình. Kéo video tới khung muốn dùng rồi bấm Lấy hình này."
                 : "at" in cover
                   ? `Ảnh bìa: khung hình ở ${clock(cover.at)}.`
-                  : "Ảnh bìa: file ảnh đã chọn."}
+                  : "thumbnail" in cover
+                    ? "Ảnh bìa: ảnh máy làm theo mẫu của bài, ở trên cùng."
+                    : "Ảnh bìa: file ảnh đã chọn."}
             </p>
             {/* a page, not a video: the browser's own image of the file the person chose */}
             {/* eslint-disable-next-line @remotion/warn-native-media-tag */}

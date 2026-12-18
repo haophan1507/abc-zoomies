@@ -9,6 +9,7 @@ import type { SetInfo } from "../../src/formats/cliTypes.ts";
 import { isHeld, retryHeld } from "../../scripts/lib/files.mjs";
 import { dataDir } from "../../scripts/lib/machine.mjs";
 import { flagsOf, MIX_ID, root, setIds, setInfoOf, setInfos, withMix } from "../../scripts/lib/args.mjs";
+import { thumbnailOf } from "../../scripts/lib/thumbnail.mjs";
 import { derive } from "../../scripts/lib/derive.mjs";
 import { publish } from "./bus.ts";
 import {
@@ -49,6 +50,8 @@ export type VideoView = Video & {
   // the format's name (FormatCli.title); its id when the format is gone
   formatTitle: string;
   local: { draft?: { file: string; at: number }; final?: { file: string; at: number } };
+  // its YouTube thumbnail (scripts/lib/thumbnail.mjs); null = not made yet, absent = its format draws none
+  thumbnail?: { file: string; at: number } | null;
   // review = nothing rendered yet, and the script cannot make a full-quality video or still has guesses
   stage: "review" | "ready" | "draft" | "final";
   // a format with a review step: places the machine still guessed, and how many mistakes the script has
@@ -121,6 +124,15 @@ function local(v: Video): VideoView["local"] {
   }
   return out;
 }
+
+// The video's YouTube thumbnail in out/: a 1080p render makes it, or the job of "Làm ảnh bìa" (kind "thumbnail").
+const THUMBNAIL = "thumbnail";
+function thumbnail(v: Video): { file: string; at: number } | null {
+  const file = path.basename(thumbnailOf(v.format, v.script, v.set));
+  const st = fs.statSync(path.join(outDir, file), { throwIfNoEntry: false });
+  return st?.isFile() ? { file, at: st.mtimeMs } : null;
+}
+const drawing = (v: Video) => listJobs().find((j) => active(j) && j.kind === THUMBNAIL && j.about === v.id);
 
 // out/<format>-<script>-<set>[-draft].mp4 -> its parts; null for any other name (a .part.mp4 included).
 function parseOut(name: string): { format: string; script: string; set: string } | null {
@@ -230,6 +242,7 @@ function view(v: Video, infos: SetInfo[], pictures: ReturnType<typeof wordPictur
     title: cli ? scriptName(cli, v.script) : titleOf(v.script),
     formatTitle: cli?.title ?? v.format,
     local: files,
+    ...(cli?.thumbnail ? { thumbnail: thumbnail(v) } : {}),
     stage: files.final ? "final" : files.draft ? "draft" : ok && !review?.pending ? "ready" : "review",
     ...(review ? { review } : {}),
     stale,
@@ -368,19 +381,20 @@ export function videosOfScript(cli: Cli, scriptId: string): Video[] {
 // ("Ghép video dài": the job's plan names them).
 export function guardVideo(v: Video): void {
   notBusy(v);
+  if (drawing(v)) throw new UserError("Máy đang làm ảnh bìa cho video này.", "Đợi việc đó xong, hoặc huỷ nó trong hàng đợi.");
   const mine = [true, false].map((draft) => `out/${fileOf(v, draft)}`);
   const joining = listJobs().find((j) => active(j) && j.kind === "join" && mine.some((f) => (j.run.input ?? "").includes(JSON.stringify(f))));
   if (joining) throw new UserError(`Video này đang được dùng trong "${joining.title}".`, "Đợi việc ghép xong, hoặc huỷ nó trong hàng đợi, rồi xoá lại.");
 }
 
-// The videos taken off the list (guardVideo first); with files, their draft and final files in out/ go too
+// The videos taken off the list (guardVideo first); with files, their draft and final files and their thumbnail in out/ go too
 // (otherwise the files would bring a video back at the next look at out/). What the shared book
 // says of them stays (ledger.ts). Saves and publishes.
 export function removeVideos(list: Video[], withFiles: boolean): void {
   if (withFiles) {
     for (const v of list) {
       const files = local(v);
-      for (const f of [files.draft, files.final]) {
+      for (const f of [files.draft, files.final, thumbnail(v)]) {
         if (!f) continue;
         try {
           retryHeld(() => fs.rmSync(path.join(outDir, f.file), { force: true }));
@@ -431,6 +445,30 @@ route("POST", "/api/videos/:id/render", async (req) => {
     run: { script: "scripts/render.mjs", args: [cli.id, v.script, "--set", v.set, ...opts.argv, ...(draft ? ["--draft"] : [])] },
   });
   publish("videos", null);
+  return { json: job };
+});
+
+// The video's YouTube thumbnail, made alone: for a video rendered before there were thumbnails, or after a change.
+// It does not keep the video busy: its other work goes on.
+route("POST", "/api/videos/:id/thumbnail", async (req) => {
+  const v = get(req.params.id);
+  const cli = formatOf(v.format);
+  if (!cli.thumbnail) throw new UserError("Dạng video này chưa có mẫu ảnh bìa.", "Trên trang đăng, lấy một khung hình của video làm ảnh bìa.");
+  if (drawing(v)) throw new UserError("Máy đang làm ảnh bìa cho video này rồi.", "Đợi việc đó xong, hoặc huỷ nó trong hàng đợi.");
+  const read = readScript(cli, v.script);
+  if ("problem" in read) throw new UserError(read.problem, reload);
+  const set = setInfoOf(await setInfos(), v.set);
+  if (!set) throw new UserError(`Bộ chữ "${v.set}" không còn trong dự án.`, "Xoá video này rồi làm lại với bộ chữ khác.");
+  const opts = optionsOf(v.flags, cli.flags);
+  checkOptions(cli, opts.flags);
+  const job = addJob({
+    lane: "machine",
+    title: `Ảnh bìa: ${scriptName(cli, v.script)}, bộ ${set.title}`,
+    videoIds: [],
+    kind: THUMBNAIL,
+    about: v.id,
+    run: { script: "scripts/thumbnail.mjs", args: [cli.id, v.script, "--set", v.set, ...opts.argv] },
+  });
   return { json: job };
 });
 

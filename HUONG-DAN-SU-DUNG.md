@@ -114,7 +114,7 @@ Khi máy làm xong, thẻ đó đổi thành khung xanh "Bài … đã sẵn sà
 - **Soát lời**: mở trang soát (xem Bước 4). Dùng được cả khi bài chưa có video nào.
 - **Đổi tên**: chỉ đổi tên hiện trên các trang. Video đã làm không đổi.
 - **Nhập lại từ đầu**: thêm lại bài từ một file nhạc, giữ tên cũ. Trang hỏi lại, vì nhập lại từ đầu sẽ mất những gì bạn đã sửa tay trong bài này. Sau đó làm như khi thêm bài mới (file nhạc, lời), rồi bấm **Nhập lại bài**.
-- **Xoá bài**: trang hỏi lại. File của bài bị xoá khỏi máy, không lấy lại được. Nếu có video dùng bài này, các video đó cũng bị xoá, cùng bản nháp và bản đẹp của chúng. Bài đang được nhập, hoặc có video đang có việc chờ hay đang chạy, thì chưa xoá được: đợi hoặc huỷ việc đó trong hàng đợi rồi xoá lại.
+- **Xoá bài**: trang hỏi lại. File của bài bị xoá khỏi máy, không lấy lại được. Nếu có video dùng bài này, các video đó cũng bị xoá, cùng bản nháp, bản đẹp và ảnh bìa của chúng. Bài đang được nhập, hoặc có video đang có việc chờ hay đang chạy, thì chưa xoá được: đợi hoặc huỷ việc đó trong hàng đợi rồi xoá lại.
 
 Bài có sẵn trong dự án (không phải bài bạn tự thêm) mà bạn xoá thì mới chỉ mất trên máy này. Lần cập nhật ứng dụng sau sẽ báo có thay đổi và hỏi có bỏ chúng không: bỏ thì bài có sẵn trở lại (xem mục 6, khối **Phiên bản**).
 
@@ -200,7 +200,8 @@ Lỡ tay thì bấm **Bỏ thay đổi** (bỏ những gì chưa lưu), hoặc *
 4. Lấy file: trên trang video, khối **File trên máy** có từng bản (Bản nháp, Bản đẹp (1080p)) với hai nút:
    - **Tải về**: trình duyệt lưu một bản sao vào thư mục Tải xuống (Downloads), tên file có tên bài và tên bộ chữ.
    - **Mở thư mục chứa file**: mở Finder (Mac) hay Explorer (Windows) ở thư mục chứa video, file đó được chọn sẵn. Kéo nó đi nơi khác để dùng.
-5. Video nằm trong thư mục dự án, ở `dancing-abc` → `out`.
+5. Ảnh bìa: làm bản đẹp xong thì máy tự làm luôn một ảnh bìa YouTube (3840×2160), mỗi bài một mẫu riêng, màu và nhân vật theo bộ chữ. Xem ở khối **Ảnh bìa YouTube** trên trang video, có nút **Tải về**. Video làm từ trước thì bấm **Làm ảnh bìa**; đổi tên hay sửa bài rồi thì bấm **Làm lại ảnh bìa**. Việc này vào Hàng đợi, thường chưa tới một phút khi tới lượt.
+6. Video và ảnh bìa nằm trong thư mục dự án, ở `dancing-abc` → `out`, cùng tên (`.mp4` và `.jpg`).
 
 Không cần video nào nữa thì bấm **Xoá video trên máy** ở cuối trang video. Bài hát vẫn còn. Muốn bỏ cả bài hát thì xoá ở trang **Bài hát & bộ đố** (xem Bước 1).
 
@@ -214,7 +215,7 @@ Cần nối kênh một lần trước (mục 6, khối **YouTube**). Chỉ bả
 
 1. Trên trang video, khối **Trên YouTube**, bấm **Đăng lên YouTube**. Trên bảng Video, thẻ có bản đẹp mà chưa đăng cũng có nút này.
 2. Trang đăng ghi sẵn tiêu đề, mô tả và thẻ bằng tiếng Anh. Sửa tuỳ ý: thẻ cách nhau bằng dấu phẩy, ô nào sai thì có dòng đỏ ngay dưới. Muốn có chữ hay hơn thì bấm **Nhờ Claude viết**: Claude điền ba ô, đọc lại rồi sửa; không ưng thì bấm **Trả lại chữ của tôi**.
-3. Ảnh bìa (không bắt buộc): kéo video tới khung hình muốn dùng rồi bấm **Lấy hình này**, hoặc bấm **Hoặc chọn file ảnh**. Không chọn thì YouTube tự lấy một khung.
+3. Ảnh bìa: ảnh máy đã làm được chọn sẵn (chưa có thì bấm **Làm ảnh bìa**). Muốn ảnh khác thì kéo video tới khung hình muốn dùng rồi bấm **Lấy hình này**, hoặc bấm **Hoặc chọn file ảnh**; đổi ý thì bấm **Dùng ảnh bìa này**. Bấm **Bỏ ảnh bìa** thì YouTube tự lấy một khung. Video ghép chưa có ảnh bìa máy làm: lấy một khung hình hoặc chọn file ảnh.
 4. Ô **Dành cho trẻ em** đánh dấu sẵn; để nguyên. Ô **Có nội dung làm bằng AI trông như thật** để trống.
 5. Chọn một trong hai:
    - **Hẹn giờ công khai**: chọn ngày và giờ (giờ của máy này, ít nhất 15 phút nữa). Video lên kênh ở chế độ riêng tư, tới giờ YouTube tự công khai.

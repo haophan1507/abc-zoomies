@@ -20,6 +20,8 @@ export type VideoView = {
   // the format's name, for a project with several formats
   formatTitle: string;
   local: { draft?: VideoFile; final?: VideoFile };
+  // its YouTube thumbnail; null = not made yet, absent = its format draws none
+  thumbnail?: VideoFile | null;
   stage: Stage;
   // a format with a review step: places the machine still guessed, and how many mistakes the script has
   review?: { pending: number; problems: number };

@@ -4,6 +4,7 @@ import type { Format } from "../types";
 import { DEFAULT_OPTIONS, optionProblems, quizOptionsSchema, type QuizOptions } from "./options";
 import { QuizVideo } from "./QuizVideo";
 import findTheLetter1 from "./scripts/find-the-letter-1.json";
+import { QuizThumbnail } from "./Thumbnail";
 import { quizProblems, quizScriptSchema, type QuizScript } from "./types";
 
 export const quiz: Format<QuizScript, QuizOptions> = {
@@ -20,6 +21,7 @@ export const quiz: Format<QuizScript, QuizOptions> = {
   },
   durationFrames: (script, fps) => Math.ceil(script.endSec * fps),
   Video: ({ script, set, options }) => <QuizVideo set={set} script={script} options={options} />,
+  Thumbnail: QuizThumbnail,
   library: [
     { id: "find-the-letter-1", script: findTheLetter1, set: "sprout", source: "src/formats/quiz/scripts/find-the-letter-1.json" },
     { id: "find-the-letter-1", script: findTheLetter1, set: "neon", source: "src/formats/quiz/scripts/find-the-letter-1.json" },

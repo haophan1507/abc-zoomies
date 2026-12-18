@@ -202,6 +202,8 @@ export type FormatCli<Script = unknown> = {
    * style), from the project folder, in Vietnamese.
    */
   claude?: { hints?: { script?: string[]; draft?: string[] }; map?: string[] };
+  /** the format draws a YouTube thumbnail (`Thumbnail` in its index): a 1080p render makes it too, and the app offers it as the cover */
+  thumbnail?: true;
   /** the set of `--set auto` */
   pickSet: (script: Script, sets: SetInfo[], scriptId: string) => string;
   /**

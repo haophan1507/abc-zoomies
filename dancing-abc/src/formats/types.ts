@@ -4,12 +4,16 @@
 import type React from "react";
 import type { z } from "zod";
 import type { SetDef } from "../kit/types";
+import type { ThumbLook } from "../sets/thumbs";
 import type { ReviewProblem } from "./cliTypes";
 
 /** a script that ships with the project, shown in the Studio as `<format>-<id>-<set>`; source = its file, for error messages */
 export type LibraryItem = { id: string; script: unknown; set: string; options?: Record<string, unknown>; source?: string };
 
 export type VideoProps<Script, Options> = { script: Script; set: SetDef; options: Options; /** Studio only: show what the script says is playing */ debug: boolean };
+
+/** name = the script's name as the app shows it; look = the letter set's colors and name for a thumbnail */
+export type ThumbnailProps<Script, Options> = { script: Script; scriptId: string; name: string; set: SetDef; options: Options; look: ThumbLook };
 
 export type Format<Script = unknown, Options extends Record<string, unknown> = Record<string, unknown>> = {
   /** lower-case word, also the composition id and the first argument of `npm run render` */
@@ -31,6 +35,12 @@ export type Format<Script = unknown, Options extends Record<string, unknown> = R
   checkOptions?: (options: Options) => void;
   durationFrames: (script: Script, fps: number) => number;
   Video: React.FC<VideoProps<Script, Options>>;
+  /**
+   * the picture a video gets on YouTube, drawn over the set's backdrop (1920x1080, one frame; parts in kit/thumb.tsx).
+   * It must tell the format's scripts apart, and show only what is in the video. A format that has one says
+   * `thumbnail: true` in its cli.ts too.
+   */
+  Thumbnail?: React.FC<ThumbnailProps<Script, Options>>;
   library: LibraryItem[];
 };
 

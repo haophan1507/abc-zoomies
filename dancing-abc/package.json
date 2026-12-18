@@ -53,6 +53,7 @@
     "upgrade": "remotion upgrade",
     "lint": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/art/words.mjs && eslint src app && tsc",
     "render": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/render.mjs",
+    "thumbnail": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/thumbnail.mjs",
     "make": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/make.mjs",
     "song": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/song/import.mjs",
     "loop": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/song/loop.mjs",

@@ -8,6 +8,7 @@ import { songProblems, wordMismatches } from "./import/check";
 import { songDurationFrames } from "./plan";
 import { MAPS, PAIRINGS } from "./songs/registry";
 import { SongVideo } from "./SongVideo";
+import { SongThumbnail } from "./Thumbnail";
 import { songMapSchema, type SongMap } from "./types";
 
 const choreoOf = (id: string) => {
@@ -50,6 +51,7 @@ export const song: Format<SongMap, SongOptions> = {
   },
   durationFrames: songDurationFrames,
   Video: ({ script, set, options, debug }) => <SongVideo set={set} map={script} choreo={choreoOf(options.choreo)} options={options} showCues={debug} />,
+  Thumbnail: SongThumbnail,
   // a pairing whose map file has a bad field keeps its place: Root shows what to fix instead of the video
   library: PAIRINGS.map((p) => ({ id: p.song, script: MAPS[p.song], set: p.set, options: { choreo: p.choreo }, source: `src/formats/song/songs/${p.song}.json` })),
 };

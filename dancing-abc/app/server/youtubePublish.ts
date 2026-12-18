@@ -30,6 +30,8 @@ export type Target = {
   fileAt: number;
   seconds: number;
   videoIds: string[];
+  // the video's own thumbnail in out/, offered as the cover; null = not made yet; absent = none can be made (a compilation)
+  thumbnail?: { file: string; at: number } | null;
   // the 1080p file is older than what the video is now: published anyway, if the person wants
   warnings: string[];
 };
@@ -93,7 +95,7 @@ export async function targetOf(key: string): Promise<Target> {
   if (v.stale.final) warnings.push(`Bản đẹp được làm trước khi ${v.formatTitle.toLowerCase()} này được sửa.`);
   if (v.staleOptions.final) warnings.push(`Bản đẹp được làm với tuỳ chọn khác bây giờ: ${v.staleOptions.final.join(", ")}.`);
   if (v.staleAssets.final) warnings.push("Bản đẹp được làm trước khi hình của một từ thay đổi.");
-  return { key, title: `${v.title}, bộ ${set}`, file: `out/${v.local.final.file}`, fileAt: v.local.final.at, seconds: v.seconds ?? 0, videoIds: [v.id], warnings };
+  return { key, title: `${v.title}, bộ ${set}`, file: `out/${v.local.final.file}`, fileAt: v.local.final.at, seconds: v.seconds ?? 0, videoIds: [v.id], ...(v.thumbnail !== undefined ? { thumbnail: v.thumbnail } : {}), warnings };
 }
 
 // What the format offers for the form, and the words of the video for Claude.
@@ -173,9 +175,14 @@ route("PUT", "/api/youtube/cover", async (req) => {
   return { json: { file: name } };
 });
 
-function coverOf(v: unknown, seconds: number): Plan["cover"] {
+function coverOf(v: unknown, { seconds, thumbnail }: Target): Plan["cover"] {
   if (v === null || v === undefined) return null;
-  const c = v as { at?: unknown; file?: unknown };
+  const c = v as { at?: unknown; file?: unknown; thumbnail?: unknown };
+  // the video's own: which file that is comes from the video, never from the request
+  if (c.thumbnail === true) {
+    if (thumbnail) return { file: `out/${thumbnail.file}` };
+    throw new UserError("Ảnh bìa của video này không còn trên máy.", "Bấm Làm ảnh bìa để làm lại, rồi đăng.");
+  }
   if (typeof c.at === "number" && Number.isFinite(c.at)) return { at: Math.min(Math.max(0, c.at), Math.max(0, seconds - 0.1)) };
   if (typeof c.file === "string" && /^[\w-]+\.(jpg|png|webp)$/.test(c.file) && fs.existsSync(path.join(covers, c.file))) return { file: path.join(covers, c.file) };
   throw new UserError("Không tìm thấy ảnh bìa đã chọn.", "Chọn lại ảnh bìa rồi đăng.");
@@ -220,7 +227,7 @@ route("POST", "/api/youtube/publish", async (req) => {
     ...texts,
     kids: b.kids !== false,
     synthetic: b.synthetic === true,
-    cover: coverOf(b.cover, target.seconds),
+    cover: coverOf(b.cover, target),
     publishAt,
   };
   const at = publishAt === null ? null : new Date(publishAt);
@@ -250,8 +257,8 @@ onJobEvent((job, e) => {
   const list = uploads().filter((u) => u.videoId !== e.videoId);
   list.push({ videoId: e.videoId, key: plan.key, channelId: plan.channelId, uploadKey: plan.uploadKey, fileAt: plan.fileAt, at: Date.now() });
   writeJson(UPLOADS, list);
-  // a picture of the person's own is no longer needed
-  if (plan.cover && "file" in plan.cover) {
+  // a picture of the person's own is no longer needed (the video's thumbnail in out/ stays)
+  if (plan.cover && "file" in plan.cover && path.dirname(plan.cover.file) === covers) {
     const f = plan.cover.file;
     setTimeout(() => {
       if (!listJobs().some((j) => active(j) && (j.run.input ?? "").includes(JSON.stringify(f)))) retryHeld(() => fs.rmSync(f, { force: true }));

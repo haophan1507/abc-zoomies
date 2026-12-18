@@ -224,7 +224,7 @@ export function JobCard({ job, explaining }: { job: Job; explaining?: Job }) {
     });
   };
   const done = hasEnded(job.state);
-  const video = job.state === "done" && job.videoIds.length === 1 ? job.videoIds[0] : null;
+  const video = job.state === "done" ? (job.kind === "thumbnail" ? (job.about ?? null) : job.videoIds.length === 1 ? job.videoIds[0] : null) : null;
   // a join ("Ghép video dài") made a video of its own
   const joined = job.state === "done" && job.kind === "join" && job.about ? job.about : null;
   // a job that ended well or was cancelled steps back: no shadow, a paler box

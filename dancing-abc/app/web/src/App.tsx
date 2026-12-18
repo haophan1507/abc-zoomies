@@ -220,6 +220,9 @@ function useJobNotices() {
       // "Ghép video dài": its own page, not a video's
       if (j.state === "done") notify(`Xong: ${j.title}`, "Video ghép đã sẵn sàng để xem.", compilationHash(j.about));
       else notify(`Lỗi: ${j.title}`, j.problems[0] ?? "Mở hàng đợi để xem chuyện gì xảy ra.", "#/queue", { failed: true });
+    } else if (j.kind === "thumbnail" && j.about) {
+      if (j.state === "done") notify(`Xong: ${j.title}`, "Ảnh bìa đã sẵn sàng.", videoHash(j.about));
+      else notify(`Lỗi: ${j.title}`, j.problems[0] ?? "Mở hàng đợi để xem chuyện gì xảy ra.", "#/queue", { failed: true });
     } else if (j.kind === "upload") {
       // published to YouTube: the video's page (a compilation's job names no video)
       const where = j.videoIds.length === 1 ? videoHash(j.videoIds[0]) : "#/";

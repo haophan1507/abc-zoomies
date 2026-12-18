@@ -282,6 +282,7 @@ export const songCli: FormatCli<SongMap> = {
   stringify: stringifySong,
   listen: (map) => (map.audio ? { file: map.audio, seconds: map.endSec } : null),
   seconds: (map) => map.endSec + (map.tailSec ?? 0.5),
+  thumbnail: true,
   publish: (map, { name }) => ({
     title: `${name} | ABC Song for Kids | Learn the Alphabet`.slice(0, 100),
     description: [

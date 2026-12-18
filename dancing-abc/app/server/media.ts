@@ -80,13 +80,13 @@ route("PUT", "/api/sources", async (req) => {
   return { json: { path: file } };
 });
 
-// Only a finished video lying directly in out/ (never a half-written .part.mp4).
+// Only a finished video or a video's thumbnail lying directly in out/ (never a half-written .part.mp4 or .part.jpg).
 route("GET", "/media/:file", (req) => {
   const name = req.params.file;
-  const ok = !/[\\/\0]/.test(name) && /\.mp4$/i.test(name) && !/\.part\.mp4$/i.test(name);
+  const ok = !/[\\/\0]/.test(name) && /\.(mp4|jpg)$/i.test(name) && !/\.part\.(mp4|jpg)$/i.test(name);
   const file = path.join(outDir, name);
   if (!ok || !fs.statSync(file, { throwIfNoEntry: false })?.isFile()) {
-    return { status: 404, json: { error: { what: "Không tìm thấy video này.", next: "Tải lại trang rồi thử lại." } } };
+    return { status: 404, json: { error: { what: "Không tìm thấy file này.", next: "Tải lại trang rồi thử lại." } } };
   }
   // ?download=<name>: saved by the browser under that name instead of played
   const asked = req.query.get("download");
@@ -99,7 +99,8 @@ function attachment(asked: string, fallback: string): string {
   // eslint-disable-next-line no-control-regex
   let name = asked.replace(/[\\/:*?"<>|\x00-\x1f]/g, " ").replace(/\s+/g, " ").trim();
   if (!name || name.startsWith(".")) name = fallback;
-  if (!/\.mp4$/i.test(name)) name += ".mp4";
+  const ext = path.extname(fallback).toLowerCase();
+  if (!name.toLowerCase().endsWith(ext)) name += ext;
   const ascii = name
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")

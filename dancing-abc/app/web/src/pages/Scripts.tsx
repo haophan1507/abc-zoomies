@@ -386,7 +386,7 @@ export function Scripts() {
         <p className="m-0">
           File của {deleting?.format.words.short} này sẽ bị xoá khỏi máy, không lấy lại được.
           {deleting && deleting.row.videos > 0
-            ? ` ${deleting.row.videos} video của ${deleting.format.words.short} này cũng bị xoá, cùng bản nháp và bản đẹp của chúng.`
+            ? ` ${deleting.row.videos} video của ${deleting.format.words.short} này cũng bị xoá, cùng bản nháp, bản đẹp và ảnh bìa của chúng.`
             : ""}{" "}
           Dòng của các video đã làm vẫn còn trong Sổ video.
         </p>

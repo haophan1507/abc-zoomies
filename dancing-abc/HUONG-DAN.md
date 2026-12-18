@@ -91,6 +91,7 @@ File khoá và phiếu đăng nhập nằm ở `app/data/google-client.json` và
 | `npm run app:dev` | trang chạy với Vite, sửa code thấy ngay; cần `npm run app` chạy song song. Máy chủ in cổng khác 4173 thì chạy `APP_PORT=<cổng> npm run app:dev` |
 | `npm run dev` | mở Remotion Studio |
 | `npm run render -- <dạng> <kịch bản> [--set <bộ\|a,b\|all\|auto>] [--draft] [--new-only] [--concurrency <n>] [--json]` | render; ra `out/<dạng>-<kịch bản>-<bộ>[-draft].mp4` |
+| `npm run thumbnail -- <dạng> <kịch bản> [--set <bộ\|a,b\|all>]` | chỉ làm ảnh bìa YouTube; ra `out/<dạng>-<kịch bản>-<bộ>.jpg` (3840×2160). Render bản 1080p thì tự có |
 | `npm run make -- song <file.mp3> [--lyrics <lời.txt>] [--set …] [--final] [--concurrency <n>] [--json]` | nhập bài hát rồi render (bản nháp, trừ khi có `--final`) |
 | `npm run song -- <file.mp3> [--lyrics …] [--id …] [--force]` | chỉ nhập bài hát |
 | `npm run loop -- <songId>` | nối bài thành bản dài (bài riêng `-x2`; video thì dùng `--twice`) |
@@ -227,6 +228,7 @@ Một dạng mới (ví dụ đố tìm chữ, id `quiz`) gồm một thư mục
    - `options`, `defaultOptions`: tuỳ chọn riêng của dạng.
    - `durationFrames`: độ dài video theo kịch bản.
    - `Video`: nhận `{ script, set, options, debug }` và vẽ video.
+   - `Thumbnail` (không bắt buộc, kèm `thumbnail: true` trong `cli.ts`): ảnh bìa YouTube, xem mục "Ảnh bìa YouTube".
    - `library`: các kịch bản có sẵn, mỗi cái thành composition `quiz-<kịch bản>-<bộ>` trong Studio.
 2. **`src/formats/quiz/cli.ts`**: khai một `FormatCli` (xem `src/formats/cliTypes.ts`, mẫu là `src/formats/song/cli.ts`). File này là TypeScript thuần: không JSX, không import JSON, import tương đối ghi cả đuôi `.ts`.
    - `schema`: cùng schema với `index.tsx` (để lệnh kiểm tra kịch bản trước khi làm gì khác); `scriptsDir`: thư mục kịch bản.
@@ -253,6 +255,14 @@ Một dạng mới (ví dụ đố tìm chữ, id `quiz`) gồm một thư mục
 - `motion`, `poses`, `moves`: các chuyển động (rơi, nảy, chạy, rời đi) và tư thế theo phách.
 - `fx/`: `Confetti`, `Puff`, `Sparkle`, `Shadow`.
 - `places`, `stageColor`: nơi chốn và màu sân khấu theo thời gian.
+
+## Ảnh bìa YouTube
+Composition `thumbnail` (`src/formats/ThumbnailStill.tsx`) vẽ nền của bộ chữ rồi `Thumbnail` của dạng lên trên, khung 1920×1080. `scripts/lib/thumbnail.mjs` chụp nó ở cỡ gấp đôi: `render.mjs` gọi sau mỗi bản 1080p, `scripts/thumbnail.mjs` làm riêng (nút **Làm ảnh bìa**). Ảnh bìa hỏng không làm hỏng video.
+
+- **Mẫu của một bài hát**: `src/formats/song/Thumbnail.tsx`. Bốn bài của dự án có mẫu riêng theo id; bài khác dùng ba thẻ hình A, B, C với từ trong bài và tên bài. Thêm mẫu: viết một component rồi thêm một `case` cho id của bài. Bộ đố: `src/formats/quiz/Thumbnail.tsx`.
+- **Đồ dựng sẵn**: `src/kit/thumb.tsx` (`Big` chữ to có viền, `Star` nhân vật viền trắng, `Picture` hình của từ, `Badge` tên bộ chữ, font).
+- **Bộ chữ mới**: thêm hai màu nền vào `SKY` trong `src/sets/thumbs.ts`, khác màu các bộ đã có. Không thêm thì lấy màu sân khấu của bộ.
+- Góc dưới bên phải để trống (YouTube ghi độ dài ở đó), và chỉ vẽ thứ có trong video. Xem cả các bộ: `npm run thumbnail -- song <bài> --set all`.
 
 ## Render trên máy này
 - Số luồng render là của từng máy: đặt ở trang Cài đặt (lưu trong `app/data/machine.json`), mặc định `min(6, số nhân − 2)`. Một lần render riêng thì thêm `--concurrency <n>`. Studio (`npm run dev`) cũng dùng số đó. Đo trên Apple M2, 16 GB: 6 luồng là nhanh nhất.
