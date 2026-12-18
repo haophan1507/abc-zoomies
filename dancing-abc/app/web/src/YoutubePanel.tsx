@@ -6,6 +6,7 @@ import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogH
 import { api, asProblem } from "./api";
 import { timeText } from "./data";
 import { say, sayProblem } from "./notify";
+import { YoutubeState } from "./YoutubeState";
 import { fullTime, publishHash, stateText, studioUrl, useYoutube, watchUrl, type ChannelVideo, type YoutubeView } from "./youtube";
 
 const WHY = "text-sm text-muted-foreground";
@@ -89,8 +90,8 @@ function TimeDialog({ video, onClose }: { video: ChannelVideo | null; onClose: (
 function Uploaded({ v, onTime, onUnschedule, busy }: { v: ChannelVideo; onTime: () => void; onUnschedule: () => void; busy: boolean }) {
   return (
     <div className="flex flex-col gap-2">
+      <YoutubeState v={v} />
       <div>
-        <div className="font-semibold">{stateText(v)}</div>
         {v.state === "failed" && v.failure ? <div className={WHY}>YouTube ghi: {v.failure}</div> : null}
         <div className={WHY}>Tải lên {timeText(v.uploadedAt)}</div>
       </div>

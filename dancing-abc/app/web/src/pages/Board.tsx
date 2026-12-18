@@ -14,6 +14,7 @@ import { Confirm, Page, Problem } from "../ui";
 import { BoardCompilations } from "./Compilations";
 import { JobProgress } from "./Queue";
 import { ChannelRead } from "../YoutubePanel";
+import { YoutubeState } from "../YoutubeState";
 import { publishHash, stateText, studioUrl, useYoutube, type ChannelVideo, type YoutubeView } from "../youtube";
 
 type Shown = { what: string; next: string; detail?: string };
@@ -230,7 +231,7 @@ function VideoCard({
           )}
         </p>
       ) : null}
-      {video.local.final && onChannel ? <p className="text-sm text-muted-foreground">YouTube: {stateText(onChannel)}</p> : null}
+      {video.local.final && onChannel ? <YoutubeState v={onChannel} named /> : null}
       {video.local.final && yt?.byKey[video.id]?.job ? <p className="text-sm text-muted-foreground">Đang đăng lên YouTube…</p> : null}
       {failed ? (
         <p className="text-sm text-destructive">
