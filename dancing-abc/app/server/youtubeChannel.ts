@@ -106,6 +106,16 @@ export function youtubeView(): YoutubeView {
   return view;
 }
 
+// What the channel holds, for the shared book (ledger.ts), read again when older than `maxAge`; null = not connected, or
+// not read yet. sent = the keys this machine uploaded, by the YouTube id.
+export function channelNow(maxAge: number): { videos: ChannelVideo[]; sent: Map<string, string> } | null {
+  const at = uploadsPlaylist();
+  if (!at) return null;
+  if (!reading && (!cache || cache.channelId !== at.channelId || Date.now() - cache.fetchedAt > maxAge)) void refresh();
+  if (!cache || cache.channelId !== at.channelId) return null;
+  return { videos: cache.videos, sent: new Map(uploads().filter((u) => u.channelId === at.channelId).map((u) => [u.videoId, u.key])) };
+}
+
 // After an upload the channel has changed.
 onJobEnd((job) => {
   if (job.kind === "upload") void refresh();

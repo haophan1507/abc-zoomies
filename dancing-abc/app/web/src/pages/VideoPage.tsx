@@ -425,7 +425,7 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
           {hasFiles
             ? `Bản nháp và bản đẹp của video này sẽ bị xoá khỏi máy, không lấy lại được. Muốn xem lại thì phải làm lại. ${capital(words.script)} vẫn còn.`
             : `Video này sẽ bị bỏ khỏi bảng. ${capital(words.script)} vẫn còn.`}{" "}
-          Các lần render của video này cũng mất khỏi sổ, trên mọi máy.
+          Dòng của video này vẫn còn trong Sổ video.
         </p>
       </Confirm>
     </Page>

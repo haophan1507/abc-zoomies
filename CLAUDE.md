@@ -34,9 +34,12 @@ npm run song:check                      # song import, against the hand-checked 
 npm run song:check -- sing-the-letters  # one song
 npm run quiz:check                      # quiz import
 npm run rich-text:check                 # src/ui/rich-text-parse.ts
+npm run ledger:check                    # the shared book: Code.gs on a Sheet in memory
 ```
 
-**A successful render on `main` commits `da-render.jsonl` and pushes `HEAD` to `origin/main`**, so any unpushed commits go up with it (`scripts/lib/renderlog.mjs`). For a trial render, set `ABC_LOG_SHARE=0`: the entry is still written, but not committed or pushed. The repository is public. Deleting a video, a script or a compilation in the app takes its entries out of the log and pushes it the same way (`app/server/renderlogWrite.ts`); a trial instance (`ABC_DATA`) changes the file but does not push.
+Renders never commit or push anything. Each successful render adds a line to this machine's log, `app/data/renders.jsonl` (`scripts/lib/renderlog.mjs`); `da-render.jsonl` is the old shared log, still read but never written. The repository is public.
+
+The shared book of videos ("Sổ video") is a Google Sheet that every machine writes through an Apps Script web app: `scripts/ledger/Code.gs` (pasted by the user; raise `VERSION` there and `CODE_VERSION` in `scripts/lib/ledger.mjs` together when the page must ask for it to be pasted again), `scripts/lib/ledger.mjs` (the call) and `app/server/ledger.ts` (what is said, once a minute). The web app's address and the Sheet's link are secrets of `app/data/ledger.json`: never put them in git, a log or an answer. To try it without Google: `node scripts/ledger/fake.mjs 4195`, then connect a trial instance to `http://127.0.0.1:4195/exec`.
 
 To run a second app instance beside the user's own (the lock allows one per data folder): `ABC_PORT=4181 ABC_DATA=/tmp/trial/data ABC_DIST=/tmp/trial/dist npm run app`. `out/` is still shared.
 

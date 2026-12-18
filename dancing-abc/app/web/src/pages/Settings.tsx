@@ -10,8 +10,8 @@ import { changePath, chatHash, timeText, useChanges } from "../data";
 import type { Change } from "../data";
 import { say } from "../notify";
 import { Button, Confirm, Page, Problem } from "../ui";
+import { LedgerSettings } from "../LedgerSettings";
 import { YoutubeSettings } from "../YoutubeSettings";
-import { RenderLog } from "./RenderLog";
 
 type CheckId = "node" | "ffmpeg" | "git" | "claude";
 type Check = { id: CheckId; ok: boolean; found?: string; fix: { mac: string; windows: string } };
@@ -487,6 +487,7 @@ export function Settings() {
         {problem ? <Problem {...problem} action={<Button onClick={() => load(true)}>Thử lại</Button>} /> : null}
         <Checks sys={sys} checking={checking} onRecheck={() => load(true)} />
         <YoutubeSettings />
+        <LedgerSettings />
         {sys ? (
           <>
             <Threads key={sys.machine.concurrency} machine={sys.machine} />
@@ -495,7 +496,6 @@ export function Settings() {
               <Version version={sys.version} />
             </div>
             <ClaudeChanges />
-            <RenderLog />
             <Studio />
           </>
         ) : checking ? (

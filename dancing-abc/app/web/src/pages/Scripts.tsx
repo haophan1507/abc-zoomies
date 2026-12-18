@@ -388,7 +388,7 @@ export function Scripts() {
           {deleting && deleting.row.videos > 0
             ? ` ${deleting.row.videos} video của ${deleting.format.words.short} này cũng bị xoá, cùng bản nháp và bản đẹp của chúng.`
             : ""}{" "}
-          Các lần render của {deleting?.format.words.short} này cũng mất khỏi sổ, trên mọi máy.
+          Dòng của các video đã làm vẫn còn trong Sổ video.
         </p>
       </Confirm>
     </Page>

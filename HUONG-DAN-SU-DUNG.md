@@ -242,6 +242,26 @@ Cần nối kênh một lần trước (mục 6, khối **YouTube**). Chỉ bả
 
 Máy hết chỗ trống thì ứng dụng báo trước khi ghép: xoá bớt video không cần rồi ghép lại.
 
+### Sổ video
+
+Trang **Sổ video** (trên thanh đầu trang) cho biết mọi video đã làm ở mọi máy: file bản đẹp ở máy nào, đã đăng YouTube chưa. Sổ là một Google Sheet mà ai có link cũng xem và sửa được, kể cả trên điện thoại. File video không được gửi đi đâu, vẫn ở từng máy.
+
+Cần nối sổ một lần trên mỗi máy (mục 6, khối **Sổ video chung**). Chưa nối thì trang chỉ cho thấy những gì máy này biết.
+
+- Ứng dụng tự đồng bộ mỗi phút. Muốn ngay thì bấm **Đồng bộ ngay**. Mất mạng thì vẫn render bình thường, có mạng lại máy tự gửi.
+- Phần **Video**: mỗi video một dòng. Lọc theo bài, bộ chữ, hoặc tình trạng ("Chưa đăng", "Đã hẹn giờ", "Đã đăng", "Có file trên máy này").
+- Phần **Lịch sử render**: mỗi lần render (nháp, đẹp, ghép) một dòng, với các lựa chọn đã dùng.
+- Bấm **Sửa** ở một dòng để đánh dấu **Đã đăng**, ghi **Link**, **Ghi chú**, hoặc **Ẩn khỏi sổ**. Muốn hiện lại thì đánh dấu **Xem video đã ẩn**, bấm **Sửa** rồi bỏ dấu ẩn.
+- Máy đã nối kênh YouTube tự ghi tình trạng trên kênh vào sổ (trễ nhất khoảng 10 phút), nên máy chưa nối kênh cũng thấy. Video công khai được tự đánh dấu **Đã đăng** và ghi link; video còn riêng tư thì không ghi link.
+- Xoá video trên máy không làm mất dòng trong sổ: dòng chỉ bỏ tên máy đó ở cột **Bản đẹp ở máy**.
+
+Khi sửa thẳng trên Google Sheet:
+- Sửa các cột màu cam: **Đã đăng**, **Link**, **Ghi chú**, **Ẩn**. Các cột màu xám do máy ghi; Sheet sẽ cảnh báo nếu bạn sửa.
+- Đổi thứ tự cột, sắp xếp, lọc đều được. Đừng đổi tên cột, tên hai trang tính, hay cột **Mã**.
+- Thêm được dòng của riêng bạn: ghi tên ở cột **Bài**, máy tự điền cột **Mã**.
+- Muốn bỏ một video thì đánh dấu **Ẩn** thay vì xoá dòng. Dòng bị xoá sẽ tự trở lại nếu còn máy giữ file video đó.
+- Lỡ tay thì vào **Tệp** → **Lịch sử phiên bản** để lấy lại bản cũ.
+
 ### Dạng video "Đố tìm chữ"
 
 Ngoài bài hát, ứng dụng làm được video đố: hỏi "Where is the letter B?", vài chữ đứng trên màn, đếm ngược, rồi chữ đúng nhảy lên.
@@ -366,6 +386,21 @@ Khối **YouTube** nối ứng dụng với kênh, để đăng video (mục 3, 
 
 Khi trang báo "Cần chủ kênh đăng nhập lại YouTube trên máy này", nhờ chủ kênh làm lại từ bước 2, bắt đầu bằng nút **Đăng nhập lại**. Những việc khác trong ứng dụng vẫn làm được bình thường.
 
+### Sổ video chung
+
+Khối **Sổ video chung** nối máy này với Google Sheet dùng chung (mục 3, phần **Sổ video**). Đặt **Tên máy này trong sổ** cho dễ nhớ, ví dụ "Máy nhà"; mỗi máy một tên khác nhau.
+
+Máy đầu tiên, làm một lần:
+
+1. Tạo một Google Sheet trống, bấm **Chia sẻ**, chọn **Bất kỳ ai có đường liên kết** và **Người chỉnh sửa**. Dán link vào ô **Link Google Sheet**, bấm **Chép đoạn mã**.
+2. Mở trang script.new bằng tài khoản Google của bạn. Xoá hết chữ có sẵn, dán đoạn mã vào rồi bấm lưu. Đừng mở Apps Script từ trong Sheet: ai sửa được Sheet cũng sẽ sửa được đoạn mã.
+3. Bấm **Triển khai** → **Tuỳ chọn triển khai mới**, chọn loại **Ứng dụng web**. Ô **Thực thi bằng** chọn **Tôi**; ô **Người có quyền truy cập** chọn **Bất kỳ ai**. Bấm **Triển khai** và cho phép khi Google hỏi (nếu Google báo ứng dụng chưa được xác minh thì mở phần nâng cao để đi tiếp: đây là đoạn mã của chính bạn).
+4. Chép đường dẫn ứng dụng web (kết thúc bằng `/exec`), dán vào ô **Đường dẫn ứng dụng web** rồi bấm **Nối với sổ chung**. Sổ cũ tự được chuyển sang Sheet.
+
+Các máy khác: chỉ cần dán đường dẫn ở bước 4. Ai có đường dẫn này cũng ghi được vào sổ, nên chỉ gửi cho máy làm video. Đường dẫn và link Sheet chỉ lưu trên máy, không lên mạng cùng mã.
+
+Khi trang ghi "Đoạn mã của sổ đã cũ, cần thay bằng bản mới", làm lại các bước ghi ở đó, rồi dán đường dẫn mới vào từng máy.
+
 ### Số luồng render
 
 Nhiều luồng thì nhanh hơn, nhưng máy nóng và chậm trong lúc chờ. Trang ghi máy bạn có mấy nhân và nên dùng bao nhiêu.
@@ -381,17 +416,6 @@ Khối **Dung lượng video** cho biết bản nháp và bản đẹp chiếm b
 ### Thay đổi của Claude
 
 Khối này liệt kê những gì Claude đã sửa: thay đổi đã gửi lên hay còn giữ trên máy có nút **Hoàn tác**, thay đổi đang chờ quyết có nút **Bỏ hết** (xem mục 5, phần **Hoàn tác**).
-
-### Sổ các lần render
-
-Mỗi lần một video render xong (bản nháp hay bản hoàn chỉnh, làm trong ứng dụng hay bằng lệnh), máy ghi một dòng vào sổ: lúc nào, loại gì, bài nào, bộ chữ nào, mọi lựa chọn đã dùng (kể cả những lựa chọn để mặc định), độ dài, tên file, kích thước, render mất bao lâu và phiên bản mã. Nhờ vậy bạn xem lại được video nào đã làm với lựa chọn gì mà không phải mở từng video.
-
-- Khối **Sổ các lần render** cho xem sổ thành bảng, mới nhất ở trên. Chọn một bài hay một bộ chữ ở hai ô phía trên bảng để chỉ xem những lần đó.
-- Sổ là file `da-render.jsonl` trong thư mục `dancing-abc` (đường dẫn đầy đủ ghi ngay trong khối), mỗi dòng là một lần render. Sổ **dùng chung cho mọi máy**: render xong, máy tự gửi sổ lên GitHub; máy khác bấm **Cập nhật ứng dụng** là thấy các lần render của nhau. Chưa gửi được (mất mạng, máy khác vừa gửi trước) thì lần sau tự gửi lại. Bấm **Tải file sổ** để lưu một bản, hoặc **Mở thư mục chứa file**.
-- Video ghép cũng được ghi vào sổ, ở dòng loại **Ghép**.
-- Xoá video trên trang (một video, cả nhóm, cả bài, hay một video ghép) thì các dòng của nó trong sổ cũng mất, và sổ được gửi lên ngay: máy khác cập nhật xong cũng không còn các dòng đó, kể cả lần render làm ở máy khác.
-- Video không có file trên máy này (render ở máy khác, hoặc đã dọn bằng **Xoá bản nháp**) vẫn giữ dòng trong sổ: dòng đó ghi "file không còn".
-- Nếu không ghi hoặc không gửi được sổ, video vẫn render xong bình thường; trong Hàng đợi, việc đó có một dòng nói rõ.
 
 ### Cập nhật ứng dụng
 
@@ -451,6 +475,8 @@ Khối **Remotion Studio** dành cho người biết code, bạn không cần d�
 | Cập nhật báo "Thư mục dự án có thay đổi chưa lưu, nên chưa cập nhật được." | Máy đang chạy bản cũ của ứng dụng (trước bản tự cất các bài đã sửa); bản cũ đó không tự cập nhật được khi có bài đã sửa. Nhờ chủ dự án cập nhật giúp một lần; từ bản mới trở đi nút cập nhật tự lo. |
 | Cập nhật báo "Trang đang mở là bản cũ của ứng dụng nên chưa cập nhật được." | Tải lại trang (phím F5) rồi bấm cập nhật lại. |
 | Lưu bài, đổi tên hay đổi hình báo "Ứng dụng đang cập nhật." | Đợi nút **Cập nhật ứng dụng** xong rồi làm lại. |
+| Sổ video báo "Đường dẫn này chưa mở cho ứng dụng." | Triển khai lại đoạn mã, ô **Người có quyền truy cập** chọn **Bất kỳ ai**, rồi dán đường dẫn mới (mục 6, khối **Sổ video chung**). |
+| Sổ video báo "Không kết nối được với Google Sheet." | Kiểm tra mạng. Không mất gì: máy tự gửi lại sau một phút. |
 | Trang báo "Cần chủ kênh đăng nhập lại YouTube trên máy này." | Nhờ chủ kênh đăng nhập lại ở Cài đặt, khối **YouTube** (mục 6). Rồi bấm **Chạy lại** việc đăng trong Hàng đợi. |
 | Việc đăng báo "Ứng dụng đã dùng hết lượt gọi YouTube của hôm nay." hoặc "Kênh đã tải lên hết số video cho phép trong ngày." | Đợi sang hôm sau (lượt mới có vào khoảng 14 đến 15 giờ chiều) rồi bấm **Chạy lại**. |
 | Việc đăng xong nhưng báo "Giờ hẹn đã qua trong lúc chờ tải lên." hoặc "Chưa đặt được ảnh bìa" | Video đã lên kênh, vẫn riêng tư. Hẹn giờ lại ở khối **Trên YouTube**; ảnh bìa đặt trong YouTube Studio. |

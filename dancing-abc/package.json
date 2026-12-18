@@ -61,6 +61,7 @@
     "quiz:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/quiz/check-import.mjs",
     "song:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/song/check-import.mjs",
     "youtube:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/youtube/check.mjs",
+    "ledger:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/ledger/check.mjs",
     "rich-text:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-rich-text.mjs",
     "measure": "node scripts/art/measure-font.mjs",
     "sheets": "node scripts/art/sheets.mjs",

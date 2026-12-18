@@ -14,7 +14,6 @@ import { isHeld, retryHeld } from "../../scripts/lib/files.mjs";
 import { publish } from "./bus.ts";
 import { route, UserError } from "./http.ts";
 import { addJob, listJobs, onJobEnd, onJobEvent, onJobRetry, type Job } from "./jobs.ts";
-import { forgetRenders } from "./renderlogWrite.ts";
 import { readJson, writeJson } from "./store.ts";
 import { writing } from "./updating.ts";
 import { videoView, type VideoView } from "./videos.ts";
@@ -326,7 +325,6 @@ route("DELETE", "/api/compilations/:id", (req) => writing(() => {
     throw new UserError("File của video ghép này đang được mở ở một chương trình khác (ví dụ một trình phát video).", "Đóng chương trình đó rồi xoá lại.", String(err));
   }
   list = list.filter((x) => x !== c);
-  forgetRenders((e) => e.kind === "compilation" && e.file.split(/[\\/]/).pop() === c.file, c.file);
   changed();
   return { json: { ok: true } };
 }));

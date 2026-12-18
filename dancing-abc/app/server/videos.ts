@@ -29,7 +29,6 @@ import {
 } from "./catalog.ts";
 import { route, UserError } from "./http.ts";
 import { addJob, linkVideos, listJobs, onJobEnd, type Job } from "./jobs.ts";
-import { forgetRenders } from "./renderlogWrite.ts";
 import { readJson, writeJson } from "./store.ts";
 import { writing } from "./updating.ts";
 import { wordPictures } from "./words.ts";
@@ -375,8 +374,8 @@ export function guardVideo(v: Video): void {
 }
 
 // The videos taken off the list (guardVideo first); with files, their draft and final files in out/ go too
-// (otherwise the files would bring a video back at the next look at out/). Their entries in the log of renders go
-// with them. Saves and publishes.
+// (otherwise the files would bring a video back at the next look at out/). What the shared book
+// says of them stays (ledger.ts). Saves and publishes.
 export function removeVideos(list: Video[], withFiles: boolean): void {
   if (withFiles) {
     for (const v of list) {
@@ -394,8 +393,6 @@ export function removeVideos(list: Video[], withFiles: boolean): void {
   }
   videos = videos.filter((x) => !list.includes(x));
   save();
-  const ids = new Set(list.map((v) => v.id));
-  if (ids.size) forgetRenders((e) => e.kind !== "compilation" && ids.has(idOf(e.format ?? "", e.script ?? "", e.set ?? "")), [...ids].join(" "));
   publish("videos", null);
 }
 

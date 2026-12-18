@@ -452,11 +452,11 @@ part = null;
 cleanUp();
 emit({ t: "joined", seconds: total, how, parts: parts.map((p) => ({ file: rel(p.file), at: p.at, seconds: p.seconds })) });
 emit({ t: "file", path: rel(out) });
-// the shared log of renders (da-render.jsonl): a note when it cannot be written or sent, never a failure
+// the log of renders (lib/renderlog.mjs): a note when it cannot be written, never a failure
 {
   const name = typeof plan.name === "string" && plan.name ? plan.name : path.basename(out, ".mp4");
   const titles = parts.map((p) => p.title || path.basename(p.file, ".mp4"));
-  // the log is public: a file outside the project is written by its name only
+  // the log is shared: a file outside the project is written by its name only
   const inside = (p) => (rel(p).startsWith("..") ? path.basename(p) : rel(p));
   const chip = (key, label, value) => ({ key, name: label, value, text: `${label}: ${value}` });
   const note = appendRender({

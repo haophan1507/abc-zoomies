@@ -10,6 +10,7 @@ import { notify } from "./notify";
 import { Board } from "./pages/Board";
 import { ChatPage } from "./pages/Chat";
 import { compilationHash, CompilationPage, JoinPage } from "./pages/Compilations";
+import { LedgerPage } from "./pages/Ledger";
 import { NewVideo } from "./pages/NewVideo";
 import { Queue } from "./pages/Queue";
 import { ReviewPage, ScriptReviewPage } from "./pages/Review";
@@ -36,6 +37,8 @@ type Route =
   // publishing a video to YouTube: its key (a video's id, or ghep/<…>)
   | { name: "publish"; key: string }
   | { name: "queue" }
+  // "Sổ video": the book every machine shares
+  | { name: "ledger" }
   // about: a new chat about a video, a script or a job (#/claude?about=video:<id>)
   | { name: "claude"; id?: string; about?: ChatAbout }
   | { name: "settings" }
@@ -70,7 +73,7 @@ function parse(hash: string): Route {
   if (parts[0] === "compilation" && parts[1]) return { name: "compilation", id: parts[1] };
   if (parts[0] === "publish" && parts[1]) return { name: "publish", key: parts.slice(1).join("/") };
   if (parts[0] === "new") return { name: "new", format: parts[1], script: parts[2] };
-  if (parts[0] === "queue" || parts[0] === "settings" || parts[0] === "scripts") return { name: parts[0] };
+  if (parts[0] === "queue" || parts[0] === "ledger" || parts[0] === "settings" || parts[0] === "scripts") return { name: parts[0] };
   if (parts[0] === "claude") return { name: "claude", id: parts[1], about: parts[1] ? undefined : aboutOf(query) };
   if (UiSample && parts[0] === "ui") return { name: "ui" };
   return { name: "home" };
@@ -167,6 +170,9 @@ function TopBar({ route }: { route: Route }) {
                 {active}
               </span>
             ) : null}
+          </a>
+          <a className={NAV_LINK} href="#/ledger" aria-current={current(route.name === "ledger")}>
+            Sổ video
           </a>
           <a className={NAV_LINK} href="#/settings" aria-current={current(route.name === "settings")}>
             Cài đặt
@@ -282,6 +288,8 @@ function Body({ route }: { route: Route }) {
       return <PublishPage ytKey={route.key} />;
     case "queue":
       return <Queue />;
+    case "ledger":
+      return <LedgerPage />;
     case "claude":
       return <ChatPage id={route.id} about={route.about} />;
     case "settings":

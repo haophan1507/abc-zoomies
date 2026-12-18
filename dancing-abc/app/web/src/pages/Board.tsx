@@ -555,7 +555,7 @@ export function Board() {
           {asking?.videos.some((v) => v.local.draft || v.local.final)
             ? "Bản nháp và bản đẹp của các video này sẽ bị xoá khỏi máy, không lấy lại được. Muốn xem lại thì phải làm lại. "
             : "Các video này sẽ bị bỏ khỏi bảng. "}
-          Các lần render của chúng cũng mất khỏi sổ, trên mọi máy. {capital(wordsOf(formats.data, asking?.videos[0]?.format ?? "").script)} vẫn còn.
+          Dòng của chúng vẫn còn trong Sổ video. {capital(wordsOf(formats.data, asking?.videos[0]?.format ?? "").script)} vẫn còn.
         </p>
       </Confirm>
     </Page>
