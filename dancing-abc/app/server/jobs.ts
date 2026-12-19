@@ -100,6 +100,10 @@ type Running = {
   // an answer the server did not accept (onJobReply): the job ends as failed
   rejected?: boolean;
   cancel: boolean;
+  // stopped by "Dừng tất cả": it goes back to waiting, in its old place, instead of ending
+  requeue?: boolean;
+  // what it made is out of this machine already (an upload whose video is on the channel): only its last touches are left
+  past?: boolean;
   killTimer?: NodeJS.Timeout;
 };
 
@@ -109,6 +113,8 @@ let jobs: Job[] = Array.isArray(saved.jobs) ? saved.jobs : [];
 const pids: Record<string, number> = {};
 const running = new Map<string, Running>();
 const paused = new Set<Lane>();
+// the paused lanes the user stopped ("Dừng tất cả"): a new job does not make them go on
+const stopped = new Set<Lane>();
 const endListeners: ((job: Job) => void)[] = [];
 const replyListeners: ((job: Job, id: string, text: string) => string | void)[] = [];
 const retryListeners: ((old: Job) => Retried | void)[] = [];
@@ -367,7 +373,8 @@ function onLine(job: Job, r: Running, line: string): void {
         r.rejected = true;
       }
     }
-  } else if (e.t === "done") {
+  } else if (e.t === "uploaded") r.past = true;
+  else if (e.t === "done") {
     r.ok = e.ok === true;
     for (const f of Array.isArray(e.files) ? e.files : []) if (typeof f === "string" && !job.files.includes(f)) job.files.push(f);
   }
@@ -411,7 +418,11 @@ function start(job: Job): void {
   });
   child.on("close", (code) => {
     if (running.get(job.id) !== r) return;
-    if (r.cancel) {
+    // one that ended well before the stop reached it is done all the same
+    if (r.requeue && !(code === 0 && r.ok)) {
+      if (win) removeTemp(r.temp);
+      waitAgain(job);
+    } else if (r.cancel) {
       // a tree killed on Windows had no chance to remove its half-written files
       if (win) removeTemp(r.temp);
       finish(job, "cancelled");
@@ -425,6 +436,32 @@ function start(job: Job): void {
 // Why the jobs that are not Claude's wait (a step shown on each), while Claude changes the app (edits.ts): what they
 // write would look like Claude's change. null = they run.
 let held: string | null = null;
+const STOPPED = "Hàng đợi đang dừng";
+
+// What a waiting job waits for, shown as its step; none = its turn.
+function setWait(job: Job): void {
+  const why = job.lane === "claude" ? undefined : (held ?? (stopped.has(job.lane) ? STOPPED : undefined));
+  if (why) job.step = why;
+  else delete job.step;
+}
+function setWaits(): void {
+  for (const job of jobs) {
+    if (job.state !== "waiting") continue;
+    const was = job.step;
+    setWait(job);
+    if (job.step !== was) changed(job);
+  }
+}
+
+// A job that was stopped, waiting as if it had never started. The lane may have been started again meanwhile.
+function waitAgain(job: Job): void {
+  delete pids[job.id];
+  running.delete(job.id);
+  Object.assign(job, { state: "waiting", startedAt: undefined, pct: undefined, frame: undefined, frames: undefined, etaSec: undefined, text: undefined, problems: [], files: [], log: [] });
+  setWait(job);
+  changed(job);
+  kick(job.lane);
+}
 
 function kick(lane: Lane): void {
   if (paused.has(lane)) return;
@@ -460,11 +497,18 @@ export function addJob(j: Pick<Job, "lane" | "title" | "videoIds" | "run" | "kin
     ...(j.about !== undefined ? { about: j.about } : {}),
     ...(j.result !== undefined ? { result: j.result } : {}),
   };
-  if (held && job.lane !== "claude") job.step = held;
+  // A new job is the user asking the lane to go on: one paused at start-up runs its older jobs first. A lane the user
+  // stopped stays so until "Bắt đầu lại tất cả", unless nothing is left in it to start again; a thumbnail just runs.
+  const left = jobs.some((x) => x.lane === job.lane && !ended(x.state));
+  if (job.lane === "picture" || !left) stopped.delete(job.lane);
+  const goesOn = !stopped.has(job.lane) && paused.delete(job.lane);
+  setWait(job);
   jobs.push(job);
   changed(job);
-  // a new job is the user asking the lane to go on: one paused at start-up runs its older jobs first
-  if (paused.delete(job.lane)) publish("jobs", null);
+  if (goesOn) {
+    setWaits();
+    publish("jobs", null);
+  }
   kick(job.lane);
   return job;
 }
@@ -491,6 +535,16 @@ export function cancelJob(id: string): void {
   if (!r || r.cancel) return;
   r.cancel = true;
   addLog(job, "Đã huỷ.");
+  // being stopped already: now it ends instead of waiting again
+  if (r.requeue) {
+    r.requeue = false;
+    return;
+  }
+  kill(r);
+}
+
+// The job's processes asked to stop, and killed when they do not.
+function kill(r: Running): void {
   const pid = r.child.pid;
   if (!pid) return;
   // Windows has no signal a console program can catch: the tree goes at once.
@@ -579,14 +633,8 @@ const pausedLanes = () => LANES.filter((l) => paused.has(l));
 /** The jobs that are not Claude's wait, saying `why` (null: they go on). Running ones are not stopped. */
 export function holdLanes(why: string | null): void {
   if (held === why) return;
-  const was = held;
   held = why;
-  for (const job of jobs) {
-    if (job.state !== "waiting" || job.lane === "claude") continue;
-    if (why) job.step = why;
-    else if (job.step === was) delete job.step;
-    changed(job);
-  }
+  setWaits();
   if (!why) for (const lane of LANES) kick(lane);
 }
 
@@ -596,13 +644,38 @@ export function pauseLanes(): void {
   publish("jobs", null);
 }
 
-route("GET", "/api/jobs", () => ({ json: { jobs, paused: pausedLanes() } }));
+const queue = () => ({ json: { jobs, paused: pausedLanes(), stopped: LANES.filter((l) => stopped.has(l)) } });
+
+route("GET", "/api/jobs", queue);
+
+// "Dừng tất cả": nothing new starts, and what runs is stopped and waits again, to be made from the beginning. Not
+// Claude's jobs: a question or an edit cut in the middle cannot be run again as it was (each has its own "Dừng").
+route("POST", "/api/jobs/stop", () => {
+  for (const lane of LANES) {
+    if (lane === "claude" || !jobs.some((j) => j.lane === lane && !ended(j.state))) continue;
+    paused.add(lane);
+    stopped.add(lane);
+  }
+  for (const [id, r] of running) {
+    const job = get(id);
+    if (job.lane === "claude" || r.cancel || r.requeue || r.past) continue;
+    r.requeue = true;
+    job.step = "Dừng lại";
+    publishNow(job);
+    kill(r);
+  }
+  setWaits();
+  publish("jobs", null);
+  return queue();
+});
 
 route("POST", "/api/jobs/resume", () => {
   paused.clear();
+  stopped.clear();
+  setWaits();
   publish("jobs", null);
   for (const lane of LANES) kick(lane);
-  return { json: { jobs, paused: pausedLanes() } };
+  return queue();
 });
 
 route("POST", "/api/jobs/:id/cancel", (req) => {

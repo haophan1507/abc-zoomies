@@ -71,7 +71,8 @@ export type Job = {
   startedAt?: number;
   endedAt?: number;
 };
-export type Queue = { jobs: Job[]; paused: Lane[] };
+// stopped = the paused lanes the user stopped ("Dừng tất cả"); the others wait since the app started
+export type Queue = { jobs: Job[]; paused: Lane[]; stopped: Lane[] };
 
 // valued = takes a value; otherwise a switch, on or off. A valued option is shown only with its choices or parts.
 export type { FlagChoice, FlagDef, FlagPart, FormatWords };

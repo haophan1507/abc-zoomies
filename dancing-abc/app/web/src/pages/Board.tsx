@@ -255,7 +255,7 @@ function QueueLine({ queue }: { queue?: Queue }) {
   const [problem, setProblem] = useState<Shown | null>(null);
   const running = queue?.jobs.find((j) => j.state === "running");
   const waiting = queue?.jobs.filter((j) => j.state === "waiting") ?? [];
-  // waiting jobs of a lane paused at start-up do not run until asked
+  // waiting jobs of a lane paused at start-up, or stopped, do not run until asked
   const held = waiting.some((j) => queue?.paused.includes(j.lane));
   if (!running && !waiting.length) return null;
   const resume = async () => {
@@ -285,7 +285,7 @@ function QueueLine({ queue }: { queue?: Queue }) {
         ) : null}
         {held ? (
           <span>
-            <strong>{waiting.length} việc đang chờ.</strong> Hàng đợi đang dừng từ lúc ứng dụng mở lại.
+            <strong>{waiting.length} việc đang chờ.</strong> {queue?.stopped.length ? "Bạn đã bấm Dừng tất cả." : "Hàng đợi đang dừng từ lúc ứng dụng mở lại."}
           </span>
         ) : waiting.length ? (
           <span className="text-muted-foreground">{waiting.length} việc đang chờ</span>
@@ -293,7 +293,7 @@ function QueueLine({ queue }: { queue?: Queue }) {
         <span className="ml-auto flex items-center gap-4">
           {held ? (
             <Button busy={busy} onClick={resume}>
-              Chạy tiếp
+              {queue?.stopped.length ? "Bắt đầu lại tất cả" : "Chạy tiếp"}
             </Button>
           ) : null}
           <TextLink className="inline-flex min-h-9 items-center px-1 no-underline hover:underline" href="#/queue">

@@ -6,7 +6,7 @@ import { compilationHash } from "./Compilations";
 import { api, asProblem } from "../api";
 import { askAboutHash, etaText, hasEnded, isActive, lengthText, STATE, timeText, useClaude, useFormats, useQueue, useStepFigure, videoHash } from "../data";
 import type { Job, JobState, Lane } from "../data";
-import { askToNotify, say, sayQueued } from "../notify";
+import { askToNotify, say, sayProblem, sayQueued } from "../notify";
 import { Button, Confirm, Details, Page, Problem, Progress } from "../ui";
 
 type Shown = { what: string; next: string; detail?: string };
@@ -350,6 +350,45 @@ function Paused({ count }: { count: number }) {
   );
 }
 
+// "Dừng tất cả" while something runs or waits, "Bắt đầu lại tất cả" once the queue is stopped.
+function StopOrStart({ jobs, stopped }: { jobs: Job[]; stopped: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const mine = jobs.filter((j) => j.lane !== "claude" && isActive(j));
+  const now = mine.filter((j) => j.state === "running");
+  const send = async (what: "stop" | "resume") => {
+    setAsking(false);
+    setBusy(true);
+    try {
+      await api.post(`/api/jobs/${what}`);
+      say(what === "stop" ? "Đã dừng hàng đợi" : "Hàng đợi đã chạy lại");
+    } catch (e) {
+      sayProblem(asProblem(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (!mine.length) return null;
+  return (
+    <>
+      {stopped ? (
+        <Button kind="primary" busy={busy} onClick={() => void send("resume")}>
+          Bắt đầu lại tất cả
+        </Button>
+      ) : (
+        <Button kind="danger" busy={busy} onClick={() => (now.length ? setAsking(true) : void send("stop"))}>
+          Dừng tất cả
+        </Button>
+      )}
+      <Confirm open={asking} title="Dừng tất cả các việc?" yes="Dừng tất cả" no="Để chạy tiếp" onYes={() => void send("stop")} onNo={() => setAsking(false)}>
+        <p className="m-0">
+          {now.length > 1 ? `${now.length} việc đang làm` : `"${now[0]?.title}"`} sẽ dừng và quay về chờ. Khi bấm "Bắt đầu lại tất cả", việc đang làm dở sẽ làm lại từ đầu.
+        </p>
+      </Confirm>
+    </>
+  );
+}
+
 export function Queue() {
   const { data, error } = useQueue();
   const formats = useFormats();
@@ -363,9 +402,14 @@ export function Queue() {
   const filtering = show !== "all";
   const kinds = ["làm bản nháp", "bản đẹp", ...new Set((formats.data ?? []).filter((f) => f.prepare).map((f) => `thêm ${f.words.short}`))];
   return (
-    <Page title="Hàng đợi">
+    <Page title="Hàng đợi" actions={data ? <StopOrStart jobs={data.jobs} stopped={data.stopped.length > 0} /> : null}>
       <div className="flex flex-col gap-8">
         {error ? <Problem {...asProblem(error)} /> : null}
+        {data?.stopped.length && data.jobs.some((j) => data.stopped.includes(j.lane) && isActive(j)) ? (
+          <div className="rounded-md border border-warning/30 bg-warning-soft px-5 py-4" role="status">
+            <strong>Hàng đợi đang dừng.</strong> Việc mới thêm cũng chờ tới khi bạn bấm "Bắt đầu lại tất cả".
+          </div>
+        ) : null}
         {data && data.jobs.length ? (
           <div className="flex flex-wrap items-center gap-3">
             <Segmented label="Lọc theo trạng thái">
@@ -412,7 +456,7 @@ export function Queue() {
                 <h2 className="mb-3 text-lg leading-tight font-semibold">
                   {title} <span className="text-sm font-normal text-muted-foreground tabular-nums">{jobs.length} việc</span>
                 </h2>
-                {data.paused.includes(lane) && waiting ? <Paused count={waiting} /> : null}
+                {data.paused.includes(lane) && !data.stopped.includes(lane) && waiting ? <Paused count={waiting} /> : null}
                 {jobs.length ? (
                   <Pages jobs={jobs} all={data.jobs} resetOn={`${show}|${sort}`} />
                 ) : (

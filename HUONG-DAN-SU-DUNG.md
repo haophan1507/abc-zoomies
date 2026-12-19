@@ -280,7 +280,7 @@ Ngoài bài hát, ứng dụng làm được video đố: hỏi "Where is the le
 
 Các bước còn lại (xem bản nháp, làm bản đẹp, ghép video dài) giống như với bài hát.
 
-## 4. Hàng đợi: huỷ, làm lại
+## 4. Hàng đợi: dừng, huỷ, làm lại
 
 Máy chỉ làm **một video một lúc**. Các việc khác xếp hàng, ghi "đang chờ". Riêng làm ảnh bìa, đăng lên YouTube và việc của Claude có hàng riêng, chạy cạnh video đang làm. Bảng Video có dòng "Đang làm: …" và đường **Mở hàng đợi →**.
 
@@ -291,6 +291,8 @@ Trang **Hàng đợi** liệt kê mọi việc, mỗi việc một thẻ có ti�
 - Mỗi trang hiện 10 việc. Bấm **Trước** hay **Sau** để đổi trang.
 
 - **Huỷ**: bấm **Huỷ** trên thẻ. Việc đang làm thì trang hỏi lại, bấm **Huỷ việc này** (hoặc **Để chạy tiếp** nếu đổi ý). Phần đã làm bị bỏ.
+- **Dừng tất cả**: nút ở góc trên bên phải trang. Việc đang làm dừng lại và quay về chờ, các việc khác đứng yên; không việc nào bị mất. Việc mới thêm vào lúc này cũng chờ, trừ ảnh bìa. Việc của Claude không bị dừng. Video đã tải xong lên YouTube thì máy làm nốt phần còn lại.
+- **Bắt đầu lại tất cả**: hiện ở cùng chỗ khi hàng đợi đang dừng. Máy làm tiếp theo thứ tự cũ; việc đang làm dở thì làm lại từ đầu. Việc bị lỗi, đã huỷ hay bị ngắt thì vẫn bấm **Chạy lại** trên từng thẻ.
 - **Chạy lại**: việc bị lỗi, đã huỷ hay bị ngắt có nút **Chạy lại**. Việc làm lại từ đầu.
 - **Xoá khỏi danh sách**: dọn thẻ của việc đã kết thúc cho gọn. Video không bị xoá. Video vẫn nằm trên trang Video; muốn bỏ video thì xoá ở đó.
 - **chi tiết**: bấm để xem nhật ký của việc. Khi nhờ chủ dự án xem lỗi, gửi phần này.
@@ -463,6 +465,7 @@ Khối **Remotion Studio** dành cho người biết code, bạn không cần d�
 | Thẻ ghi "Lần làm trước bị lỗi" | Bấm **Xem trong hàng đợi**, đọc dòng lỗi, bấm **Chạy lại**. Vẫn lỗi thì bấm **chi tiết**, chép phần đó gửi chủ dự án. |
 | Việc ghi "bị ngắt" | Ứng dụng đã tắt giữa chừng. Bấm **Chạy lại**. |
 | Hàng đợi ghi "Có N việc đang chờ từ lần trước." | Bấm **Chạy tiếp**. |
+| Việc đứng yên, ghi "Hàng đợi đang dừng…" | Mở trang **Hàng đợi**, bấm **Bắt đầu lại tất cả**. |
 | Máy nóng, quạt kêu to, rất chậm | Vào Cài đặt, chọn **Máy yếu** ở Số luồng render. |
 | Nút **Làm bản nháp** bị mờ trên trang video | Video đang có việc chạy. Đợi xong, hoặc huỷ trong Hàng đợi. |
 | Xoá video hay bản nháp báo không xoá được | File đang mở trong chương trình xem video khác. Đóng chương trình đó rồi thử lại. |
