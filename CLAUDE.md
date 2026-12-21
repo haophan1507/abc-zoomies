@@ -25,6 +25,7 @@ npm run render -- <format> <script> [--set <id|a,b|all|auto>] [--draft]   # out/
 npm run make -- song <file.mp3> --lyrics <lyrics.txt>                     # import a song, then render a draft
 npm run make -- quiz <file.mp3> --questions <questions.txt>
 npm run song:stills -- <songId> <set> <choreo|options JSON> <dir> <seconds…>   # stills; quicker than a render for checking a scene
+npm run short -- ../sets-src/shorts/<name>.json   # vertical YouTube Short cut from a finished video (ffmpeg only): out/shorts/<name>.mp4
 ```
 
 There is no test suite. Offline checks of the parsers, to run when touching them (the first two take `-- -v` for details):

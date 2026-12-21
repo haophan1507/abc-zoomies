@@ -1,0 +1,11 @@
+{
+  "video": "out/song-sing-the-letters-sprout.mp4",
+  "title": "Sing The Letters",
+  "subtitle": "ABC Song for Kids",
+  "pieces": [
+    [1.42, 20.1],
+    [36.083, 39.8],
+    [135.197, 151.0]
+  ],
+  "why": "intro (letters drumming) + A, B, C; 32 beats on, the cards flip A-G; then the house from H on: the A-Z recite sings the A-G tune again 95.397 s later, so the join at G runs on to H instead of restarting at A"
+}

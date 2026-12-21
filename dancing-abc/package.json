@@ -73,7 +73,8 @@
     "app:dev": "vite app/web",
     "ffmpeg": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/claude/ffmpeg.mjs ffmpeg",
     "ffprobe": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/claude/ffmpeg.mjs ffprobe",
-    "remove": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/claude/remove.mjs"
+    "remove": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/claude/remove.mjs",
+    "short": "node scripts/short.mjs"
   },
   "allowScripts": {
     "esbuild": false
