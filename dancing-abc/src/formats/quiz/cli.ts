@@ -173,9 +173,9 @@ export const quizCli: FormatCli<QuizScript> = {
     content: script.rounds.map((r) => `${r.ask} (${r.letter})`).join("\n"),
   }),
   short: (script) => {
-    const intro = script.rounds.length && script.rounds[0].askAt >= 1 ? [{ start: 0, end: script.rounds[0].askAt, label: "Lời chào đầu" }] : [];
-    const rounds = script.rounds.map((r, i) => ({ start: r.askAt, end: script.rounds[i + 1]?.askAt ?? script.outroAt, label: r.ask }));
-    return { parts: [...intro, ...rounds, { start: script.outroAt, end: script.endSec, label: "Lời chào cuối" }], first: intro.length };
+    const intro = script.rounds.length && script.rounds[0].askAt >= 1 ? [{ start: 0, end: script.rounds[0].askAt, label: "Lời chào đầu", opens: false as const }] : [];
+    const rounds = script.rounds.map((r, i) => ({ start: r.askAt, end: script.rounds[i + 1]?.askAt ?? script.outroAt, label: r.ask, closes: true as const }));
+    return { parts: [...intro, ...rounds, { start: script.outroAt, end: script.endSec, label: "Lời chào cuối", opens: false }], first: intro.length };
   },
   prepare: {
     script: "scripts/quiz/import.mjs",

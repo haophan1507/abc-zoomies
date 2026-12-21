@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Download } from "lucide-react";
 import { Button, Checkbox, Field, Input, Section, Stand, TextLink } from "@/ui";
 import { api, asProblem } from "../api";
-import { isActive, mediaUrl, timeText, useQueue, videoHash, videoPath } from "../data";
+import { capital, isActive, mediaUrl, timeText, useQueue, videoHash, videoPath } from "../data";
 import type { Job, Queue, VideoFile } from "../data";
 import { useLiveState } from "../live";
 import { askToNotify, say, sayProblem, sayQueued } from "../notify";
@@ -31,6 +31,8 @@ export type ShortView = {
 };
 type Part = { start: number; end: number; label: string };
 type Source = { title: string; subtitle: string; file: VideoFile; parts: Part[]; picks: number[]; maxSec: number; warnings: string[] };
+
+type Suggestion = { picks: number[]; start: number; end: number; why: string[] };
 
 const HINT = "text-sm text-muted-foreground";
 // longer than this the page says a shorter one is better
@@ -114,28 +116,49 @@ function Picker({ videoId, source, editing }: { videoId: string; source: Source;
   const [picks, setPicks] = useState(() => new Set((editing?.picks ?? source.picks).filter((i) => source.parts[i])));
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Shown | null>(null);
-  // the part being heard: the player stops at its end
-  const [playing, setPlaying] = useState<number | null>(null);
+  // the stretches the app finds liveliest: undefined = still measuring, null = could not. The first one is ticked by
+  // itself, unless the person ticked something meanwhile or is changing a Short
+  const [ideas, setIdeas] = useState<Suggestion[] | null>();
+  const touched = useRef(Boolean(editing));
+  useEffect(() => {
+    let live = true;
+    api.get<Suggestion[]>(`${videoPath(videoId)}/short-suggestions`).then(
+      (list) => {
+        if (!live) return;
+        setIdeas(list);
+        if (!touched.current && list[0]) setPicks(new Set(list[0].picks));
+      },
+      () => live && setIdeas(null),
+    );
+    return () => {
+      live = false;
+    };
+  }, [videoId]);
+  // the part (or the suggested stretch) being heard: the player stops at its end
+  const [playing, setPlaying] = useState<{ key: string; end: number } | null>(null);
   const player = useRef<HTMLVideoElement>(null);
   const seconds = [...picks].reduce((s, i) => s + source.parts[i].end - source.parts[i].start, 0);
   const tooLong = seconds > source.maxSec;
 
-  const toggle = (i: number, on: boolean) =>
+  const toggle = (i: number, on: boolean) => {
+    touched.current = true;
     setPicks((p) => {
       const next = new Set(p);
       if (on) next.add(i);
       else next.delete(i);
       return next;
     });
-  const hear = (i: number) => {
+  };
+  const chosen = (s: Suggestion) => s.picks.length === picks.size && s.picks.every((i) => picks.has(i));
+  const hear = (key: string, start: number, end: number) => {
     const v = player.current;
     if (!v) return;
-    if (playing === i) {
+    if (playing?.key === key) {
       v.pause();
       return;
     }
-    v.currentTime = source.parts[i].start;
-    setPlaying(i);
+    v.currentTime = start;
+    setPlaying({ key, end });
     v.play().catch(() => setPlaying(null));
   };
   const make = async () => {
@@ -156,6 +179,46 @@ function Picker({ videoId, source, editing }: { videoId: string; source: Source;
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_400px] items-start gap-6">
+      <div className="flex min-w-0 flex-col gap-4">
+      {ideas === null || ideas?.length === 0 ? null : (
+        <Section title="Gợi ý đoạn hay">
+          {ideas ? (
+            <>
+              <p className={HINT}>Máy chấm theo nhạc và hình của video, không biết trước lượt xem. Xem thử rồi chọn đoạn bạn thích.</p>
+              <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                {ideas.map((s, n) => (
+                  <li key={s.start} className="flex flex-wrap items-center gap-3 rounded-md border border-border px-3 py-2">
+                    <div className="min-w-50 flex-1">
+                      <div className="font-semibold tabular-nums">
+                        Đoạn {n + 1}: {clockText(s.start)} đến {clockText(s.end)} <span className="font-normal text-muted-foreground">({Math.round(s.end - s.start)} giây)</span>
+                      </div>
+                      {s.why.length ? <div className={HINT}>{capital(s.why.join(", "))}</div> : null}
+                    </div>
+                    <Button variant="outline" size="sm" aria-label={`${playing?.key === `idea-${n}` ? "Dừng" : "Xem"}: đoạn ${n + 1}`} onClick={() => hear(`idea-${n}`, s.start, s.end)}>
+                      {playing?.key === `idea-${n}` ? "Dừng" : "Xem"}
+                    </Button>
+                    <Button
+                      variant={chosen(s) ? "default" : "outline"}
+                      size="sm"
+                      aria-pressed={chosen(s)}
+                      onClick={() => {
+                        touched.current = true;
+                        setPicks(new Set(s.picks));
+                      }}
+                    >
+                      {chosen(s) ? "Đang chọn" : "Chọn đoạn này"}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className={HINT} role="status">
+              Đang tìm đoạn hay…
+            </p>
+          )}
+        </Section>
+      )}
       <Section title="Chọn các câu">
         <p className={HINT}>Các câu được chọn nối với nhau theo thứ tự trong video. Chọn các câu liền nhau thì nhạc chạy êm nhất.</p>
         <ul className="m-0 flex list-none flex-col p-0">
@@ -167,13 +230,14 @@ function Picker({ videoId, source, editing }: { videoId: string; source: Source;
                 <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{p.label}</span>
                 <span className="flex-none text-sm text-muted-foreground tabular-nums">{Math.round(p.end - p.start)} giây</span>
               </label>
-              <Button variant="outline" size="sm" aria-pressed={playing === i} aria-label={`${playing === i ? "Dừng" : "Xem"}: ${p.label}`} onClick={() => hear(i)}>
-                {playing === i ? "Dừng" : "Xem"}
+              <Button variant="outline" size="sm" aria-pressed={playing?.key === String(i)} aria-label={`${playing?.key === String(i) ? "Dừng" : "Xem"}: ${p.label}`} onClick={() => hear(String(i), p.start, p.end)}>
+                {playing?.key === String(i) ? "Dừng" : "Xem"}
               </Button>
             </li>
           ))}
         </ul>
       </Section>
+      </div>
       <aside className="sticky top-[77px] flex flex-col gap-4">
         {problem ? <Problem {...problem} /> : null}
         {source.warnings.map((w) => (
@@ -191,7 +255,7 @@ function Picker({ videoId, source, editing }: { videoId: string; source: Source;
             preload="metadata"
             onPause={() => setPlaying(null)}
             onTimeUpdate={(e) => {
-              if (playing !== null && e.currentTarget.currentTime >= source.parts[playing].end) e.currentTarget.pause();
+              if (playing && e.currentTarget.currentTime >= playing.end) e.currentTarget.pause();
             }}
           />
         </Stand>

@@ -294,11 +294,13 @@ export const songCli: FormatCli<SongMap> = {
     content: map.lines.map((l) => (l.kind === "recite" ? l.letters.map((x) => x.letter).join(" ") : l.text)).join("\n"),
   }),
   short: (map) => {
-    const intro = map.lines.length && map.lines[0].start >= 1 ? [{ start: 0, end: map.lines[0].start, label: "Nhạc dạo đầu" }] : [];
+    const intro = map.lines.length && map.lines[0].start >= 1 ? [{ start: 0, end: map.lines[0].start, label: "Nhạc dạo đầu", opens: false as const }] : [];
     const parts = map.lines.map((l, i) => ({
       start: l.start,
       end: map.lines[i + 1]?.start ?? map.endSec,
       label: l.kind === "recite" ? l.letters.map((x) => x.letter).join(" ") : l.text,
+      // the chorus or the recited alphabet ends a verse, and so does the last line before one of them
+      ...(l.kind !== "letter" || map.lines[i + 1]?.kind !== "letter" ? { closes: true as const } : {}),
     }));
     return { parts: [...intro, ...parts], first: Math.max(0, map.lines.findIndex((l) => l.kind === "letter")) + intro.length };
   },

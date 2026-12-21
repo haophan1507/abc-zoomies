@@ -249,11 +249,12 @@ Máy hết chỗ trống thì ứng dụng báo trước khi ghép: xoá bớt v
 Shorts là video dọc ngắn, cắt từ một video đã có bản đẹp (1080p). Máy không vẽ lại hình, chỉ cắt và ghép, nên xong trong vài giây.
 
 1. Trên trang video, khối **Shorts**, bấm **Làm Shorts**.
-2. Ở **Chọn các câu**, đánh dấu những câu muốn lấy; máy đã chọn sẵn một đoạn khoảng 40 giây. Bấm **Xem** để xem câu đó. Các câu liền nhau thì nhạc chạy êm nhất.
-3. Bên phải, sửa **Tiêu đề** và **Dòng phụ**: hai dòng chữ nằm phía trên hình.
-4. Xem **Tổng độ dài** (tối đa 3 phút, nên dưới 1 phút) rồi bấm **Bắt đầu làm**.
-5. Xong, trang của Shorts có video để xem, **Tải về**, **Sửa câu và chữ**, **Làm lại** và **Xoá Shorts**. Một video có thể có nhiều Shorts.
-6. Đăng: khối **Trên YouTube**, bấm **Đăng lên YouTube**, rồi làm như Bước 7. Trang đăng Shorts không có mục ảnh bìa. Danh sách phát đã chọn cho Shorts được nhớ riêng, không lẫn với video dài.
+2. Ở **Gợi ý đoạn hay**, máy đề xuất tối đa 3 đoạn, dựa vào nhạc sôi động, hình chuyển động nhiều, mở đầu cuốn và kết trọn câu. Đoạn đầu được chọn sẵn; bấm **Xem** để xem, **Chọn đoạn này** để đổi. Máy không biết trước lượt xem, nên hãy xem thử rồi quyết.
+3. Muốn tự chọn thì đánh dấu từng câu ở **Chọn các câu**. Bấm **Xem** để xem câu đó. Các câu liền nhau thì nhạc chạy êm nhất.
+4. Bên phải, sửa **Tiêu đề** và **Dòng phụ**: hai dòng chữ nằm phía trên hình.
+5. Xem **Tổng độ dài** (tối đa 3 phút, nên dưới 1 phút) rồi bấm **Bắt đầu làm**.
+6. Xong, trang của Shorts có video để xem, **Tải về**, **Sửa câu và chữ**, **Làm lại** và **Xoá Shorts**. Một video có thể có nhiều Shorts.
+7. Đăng: khối **Trên YouTube**, bấm **Đăng lên YouTube**, rồi làm như Bước 7. Trang đăng Shorts không có mục ảnh bìa. Danh sách phát đã chọn cho Shorts được nhớ riêng, không lẫn với video dài.
 
 Làm lại bản đẹp của video sau khi cắt thì Shorts ghi "nên làm lại": bấm **Làm lại**. Xoá video gốc thì Shorts vẫn còn, tìm ở mục **Shorts** cuối bảng Video, nhưng không sửa hay làm lại được nữa.
 

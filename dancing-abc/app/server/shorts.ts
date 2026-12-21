@@ -14,6 +14,7 @@ import { publish } from "./bus.ts";
 import { formatOf, optionsOf, readScript } from "./catalog.ts";
 import { route, UserError } from "./http.ts";
 import { addJob, listJobs, onJobEnd, onJobEvent, onJobRetry, type Job } from "./jobs.ts";
+import { suggest } from "./shortSuggest.ts";
 import { readJson, writeJson } from "./store.ts";
 import { writing } from "./updating.ts";
 import { videoView, type VideoView } from "./videos.ts";
@@ -128,6 +129,13 @@ route("GET", "/api/videos/:id/short-parts", async (req) => {
   const warnings: string[] = [];
   if (v.stale.final || v.staleOptions.final) warnings.push("Bản đẹp được làm trước lần sửa gần nhất: giờ của các câu dưới đây có thể lệch. Nên làm lại bản đẹp trước.");
   return { json: { title: v.title, subtitle: v.format === "song" ? "ABC Song for Kids" : "ABC Quiz for Kids", file: v.local.final, parts, picks: suggested(parts, first), maxSec: MAX_SEC, warnings } };
+});
+
+// Asked apart from the parts: measuring the video takes a few seconds, the page opens at once.
+route("GET", "/api/videos/:id/short-suggestions", async (req) => {
+  const { v, parts } = await sourceOf(req.params.id);
+  const final = v.local.final!;
+  return { json: await suggest(path.join(outDir, final.file), final.at, parts) };
 });
 
 // --- making ---
