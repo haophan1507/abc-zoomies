@@ -187,6 +187,7 @@ route("GET", "/api/formats", () => ({
     words: c.words,
     // the review screens are React (src/formats/review.ts): the server knows a format has one by its FormatCli
     hasReview: Boolean(c.review),
+    hasShorts: Boolean(c.short),
     flags: c.flags,
     // what the page shows of the prepare step (its options and the text box's option stay on the server)
     prepare: c.prepare

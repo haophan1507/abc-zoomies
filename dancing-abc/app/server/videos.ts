@@ -377,14 +377,14 @@ export function videosOfScript(cli: Cli, scriptId: string): Video[] {
   return videos.filter((v) => v.format === cli.id && v.script === scriptId);
 }
 
-// Why a video cannot be deleted now, in words: a job waiting or running for it, or a join reading its files
-// ("Ghép video dài": the job's plan names them).
+// Why a video cannot be deleted now, in words: a job waiting or running for it, or a join or a Short reading its files
+// (the job's plan names them).
 export function guardVideo(v: Video): void {
   notBusy(v);
   if (drawing(v)) throw new UserError("Máy đang làm ảnh bìa cho video này.", "Đợi việc đó xong, hoặc huỷ nó trong hàng đợi.");
   const mine = [true, false].map((draft) => `out/${fileOf(v, draft)}`);
-  const joining = listJobs().find((j) => active(j) && j.kind === "join" && mine.some((f) => (j.run.input ?? "").includes(JSON.stringify(f))));
-  if (joining) throw new UserError(`Video này đang được dùng trong "${joining.title}".`, "Đợi việc ghép xong, hoặc huỷ nó trong hàng đợi, rồi xoá lại.");
+  const joining = listJobs().find((j) => active(j) && (j.kind === "join" || j.kind === "short") && mine.some((f) => (j.run.input ?? "").includes(JSON.stringify(f))));
+  if (joining) throw new UserError(`Video này đang được dùng trong "${joining.title}".`, "Đợi việc đó xong, hoặc huỷ nó trong hàng đợi, rồi xoá lại.");
 }
 
 // The videos taken off the list (guardVideo first); with files, their draft and final files and their thumbnail in out/ go too

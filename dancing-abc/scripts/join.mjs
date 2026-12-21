@@ -6,7 +6,7 @@
 // their loudness is close; otherwise (or with cards) each one is scaled, padded and re-encoded to the same settings,
 // its sound made exactly as long as its picture so no join drifts. Loudness is left as it is unless the videos differ
 // by more than LOUDNESS_SPREAD LU: then each is brought to their middle level. cards: a plain coloured card with the
-// next video's title (CARD_SEC, silent) between two videos, drawn here (opentype.js) and fed to ffmpeg as a picture.
+// next video's title (CARD_SEC, silent) between two videos, drawn here (lib/textpicture.mjs) and fed to ffmpeg as a picture.
 // The result is written as <out>.part.mp4 and renamed over <out> only once whole. A stop (Ctrl+C, the app's cancel)
 // removes the part file and the cards.
 //   --json: progress as JSON lines (scripts/lib/events.mjs), plus { t: "joined", seconds, how, parts: [{ file, at, seconds }] }
@@ -17,11 +17,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import readline from "node:readline";
-import opentype from "opentype.js";
 import { emit, jsonMode, say } from "./lib/events.mjs";
 import { sizeText, spaceProblem } from "./lib/disk.mjs";
 import { retryHeld } from "./lib/files.mjs";
 import { appendRender, codeCommit } from "./lib/renderlog.mjs";
+import { coverage, fontFor } from "./lib/textpicture.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const CARD_SEC = 2;
@@ -212,39 +212,6 @@ say(`Độ dài: ${Math.round(total)} giây; cần khoảng ${sizeText(need)} tr
 
 // --- cards ---
 
-// The project's round font has Latin letters only: a title it cannot write (most Vietnamese) takes a bold system font
-// that has every letter of it (macOS, Windows, Linux), or the round font after all.
-const FONTS = [
-  path.join(root, "public", "fonts", "baloo2-800.woff"),
-  "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-  "/Library/Fonts/Arial Bold.ttf",
-  path.join(process.env.WINDIR ?? "C:\\Windows", "Fonts", "arialbd.ttf"),
-  path.join(process.env.WINDIR ?? "C:\\Windows", "Fonts", "segoeuib.ttf"),
-  "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-];
-const fonts = new Map();
-const loadFont = (file) => {
-  if (!fonts.has(file)) {
-    let font = null;
-    try {
-      const buf = fs.readFileSync(file);
-      font = opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
-    } catch {
-      // not on this machine, or not a font opentype.js reads
-    }
-    fonts.set(file, font);
-  }
-  return fonts.get(file);
-};
-const fontFor = (text) => {
-  const chars = [...text.normalize("NFC")].filter((c) => c.trim());
-  for (const f of FONTS) {
-    const font = loadFont(f);
-    if (font && chars.every((c) => font.charToGlyph(c).index > 0)) return font;
-  }
-  return loadFont(FONTS[0]);
-};
-
 /** a card as a PPM picture: the colour, and `title` in white with a soft shadow, wrapped to at most 3 lines */
 function drawCard(file, title, colour) {
   title = title.normalize("NFC");
@@ -271,73 +238,12 @@ function drawCard(file, title, colour) {
   }
   const lh = size * 1.2;
   const top = H / 2 - (lines.length * lh) / 2;
-  const cov = new Float32Array(W * H);
-  // the outline of every line, flattened to straight edges (y down)
-  const edges = [];
-  const add = (x0, y0, x1, y1) => {
-    if (y0 !== y1) edges.push(y0 < y1 ? [x0, y0, x1, y1, 1] : [x1, y1, x0, y0, -1]);
-  };
-  for (const [i, line] of lines.entries()) {
-    const x = (W - font.getAdvanceWidth(line, size)) / 2;
-    const y = top + i * lh + (lh + size * 0.7) / 2;
-    let sx = 0;
-    let sy = 0;
-    let cx = 0;
-    let cy = 0;
-    for (const c of font.getPath(line, x, y, size).commands) {
-      if (c.type === "M") [sx, sy, cx, cy] = [c.x, c.y, c.x, c.y];
-      else if (c.type === "L") {
-        add(cx, cy, c.x, c.y);
-        [cx, cy] = [c.x, c.y];
-      } else if (c.type === "Q" || c.type === "C") {
-        const n = 10;
-        for (let k = 1; k <= n; k++) {
-          const t = k / n;
-          const u = 1 - t;
-          const px = c.type === "Q" ? u * u * cx + 2 * u * t * c.x1 + t * t * c.x : u ** 3 * cx + 3 * u * u * t * c.x1 + 3 * u * t * t * c.x2 + t ** 3 * c.x;
-          const py = c.type === "Q" ? u * u * cy + 2 * u * t * c.y1 + t * t * c.y : u ** 3 * cy + 3 * u * u * t * c.y1 + 3 * u * t * t * c.y2 + t ** 3 * c.y;
-          add(cx, cy, px, py);
-          [cx, cy] = [px, py];
-        }
-      } else if (c.type === "Z") {
-        add(cx, cy, sx, sy);
-        [cx, cy] = [sx, sy];
-      }
-    }
-  }
-  // non-zero fill, SUB rows of samples per pixel row, exact cover across each row
-  const SUB = 5;
-  if (!edges.length) edges.push([0, 0, 0, 0, 1]);
-  const y0 = Math.max(0, Math.floor(Math.min(...edges.map((e) => e[1]))));
-  const y1 = Math.min(H - 1, Math.ceil(Math.max(...edges.map((e) => e[3]))));
-  const span = (row, a, b, wgt) => {
-    a = Math.max(0, a);
-    b = Math.min(W, b);
-    if (b <= a) return;
-    const ia = Math.floor(a);
-    const ib = Math.floor(b);
-    if (ia === ib) cov[row + ia] += (b - a) * wgt;
-    else {
-      cov[row + ia] += (ia + 1 - a) * wgt;
-      for (let x = ia + 1; x < ib; x++) cov[row + x] += wgt;
-      if (ib < W) cov[row + ib] += (b - ib) * wgt;
-    }
-  };
-  for (let y = y0; y <= y1; y++) {
-    for (let s = 0; s < SUB; s++) {
-      const sy = y + (s + 0.5) / SUB;
-      const xs = [];
-      for (const [ax, ay, bx, by, dir] of edges) if (sy >= ay && sy < by) xs.push([ax + ((sy - ay) / (by - ay)) * (bx - ax), dir]);
-      xs.sort((p, q) => p[0] - q[0]);
-      let wind = 0;
-      let from = 0;
-      for (const [x, dir] of xs) {
-        if (wind === 0) from = x;
-        wind += dir;
-        if (wind === 0) span(y * W, from, x, 1 / SUB);
-      }
-    }
-  }
+  const cov = coverage(
+    font,
+    lines.map((text, i) => ({ text, size, x: (W - font.getAdvanceWidth(text, size)) / 2, y: top + i * lh + (lh + size * 0.7) / 2 })),
+    W,
+    H,
+  );
   const head = Buffer.from(`P6\n${W} ${H}\n255\n`);
   const px = Buffer.alloc(W * H * 3);
   const shadow = Math.max(2, Math.round(size * 0.04));

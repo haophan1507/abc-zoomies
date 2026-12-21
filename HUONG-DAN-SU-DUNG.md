@@ -244,6 +244,19 @@ Cần nối kênh một lần trước (mục 6, khối **YouTube**). Chỉ bả
 
 Máy hết chỗ trống thì ứng dụng báo trước khi ghép: xoá bớt video không cần rồi ghép lại.
 
+### Làm Shorts từ một video
+
+Shorts là video dọc ngắn, cắt từ một video đã có bản đẹp (1080p). Máy không vẽ lại hình, chỉ cắt và ghép, nên xong trong vài giây.
+
+1. Trên trang video, khối **Shorts**, bấm **Làm Shorts**.
+2. Ở **Chọn các câu**, đánh dấu những câu muốn lấy; máy đã chọn sẵn một đoạn khoảng 40 giây. Bấm **Xem** để xem câu đó. Các câu liền nhau thì nhạc chạy êm nhất.
+3. Bên phải, sửa **Tiêu đề** và **Dòng phụ**: hai dòng chữ nằm phía trên hình.
+4. Xem **Tổng độ dài** (tối đa 3 phút, nên dưới 1 phút) rồi bấm **Bắt đầu làm**.
+5. Xong, trang của Shorts có video để xem, **Tải về**, **Sửa câu và chữ**, **Làm lại** và **Xoá Shorts**. Một video có thể có nhiều Shorts.
+6. Đăng: khối **Trên YouTube**, bấm **Đăng lên YouTube**, rồi làm như Bước 7. Trang đăng Shorts không có mục ảnh bìa. Danh sách phát đã chọn cho Shorts được nhớ riêng, không lẫn với video dài.
+
+Làm lại bản đẹp của video sau khi cắt thì Shorts ghi "nên làm lại": bấm **Làm lại**. Xoá video gốc thì Shorts vẫn còn, tìm ở mục **Shorts** cuối bảng Video, nhưng không sửa hay làm lại được nữa.
+
 ### Sổ video
 
 Trang **Sổ video** (trên thanh đầu trang) cho biết mọi video đã làm ở mọi máy: file bản đẹp ở máy nào, đã đăng YouTube chưa. Sổ là một Google Sheet mà ai có link cũng xem và sửa được, kể cả trên điện thoại. File video không được gửi đi đâu, vẫn ở từng máy.
@@ -252,7 +265,7 @@ Cần nối sổ một lần trên mỗi máy (mục 6, khối **Sổ video chun
 
 - Ứng dụng tự đồng bộ mỗi phút. Muốn ngay thì bấm **Đồng bộ ngay**. Mất mạng thì vẫn render bình thường, có mạng lại máy tự gửi.
 - Phần **Video**: mỗi video một dòng. Lọc theo bài, bộ chữ, hoặc tình trạng ("Chưa đăng", "Đã hẹn giờ", "Đã đăng", "Có file trên máy này").
-- Phần **Lịch sử render**: mỗi lần render (nháp, đẹp, ghép) một dòng, với các lựa chọn đã dùng.
+- Phần **Lịch sử render**: mỗi lần render (nháp, đẹp, ghép, Shorts) một dòng, với các lựa chọn đã dùng.
 - Bấm **Sửa** ở một dòng để đánh dấu **Đã đăng**, ghi **Link**, **Ghi chú**, hoặc **Ẩn khỏi sổ**. Muốn hiện lại thì đánh dấu **Xem video đã ẩn**, bấm **Sửa** rồi bỏ dấu ẩn.
 - Máy đã nối kênh YouTube tự ghi tình trạng trên kênh vào sổ (trễ nhất khoảng 10 phút), nên máy chưa nối kênh cũng thấy. Video công khai được tự đánh dấu **Đã đăng** và ghi link; video còn riêng tư thì không ghi link.
 - Xoá video trên máy không làm mất dòng trong sổ: dòng chỉ bỏ tên máy đó ở cột **Bản đẹp ở máy**.

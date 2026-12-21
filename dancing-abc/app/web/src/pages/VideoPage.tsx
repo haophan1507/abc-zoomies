@@ -14,6 +14,7 @@ import { ThumbnailBox } from "../ThumbnailBox";
 import { Preview } from "../Preview";
 import { AskClaude, Confirm, Page, PageLoading, Problem } from "../ui";
 import { JobProgress } from "./Queue";
+import { ShortsBox } from "./Shorts";
 import { YoutubePanel, youtubeStages } from "../YoutubePanel";
 import { useYoutube } from "../youtube";
 
@@ -226,7 +227,7 @@ function Files({ video, setTitle }: { video: VideoView; setTitle: string }) {
   );
 }
 
-function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: string; words: FormatWords; flags: FlagDef[] }) {
+function Video({ video, setTitle, words, flags, shorts }: { video: VideoView; setTitle: string; words: FormatWords; flags: FlagDef[]; shorts: boolean }) {
   const { data: queue } = useQueue();
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<Shown | null>(null);
@@ -417,6 +418,8 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
 
             <YoutubePanel ytKey={video.id} whyNot={video.local.final ? undefined : "Làm bản đẹp (1080p) trước rồi mới đăng được."} />
 
+            {shorts ? <ShortsBox videoId={video.id} ready={Boolean(video.local.final)} /> : null}
+
             <Section size="sm" title="Các chặng">
               <Stages video={video} words={words} />
             </Section>
@@ -430,7 +433,7 @@ function Video({ video, setTitle, words, flags }: { video: VideoView; setTitle: 
       <Confirm open={asking} title="Xoá video này trên máy?" yes="Xoá video" onYes={remove} onNo={() => setAsking(false)}>
         <p>
           {hasFiles
-            ? `Bản nháp, bản đẹp và ảnh bìa của video này sẽ bị xoá khỏi máy, không lấy lại được. Muốn xem lại thì phải làm lại. ${capital(words.script)} vẫn còn.`
+            ? `Bản nháp, bản đẹp và ảnh bìa của video này sẽ bị xoá khỏi máy, không lấy lại được. Muốn xem lại thì phải làm lại. Các Shorts đã cắt từ nó vẫn còn. ${capital(words.script)} vẫn còn.`
             : `Video này sẽ bị bỏ khỏi bảng. ${capital(words.script)} vẫn còn.`}{" "}
           Dòng của video này vẫn còn trong Sổ video.
         </p>
@@ -462,6 +465,6 @@ export function VideoPage({ id }: { id: string }) {
       </Page>
     );
   }
-  const flags = formats.data.find((f) => f.id === video.format)?.flags ?? [];
-  return <Video video={video} setTitle={title(video.format, video.set)} words={wordsOf(formats.data, video.format)} flags={flags} />;
+  const format = formats.data.find((f) => f.id === video.format);
+  return <Video video={video} setTitle={title(video.format, video.set)} words={wordsOf(formats.data, video.format)} flags={format?.flags ?? []} shorts={Boolean(format?.hasShorts)} />;
 }

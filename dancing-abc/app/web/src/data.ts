@@ -83,6 +83,8 @@ export type Format = {
   title: string;
   words: FormatWords;
   hasReview: boolean;
+  // Shorts can be cut from its videos
+  hasShorts: boolean;
   flags: FlagDef[];
   prepare: {
     source: { accept: string[]; label: string; hint?: string };

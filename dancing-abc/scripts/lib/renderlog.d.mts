@@ -11,7 +11,7 @@ export type OptionChip = {
 /** one successful render; fields beyond these may come from newer versions */
 export type RenderEntry = {
   at: string;
-  kind: "draft" | "final" | "compilation";
+  kind: "draft" | "final" | "compilation" | "short";
   format?: string;
   formatTitle?: string;
   script?: string;

@@ -12,6 +12,7 @@ import { lookText } from "../FormatOptions";
 import { askToNotify, say, sayProblem, sayQueued } from "../notify";
 import { Confirm, Page, Problem } from "../ui";
 import { BoardCompilations } from "./Compilations";
+import { BoardShorts } from "./Shorts";
 import { JobProgress } from "./Queue";
 import { ChannelRead } from "../YoutubePanel";
 import { YoutubeState } from "../YoutubeState";
@@ -549,6 +550,7 @@ export function Board() {
           </div>
         ) : null}
         {all ? <BoardCompilations queue={queue} /> : null}
+        {all ? <BoardShorts queue={queue} /> : null}
         {all && yt ? <ChannelOnly yt={yt} reload={youtube.reload} videos={all} title={title} /> : null}
       </div>
       <Confirm open={Boolean(asking)} title={`Xoá cả ${asking?.videos.length ?? 0} video của "${asking?.title ?? ""}" trên máy?`} yes="Xoá hết" onYes={() => void removeAll()} onNo={() => setAsking(null)}>

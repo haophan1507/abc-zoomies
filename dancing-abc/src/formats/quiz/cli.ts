@@ -172,6 +172,11 @@ export const quizCli: FormatCli<QuizScript> = {
     tags: ["abc quiz", "find the letter", "alphabet game", "learn abc", "letter recognition", "preschool learning", "toddler learning"],
     content: script.rounds.map((r) => `${r.ask} (${r.letter})`).join("\n"),
   }),
+  short: (script) => {
+    const intro = script.rounds.length && script.rounds[0].askAt >= 1 ? [{ start: 0, end: script.rounds[0].askAt, label: "Lời chào đầu" }] : [];
+    const rounds = script.rounds.map((r, i) => ({ start: r.askAt, end: script.rounds[i + 1]?.askAt ?? script.outroAt, label: r.ask }));
+    return { parts: [...intro, ...rounds, { start: script.outroAt, end: script.endSec, label: "Lời chào cuối" }], first: intro.length };
+  },
   prepare: {
     script: "scripts/quiz/import.mjs",
     usage: "<file.mp3> [--questions <questions.txt>] [--id <quizId>] [--force]",

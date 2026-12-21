@@ -8,11 +8,12 @@ import { clock, hasEnded, mediaUrl, useQueue, useVideos, videoHash, type Job, ty
 import { askToNotify, sayProblem, sayQueued } from "../notify";
 import { PlaylistPicker } from "../PlaylistPicker";
 import { ThumbnailBox } from "../ThumbnailBox";
+import { shortHash } from "./Shorts";
 import { Confirm, Page, PageLoading, Problem } from "../ui";
 import { fromBoxes, toBoxes, WhenBoxes, whenProblem } from "../YoutubePanel";
 import { fullTime, stateText, useYoutube, type YoutubeChannel } from "../youtube";
 
-type Target = { key: string; title: string; file: string; fileAt: number; seconds: number; videoIds: string[]; thumbnail?: VideoFile | null; warnings: string[] };
+type Target = { key: string; title: string; file: string; fileAt: number; seconds: number; videoIds: string[]; thumbnail?: VideoFile | null; warnings: string[]; short?: true };
 type Form = { target: Target; channel: YoutubeChannel | null; title: string; description: string; tags: string[]; kids: boolean; synthetic: boolean; playlists: string[]; publishAt: number };
 type Texts = { title: string; description: string; tags: string[] };
 // thumbnail = the one the app drew for the video
@@ -136,7 +137,8 @@ function PublishForm({ form }: { form: Form }) {
       const j = await api.post<Job>("/api/youtube/publish", { key, ...texts, kids, synthetic, cover: sent, ...(listed ? { playlists } : {}), publishAt: at });
       sayQueued([j.title]);
       // back to the video's page; a compilation's page is the one this came from
-      if (key.startsWith("ghep/")) history.back();
+      if (key.startsWith("short/")) location.hash = shortHash(key.slice(6));
+      else if (key.startsWith("ghep/")) history.back();
       else location.hash = videoHash(key);
     } catch (e) {
       const p = asProblem(e);
@@ -200,6 +202,18 @@ function PublishForm({ form }: { form: Form }) {
           </div>
         </Section>
 
+        {form.target.short ? (
+          <Section title="Shorts">
+            <div className="flex flex-wrap items-start gap-4">
+              <Stand asChild className="aspect-[9/16] w-60 flex-none">
+                {/* a plain page, not a Remotion composition: the browser's own player */}
+                {/* eslint-disable-next-line @remotion/warn-native-media-tag */}
+                <video src={mediaUrl({ file: name, at: form.target.fileAt })} controls preload="metadata" />
+              </Stand>
+              <p className={`${HINT} min-w-50 flex-1`}>YouTube tự nhận video dọc ngắn này là Shorts và tự lấy một khung hình làm ảnh bìa.</p>
+            </div>
+          </Section>
+        ) : (
         <Section title="Ảnh bìa">
           <div className="flex flex-col gap-3">
             {thumbnail !== undefined ? (
@@ -246,6 +260,7 @@ function PublishForm({ form }: { form: Form }) {
             {cover && "url" in cover ? <img src={cover.url} alt="Ảnh bìa đã chọn" className="aspect-video w-64 rounded-md object-cover" /> : null}
           </div>
         </Section>
+        )}
       </div>
 
       <aside className="flex flex-col gap-4">

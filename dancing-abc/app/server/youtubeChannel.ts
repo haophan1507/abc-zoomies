@@ -9,6 +9,7 @@ import { root } from "../../scripts/lib/args.mjs";
 import { addTag, listChannel, setPublishAt, tagOf, YoutubeError, type ChannelVideo } from "../../scripts/lib/youtube.mjs";
 import { publish } from "./bus.ts";
 import { compilationKeys } from "./compilations.ts";
+import { shortKeys } from "./shorts.ts";
 import { route, UserError } from "./http.ts";
 import { onJobEnd } from "./jobs.ts";
 import { readJson, writeJson } from "./store.ts";
@@ -73,7 +74,7 @@ function localFiles(): Map<string, number | undefined> {
   const out = new Map<string, number | undefined>();
   const at = (f: string) => fs.statSync(path.join(outDir, f), { throwIfNoEntry: false })?.mtimeMs;
   for (const v of videoKeys()) out.set(v.key, at(v.file));
-  for (const c of compilationKeys()) out.set(c.key, at(c.file));
+  for (const c of [...compilationKeys(), ...shortKeys()]) out.set(c.key, at(c.file));
   return out;
 }
 

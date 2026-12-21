@@ -293,6 +293,15 @@ export const songCli: FormatCli<SongMap> = {
     tags: ["abc song", "alphabet song", "abc song for kids", "learn abc", "phonics song", "nursery rhymes", "toddler learning", "preschool"],
     content: map.lines.map((l) => (l.kind === "recite" ? l.letters.map((x) => x.letter).join(" ") : l.text)).join("\n"),
   }),
+  short: (map) => {
+    const intro = map.lines.length && map.lines[0].start >= 1 ? [{ start: 0, end: map.lines[0].start, label: "Nhạc dạo đầu" }] : [];
+    const parts = map.lines.map((l, i) => ({
+      start: l.start,
+      end: map.lines[i + 1]?.start ?? map.endSec,
+      label: l.kind === "recite" ? l.letters.map((x) => x.letter).join(" ") : l.text,
+    }));
+    return { parts: [...intro, ...parts], first: Math.max(0, map.lines.findIndex((l) => l.kind === "letter")) + intro.length };
+  },
   claude: {
     hints: {
       // what the song's step cannot do with its buttons (speed and singing twice are options there)

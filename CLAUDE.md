@@ -69,6 +69,7 @@ Song videos follow a song map (`formats/song/songs/<id>.json`), in which every s
 
 - `app/server/`: a plain Node HTTP server on 127.0.0.1. Feature modules register their routes on import through `route()` in `http.ts`, and `index.ts` lists them. Errors for the user are `UserError(what, next)`, in Vietnamese.
 - `jobs.ts` is a persistent queue that runs one job at a time per lane (`machine`, `picture`, `net`, `claude`). Jobs are child processes of the same `scripts/*.mjs`, run with `--json`; `scripts/lib/events.mjs` defines that line protocol. Updates reach the page as server-sent events (`bus.ts`).
+- `shorts.ts`: Shorts cut from a finished video by `scripts/short.mjs`; the parts the page offers come from `FormatCli.short`, a Short's key on YouTube is `short/<id>` (a compilation's is `ghep/<id>`).
 - `app/web/`: React, built with Vite. The page uses components from `@/ui` (`src/ui/index.ts` lists them) and previews videos with the same `FormatVideo` component that renders use.
 - `app/data/` is this machine's state (queue, settings, chats, kept originals) and is not in git. Don't delete or edit it.
 

@@ -1,6 +1,6 @@
 // Publishing a video to the connected YouTube channel: the form's first values, the cover the person chose, and the
 // job that uploads (scripts/youtube/upload.mjs, net lane, kind "upload", about = the video's key). A key is a video's
-// id (<format>/<script>/<set>) or a compilation's (ghep/<the beginning of its id>). Only a 1080p file is published.
+// id (<format>/<script>/<set>), a compilation's (ghep/<the beginning of its id>) or a Short's (short/<its id>). Only a 1080p file is published.
 // The job always uploads private; the time it goes public comes last. What reached the channel is written down at once
 // (app/data/youtube-uploads.json), so a job run again never makes a second video. Claude may draft the texts ("describe").
 import crypto from "node:crypto";
@@ -13,6 +13,7 @@ import { listPlaylists, tagOf, textProblems, YoutubeError, type Playlist } from 
 import { formatOf, readScript, scriptName } from "./catalog.ts";
 import { addClaudeJob, contextOf, onClaudeReply } from "./claude.ts";
 import { compilationByKey } from "./compilations.ts";
+import { shortByKey, shortViewByKey } from "./shorts.ts";
 import { route, UserError } from "./http.ts";
 import { addJob, listJobs, onJobEvent, onJobRetry, setResult, type Job } from "./jobs.ts";
 import { receive } from "./media.ts";
@@ -34,6 +35,8 @@ export type Target = {
   thumbnail?: { file: string; at: number } | null;
   // the 1080p file is older than what the video is now: published anyway, if the person wants
   warnings: string[];
+  // a Short: vertical, and YouTube takes no cover for it
+  short?: true;
 };
 type Plan = {
   key: string;
@@ -89,6 +92,21 @@ export async function targetOf(key: string): Promise<Target> {
       warnings: c.rejoin ? ["Danh sách hoặc các phần đã đổi từ lần ghép trước: video sẽ đăng là bản ghép cũ."] : [],
     };
   }
+  if (key.startsWith("short/")) {
+    const s = await shortViewByKey(key);
+    if (!s) throw new UserError("Không tìm thấy Shorts này.", reload);
+    if (!s.local || !s.made) throw new UserError("Shorts này chưa có file.", "Làm Shorts trước rồi đăng.");
+    return {
+      key,
+      title: `Shorts ${s.title}`,
+      file: `out/${s.local.file}`,
+      fileAt: s.local.at,
+      seconds: s.made.seconds,
+      videoIds: [],
+      warnings: s.source === "remake" ? ["Bản đẹp của video đã được làm lại sau khi cắt Shorts này: Shorts sẽ đăng là bản cũ."] : [],
+      short: true,
+    };
+  }
   const v = await videoView(key);
   if (!v) throw new UserError("Không tìm thấy video này.", reload);
   if (!v.local.final) throw new UserError("Video này chưa có bản đẹp.", "Làm bản đẹp trước rồi đăng.");
@@ -117,6 +135,17 @@ async function suggestion(key: string): Promise<{ title: string; description: st
     const set = setInfoOf(await setInfos(), v.set)?.title ?? v.set;
     return cli.publish(read.script, { name: scriptName(cli, v.script), set });
   };
+  if (key.startsWith("short/")) {
+    const s = shortByKey(key);
+    if (!s) return empty;
+    const whole = await one(s.videoId);
+    return {
+      title: `${[s.title, s.subtitle].filter(Boolean).join(" | ").replace(/[<>]/g, "")} #Shorts`,
+      description: whole?.description ?? "",
+      tags: whole?.tags ?? [],
+      content: s.words.join("\n"),
+    };
+  }
   if (!key.startsWith("ghep/")) return (await one(key)) ?? empty;
   const c = await compilationByKey(key);
   if (!c) return empty;
@@ -134,7 +163,11 @@ async function suggestion(key: string): Promise<{ title: string; description: st
 // The form's choices of the last publish: kept for the next one.
 // playlists = by group of videos (the same script with its other sets goes to the same ones)
 type Form = { description?: string; kids?: boolean; synthetic?: boolean; hour?: number; minute?: number; playlists?: Record<string, string[]> };
-const groupOf = (key: string) => key.slice(0, key.lastIndexOf("/"));
+// (Shorts apart from the whole videos of that script)
+const groupOf = (key: string): string => {
+  const s = shortByKey(key);
+  return s ? `short:${groupOf(s.videoId)}` : key.slice(0, key.lastIndexOf("/"));
+};
 
 // Tomorrow at the hour of the last publish (19:00 the first time), on this machine's clock.
 function tomorrowAt(f: Form): number {
@@ -258,7 +291,7 @@ route("POST", "/api/youtube/publish", async (req) => {
     ...texts,
     kids: b.kids !== false,
     synthetic: b.synthetic === true,
-    cover: coverOf(b.cover, target),
+    cover: target.short ? null : coverOf(b.cover, target),
     playlists: await chosenPlaylists(b.playlists),
     publishAt,
   };
@@ -334,9 +367,10 @@ route("POST", "/api/youtube/describe", async (req) => {
     throw new UserError("Claude đang viết cho video này rồi.", "Đợi việc đó xong, hoặc huỷ nó, rồi bấm lại.");
   }
   const minutes = Math.max(1, Math.round(target.seconds / 60));
+  const long = target.short ? `a vertical YouTube Short, about ${Math.round(target.seconds)} seconds long, cut from a longer video` : `about ${minutes} minute${minutes > 1 ? "s" : ""} long`;
   const prompt = [
     "Write the YouTube title, description and tags for a video for young children (2 to 5 years old), in English, for the parents who search for it.",
-    `The video: "${target.title}", about ${minutes} minute${minutes > 1 ? "s" : ""} long.`,
+    `The video: "${target.title}", ${long}.`,
     s.content ? `Its words:\n${s.content}` : "",
     "Rules: the title at most 90 characters, no < or >, no emoji; the description 3 to 6 short lines, no < or >, no links, no hashtags, no made-up claims; 8 to 15 tags, each short, lower case.",
     'Answer with exactly one JSON object and nothing else: {"title": "...", "description": "...", "tags": ["...", "..."]}',

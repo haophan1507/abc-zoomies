@@ -48,7 +48,7 @@ export type YoutubeView = {
   fetchedAt?: number;
   refreshing: boolean;
   error?: { what: string; next: string };
-  // a video's key (its id, or ghep/<…> for a compilation) -> its uploads, newest first
+  // a video's key (its id, ghep/<…> for a compilation, short/<…> for a Short) -> its uploads, newest first
   byKey: Record<string, { videos: ChannelVideo[]; remade: boolean; job?: string }>;
   elsewhere: ChannelVideo[];
   untagged: ChannelVideo[];

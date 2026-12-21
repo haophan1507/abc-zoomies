@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Badge, Button as KitButton, Card, cn, EmptyState, NativeSelect, Segment, Segmented, Skeleton, TextLink } from "@/ui";
 import { compilationHash } from "./Compilations";
+import { shortHash } from "./Shorts";
 import { api, asProblem } from "../api";
 import { askAboutHash, etaText, hasEnded, isActive, lengthText, STATE, timeText, useClaude, useFormats, useQueue, useStepFigure, videoHash } from "../data";
 import type { Job, JobState, Lane } from "../data";
@@ -228,6 +229,7 @@ export function JobCard({ job, explaining }: { job: Job; explaining?: Job }) {
   const video = job.state === "done" ? (job.kind === "thumbnail" ? (job.about ?? null) : job.videoIds.length === 1 ? job.videoIds[0] : null) : null;
   // a join ("Ghép video dài") made a video of its own
   const joined = job.state === "done" && job.kind === "join" && job.about ? job.about : null;
+  const short = job.state === "done" && job.kind === "short" && job.about ? job.about : null;
   // a job that ended well or was cancelled steps back: no shadow, a paler box
   const quiet = job.state === "done" || job.state === "cancelled";
 
@@ -277,6 +279,11 @@ export function JobCard({ job, explaining }: { job: Job; explaining?: Job }) {
           {joined ? (
             <KitButton asChild variant="outline">
               <a href={compilationHash(joined)}>Xem video</a>
+            </KitButton>
+          ) : null}
+          {short ? (
+            <KitButton asChild variant="outline">
+              <a href={shortHash(short)}>Xem Shorts</a>
             </KitButton>
           ) : null}
           {done ? null : (

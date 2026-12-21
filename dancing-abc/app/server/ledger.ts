@@ -14,6 +14,7 @@ import { tagOf, type ChannelVideo } from "../../scripts/lib/youtube.mjs";
 import { publish } from "./bus.ts";
 import { formatOf, scriptName, titleOf } from "./catalog.ts";
 import { compilationKeys } from "./compilations.ts";
+import { shortKeys } from "./shorts.ts";
 import { route, UserError } from "./http.ts";
 import { onJobEnd } from "./jobs.ts";
 import { readJson, writeJson } from "./store.ts";
@@ -89,13 +90,13 @@ const formatTitle = (id: string) => {
     return id;
   }
 };
-const KIND: Record<string, string> = { draft: "Bản nháp", final: "Bản đẹp", compilation: "Ghép" };
+const KIND: Record<string, string> = { draft: "Bản nháp", final: "Bản đẹp", compilation: "Ghép", short: "Shorts" };
 
 const renderRow = (e: RenderEntry & { mine: boolean }): RenderRow => ({
   id: idOf(e),
   at: Date.parse(e.at) || 0,
   kind: KIND[e.kind] ?? String(e.kind),
-  title: e.kind === "compilation" ? String(e.scriptTitle ?? e.script ?? "") : nameOf(e.format, e.script),
+  title: e.kind === "compilation" || e.kind === "short" ? String(e.scriptTitle ?? e.script ?? "") : nameOf(e.format, e.script),
   set: e.setTitle ?? e.set ?? "",
   options: e.readable?.length ? e.readable.map((c) => c.text).join(" · ") : "",
   length: clock(e.seconds),
@@ -139,6 +140,10 @@ async function madeVideos(log: RenderEntry[]): Promise<Map<string, Made>> {
   for (const c of compilationKeys()) {
     const at = timeOf(c.file);
     if (at) put(c.key, { title: c.name, set: "", format: "Ghép", renderedAt: at, length: lengths.get(c.file) ?? "", here: true });
+  }
+  for (const s of shortKeys()) {
+    const at = timeOf(s.file);
+    if (at) put(s.key, { title: s.title, set: s.setTitle, format: "Shorts", renderedAt: at, length: lengths.get(s.file) ?? "", here: true });
   }
   return out;
 }

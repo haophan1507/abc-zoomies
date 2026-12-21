@@ -122,6 +122,9 @@ export type FormatAssist<Script = unknown> = {
   apply: (script: Script, reply: string) => { script: Script; changed?: number[] } | { problem: string };
 };
 
+/** a part of a video a Short can take: start and end in seconds */
+export type ShortPart = { start: number; end: number; label: string };
+
 export type FormatCli<Script = unknown> = {
   /** the id of the format in src/formats/registry.ts */
   id: string;
@@ -204,6 +207,13 @@ export type FormatCli<Script = unknown> = {
   claude?: { hints?: { script?: string[]; draft?: string[] }; map?: string[] };
   /** the format draws a YouTube thumbnail (`Thumbnail` in its index): a 1080p render makes it too, and the app offers it as the cover */
   thumbnail?: true;
+  /**
+   * For the app's Shorts (a vertical cut of a finished video): the parts of a video of the script the user picks from, in
+   * order, never overlapping (seconds into the video), label = what is said or sung in it. A part starts on the music's
+   * beat when it can, so parts far apart still follow each other. first = the part the page's own choice starts from.
+   * Given the script as its options make it (`derive`). Absent = no Shorts are made of this format.
+   */
+  short?: (script: Script) => { parts: ShortPart[]; first: number };
   /** the set of `--set auto` */
   pickSet: (script: Script, sets: SetInfo[], scriptId: string) => string;
   /**
