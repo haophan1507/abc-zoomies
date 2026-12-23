@@ -5,6 +5,7 @@ import type { FlagChoice, FlagDef, FlagPart, FormatWords } from "../../../src/fo
 import { capital, orList } from "../../../src/formats/cliTypes";
 import { api } from "./api";
 import { useLiveState, useReconnect, useTopic } from "./live";
+import { usedProblem } from "./sameName";
 import type { Rename } from "./ui";
 
 export type Stage = "review" | "ready" | "draft" | "final";
@@ -112,10 +113,17 @@ export const hasEnded = (s: JobState) => s !== "waiting" && s !== "running";
 // A video id has slashes in it: always one part of a path or a hash.
 export const videoHash = (id: string) => `#/video/${encodeURIComponent(id)}`;
 export const videoPath = (id: string) => `/api/videos/${encodeURIComponent(id)}`;
+// the names of a format's scripts, `except` apart
+export const otherScripts = async (format: string, except?: string) =>
+  (await api.get<ScriptInfo[]>(`/api/scripts?format=${encodeURIComponent(format)}`)).filter((s) => s.id !== except).map((s) => s.title);
 // "Đổi tên" in the head of a video's pages: only the name the pages show changes; the script's id and its files stay
 export const renameOf = (video: VideoView, words: FormatWords): Rename => ({
   label: `Tên ${words.short}`,
   name: video.title,
+  same: async () => {
+    const names = await otherScripts(video.format, video.script);
+    return (name) => usedProblem(names, name, words.short);
+  },
   save: (name) => api.put(`/api/scripts/${encodeURIComponent(video.format)}/${encodeURIComponent(video.script)}/name`, { name }),
 });
 export const reviewHash = (id: string) => `#/review/${encodeURIComponent(id)}`;

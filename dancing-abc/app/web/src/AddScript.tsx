@@ -4,10 +4,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { DragEvent } from "react";
 import { api, ApiError, asProblem } from "./api";
-import { capital, orList } from "./data";
+import { capital, orList, otherScripts } from "./data";
 import type { Format, Job } from "./data";
 import { ListenButton, useListen } from "./Listen";
 import { askToNotify, sayQueued } from "./notify";
+import { usedProblem } from "./sameName";
 import { Confirm } from "./ui";
 import { Button, cn, Field, Input, Problem, Textarea } from "@/ui";
 
@@ -52,6 +53,15 @@ export function AddScript({
   const [problem, setProblem] = useState<Shown | null>(null);
   const [busy, setBusy] = useState(false);
   const [exists, setExists] = useState(false);
+  // the names already used turn the name red; the same id is asked about when it is sent
+  const [others, setOthers] = useState<string[]>([]);
+  useEffect(() => {
+    let live = true;
+    if (!fixed) otherScripts(format.id).then((names) => live && setOthers(names), () => {});
+    return () => {
+      live = false;
+    };
+  }, [format.id, fixed]);
   const input = useRef<HTMLInputElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const listen = useListen();
@@ -182,7 +192,7 @@ export function AddScript({
       </div>
       {fileProblem ? <Problem {...fileProblem} /> : null}
 
-      <Field label={`Tên ${words.short}`} hint={fixed ? `Tên ${words.short} giữ nguyên khi nhập lại.` : "Tên hiện trên bảng video. Dấu tiếng Việt sẽ được bỏ đi."}>
+      <Field label={`Tên ${words.short}`} hint={fixed ? `Tên ${words.short} giữ nguyên khi nhập lại.` : "Tên hiện trên bảng video. Dấu tiếng Việt sẽ được bỏ đi."} error={fixed ? undefined : usedProblem(others, latin(name), words.short)}>
         <Input
           ref={nameRef}
           value={name}

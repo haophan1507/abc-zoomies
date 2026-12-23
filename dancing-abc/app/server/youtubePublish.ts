@@ -72,6 +72,20 @@ export function uploads(): Upload[] {
 const active = (j: Job) => j.state === "waiting" || j.state === "running";
 export const uploadJobOf = (key: string) => listJobs().find((j) => active(j) && j.kind === "upload" && j.about === key);
 
+// The titles of the uploads waiting or running.
+export function uploading(): { key: string; title: string }[] {
+  return listJobs()
+    .filter((j) => active(j) && j.kind === "upload")
+    .flatMap((j) => {
+      try {
+        const { key, title } = JSON.parse(j.run.input ?? "") as Plan;
+        return [{ key, title }];
+      } catch {
+        return [];
+      }
+    });
+}
+
 // --- what is published ---
 
 export async function targetOf(key: string): Promise<Target> {

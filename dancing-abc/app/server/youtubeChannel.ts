@@ -15,7 +15,7 @@ import { onJobEnd } from "./jobs.ts";
 import { readJson, writeJson } from "./store.ts";
 import { videoKeys } from "./videos.ts";
 import { connection, markExpired, told, uploadsPlaylist, youtubeApi } from "./youtube.ts";
-import { uploadJobOf, uploads } from "./youtubePublish.ts";
+import { uploading, uploadJobOf, uploads } from "./youtubePublish.ts";
 
 type Cache = { channelId: string; fetchedAt: number; videos: ChannelVideo[] };
 export type YoutubeView = {
@@ -29,6 +29,8 @@ export type YoutubeView = {
   elsewhere: ChannelVideo[];
   // uploaded by hand
   untagged: ChannelVideo[];
+  // the videos waiting to go up, or going up: their titles on YouTube
+  uploading: { key: string; title: string }[];
 };
 
 const CACHE = "youtube-cache.json";
@@ -82,7 +84,7 @@ export function youtubeView(): YoutubeView {
   const conn = connection();
   const at = uploadsPlaylist();
   if (at && !reading && (!cache || cache.channelId !== at.channelId || Date.now() - cache.fetchedAt > FRESH_MS)) void refresh();
-  const view: YoutubeView = { connection: conn, refreshing: reading !== null, byKey: {}, elsewhere: [], untagged: [], ...(error ? { error } : {}) };
+  const view: YoutubeView = { connection: conn, refreshing: reading !== null, byKey: {}, elsewhere: [], untagged: [], uploading: uploading(), ...(error ? { error } : {}) };
   if (!at || !cache || cache.channelId !== at.channelId) return view;
   view.fetchedAt = cache.fetchedAt;
   const files = localFiles();

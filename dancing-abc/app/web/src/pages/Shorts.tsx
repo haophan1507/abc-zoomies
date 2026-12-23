@@ -9,8 +9,10 @@ import { capital, isActive, mediaUrl, timeText, useQueue, videoHash, videoPath }
 import type { Job, Queue, VideoFile } from "../data";
 import { useLiveState } from "../live";
 import { askToNotify, say, sayProblem, sayQueued } from "../notify";
+import { postedProblem, usedProblem } from "../sameName";
 import { isOffered, shortTitle, TITLE_CHARS } from "../shortTitle";
 import { Confirm, Page, PageLoading, Problem } from "../ui";
+import { useYoutube } from "../youtube";
 import { YoutubePanel } from "../YoutubePanel";
 import { clockText } from "./Compilations";
 import { JobProgress } from "./Queue";
@@ -120,6 +122,12 @@ function Picker({ videoId, source, editing }: { videoId: string; source: Source;
   const { data: shorts } = useShorts();
   const taken = (shorts ?? []).filter((s) => s.videoId === videoId && s.id !== editing?.id).map((s) => s.title);
   const title = typed ?? shortTitle(source.title, lettersOf(picks), taken);
+  // both lines make its title on YouTube: with another line under it, the same title is another name
+  const { data: yt } = useYoutube();
+  const whole = `${title} ${subtitle}`;
+  const same = title.trim()
+    ? (usedProblem((shorts ?? []).filter((s) => s.id !== editing?.id).map((s) => `${s.title} ${s.subtitle}`), whole, "Shorts") ?? postedProblem(yt, whole, editing && `short/${editing.id}`))
+    : undefined;
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Shown | null>(null);
   // the stretches the app finds liveliest: undefined = still measuring, null = could not. The first one is ticked by
@@ -267,7 +275,7 @@ function Picker({ videoId, source, editing }: { videoId: string; source: Source;
         </Stand>
         <Section size="sm" title="Chữ phía trên hình">
           <div className="flex flex-col gap-4">
-            <Field label="Tiêu đề" hint={`${[...title].length}/${TITLE_CHARS} ký tự`}>
+            <Field label="Tiêu đề" hint={`${[...title].length}/${TITLE_CHARS} ký tự`} error={same}>
               <Input value={title} maxLength={TITLE_CHARS} onChange={(e) => setTyped(e.target.value)} />
             </Field>
             <Field label="Dòng phụ" hint="Để trống cũng được.">

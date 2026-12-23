@@ -44,9 +44,10 @@ export function Progress({ pct, label }: { pct?: number; label?: string }) {
 }
 
 // rename = the title can be changed in place: label = the box's name ("Tên bài"), name = what is
-// changed (the title may say more: the letter set), save = sends the new one
+// changed (the title may say more: the letter set), save = sends the new one; same = asked as the
+// box opens: what says why a name is red (one already used), without refusing it
 // (a refusal is shown under the box, in the server's words).
-export type Rename = { label: string; name: string; save: (name: string) => Promise<unknown> };
+export type Rename = { label: string; name: string; same?: () => Promise<(name: string) => string | undefined>; save: (name: string) => Promise<unknown> };
 
 // Every page's frame: the title (actions on the right), sub = a line under it (whose video, how much is left), then
 // the content. stickyHead = the head (title, actions, Lưu, and the line under them) stays in view under the top bar
@@ -133,6 +134,12 @@ function TitleEdit({ title, rename }: { title: string; rename: Rename }) {
   const [text, setText] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [refused, setRefused] = useState<string | null>(null);
+  const [same, setSame] = useState<((name: string) => string | undefined) | null>(null);
+  const open = () => {
+    setText(rename.name);
+    rename.same?.().then((f) => setSame(() => f), () => {});
+  };
+  const used = text === null ? undefined : same?.(text);
   const edit = useRef<HTMLButtonElement>(null);
   // the focus goes back to "Đổi tên" once the box closes
   const editing = useRef(false);
@@ -164,7 +171,7 @@ function TitleEdit({ title, rename }: { title: string; rename: Rename }) {
     return (
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
         <PageTitle>{title}</PageTitle>
-        <KitButton ref={edit} variant="link" size="inline" onClick={() => setText(rename.name)}>
+        <KitButton ref={edit} variant="link" size="inline" onClick={open}>
           Đổi tên
         </KitButton>
       </div>
@@ -188,6 +195,7 @@ function TitleEdit({ title, rename }: { title: string; rename: Rename }) {
           // read only while the name is sent: the focus stays in the box, for a refusal to be fixed there
           readOnly={busy}
           aria-busy={busy || undefined}
+          aria-invalid={used ? true : undefined}
           onChange={(e) => {
             setText(e.target.value);
             setRefused(null);
@@ -206,9 +214,9 @@ function TitleEdit({ title, rename }: { title: string; rename: Rename }) {
           Huỷ
         </Button>
       </form>
-      {refused ? (
+      {(refused ?? used) ? (
         <p className="m-0 basis-full text-sm text-destructive" role="alert">
-          {refused}
+          {refused ?? used}
         </p>
       ) : null}
     </div>

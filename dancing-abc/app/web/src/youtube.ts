@@ -52,6 +52,8 @@ export type YoutubeView = {
   byKey: Record<string, { videos: ChannelVideo[]; remade: boolean; job?: string }>;
   elsewhere: ChannelVideo[];
   untagged: ChannelVideo[];
+  // the videos waiting to go up, or going up
+  uploading: { key: string; title: string }[];
 };
 
 export function useYoutube(): { data?: YoutubeView; error?: unknown; reload: () => void } {

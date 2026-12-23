@@ -11,6 +11,7 @@ import type { Format, FormatWords, Job, ScriptInfo } from "../data";
 import { ListenButton, useListen } from "../Listen";
 import { useTopic } from "../live";
 import { say, sayProblem } from "../notify";
+import { usedProblem } from "../sameName";
 import { Confirm, Page, Problem } from "../ui";
 import { JobCard, JobProgress } from "./Queue";
 
@@ -98,10 +99,11 @@ function Making({ making, all, formats, rows }: { making: Job[]; all: Job[]; for
 }
 
 // The name box that replaces the name while it is changed: Enter or Lưu sends it, Esc or Huỷ leaves it.
-function RenameBox({ format, row, onClose }: { format: Format; row: ScriptInfo; onClose: () => void }) {
+function RenameBox({ format, row, others, onClose }: { format: Format; row: ScriptInfo; others: string[]; onClose: () => void }) {
   const [text, setText] = useState(row.title);
   const [busy, setBusy] = useState(false);
   const [refused, setRefused] = useState<string | null>(null);
+  const used = usedProblem(others, text, format.words.short);
   const save = async () => {
     setBusy(true);
     setRefused(null);
@@ -124,6 +126,7 @@ function RenameBox({ format, row, onClose }: { format: Format; row: ScriptInfo; 
           autoFocus
           value={text}
           aria-label={`Tên ${format.words.short}`}
+          aria-invalid={used ? true : undefined}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") void save();
@@ -137,7 +140,7 @@ function RenameBox({ format, row, onClose }: { format: Format; row: ScriptInfo; 
           Huỷ
         </Button>
       </div>
-      {refused ? <p className="m-0 text-sm text-destructive">{refused}</p> : null}
+      {(refused ?? used) ? <p className="m-0 text-sm text-destructive" role="alert">{refused ?? used}</p> : null}
     </div>
   );
 }
@@ -146,6 +149,7 @@ function ScriptCard({
   format,
   row,
   job,
+  others,
   onRename,
   onRemake,
   onDelete,
@@ -156,6 +160,8 @@ function ScriptCard({
   row: ScriptInfo;
   // the newest job that made it or is making it again
   job?: Job;
+  // the names of the others of its format
+  others: string[];
   onRename: () => void;
   onRemake: () => void;
   onDelete: () => void;
@@ -171,7 +177,7 @@ function ScriptCard({
     <Card className="gap-3 px-5 py-4">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="min-w-0 flex-1">
-          {renaming ? <RenameBox format={format} row={row} onClose={closeRename} /> : <h3 className="m-0 text-lg leading-tight font-semibold [overflow-wrap:anywhere]">{row.title}</h3>}
+          {renaming ? <RenameBox format={format} row={row} others={others} onClose={closeRename} /> : <h3 className="m-0 text-lg leading-tight font-semibold [overflow-wrap:anywhere]">{row.title}</h3>}
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
             {row.seconds ? <span>{clock(row.seconds)}</span> : null}
             <span>{row.videos} video</span>
@@ -341,6 +347,7 @@ export function Scripts() {
                 format={format}
                 row={row}
                 job={making.get(`${format.id}/${row.id}`)}
+                others={its.filter((r) => r.id !== row.id).map((r) => r.title)}
                 renaming={renaming === `${format.id}/${row.id}`}
                 closeRename={() => setRenaming(null)}
                 onRename={() => setRenaming(`${format.id}/${row.id}`)}

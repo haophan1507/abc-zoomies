@@ -7,6 +7,7 @@ import { api, asProblem } from "../api";
 import { clock, hasEnded, mediaUrl, useQueue, useVideos, videoHash, type Job, type VideoFile } from "../data";
 import { askToNotify, sayProblem, sayQueued } from "../notify";
 import { PlaylistPicker } from "../PlaylistPicker";
+import { postedProblem } from "../sameName";
 import { ThumbnailBox } from "../ThumbnailBox";
 import { shortHash } from "./Shorts";
 import { Confirm, Page, PageLoading, Problem } from "../ui";
@@ -93,6 +94,8 @@ function PublishForm({ form }: { form: Form }) {
   const at = mode === "schedule" ? fromBoxes(date, time) : null;
   const whenWrong = at === null ? null : whenProblem(at);
   const blocked = Object.keys(wrong).length > 0 || whenWrong !== null;
+  // said in red, never in the way: the person may want it so
+  const sameTitle = postedProblem(yt, texts.title);
   const already = yt?.byKey[key]?.videos.filter((v) => v.state !== "gone") ?? [];
 
   const askClaude = async () => {
@@ -171,7 +174,7 @@ function PublishForm({ form }: { form: Form }) {
 
         <Section title="Chữ trên YouTube">
           <div className="flex flex-col gap-4">
-            <Field label="Tiêu đề" hint={`${[...title].length}/100 ký tự`} error={wrong.title}>
+            <Field label="Tiêu đề" hint={`${[...title].length}/100 ký tự`} error={wrong.title ?? sameTitle}>
               <Input value={title} maxLength={150} onChange={(e) => setTitle(e.target.value)} />
             </Field>
             <Field label="Mô tả" error={wrong.description}>
@@ -317,7 +320,7 @@ function PublishForm({ form }: { form: Form }) {
             <Button busy={busy === "publish"} disabled={blocked || !form.channel} onClick={() => (mode === "schedule" ? setAsking(true) : void publish())}>
               Đăng lên YouTube
             </Button>
-            {blocked ? <p className={HINT}>Sửa những chỗ báo đỏ rồi bấm đăng.</p> : null}
+            {blocked ? <p className={HINT}>Sửa những chỗ báo đỏ rồi bấm đăng.</p> : sameTitle ? <p className="text-sm text-destructive">Tiêu đề đang trùng với video khác. Nên sửa; vẫn đăng được nếu bạn muốn.</p> : null}
             <TextLink className="self-start text-sm" href="#/queue">
               Xem hàng đợi
             </TextLink>

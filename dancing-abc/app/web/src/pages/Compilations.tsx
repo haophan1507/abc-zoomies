@@ -13,7 +13,8 @@ import { askToNotify, say, sayProblem, sayQueued } from "../notify";
 import { Confirm, Page, PageLoading, Problem } from "../ui";
 import { JobProgress } from "./Queue";
 import { YoutubePanel } from "../YoutubePanel";
-import { compilationKey } from "../youtube";
+import { postedProblem, usedProblem } from "../sameName";
+import { compilationKey, useYoutube, type YoutubeView } from "../youtube";
 
 type Shown = { what: string; next: string; detail?: string };
 type Quality = "draft" | "final";
@@ -202,6 +203,10 @@ function useLengths(files: string[]): Record<string, number | null> {
   return lengths;
 }
 
+// Why the name is red: another compilation has it, or a video on the channel (its own uploads apart).
+const nameProblem = (others: string[], yt: YoutubeView | undefined, name: string, own?: { id: string }) =>
+  usedProblem(others, name, "video ghép") ?? postedProblem(yt, name, own && compilationKey(own.id));
+
 // "Ghép video dài": a new compilation, or (id) a new list for one.
 export function JoinPage({ id }: { id?: string }) {
   const videos = useVideos();
@@ -215,10 +220,11 @@ export function JoinPage({ id }: { id?: string }) {
     .map((v) => sourceOf(v, title(v.format, v.set)))
     .filter((s): s is Source => s !== null)
     .sort((a, b) => b.file.at - a.file.at);
-  return <Joiner key={id ?? "new"} sources={sources} editing={editing} />;
+  return <Joiner key={id ?? "new"} sources={sources} others={(comps.data ?? []).filter((c) => c.id !== id).map((c) => c.name)} editing={editing} />;
 }
 
-function Joiner({ sources, editing }: { sources: Source[]; editing?: CompilationView }) {
+function Joiner({ sources, others, editing }: { sources: Source[]; others: string[]; editing?: CompilationView }) {
+  const { data: yt } = useYoutube();
   const [picked, setPicked] = useState<string[]>(() => (editing ? editing.parts.map((p) => p.videoId).filter((v) => sources.some((s) => s.id === v)) : []));
   const [name, setName] = useState(editing?.name ?? "");
   const [cards, setCards] = useState(editing?.cards ?? false);
@@ -397,7 +403,7 @@ function Joiner({ sources, editing }: { sources: Source[]; editing?: Compilation
                   <span className="block text-sm text-muted-foreground">Một thẻ màu {CARD_SEC} giây ghi tên bài tiếp theo, không có tiếng.</span>
                 </label>
               </div>
-              <Field label="Tên video ghép" hint="Chỉ để bạn nhận ra video trên bảng; đổi được sau.">
+              <Field label="Tên video ghép" hint="Tên trên bảng, cũng là tiêu đề điền sẵn khi đăng; đổi được sau." error={nameProblem(others, yt, name, editing)}>
                 <Input value={name} maxLength={80} placeholder="Ví dụ: Tuyển tập bài hát chữ cái" onChange={(e) => setName(e.target.value)} />
               </Field>
               <div className="flex flex-wrap items-baseline gap-x-2">
@@ -496,7 +502,7 @@ function Compilation({ c, queue }: { c: CompilationView; queue?: Queue }) {
   return (
     <Page
       title={c.name}
-      rename={{ label: "Tên video ghép", name: c.name, save: (name) => api.put(`${pathOf(c.id)}/name`, { name }) }}
+      rename={{ label: "Tên video ghép", name: c.name, same: async () => { const [all, yt] = await Promise.all([loadCompilations(), api.get<YoutubeView>("/api/youtube").catch(() => undefined)]); return (name) => nameProblem(all.filter((x) => x.id !== c.id).map((x) => x.name), yt, name, c); }, save: (name) => api.put(`${pathOf(c.id)}/name`, { name }) }}
       sub={
         <p>
           Video ghép · {c.parts.length} phần{c.made ? ` · ${clockText(c.made.seconds)}` : ""}
