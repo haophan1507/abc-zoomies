@@ -72,14 +72,15 @@ export function uploads(): Upload[] {
 const active = (j: Job) => j.state === "waiting" || j.state === "running";
 export const uploadJobOf = (key: string) => listJobs().find((j) => active(j) && j.kind === "upload" && j.about === key);
 
-// The titles of the uploads waiting or running.
-export function uploading(): { key: string; title: string }[] {
+// The uploads waiting or running: title = on YouTube, videoId = once the video reached the channel.
+export function uploading(): { key: string; title: string; uploadKey: string; publishAt: number | null; videoId?: string }[] {
   return listJobs()
     .filter((j) => active(j) && j.kind === "upload")
     .flatMap((j) => {
       try {
-        const { key, title } = JSON.parse(j.run.input ?? "") as Plan;
-        return [{ key, title }];
+        const { key, title, uploadKey, publishAt } = JSON.parse(j.run.input ?? "") as Plan;
+        const videoId = uploads().find((u) => u.uploadKey === uploadKey)?.videoId;
+        return [{ key, title, uploadKey, publishAt, ...(videoId ? { videoId } : {}) }];
       } catch {
         return [];
       }

@@ -96,7 +96,7 @@ Nếu đang làm video mà tắt ứng dụng, việc đó dừng lại và ghi 
 
 ## 3. Làm một video từ đầu đến cuối
 
-Ứng dụng có bốn trang, chọn ở thanh trên cùng: **Video** (bảng mọi video, xếp theo bài), **Bài hát & bộ đố** (các bài hát và bộ đố của máy: thêm, đổi tên, soát, xoá), **Hàng đợi** (các việc máy đang làm), **Cài đặt**. Claude nằm ở nút tròn màu cam góc phải dưới mọi trang.
+Ứng dụng có sáu trang, chọn ở thanh trên cùng: **Video** (bảng mọi video, xếp theo bài), **Bài hát & bộ đố** (các bài hát và bộ đố của máy: thêm, đổi tên, soát, xoá), **Hàng đợi** (các việc máy đang làm), **Đã đăng** (bài nào đã đăng với bộ chữ nào, ngày nào), **Sổ video** (mọi video ở mọi máy), **Cài đặt**. Claude nằm ở nút tròn màu cam góc phải dưới mọi trang.
 
 ### Bước 1: Thêm bài hát và chọn bài
 
@@ -257,6 +257,22 @@ Shorts là video dọc ngắn, cắt từ một video đã có bản đẹp (108
 7. Đăng: khối **Trên YouTube**, bấm **Đăng lên YouTube**, rồi làm như Bước 7. Trang đăng Shorts không có mục ảnh bìa. Danh sách phát đã chọn cho Shorts được nhớ riêng, không lẫn với video dài.
 
 Làm lại bản đẹp của video sau khi cắt thì Shorts ghi "nên làm lại": bấm **Làm lại**. Xoá video gốc thì Shorts vẫn còn, tìm ở mục **Shorts** cuối bảng Video, nhưng không sửa hay làm lại được nữa.
+
+### Đã đăng: chọn bộ chữ cho bài hôm nay
+
+Trang **Đã đăng** (trên thanh đầu trang) cho biết bài nào đã lên YouTube với bộ chữ nào, ngày nào, kể cả video đã hẹn giờ và video đăng từ máy khác.
+
+- **Chọn bộ chữ**: mỗi bộ chữ một dòng, mỗi bài một cột (bài chưa làm xong video nào thì không có cột).
+  - Khung **Nên né** ở trên cùng ghi sẵn các bộ vừa dùng, với bài nào, ngày nào.
+  - Bộ "chưa đăng" nằm trên cùng, rồi tới bộ đăng lâu nhất. Bộ có video đăng trong vòng 3 ngày trước hoặc sau thì màu đỏ và nằm dưới: nên né.
+  - Máy tính theo ngày ở ô **Định đăng ngày** (lúc đầu là hôm nay). Lên lịch cho ngày khác thì đổi ngày ở đó.
+  - Trong bảng: ngày là đã đăng (có chữ "hẹn" là chưa tới giờ), bấm để mở video. **có bản đẹp** là làm xong mà chưa đăng, bấm để tới trang đăng. "ở Máy …" là bản đẹp nằm ở máy khác. Dấu "–" là chưa làm.
+- **Theo ngày**: mọi video đã đăng và đã hẹn, mới nhất trên cùng, có cả Shorts và video ghép. Shorts và video ghép không tính vào bảng bộ chữ.
+- **Chưa rõ bài nào**: video đăng tay trong YouTube Studio. Chọn bài và bộ chữ rồi bấm **Lưu**, mỗi video một lần. Chọn nhầm thì mở video trong YouTube Studio, xoá thẻ bắt đầu bằng `abcz:` rồi bấm **Làm mới** và chọn lại.
+
+Máy chưa nối kênh YouTube thì trang lấy từ **Sổ video**, có thể trễ khoảng 10 phút.
+
+Trang đăng YouTube cũng nhắc khi bộ chữ của video đã dùng gần ngày đang hẹn. Chỉ là lời nhắc, vẫn đăng được.
 
 ### Sổ video
 

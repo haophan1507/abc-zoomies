@@ -148,7 +148,7 @@ async function madeVideos(log: RenderEntry[]): Promise<Map<string, Made>> {
   return out;
 }
 
-const YT: Record<ChannelVideo["state"], string> = {
+export const YT: Record<ChannelVideo["state"], string> = {
   public: "Đã công khai",
   scheduled: "Đã hẹn giờ",
   unlisted: "Không công khai",
@@ -309,6 +309,15 @@ onJobEnd((job) => {
 plan(5000);
 
 // --- the pages ---
+
+// For "Đã đăng" (posted.ts): the lines of the book with what was written here and not sent yet; here = the 1080p file is
+// on this machine (its own videos are there before the book has them).
+export function ledgerRows(): (VideoRow & { here: boolean })[] {
+  const files = new Set(videoKeys().filter((v) => fs.existsSync(path.join(outDir, v.file))).map((v) => v.key));
+  const rows = new Map<string, VideoRow>([...files].map((key) => [key, { key }]));
+  for (const v of state.videos) rows.set(v.key, { ...v, ...state.edits[v.key] });
+  return [...rows.values()].map((v) => ({ ...v, here: files.has(v.key) }));
+}
 
 async function view() {
   const log = readLog().entries;

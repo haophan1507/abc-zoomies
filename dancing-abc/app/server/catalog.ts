@@ -246,6 +246,15 @@ function appliedOf(cli: Cli, scriptId: string, set: string): Record<string, stri
 }
 
 const SET_PICTURES = "choices/sets";
+// the small picture scripts/sets/thumbs.mjs makes (webp), when it has been made
+export const setImage = (id: string): { image?: string } => (fs.existsSync(path.join(root, "public", SET_PICTURES, `${id}.webp`)) ? { image: `${SET_PICTURES}/${id}.webp` } : {});
+
+// Whether a key names a video this project can make: a script of this machine and a set.
+export function isVideoKey(key: string): boolean {
+  const [format, script, set, more] = key.split("/");
+  const cli = FORMAT_CLIS.find((c) => c.id === format);
+  return Boolean(cli && more === undefined && scriptIds(cli).includes(script) && (set === MIX_ID || setIds().includes(set)));
+}
 
 // Every set, with the one the format suggests for the script and what does not fit it. A message
 // every set gets is about the script itself (letters it lacks, lines still guessed), not the set.
@@ -269,8 +278,7 @@ route("GET", "/api/sets", async (req) => {
         id: s.id,
         title: s.title,
         kind: s.kind,
-        // the small picture scripts/sets/thumbs.mjs makes (webp), when it has been made
-        ...(fs.existsSync(path.join(root, "public", SET_PICTURES, `${s.id}.webp`)) ? { image: `${SET_PICTURES}/${s.id}.webp` } : {}),
+        ...setImage(s.id),
         suggested: s.id === suggested,
         mismatches: messages[i].filter((m) => !common.has(m)),
         // letters it has no picture of: such a set cannot be mixed

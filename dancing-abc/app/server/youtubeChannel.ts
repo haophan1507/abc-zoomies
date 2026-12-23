@@ -8,6 +8,7 @@ import path from "node:path";
 import { root } from "../../scripts/lib/args.mjs";
 import { addTag, listChannel, setPublishAt, tagOf, YoutubeError, type ChannelVideo } from "../../scripts/lib/youtube.mjs";
 import { publish } from "./bus.ts";
+import { isVideoKey } from "./catalog.ts";
 import { compilationKeys } from "./compilations.ts";
 import { shortKeys } from "./shorts.ts";
 import { route, UserError } from "./http.ts";
@@ -84,7 +85,7 @@ export function youtubeView(): YoutubeView {
   const conn = connection();
   const at = uploadsPlaylist();
   if (at && !reading && (!cache || cache.channelId !== at.channelId || Date.now() - cache.fetchedAt > FRESH_MS)) void refresh();
-  const view: YoutubeView = { connection: conn, refreshing: reading !== null, byKey: {}, elsewhere: [], untagged: [], uploading: uploading(), ...(error ? { error } : {}) };
+  const view: YoutubeView = { connection: conn, refreshing: reading !== null, byKey: {}, elsewhere: [], untagged: [], uploading: uploading().map(({ key, title }) => ({ key, title })), ...(error ? { error } : {}) };
   if (!at || !cache || cache.channelId !== at.channelId) return view;
   view.fetchedAt = cache.fetchedAt;
   const files = localFiles();
@@ -159,7 +160,8 @@ route("POST", "/api/youtube/videos/:id/adopt", async (req) => {
   const { key } = await req.json<{ key?: unknown }>();
   const id = req.params.id;
   if (!known(id)) throw new UserError("Không tìm thấy video này trên kênh.", "Bấm Làm mới rồi thử lại.");
-  if (typeof key !== "string" || !localFiles().has(key)) throw new UserError("Không tìm thấy video này trên máy.", "Tải lại trang rồi chọn lại.");
+  // a video made on another machine, or no longer here, can be named too: its script and its set are enough
+  if (typeof key !== "string" || !(localFiles().has(key) || isVideoKey(key))) throw new UserError("Không tìm thấy video này trên máy.", "Tải lại trang rồi chọn lại.");
   try {
     await addTag(youtubeApi(), id, tagOf(key));
   } catch (err) {

@@ -9,6 +9,7 @@ import { askToNotify, sayProblem, sayQueued } from "../notify";
 import { PlaylistPicker } from "../PlaylistPicker";
 import { postedProblem } from "../sameName";
 import { ThumbnailBox } from "../ThumbnailBox";
+import { NearSetHint } from "./Posted";
 import { shortHash } from "./Shorts";
 import { Confirm, Page, PageLoading, Problem } from "../ui";
 import { fromBoxes, toBoxes, WhenBoxes, whenProblem } from "../YoutubePanel";
@@ -309,6 +310,7 @@ function PublishForm({ form }: { form: Form }) {
                       }}
                     />
                     <p className={`${HINT} mt-1`}>Video lên kênh ở chế độ riêng tư, tới giờ YouTube tự công khai.</p>
+                    {form.target.videoIds.length && at !== null && Number.isFinite(at) ? <NearSetHint ytKey={key} at={at} /> : null}
                   </div>
                 ) : null}
               </div>
