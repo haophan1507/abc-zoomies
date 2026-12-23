@@ -251,7 +251,7 @@ Shorts là video dọc ngắn, cắt từ một video đã có bản đẹp (108
 1. Trên trang video, khối **Shorts**, bấm **Làm Shorts**.
 2. Ở **Gợi ý đoạn hay**, máy đề xuất tối đa 3 đoạn, dựa vào nhạc sôi động, hình chuyển động nhiều, mở đầu cuốn và kết trọn câu. Đoạn đầu được chọn sẵn; bấm **Xem** để xem, **Chọn đoạn này** để đổi. Máy không biết trước lượt xem, nên hãy xem thử rồi quyết.
 3. Muốn tự chọn thì đánh dấu từng câu ở **Chọn các câu**. Bấm **Xem** để xem câu đó. Các câu liền nhau thì nhạc chạy êm nhất.
-4. Bên phải, sửa **Tiêu đề** và **Dòng phụ**: hai dòng chữ nằm phía trên hình, cũng là tiêu đề điền sẵn khi đăng. Dòng phụ ghi sẵn bộ chữ. Làm nhiều Shorts từ cùng một video thì sửa tiêu đề cho khác nhau.
+4. Bên phải, sửa **Tiêu đề** và **Dòng phụ**: hai dòng chữ nằm phía trên hình, cũng là tiêu đề điền sẵn khi đăng. Tiêu đề ghi sẵn tên bài và các chữ cái của những câu đang chọn (ví dụ "Sing The Letters: A to G"), tự đổi theo khi chọn câu khác, tới khi bạn tự gõ. Đã có Shorts cùng tên từ video này thì thêm số, như "(2)". Dòng phụ ghi sẵn bộ chữ.
 5. Xem **Tổng độ dài** (tối đa 3 phút, nên dưới 1 phút) rồi bấm **Bắt đầu làm**.
 6. Xong, trang của Shorts có video để xem, **Tải về**, **Sửa câu và chữ**, **Làm lại** và **Xoá Shorts**. Một video có thể có nhiều Shorts.
 7. Đăng: khối **Trên YouTube**, bấm **Đăng lên YouTube**, rồi làm như Bước 7. Trang đăng Shorts không có mục ảnh bìa. Danh sách phát đã chọn cho Shorts được nhớ riêng, không lẫn với video dài.

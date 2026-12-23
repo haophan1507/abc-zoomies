@@ -9,6 +9,7 @@ import { capital, isActive, mediaUrl, timeText, useQueue, videoHash, videoPath }
 import type { Job, Queue, VideoFile } from "../data";
 import { useLiveState } from "../live";
 import { askToNotify, say, sayProblem, sayQueued } from "../notify";
+import { isOffered, shortTitle, TITLE_CHARS } from "../shortTitle";
 import { Confirm, Page, PageLoading, Problem } from "../ui";
 import { YoutubePanel } from "../YoutubePanel";
 import { clockText } from "./Compilations";
@@ -29,7 +30,7 @@ export type ShortView = {
   local?: VideoFile;
   source: "ok" | "remake" | "gone";
 };
-type Part = { start: number; end: number; label: string };
+type Part = { start: number; end: number; label: string; letters?: string[] };
 type Source = { title: string; subtitle: string; file: VideoFile; parts: Part[]; picks: number[]; maxSec: number; warnings: string[] };
 
 type Suggestion = { picks: number[]; start: number; end: number; why: string[] };
@@ -110,10 +111,15 @@ export function BoardShorts({ queue }: { queue?: Queue }) {
 // --- choosing the parts ---
 
 function Picker({ videoId, source, editing }: { videoId: string; source: Source; editing?: ShortView }) {
-  const [title, setTitle] = useState(editing?.title ?? source.title);
+  const lettersOf = (list: Iterable<number>) => [...list].flatMap((i) => source.parts[i]?.letters ?? []);
+  // null = the title offered, which follows the ticked parts until the person types one
+  const [typed, setTyped] = useState(() => (editing && !isOffered(editing.title, source.title, lettersOf(editing.picks)) ? editing.title : null));
   const [subtitle, setSubtitle] = useState(editing?.subtitle ?? source.subtitle);
   // the parts of a Short made before the script changed may be others now: only those still there stay ticked
   const [picks, setPicks] = useState(() => new Set((editing?.picks ?? source.picks).filter((i) => source.parts[i])));
+  const { data: shorts } = useShorts();
+  const taken = (shorts ?? []).filter((s) => s.videoId === videoId && s.id !== editing?.id).map((s) => s.title);
+  const title = typed ?? shortTitle(source.title, lettersOf(picks), taken);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Shown | null>(null);
   // the stretches the app finds liveliest: undefined = still measuring, null = could not. The first one is ticked by
@@ -261,8 +267,8 @@ function Picker({ videoId, source, editing }: { videoId: string; source: Source;
         </Stand>
         <Section size="sm" title="Chữ phía trên hình">
           <div className="flex flex-col gap-4">
-            <Field label="Tiêu đề" hint={`${[...title].length}/60 ký tự`}>
-              <Input value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} />
+            <Field label="Tiêu đề" hint={`${[...title].length}/${TITLE_CHARS} ký tự`}>
+              <Input value={title} maxLength={TITLE_CHARS} onChange={(e) => setTyped(e.target.value)} />
             </Field>
             <Field label="Dòng phụ" hint="Để trống cũng được.">
               <Input value={subtitle} maxLength={40} onChange={(e) => setSubtitle(e.target.value)} />

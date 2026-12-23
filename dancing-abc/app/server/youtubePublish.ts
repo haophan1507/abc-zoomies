@@ -140,7 +140,7 @@ async function suggestion(key: string): Promise<{ title: string; description: st
     if (!s) return empty;
     const whole = await one(s.videoId);
     return {
-      title: `${[s.title, s.subtitle].filter(Boolean).join(" | ").replace(/[<>]/g, "")} #Shorts`,
+      title: `${[s.title, s.subtitle].filter(Boolean).join(" | ").replace(/[<>]/g, "").slice(0, 92).trim()} #Shorts`,
       description: whole?.description ?? "",
       tags: whole?.tags ?? [],
       content: s.words.join("\n"),

@@ -124,9 +124,10 @@ export type FormatAssist<Script = unknown> = {
 
 /**
  * a part of a video a Short can take: start and end in seconds. For the app's suggestions: opens false = a Short should not
- * begin here (an introduction); closes = a phrase ends with this part, a good place to stop
+ * begin here (an introduction); closes = a phrase ends with this part, a good place to stop. letters = the letters it is
+ * about: the title offered for a Short names them, so Shorts of one video are told apart
  */
-export type ShortPart = { start: number; end: number; label: string; opens?: false; closes?: true };
+export type ShortPart = { start: number; end: number; label: string; letters?: string[]; opens?: false; closes?: true };
 
 export type FormatCli<Script = unknown> = {
   /** the id of the format in src/formats/registry.ts */

@@ -300,6 +300,7 @@ export const songCli: FormatCli<SongMap> = {
       start: l.start,
       end: map.lines[i + 1]?.start ?? map.endSec,
       label: l.kind === "recite" ? l.letters.map((x) => x.letter).join(" ") : l.text,
+      ...(l.kind === "group" ? {} : { letters: l.kind === "recite" ? l.letters.map((x) => x.letter) : [l.letter] }),
       // the chorus or the recited alphabet ends a verse, and so does the last line before one of them
       ...(l.kind !== "letter" || map.lines[i + 1]?.kind !== "letter" ? { closes: true as const } : {}),
     }));
