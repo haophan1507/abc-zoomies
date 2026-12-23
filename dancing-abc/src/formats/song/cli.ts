@@ -284,16 +284,26 @@ export const songCli: FormatCli<SongMap> = {
   listen: (map) => (map.audio ? { file: map.audio, seconds: map.endSec } : null),
   seconds: (map) => map.endSec + (map.tailSec ?? 0.5),
   thumbnail: true,
-  publish: (map, { name, set }) => ({
-    title: publishTitle(name, `${set} Song for Kids`, "Learn the Alphabet"),
-    description: [
-      `${name} with the ${set} letters: a fun alphabet song for toddlers and preschoolers. Sing along from A to Z, meet a word for every letter, and dance with the letters!`,
-      "",
-      "Great for learning letter names, letter sounds and first words at home or in the classroom.",
-    ].join("\n"),
-    tags: ["abc song", "alphabet song", "abc song for kids", "learn abc", "phonics song", "nursery rhymes", "toddler learning", "preschool"],
-    content: map.lines.map((l) => (l.kind === "recite" ? l.letters.map((x) => x.letter).join(" ") : l.text)).join("\n"),
-  }),
+  publish: (map, { name, set }) => {
+    // the words people search come first; the song's own name, which nobody searches, comes after them
+    const words = [...new Set(map.lines.flatMap((l) => (l.kind === "letter" && l.word ? [l.word] : [])))];
+    return {
+      title: publishTitle("ABC Song for Toddlers 🎵", `${name} | ${set}`, "Learn the Alphabet A to Z"),
+      description: [
+        `Sing the ABCs with ABC Zoomies! 🎵 "${name}" is an alphabet song for toddlers and preschoolers, sung and danced by the ${set} letters from A to Z.`,
+        "",
+        words.length >= 3
+          ? `Meet a first word for every letter (${words.slice(0, 3).join(", ")} and more), say each letter name out loud and dance along.`
+          : "Say each letter name out loud, clap to the beat and dance along.",
+        "",
+        "Great for learning the letters in order at home or at preschool circle time.",
+        "",
+        "#ABCSong #AlphabetSong #ToddlerLearning",
+      ].join("\n"),
+      tags: ["abc song", "alphabet song", "abc song for toddlers", "abc song for kids", "learn abc", "alphabet a to z", "phonics song", "nursery rhymes", "toddler learning", "preschool"],
+      content: map.lines.map((l) => (l.kind === "recite" ? l.letters.map((x) => x.letter).join(" ") : l.text)).join("\n"),
+    };
+  },
   short: (map) => {
     const intro = map.lines.length && map.lines[0].start >= 1 ? [{ start: 0, end: map.lines[0].start, label: "Nhạc dạo đầu", opens: false as const }] : [];
     const parts = map.lines.map((l, i) => ({
