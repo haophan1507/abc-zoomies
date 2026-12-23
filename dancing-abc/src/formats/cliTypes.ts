@@ -198,7 +198,8 @@ export type FormatCli<Script = unknown> = {
    * What the app's YouTube page offers first for a video of the script, in English for the parents who search:
    * a title (100 characters at most, no < or >), a description and tags. content = the words of the video as plain
    * text (a song's lyrics, a quiz's questions), sent to Claude when the user asks it to write these. name = the
-   * script's name as the app shows it; set = the letter set's name.
+   * script's name as the app shows it; set = the letter set's name in English: the title and the description must say it,
+   * or every video of the script would be called the same.
    */
   publish?: (script: Script, a: { name: string; set: string }) => { title: string; description: string; tags: string[]; content: string };
   /**

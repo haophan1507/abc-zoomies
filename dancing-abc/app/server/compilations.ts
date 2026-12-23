@@ -12,6 +12,7 @@ import { root, setInfoOf, setInfos } from "../../scripts/lib/args.mjs";
 import { spaceProblem } from "../../scripts/lib/disk.mjs";
 import { isHeld, retryHeld } from "../../scripts/lib/files.mjs";
 import { publish } from "./bus.ts";
+import { publicSet } from "./catalog.ts";
 import { route, UserError } from "./http.ts";
 import { addJob, listJobs, onJobEnd, onJobEvent, onJobRetry, type Job } from "./jobs.ts";
 import { readJson, writeJson } from "./store.ts";
@@ -207,8 +208,11 @@ function startJoin(c: Compilation): Job {
   return job;
 }
 
+// A part as viewers read it, on the card before it: two videos of one song differ by their letter set.
+export const partName = (p: Part): string => `${p.title} · ${publicSet(p.videoId.slice(p.videoId.lastIndexOf("/") + 1), p.setTitle)}`;
+
 function runOf(c: Compilation): Job["run"] {
-  const plan = { name: c.name, out: `out/${c.file}`, parts: c.parts.map((p) => ({ file: `out/${p.file}`, title: p.title })), cards: c.cards };
+  const plan = { name: c.name, out: `out/${c.file}`, parts: c.parts.map((p) => ({ file: `out/${p.file}`, title: partName(p) })), cards: c.cards };
   return { script: JOIN, args: [], input: JSON.stringify(plan) };
 }
 

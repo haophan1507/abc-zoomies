@@ -1,5 +1,6 @@
 // The quiz format on the command line: checks before a render, the set that suits it, and its options for the app's page.
 import type { FlagDef, Flags, FormatCli, ReviewProblem } from "../cliTypes.ts";
+import { publishTitle } from "../publishTitle.ts";
 import { COUNTS, DEFAULT_OPTIONS, DISTRACTORS, optionProblems, REVEALS, SHARED_PLACES, TIMES, type QuizOptions } from "./options.ts";
 import { quizProblems, quizScriptSchema, type QuizScript } from "./types.ts";
 
@@ -162,10 +163,10 @@ export const quizCli: FormatCli<QuizScript> = {
   review: { pending: (script) => script.rounds.filter((r) => r.status === "guess").length, problems: reviewProblems },
   listen: (script) => (script.audio ? { file: script.audio, seconds: script.endSec } : null),
   thumbnail: true,
-  publish: (script, { name }) => ({
-    title: `${name} | Find the Letter Quiz for Kids | ABC Game`.slice(0, 100),
+  publish: (script, { name, set }) => ({
+    title: publishTitle(name, `${set} Quiz for Kids`, "Learn the Alphabet"),
     description: [
-      `${name}: can you find the letter? A playful alphabet quiz for toddlers and preschoolers. Look, point and shout the answer before it shows!`,
+      `${name} with the ${set} letters: can you find the letter? A playful alphabet quiz for toddlers and preschoolers. Look, point and shout the answer before it shows!`,
       "",
       "Great for practising letter recognition at home or in the classroom.",
     ].join("\n"),

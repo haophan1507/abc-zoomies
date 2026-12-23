@@ -168,7 +168,7 @@ function Picker({ videoId, source, editing }: { videoId: string; source: Source;
     try {
       const body = { title, subtitle, picks: [...picks].sort((a, b) => a - b) };
       const s = editing ? await api.post<ShortView>(`${pathOf(editing.id)}/make`, body) : await api.post<ShortView>("/api/shorts", { videoId, ...body });
-      sayQueued([`Làm Shorts: ${s.title}`], Boolean(editing));
+      sayQueued([`Làm Shorts: ${s.title}, bộ ${s.setTitle}`], Boolean(editing));
       location.hash = shortHash(s.id);
     } catch (e) {
       setProblem(asProblem(e));
@@ -375,7 +375,7 @@ function One({ s, queue }: { s: ShortView; queue?: Queue }) {
     askToNotify();
     void act("make", async () => {
       await api.post(`${pathOf(s.id)}/make`, {});
-      sayQueued([`Làm Shorts: ${s.title}`], Boolean(s.local));
+      sayQueued([`Làm Shorts: ${s.title}, bộ ${s.setTitle}`], Boolean(s.local));
     });
   };
   const remove = async () => {
@@ -385,10 +385,10 @@ function One({ s, queue }: { s: ShortView; queue?: Queue }) {
       location.hash = s.source === "gone" ? "#/" : videoHash(s.videoId);
     }
   };
-  const download = `${s.title} - Shorts.mp4`;
+  const download = `${s.title} - bộ ${s.setTitle} - Shorts.mp4`;
   return (
     <Page
-      title={s.title}
+      title={`${s.title} · ${s.setTitle}`}
       sub={
         <p>
           Shorts{s.made ? ` · ${clockText(s.made.seconds)}` : ""} · từ{" "}

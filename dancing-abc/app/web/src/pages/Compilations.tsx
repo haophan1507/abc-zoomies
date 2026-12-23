@@ -496,7 +496,7 @@ function Compilation({ c, queue }: { c: CompilationView; queue?: Queue }) {
   return (
     <Page
       title={c.name}
-      rename={{ label: "Tên video ghép", save: (name) => api.put(`${pathOf(c.id)}/name`, { name }) }}
+      rename={{ label: "Tên video ghép", name: c.name, save: (name) => api.put(`${pathOf(c.id)}/name`, { name }) }}
       sub={
         <p>
           Video ghép · {c.parts.length} phần{c.made ? ` · ${clockText(c.made.seconds)}` : ""}

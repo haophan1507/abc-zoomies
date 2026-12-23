@@ -115,6 +115,7 @@ export const videoPath = (id: string) => `/api/videos/${encodeURIComponent(id)}`
 // "Đổi tên" in the head of a video's pages: only the name the pages show changes; the script's id and its files stay
 export const renameOf = (video: VideoView, words: FormatWords): Rename => ({
   label: `Tên ${words.short}`,
+  name: video.title,
   save: (name) => api.put(`/api/scripts/${encodeURIComponent(video.format)}/${encodeURIComponent(video.script)}/name`, { name }),
 });
 export const reviewHash = (id: string) => `#/review/${encodeURIComponent(id)}`;

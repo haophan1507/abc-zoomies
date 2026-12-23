@@ -11,7 +11,7 @@ import { derive } from "../../scripts/lib/derive.mjs";
 import { root, setInfoOf, setInfos } from "../../scripts/lib/args.mjs";
 import { isHeld, retryHeld } from "../../scripts/lib/files.mjs";
 import { publish } from "./bus.ts";
-import { formatOf, optionsOf, readScript } from "./catalog.ts";
+import { formatOf, optionsOf, publicSet, readScript } from "./catalog.ts";
 import { route, UserError } from "./http.ts";
 import { addJob, listJobs, onJobEnd, onJobEvent, onJobRetry, type Job } from "./jobs.ts";
 import { suggest } from "./shortSuggest.ts";
@@ -128,7 +128,9 @@ route("GET", "/api/videos/:id/short-parts", async (req) => {
   const { v, parts, first } = await sourceOf(req.params.id);
   const warnings: string[] = [];
   if (v.stale.final || v.staleOptions.final) warnings.push("Bản đẹp được làm trước lần sửa gần nhất: giờ của các câu dưới đây có thể lệch. Nên làm lại bản đẹp trước.");
-  return { json: { title: v.title, subtitle: v.format === "song" ? "ABC Song for Kids" : "ABC Quiz for Kids", file: v.local.final, parts, picks: suggested(parts, first), maxSec: MAX_SEC, warnings } };
+  // the set is in the line under the title: Shorts of one song's videos are told apart by it, on YouTube too
+  const set = publicSet(v.set, setInfoOf(await setInfos(), v.set)?.title);
+  return { json: { title: v.title, subtitle: `${set} ${v.format === "song" ? "Song" : "Quiz"} for Kids`.slice(0, SUBTITLE_CHARS), file: v.local.final, parts, picks: suggested(parts, first), maxSec: MAX_SEC, warnings } };
 });
 
 // Asked apart from the parts: measuring the video takes a few seconds, the page opens at once.
@@ -186,7 +188,7 @@ const runOf = (s: Short, final: string): Job["run"] => ({
   args: [],
   input: JSON.stringify({ video: `out/${final}`, title: s.title, subtitle: s.subtitle, pieces: s.pieces, out: `out/${s.file}` }),
 });
-const start = (s: Short, final: string) => addJob({ lane: "machine", title: `Làm Shorts: ${s.title}`, videoIds: [], kind: "short", about: s.id, run: runOf(s, final) });
+const start = (s: Short, final: string) => addJob({ lane: "machine", title: `Làm Shorts: ${s.title}, bộ ${s.setTitle}`, videoIds: [], kind: "short", about: s.id, run: runOf(s, final) });
 
 route("GET", "/api/shorts", async () => ({ json: await Promise.all(list.map(view)) }));
 

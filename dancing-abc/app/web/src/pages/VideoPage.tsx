@@ -275,14 +275,9 @@ function Video({ video, setTitle, words, flags, shorts }: { video: VideoView; se
 
   return (
     <Page
-      title={video.title}
+      title={`${video.title} · ${setTitle}`}
       rename={renameOf(video, words)}
-      sub={
-        <p className="text-lg">
-          Bộ chữ {setTitle}
-          {video.seconds ? <span className="text-muted-foreground"> · dài {clock(video.seconds)}</span> : null}
-        </p>
-      }
+      sub={video.seconds ? <p className="text-lg">Dài {clock(video.seconds)}</p> : undefined}
     >
       <div className="flex flex-col gap-5">
         {problem ? <Problem {...problem} /> : null}

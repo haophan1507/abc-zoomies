@@ -214,7 +214,7 @@ Chưa có trong trang (sẽ có ở bản sau, hoặc nhờ chủ dự án): n�
 Cần nối kênh một lần trước (mục 6, khối **YouTube**). Chỉ bản đẹp (1080p) mới đăng được.
 
 1. Trên trang video, khối **Trên YouTube**, bấm **Đăng lên YouTube**. Trên bảng Video, thẻ có bản đẹp mà chưa đăng cũng có nút này.
-2. Trang đăng ghi sẵn tiêu đề, mô tả và thẻ bằng tiếng Anh. Sửa tuỳ ý: thẻ cách nhau bằng dấu phẩy, ô nào sai thì có dòng đỏ ngay dưới. Muốn có chữ hay hơn thì bấm **Nhờ Claude viết**: Claude điền ba ô, đọc lại rồi sửa; không ưng thì bấm **Trả lại chữ của tôi**.
+2. Trang đăng ghi sẵn tiêu đề, mô tả và thẻ bằng tiếng Anh. Tiêu đề ghi tên bài rồi tới bộ chữ (ví dụ "Sing The Letters | Robot ABC Song for Kids | Learn the Alphabet"), nên các video cùng bài không trùng tên. Sửa tuỳ ý: thẻ cách nhau bằng dấu phẩy, ô nào sai thì có dòng đỏ ngay dưới. Muốn có chữ hay hơn thì bấm **Nhờ Claude viết**: Claude điền ba ô, đọc lại rồi sửa; không ưng thì bấm **Trả lại chữ của tôi**.
 3. Ảnh bìa: ảnh máy đã làm được chọn sẵn (chưa có thì bấm **Làm ảnh bìa**). Muốn ảnh khác thì kéo video tới khung hình muốn dùng rồi bấm **Lấy hình này**, hoặc bấm **Hoặc chọn file ảnh**; đổi ý thì bấm **Dùng ảnh bìa này**. Bấm **Bỏ ảnh bìa** thì YouTube tự lấy một khung. Video ghép chưa có ảnh bìa máy làm: lấy một khung hình hoặc chọn file ảnh.
 4. **Danh sách phát** (không bắt buộc): đánh dấu những danh sách muốn cho video vào. Lần sau đăng video khác của cùng bài, các danh sách đó được đánh dấu sẵn. Danh sách mới thì tạo trong YouTube Studio rồi bấm **Làm mới**.
 5. Ô **Dành cho trẻ em** đánh dấu sẵn; để nguyên. Ô **Có nội dung làm bằng AI trông như thật** để trống.
@@ -237,7 +237,7 @@ Cần nối kênh một lần trước (mục 6, khối **YouTube**). Chỉ bả
 1. Trên bảng Video, bấm **Ghép video dài** (cạnh **Làm video mới**).
 2. Bên trái là các video đã làm xong. Bấm **Thêm** ở từng video muốn ghép. Video có bản đẹp thì dùng bản đẹp; chưa có thì dùng bản nháp và ghi "bản nháp".
 3. Bên phải là **Thứ tự ghép**: kéo thả, hoặc bấm nút mũi tên lên/xuống, để đổi thứ tự; nút **X** bỏ một video.
-4. Không bắt buộc: đánh dấu **Thẻ chuyển giữa các bài** để chen một thẻ màu 2 giây ghi tên bài tiếp theo.
+4. Không bắt buộc: đánh dấu **Thẻ chuyển giữa các bài** để chen một thẻ màu 2 giây ghi tên bài và bộ chữ của video tiếp theo.
 5. Đặt **Tên video ghép**, xem **Tổng thời lượng**, rồi bấm **Bắt đầu ghép**. Máy không làm lại video nào, chỉ nối các file: video cùng kiểu thì ghép rất nhanh; khác cỡ hay khác âm lượng thì máy chỉnh cho đều, lâu hơn vài phút. Hàng đợi ghi máy đã chọn cách nào.
 6. Xong, video ghép hiện ở mục **Video ghép** cuối bảng Video. Mục này cũng là một dòng: bấm để mở hay đóng. Nó tự mở khi có 8 video ghép trở xuống, hoặc khi đang ghép, hoặc khi có video cần ghép lại. Trang của nó có video để xem, **Tải về**, **Đổi tên**, **Sửa danh sách** và **Xoá video ghép**.
 7. Làm lại hay xoá một video trong danh sách sau khi ghép thì video ghép ghi **Cần ghép lại**: bấm **Ghép lại** (hoặc **Sửa danh sách rồi ghép lại** khi có video đã bị xoá).
@@ -251,7 +251,7 @@ Shorts là video dọc ngắn, cắt từ một video đã có bản đẹp (108
 1. Trên trang video, khối **Shorts**, bấm **Làm Shorts**.
 2. Ở **Gợi ý đoạn hay**, máy đề xuất tối đa 3 đoạn, dựa vào nhạc sôi động, hình chuyển động nhiều, mở đầu cuốn và kết trọn câu. Đoạn đầu được chọn sẵn; bấm **Xem** để xem, **Chọn đoạn này** để đổi. Máy không biết trước lượt xem, nên hãy xem thử rồi quyết.
 3. Muốn tự chọn thì đánh dấu từng câu ở **Chọn các câu**. Bấm **Xem** để xem câu đó. Các câu liền nhau thì nhạc chạy êm nhất.
-4. Bên phải, sửa **Tiêu đề** và **Dòng phụ**: hai dòng chữ nằm phía trên hình.
+4. Bên phải, sửa **Tiêu đề** và **Dòng phụ**: hai dòng chữ nằm phía trên hình, cũng là tiêu đề điền sẵn khi đăng. Dòng phụ ghi sẵn bộ chữ. Làm nhiều Shorts từ cùng một video thì sửa tiêu đề cho khác nhau.
 5. Xem **Tổng độ dài** (tối đa 3 phút, nên dưới 1 phút) rồi bấm **Bắt đầu làm**.
 6. Xong, trang của Shorts có video để xem, **Tải về**, **Sửa câu và chữ**, **Làm lại** và **Xoá Shorts**. Một video có thể có nhiều Shorts.
 7. Đăng: khối **Trên YouTube**, bấm **Đăng lên YouTube**, rồi làm như Bước 7. Trang đăng Shorts không có mục ảnh bìa. Danh sách phát đã chọn cho Shorts được nhớ riêng, không lẫn với video dài.

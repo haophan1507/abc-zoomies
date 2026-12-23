@@ -10,9 +10,9 @@ import { setInfoOf, setInfos } from "../../scripts/lib/args.mjs";
 import { retryHeld } from "../../scripts/lib/files.mjs";
 import { dataDir } from "../../scripts/lib/machine.mjs";
 import { listPlaylists, tagOf, textProblems, YoutubeError, type Playlist } from "../../scripts/lib/youtube.mjs";
-import { formatOf, readScript, scriptName } from "./catalog.ts";
+import { formatOf, publicSet, readScript, scriptName } from "./catalog.ts";
 import { addClaudeJob, contextOf, onClaudeReply } from "./claude.ts";
-import { compilationByKey } from "./compilations.ts";
+import { compilationByKey, partName } from "./compilations.ts";
 import { shortByKey, shortViewByKey } from "./shorts.ts";
 import { route, UserError } from "./http.ts";
 import { addJob, listJobs, onJobEvent, onJobRetry, setResult, type Job } from "./jobs.ts";
@@ -98,7 +98,7 @@ export async function targetOf(key: string): Promise<Target> {
     if (!s.local || !s.made) throw new UserError("Shorts này chưa có file.", "Làm Shorts trước rồi đăng.");
     return {
       key,
-      title: `Shorts ${s.title}`,
+      title: `Shorts ${s.title}, bộ ${s.setTitle}`,
       file: `out/${s.local.file}`,
       fileAt: s.local.at,
       seconds: s.made.seconds,
@@ -132,7 +132,7 @@ async function suggestion(key: string): Promise<{ title: string; description: st
     }
     const read = readScript(cli, v.script);
     if (!cli.publish || !read || "problem" in read) return null;
-    const set = setInfoOf(await setInfos(), v.set)?.title ?? v.set;
+    const set = publicSet(v.set, setInfoOf(await setInfos(), v.set)?.title);
     return cli.publish(read.script, { name: scriptName(cli, v.script), set });
   };
   if (key.startsWith("short/")) {
@@ -156,7 +156,7 @@ async function suggestion(key: string): Promise<{ title: string; description: st
     title: c.name.slice(0, 100),
     description: first?.description ?? "",
     tags: first?.tags ?? [],
-    content: parts.map((p, i) => (p ? `${c.parts[i].title}:\n${p.content}` : "")).filter(Boolean).join("\n\n"),
+    content: parts.map((p, i) => (p ? `${partName(c.parts[i])}:\n${p.content}` : "")).filter(Boolean).join("\n\n"),
   };
 }
 
@@ -371,6 +371,8 @@ route("POST", "/api/youtube/describe", async (req) => {
   const prompt = [
     "Write the YouTube title, description and tags for a video for young children (2 to 5 years old), in English, for the parents who search for it.",
     `The video: "${target.title}", ${long}.`,
+    // videos of one song differ by their letters: the title must keep saying which ones
+    s.title && !target.key.startsWith("ghep/") ? `Its title for now: "${s.title}". Keep the name it starts with first, and the letters' name right after it, both word for word; only the rest is yours to write. Name the letters in the description too.` : "",
     s.content ? `Its words:\n${s.content}` : "",
     "Rules: the title at most 90 characters, no < or >, no emoji; the description 3 to 6 short lines, no < or >, no links, no hashtags, no made-up claims; 8 to 15 tags, each short, lower case.",
     'Answer with exactly one JSON object and nothing else: {"title": "...", "description": "...", "tags": ["...", "..."]}',

@@ -48,6 +48,9 @@ export function scriptName(cli: Cli, scriptId: string): string {
   return namesOf()[`${cli.id}/${scriptId}`] ?? titleOf(scriptId);
 }
 
+// A set's name as viewers read it, in English (YouTube's texts, the words drawn on a Short or a card); the pages say `title`.
+export const publicSet = (id: string, title?: string): string => (id === MIX_ID ? "Mixed Letters ABC" : title ?? id);
+
 export const NAME_CHARS = 60;
 
 // A name the user typed, trimmed; why it cannot be one, in words. The name made from the id = no name of its own.

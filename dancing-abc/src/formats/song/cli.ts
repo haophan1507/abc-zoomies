@@ -2,6 +2,7 @@
 import { WORD_DIR, WORD_FIRST, wordKey } from "../../kit/wordKey.ts";
 import { pickSets } from "../../sets/mixPick.ts";
 import type { FlagDef, Flags, FormatCli, SetInfo } from "../cliTypes.ts";
+import { publishTitle } from "../publishTitle.ts";
 import { CHOREOS, type ShotKind } from "./choreo.ts";
 import { ALLOW_MISSING, renderGate, reviewProblems, wordMismatches } from "./import/check.ts";
 import { pickSet } from "./import/fit.ts";
@@ -283,10 +284,10 @@ export const songCli: FormatCli<SongMap> = {
   listen: (map) => (map.audio ? { file: map.audio, seconds: map.endSec } : null),
   seconds: (map) => map.endSec + (map.tailSec ?? 0.5),
   thumbnail: true,
-  publish: (map, { name }) => ({
-    title: `${name} | ABC Song for Kids | Learn the Alphabet`.slice(0, 100),
+  publish: (map, { name, set }) => ({
+    title: publishTitle(name, `${set} Song for Kids`, "Learn the Alphabet"),
     description: [
-      `${name}: a fun alphabet song for toddlers and preschoolers. Sing along from A to Z, meet a word for every letter, and dance with the letters!`,
+      `${name} with the ${set} letters: a fun alphabet song for toddlers and preschoolers. Sing along from A to Z, meet a word for every letter, and dance with the letters!`,
       "",
       "Great for learning letter names, letter sounds and first words at home or in the classroom.",
     ].join("\n"),

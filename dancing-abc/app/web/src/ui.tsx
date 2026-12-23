@@ -43,9 +43,10 @@ export function Progress({ pct, label }: { pct?: number; label?: string }) {
   return <KitProgress value={known ? Math.min(1, Math.max(0, pct)) * 100 : null} aria-label={label} />;
 }
 
-// rename = the title can be changed in place: label = the box's name ("Tên bài"), save = sends the new one
+// rename = the title can be changed in place: label = the box's name ("Tên bài"), name = what is
+// changed (the title may say more: the letter set), save = sends the new one
 // (a refusal is shown under the box, in the server's words).
-export type Rename = { label: string; save: (name: string) => Promise<unknown> };
+export type Rename = { label: string; name: string; save: (name: string) => Promise<unknown> };
 
 // Every page's frame: the title (actions on the right), sub = a line under it (whose video, how much is left), then
 // the content. stickyHead = the head (title, actions, Lưu, and the line under them) stays in view under the top bar
@@ -146,7 +147,7 @@ function TitleEdit({ title, rename }: { title: string; rename: Rename }) {
   const save = async () => {
     if (text === null || busy) return;
     const name = text.trim();
-    if (name === title) return close();
+    if (name === rename.name) return close();
     setBusy(true);
     try {
       await rename.save(name);
@@ -163,7 +164,7 @@ function TitleEdit({ title, rename }: { title: string; rename: Rename }) {
     return (
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
         <PageTitle>{title}</PageTitle>
-        <KitButton ref={edit} variant="link" size="inline" onClick={() => setText(title)}>
+        <KitButton ref={edit} variant="link" size="inline" onClick={() => setText(rename.name)}>
           Đổi tên
         </KitButton>
       </div>
