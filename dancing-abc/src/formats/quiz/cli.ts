@@ -163,6 +163,7 @@ export const quizCli: FormatCli<QuizScript> = {
   review: { pending: (script) => script.rounds.filter((r) => r.status === "guess").length, problems: reviewProblems },
   listen: (script) => (script.audio ? { file: script.audio, seconds: script.endSec } : null),
   thumbnail: true,
+  thumbnailFiles: ["src/formats/quiz/Thumbnail.tsx", "src/kit/thumb.tsx", "src/sets/thumbs.ts"],
   publish: (script, { name, set }) => ({
     title: publishTitle(name, `${set} Quiz for Kids`, "Learn the Alphabet"),
     description: [

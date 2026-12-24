@@ -284,6 +284,7 @@ export const songCli: FormatCli<SongMap> = {
   listen: (map) => (map.audio ? { file: map.audio, seconds: map.endSec } : null),
   seconds: (map) => map.endSec + (map.tailSec ?? 0.5),
   thumbnail: true,
+  thumbnailFiles: ["src/formats/song/Thumbnail.tsx", "src/kit/thumb.tsx", "src/sets/thumbs.ts"],
   publish: (map, { name, set }) => {
     // the words people search come first; the song's own name, which nobody searches, comes after them
     const words = [...new Set(map.lines.flatMap((l) => (l.kind === "letter" && l.word ? [l.word] : [])))];

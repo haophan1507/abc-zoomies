@@ -213,6 +213,11 @@ export type FormatCli<Script = unknown> = {
   /** the format draws a YouTube thumbnail (`Thumbnail` in its index): a 1080p render makes it too, and the app offers it as the cover */
   thumbnail?: true;
   /**
+   * the files that draw that thumbnail, from dancing-abc/. A thumbnail in out/ older than any of them was drawn to an
+   * earlier design: the app no longer offers it as the cover, and asks for a new one.
+   */
+  thumbnailFiles?: string[];
+  /**
    * For the app's Shorts (a vertical cut of a finished video): the parts of a video of the script the user picks from, in
    * order, never overlapping (seconds into the video), label = what is said or sung in it. A part starts on the music's
    * beat when it can, so parts far apart still follow each other. first = the part the page's own choice starts from.

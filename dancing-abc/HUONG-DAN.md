@@ -228,7 +228,7 @@ Một dạng mới (ví dụ đố tìm chữ, id `quiz`) gồm một thư mục
    - `options`, `defaultOptions`: tuỳ chọn riêng của dạng.
    - `durationFrames`: độ dài video theo kịch bản.
    - `Video`: nhận `{ script, set, options, debug }` và vẽ video.
-   - `Thumbnail` (không bắt buộc, kèm `thumbnail: true` trong `cli.ts`): ảnh bìa YouTube, xem mục "Ảnh bìa YouTube".
+   - `Thumbnail` (không bắt buộc, kèm `thumbnail: true` và `thumbnailFiles` trong `cli.ts`): ảnh bìa YouTube, xem mục "Ảnh bìa YouTube". `thumbnailFiles` liệt kê các file vẽ ra ảnh bìa; ảnh trong `out/` cũ hơn các file đó thì ứng dụng coi như chưa có, để mẫu cũ không lên YouTube.
    - `library`: các kịch bản có sẵn, mỗi cái thành composition `quiz-<kịch bản>-<bộ>` trong Studio.
 2. **`src/formats/quiz/cli.ts`**: khai một `FormatCli` (xem `src/formats/cliTypes.ts`, mẫu là `src/formats/song/cli.ts`). File này là TypeScript thuần: không JSX, không import JSON, import tương đối ghi cả đuôi `.ts`.
    - `schema`: cùng schema với `index.tsx` (để lệnh kiểm tra kịch bản trước khi làm gì khác); `scriptsDir`: thư mục kịch bản.

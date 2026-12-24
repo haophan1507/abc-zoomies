@@ -127,10 +127,17 @@ function local(v: Video): VideoView["local"] {
 
 // The video's YouTube thumbnail in out/: a 1080p render makes it, or the job of "Làm ảnh bìa" (kind "thumbnail").
 const THUMBNAIL = "thumbnail";
-function thumbnail(v: Video): { file: string; at: number } | null {
+function thumbnailFile(v: Video): { file: string; at: number } | null {
   const file = path.basename(thumbnailOf(v.format, v.script, v.set));
   const st = fs.statSync(path.join(outDir, file), { throwIfNoEntry: false });
   return st?.isFile() ? { file, at: st.mtimeMs } : null;
+}
+/** when the design of a format's thumbnail last changed on this machine: the newest of the files that draw it (an update writes them anew) */
+const designAt = (files: string[] = []) => Math.max(0, ...files.map((f) => fs.statSync(path.join(root, f), { throwIfNoEntry: false })?.mtimeMs ?? 0));
+/** the thumbnail to offer as the cover: null also for one drawn to an earlier design, so that an old picture never goes up with a new video */
+function thumbnail(v: Video, files?: string[]): { file: string; at: number } | null {
+  const made = thumbnailFile(v);
+  return made && made.at >= designAt(files) ? made : null;
 }
 const drawing = (v: Video) => listJobs().find((j) => active(j) && j.kind === THUMBNAIL && j.about === v.id);
 
@@ -242,7 +249,7 @@ function view(v: Video, infos: SetInfo[], pictures: ReturnType<typeof wordPictur
     title: cli ? scriptName(cli, v.script) : titleOf(v.script),
     formatTitle: cli?.title ?? v.format,
     local: files,
-    ...(cli?.thumbnail ? { thumbnail: thumbnail(v) } : {}),
+    ...(cli?.thumbnail ? { thumbnail: thumbnail(v, cli.thumbnailFiles) } : {}),
     stage: files.final ? "final" : files.draft ? "draft" : ok && !review?.pending ? "ready" : "review",
     ...(review ? { review } : {}),
     stale,
@@ -394,7 +401,7 @@ export function removeVideos(list: Video[], withFiles: boolean): void {
   if (withFiles) {
     for (const v of list) {
       const files = local(v);
-      for (const f of [files.draft, files.final, thumbnail(v)]) {
+      for (const f of [files.draft, files.final, thumbnailFile(v)]) {
         if (!f) continue;
         try {
           retryHeld(() => fs.rmSync(path.join(outDir, f.file), { force: true }));
